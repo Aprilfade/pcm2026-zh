@@ -3351,7 +3351,7 @@
     "idloc": 1395,
     "strid": "CalendarProCyclist_Confirm",
     "source_sha256": "a641495cae236651c8d60a9ad63ee78116bf0f2ce01806a64ce3c06e7b81c8a8",
-    "zh": "确定消耗 $POINTCOST 点以确认赛程修改吗？这些点数将从现有的 $POINTBANK 点中扣除。"
+    "zh": "确定消耗 $POINTCOST 调度点数以确认赛程修改吗？这些点数将从现有的 $POINTBANK 调度点数中扣除。"
   },
   {
     "idloc": 1400,
@@ -3417,7 +3417,7 @@
     "idloc": 1422,
     "strid": "CalendarProCyclist_TooPoor",
     "source_sha256": "4a096d80c9d3243c322dca99b15c10ac90ff9d7664f374e3995360b5c623544f",
-    "zh": "点数不足，无法确认全部修改。你有 $POINTBANK 点，而这些修改需要 $POINTCOST 点。"
+    "zh": "调度点数不足，无法确认全部修改。你有 $POINTBANK 调度点数，而这些修改需要 $POINTCOST 调度点数。"
   },
   {
     "idloc": 1424,
@@ -5667,7 +5667,7 @@
     "idloc": 3103,
     "strid": "AbbrevPoints",
     "source_sha256": "52ee1923e95a70dc997c947d483e871318a85ab8ca23e5daa3d5d7776ffac9b5",
-    "zh": "分"
+    "zh": "点数"
   },
   {
     "idloc": 3105,
@@ -19788,12 +19788,6 @@
     "zh": "比赛排名评价（队内最佳车手）"
   },
   {
-    "idloc": 16296,
-    "strid": "Planner_Disabled",
-    "source_sha256": "fb51c5920f154ab6bddcf15c88bf10a49495953e77678304f0abb00da68e34f9",
-    "zh": "1月5日确认季前准备后，你就可以管理参赛报名并规划车手的竞技状态。\\n\\n- 1月3日：确认赛历修改的最后一天。\\n- 1月4日：可以设置赛历中各项赛事的重要性。\\n- 1月4日：为赞助商选择赛事目标。\\n- 1月5日：计算车手的赛季计划和比赛赛程。"
-  },
-  {
     "idloc": 16297,
     "strid": "AbbrevWeekLoad",
     "source_sha256": "abb18c5a9be262bf187f4a8ae77713613fea01aa637f5a758415ccab20dd3b7f",
@@ -20133,7 +20127,7 @@
     "idloc": 16378,
     "strid": "ProCyclist_LeaderRequests_TeammatesConditionSatisfaction",
     "source_sha256": "17f2be8c69570c0851ee2f135b8aab98b27b3b2a59ee436c626caa7eb8606969",
-    "zh": "满意度达到 $SATISFACTIONGOAL%"
+    "zh": "经理满意度达到 $SATISFACTIONGOAL%"
   },
   {
     "idloc": 16379,
@@ -20175,13 +20169,13 @@
     "idloc": 16385,
     "strid": "ProCyclist_LeaderRequests_TeammatesNotEnoughPoints",
     "source_sha256": "b3c9647b56eea5af81dab74ac7bfedcc4d9dc582ac34cc40dbc43aab663315ca",
-    "zh": "你的点数不足，无法申请这些队友。你现有 $POINTBANK 点，本次请求需要 $POINTCOST 点。"
+    "zh": "调度点数不足，无法申请这些队友。你现有 $POINTBANK 调度点数，本次请求需要 $POINTCOST 调度点数。"
   },
   {
     "idloc": 16386,
     "strid": "ProCyclist_LeaderRequests_TeammatesRequestConfirmation",
     "source_sha256": "7a551fccb43ee5dc729a635e5604541e0c033d588d8fa62b26b51906f007470d",
-    "zh": "确定花费 $POINTCOST 点确认队友支援请求吗？这将从你现有的 $POINTBANK 点中扣除，而且本时段内将无法再次申请队友。"
+    "zh": "确定花费 $POINTCOST 调度点数确认队友支援请求吗？这将从现有的 $POINTBANK 调度点数中扣除，而且本时段内将无法再次申请队友。"
   },
   {
     "idloc": 16387,
@@ -21093,7 +21087,7 @@
     "idloc": 16651,
     "strid": "TutoNew_ProCyclist_LeaderRequestC1",
     "source_sha256": "d603559d93130cdf6db8680dcb996bedad89dbb9bfab6e9d6a739aa2e861ef76",
-    "zh": "每个赛季你都会拥有一定数量的积分，用于提出请求。\\n* 修改你的赛程安排（赛程页面）\\n* 请求一名或多名特定队友与你共同参赛\\n\\n只要拥有足够的积分确认请求，你的经理便无法拒绝该请求。"
+    "zh": "每个赛季你都会拥有一定数量的调度点数，用于提出请求。\\n* 修改你的赛程安排（赛历页面）\\n* 申请一名或多名指定队友与你共同参赛\\n\\n只要拥有足够的调度点数确认请求，经理便无法拒绝该请求。"
   },
   {
     "idloc": 16652,
@@ -22941,19 +22935,19 @@
     "idloc": 18032,
     "strid": "Sk_Descr_Perso_Charism_1",
     "source_sha256": "2d146b398fd379716645f85a6b77dbd0fd7df246a4307172bd0bf3662c3d07ca",
-    "zh": "车队给予的点数乘以 1.5。"
+    "zh": "车队给予的调度点数乘以 1.5。"
   },
   {
     "idloc": 18033,
     "strid": "Sk_Descr_Perso_Charism_2",
     "source_sha256": "a682bda13d51f4d5a25c5c6356850e1fa991570a462416de296bd81f7804ed12",
-    "zh": "车队给予的点数乘以 2。"
+    "zh": "车队给予的调度点数乘以 2。"
   },
   {
     "idloc": 18034,
     "strid": "Sk_Descr_Perso_Charism_3",
     "source_sha256": "4d1b3d06a1918fcbe7f9baf11a42cfed8f1b9dae937eb7d81ed80a7146d34b19",
-    "zh": "车队给予的点数乘以 2.5。"
+    "zh": "车队给予的调度点数乘以 2.5。"
   },
   {
     "idloc": 18035,
@@ -23409,7 +23403,7 @@
     "idloc": 18110,
     "strid": "Hint_CharismaSkillIcon",
     "source_sha256": "ab9d8646963d751af83a9df5d8feb15668c2f89c4aa258f456cae975145ddff2",
-    "zh": "您的（$CYCLISTLEVEL）职业车手等级赋予您每赛季 $BASEPOINTS 点。\\n当您的魅力技能达到 $SKILLLEVEL 等级时，将获得 x$MULTIPLIER 的倍率系数。因此，您拥有 $BASEPOINTSx$MULTIPLIER= $FINALPOINTS 点/赛季。"
+    "zh": "你的职业车手等级（$CYCLISTLEVEL）提供每赛季 $BASEPOINTS 调度点数。\\n魅力技能等级 $SKILLLEVEL 提供 x$MULTIPLIER 倍率，合计每赛季 $BASEPOINTSx$MULTIPLIER= $FINALPOINTS 调度点数，可用于修改赛程或申请队友。"
   },
   {
     "idloc": 18111,
@@ -23451,7 +23445,7 @@
     "idloc": 18118,
     "strid": "InterestContacts",
     "source_sha256": "d2514dd2513829770b09ada2a9fc7226d420f611c31e5869ab651ee9d9da2f4c",
-    "zh": "意向联系"
+    "zh": "意向联系机会"
   },
   {
     "idloc": 18120,
@@ -23595,7 +23589,7 @@
     "idloc": 18143,
     "strid": "RemainingContactOfInterestPoints",
     "source_sha256": "4879cff4427c55acd128cfcf5b18ed8dc32d26a3b65e1608682d1be7bc033aa2",
-    "zh": "剩余意向联系点数"
+    "zh": "剩余意向联系机会"
   },
   {
     "idloc": 18144,
@@ -24801,7 +24795,7 @@
     "idloc": 18378,
     "strid": "ProCyclist_NotEnoughPoints",
     "source_sha256": "5da008ef66f23f7f71af515f3e2178d44b3a53cf5b367a8f72ea2428689cefb7",
-    "zh": "剩余点数不足，无法为本场比赛添加该队友。"
+    "zh": "剩余调度点数不足，无法为本场比赛申请该队友。"
   },
   {
     "idloc": 18379,
@@ -26871,7 +26865,7 @@
     "idloc": 18751,
     "strid": "SeasonRemainingPoints",
     "source_sha256": "b7d6daa95459b13689a99816b8e5f26f52af7f1507b64cd85fb73373d50870d1",
-    "zh": "赛季剩余积分"
+    "zh": "赛季剩余调度点数"
   },
   {
     "idloc": 18752,
@@ -27663,7 +27657,7 @@
     "idloc": 18939,
     "strid": "TeamObjectives_StrID_descriptionMaillotSprinteur",
     "source_sha256": "c7b619dc4cf2abf410e65cda684a5c144988b7b70b871d294eeb9f903ce48764",
-    "zh": "在某赛段结束时成为计分榜领先者"
+    "zh": "在某赛段结束时领跑冲刺积分榜"
   },
   {
     "idloc": 18940,
@@ -27693,7 +27687,7 @@
     "idloc": 18945,
     "strid": "TeamObjectives_StrID_descriptionWinSprinter",
     "source_sha256": "0bb5ccfabc1ca476e9910dfb40faf76e3c58960a04bd42da8d70c68bd27c7090",
-    "zh": "赢得最终的计分榜冠军"
+    "zh": "赢得最终冲刺积分榜冠军"
   },
   {
     "idloc": 18946,
@@ -30966,6 +30960,12 @@
     "zh": "重新计算赛事"
   },
   {
+    "idloc": 19742,
+    "strid": "Planner_Disabled_ProCyclist",
+    "source_sha256": "c9b23da52e13d45e3aec601a5ca4c4718db9be32037c164fc4d9eee1cc606513",
+    "zh": "车队确认你的赛程后，你可从 $DATE 起管理赛事日程和训练。"
+  },
+  {
     "idloc": 19743,
     "strid": "Planner_Regen_Desc",
     "source_sha256": "3aa1dd8904a79548988df4ae86dace50ff05537d886ffdb1a03e4b60e82450c8",
@@ -31032,18 +31032,6 @@
     "zh": "好了，我已经移除了其他赛事，但保留了赛季赛程中包含的赛事。现在轮到你来完善赛历了！"
   },
   {
-    "idloc": 19754,
-    "strid": "Assistant_ProgramCompute_Confirm_Deleteall",
-    "source_sha256": "7ce0840ee561b5d98dd2808a5123cea22d92eeec5b8d34e14c5bdec9c942cc8c",
-    "zh": "警告：此选项主要针对有经验的玩家。您确定要从车手赛历中移除所有赛事吗？如果需要，我随时可以自动重新计算赛程。"
-  },
-  {
-    "idloc": 19755,
-    "strid": "Assistant_ProgramCompute_Confirm_Deleteotherraces",
-    "source_sha256": "14a92c8bf9d1b5472a7c61613bb24db966906a871eec6db522515de65b93c835",
-    "zh": "警告：此选项主要针对有经验的玩家。您确定要从车手赛历中移除赛季计划之外的所有赛事吗？如果需要，我随时可以自动重新计算赛程。"
-  },
-  {
     "idloc": 19756,
     "strid": "PlannerFitness_RecomputeOne",
     "source_sha256": "6cfed0644fe36407bafec26afa71d41589689ca71f39eca544a296be1ad77699",
@@ -31054,6 +31042,12 @@
     "strid": "PlannerFitness_RecomputeAll",
     "source_sha256": "87f89a26100d1460f1a43912399e4724a78083431ac7d334030c642a3a5f1eb1",
     "zh": "重新计算所有车手的训练计划。"
+  },
+  {
+    "idloc": 19758,
+    "strid": "ProCyclist_LeaderRequests_Disabled",
+    "source_sha256": "93fcaccd66b7808c86310fc216cb91fca75c10a1bc010d763797a9e871867b95",
+    "zh": "车队确认赛程后，你可从 $DATE 起管理队友协助请求。"
   },
   {
     "idloc": 19759,
@@ -31104,45 +31098,51 @@
     "zh": "$DATEBEGIN - $DATEEND：报名截止日期：$DATE"
   },
   {
-    "idloc": 19742,
-    "strid": "Planner_Disabled_ProCyclist",
-    "source_sha256": "c9b23da52e13d45e3aec601a5ca4c4718db9be32037c164fc4d9eee1cc606513",
-    "zh": "车队确认你的赛程后，你可从 $DATE 起管理赛事日程和训练。"
+    "idloc": 16296,
+    "strid": "Planner_Disabled",
+    "source_sha256": "c0f819463c4c66c934aad066407a28f3bf137aa5b15d59c65a86eee301831352",
+    "zh": "你可从 $DATE 起管理赛事报名并安排车手状态。\\n\\n- $DATEFIT：确认车手状态安排（赛季前）。\\n- $DATESEASONPROGRAM：计算车手的赛季计划和赛事日程。\\n- $DATECALENDAR：确认赛事日程调整（1月至3月）。\\n- $DATESPONSORSOBJ：确认赞助商赛事目标。"
   },
   {
-    "idloc": 19758,
-    "strid": "ProCyclist_LeaderRequests_Disabled",
-    "source_sha256": "93fcaccd66b7808c86310fc216cb91fca75c10a1bc010d763797a9e871867b95",
-    "zh": "车队确认赛程后，你可从 $DATE 起管理队友协助请求。"
+    "idloc": 19754,
+    "strid": "Assistant_ProgramCompute_Confirm_Deleteall",
+    "source_sha256": "f4982f912460a52d8a4e1bbe3a8d297626300cf34e8f4767326cc75664260916",
+    "zh": "注意：此选项适合经验丰富的玩家。\\n你需要手动安排车手的全部赛事日程。\\n\\n确定要清空车手日程中的所有赛事吗？\\n如有误操作，可重新自动生成完整赛季计划，但这会覆盖所有手动调整。"
+  },
+  {
+    "idloc": 19755,
+    "strid": "Assistant_ProgramCompute_Confirm_Deleteotherraces",
+    "source_sha256": "597af04e7de7f646a071c1ddc237c20449f7251cb427d37dc89017e2b5d7c9ee",
+    "zh": "注意：此选项适合经验丰富的玩家。\\n你需要手动安排车手参加赛季计划以外的赛事。\\n\\n确定要移除车手日程中所有不在赛季计划内的赛事吗？\\n如有误操作，可重新自动生成完整赛季计划，但这会覆盖所有手动调整。"
   },
   {
     "idloc": 19767,
     "strid": "Dialbox_TeamRaceUnsubscribeWarning_Title",
-    "source_sha256": "d9274177ece8858d193b30d38aa2c0c3eb76e8cdfa4e38168b09cea2846a1287",
+    "source_sha256": "131fd5f38c61a0ac5bb1896c1b609c718a5c76ef24eedb7a84c56c9b21f5c7a7",
     "zh": "取消参赛的影响"
   },
   {
     "idloc": 19768,
     "strid": "Dialbox_TeamRaceUnsubscribeWarning_Desc",
-    "source_sha256": "7c8b5cb034ec8cf3650a65377f7a930c92094c8102425caca23bb226fecf400d",
+    "source_sha256": "4bf8f01641bd5b696fee4e32ab30e7de8a09f00d4c2aa56247ef324d3b255a2e",
     "zh": "取消报名将同时移除与该赛事相关的安排，确定要继续吗？"
   },
   {
     "idloc": 19769,
     "strid": "Dialbox_TeamRaceUnsubscribeWarning_Roster",
-    "source_sha256": "0e83d01bf0b30210947ddf660f1dbfd6958029775f98400231a66b40b67044ab",
-    "zh": "已有车手报名参加该赛事"
+    "source_sha256": "04fc873da5d1986f1982afeaedd09abe954ff599c0ff4842ea63868b7eb78c26",
+    "zh": "* 已有车手报名参加该赛事。"
   },
   {
     "idloc": 19770,
     "strid": "Dialbox_TeamRaceUnsubscribeWarning_Sponsor",
-    "source_sha256": "aa0c121230fd8538e7afb2c5873eca82a0850becbaf1424285a5e861e6c19f29",
-    "zh": "该赛事是赞助商目标"
+    "source_sha256": "0f3ae88d4d2e6118f2ea25ea09556e3dda9d5f179f8e854a274bed814db8a148",
+    "zh": "* 该赛事是赞助商目标。"
   },
   {
     "idloc": 19771,
     "strid": "Dialbox_TeamRaceUnsubscribeWarning_SP",
-    "source_sha256": "abf9e2e35fe6f161c542993f45ce882467bae5b90d56a9d58ca64902058076cf",
-    "zh": "该赛事已列入部分车手的比赛计划"
+    "source_sha256": "4730811c6da62dd87d50bc562b2cc52f7bd13b9eb810d37c54b7bf3e15ee6587",
+    "zh": "* 该赛事已列入部分车手的赛季计划。"
   }
 ]
