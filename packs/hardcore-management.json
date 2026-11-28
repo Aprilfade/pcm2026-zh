@@ -1,0 +1,13 @@
+{
+  "description": "硬核管理档：长约锁人、慢速谈判、稀缺且波动的预算、更慢的成长、更高的伤病与事故、更强的对手。",
+  "edits": [
+    {"table": "GAM_config", "column": "gene_i_countdownTeam", "type": "int", "value": 45},
+    {"table": "GAM_config", "column": "gene_i_countdownRider", "type": "int", "value": 35},
+    {"table": "GAM_config", "column": "gene_i_sponsorVariability", "type": "int", "value": 3},
+    {"table": "GAM_config", "column": "gene_f_progressSpeed", "type": "float", "value": 0.85},
+    {"table": "GAM_config", "column": "gene_f_punctureFrequency", "type": "float", "value": 1.3},
+    {"table": "GAM_config", "column": "gene_f_fallAdjustment", "type": "float", "value": 1.2},
+    {"table": "GAM_config", "column": "gene_i_caracProgressSpeed", "type": "int", "value": 1},
+    {"table": "GAM_config", "column": "gene_f_raceDifficulty", "type": "float", "value": 1.1}
+  ]
+}
