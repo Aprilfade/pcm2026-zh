@@ -1,0 +1,8 @@
+{
+  "description": "更慢的成长、更多的机械故障与摔车；用于验证数据包→自定义设置的通路，并为后续转会/管理调参打底。",
+  "edits": [
+    {"table": "GAM_config", "column": "gene_f_progressSpeed", "type": "float", "value": 0.85},
+    {"table": "GAM_config", "column": "gene_f_punctureFrequency", "type": "float", "value": 1.4},
+    {"table": "GAM_config", "column": "gene_f_fallAdjustment", "type": "float", "value": 1.3}
+  ]
+}
