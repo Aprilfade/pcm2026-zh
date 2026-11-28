@@ -1,4 +1,4 @@
-"""Extend short contracts in a career save (bulk data edit, with backup).
+﻿"""Extend short contracts in a career save (bulk data edit, with backup).
 
 Years are stored as year*65537 in newer saves and as plain years in older ones;
 each row is decoded on its own so both formats work.
@@ -58,6 +58,7 @@ def main():
     ap.add_argument('--from', dest='src', type=int, default=1)
     ap.add_argument('--to', dest='dst', type=int, default=3)
     ap.add_argument('--team', type=int)
+    ap.add_argument('--cyclist', type=int)
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
@@ -68,6 +69,7 @@ def main():
     begin_off, rows = cols['iYearBegin']
     end_off, _ = cols['iYearEnd']
     team_off = cols['fkIDteam'][0] if 'fkIDteam' in cols else None
+    cyc_off = cols['fkIDcyclist'][0] if 'fkIDcyclist' in cols else None
 
     changed = skipped = 0
     samples = []
@@ -79,6 +81,9 @@ def main():
             continue
         if args.team is not None and team_off is not None:
             if struct.unpack_from('<I', data, team_off + i * 4)[0] != args.team:
+                continue
+        if args.cyclist is not None and cyc_off is not None:
+            if struct.unpack_from('<I', data, cyc_off + i * 4)[0] != args.cyclist:
                 continue
         encoded = raw_b > 10000
         unit = FP if encoded else 1
