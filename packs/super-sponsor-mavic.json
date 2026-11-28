@@ -1,0 +1,15 @@
+﻿{
+  "description": "把 Mavic 升级为超级赞助商：11 年长约、3000 万预算、最严格的国籍与成绩要求。",
+  "edits": [
+    {"table": "DYN_team_sponsor", "column": "value_i_budget", "row": 559, "type": "int", "value": 120000000},
+    {"table": "DYN_team_sponsor", "column": "value_i_budget_next", "row": 559, "type": "int", "value": 120000000},
+    {"table": "DYN_team_sponsor", "column": "value_i_contract_year_end", "row": 559, "type": "int", "value": 2041},
+    {"table": "DYN_sponsor", "column": "value_i_size", "row": 1043, "type": "int", "value": 8},
+    {"table": "DYN_sponsor", "column": "value_i_condition_nationality", "row": 1043, "type": "int", "value": 6},
+    {"table": "DYN_sponsor", "column": "value_i_impact_nationality", "row": 1043, "type": "int", "value": 3},
+    {"table": "DYN_sponsor", "column": "value_i_condition_result", "row": 1043, "type": "int", "value": 4},
+    {"table": "DYN_sponsor", "column": "value_i_condition_funding", "row": 1043, "type": "int", "value": 3},
+    {"table": "DYN_sponsor", "column": "value_i_condition_vision", "row": 1043, "type": "int", "value": 3},
+    {"table": "DYN_sponsor", "column": "value_i_condition_generosity", "row": 1043, "type": "int", "value": 2}
+  ]
+}
