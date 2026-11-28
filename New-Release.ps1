@@ -27,7 +27,35 @@ $m | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $folder 'payl
 foreach($entry in @(@('GameCyclingDLL_Master.dll',$m.dll_after),@($m.pak,$m.sha256))){
     if((Get-FileHash -LiteralPath (Join-Path (Join-Path $folder 'payload') $entry[0]) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry[1]){throw ('Staged payload changed during packaging: '+$entry[0])}
 }
-Compress-Archive -LiteralPath $folder -DestinationPath $zip -CompressionLevel Optimal
+# Compress with .NET ZipArchive instead of Compress-Archive: PowerShell 5.1
+# stores backslash separators, which are not ZIP entry separators and extract
+# as flat files on non-Windows tools. Entries are written in sorted order.
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$base=[IO.Path]::GetFullPath($folder).TrimEnd('\')
+$files=@(Get-ChildItem -LiteralPath $folder -Recurse -File | Sort-Object FullName)
+$stream=[IO.File]::Open($zip,[IO.FileMode]::CreateNew)
+$archive=[IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create)
+try{
+    foreach($file in $files){
+        $relative=$file.FullName.Substring($base.Length+1).Replace('\','/')
+        $entry=$archive.CreateEntry(($name+'/'+$relative),[IO.Compression.CompressionLevel]::Optimal)
+        $entry.LastWriteTime=[DateTimeOffset]$file.LastWriteTime
+        $target=$entry.Open()
+        try{
+            $source=[IO.File]::OpenRead($file.FullName)
+            try{$source.CopyTo($target)}finally{$source.Dispose()}
+        }finally{$target.Dispose()}
+    }
+}finally{$archive.Dispose();$stream.Dispose()}
+$probe=[IO.Compression.ZipFile]::OpenRead($zip)
+try{
+    if($probe.Entries.Count -ne $files.Count){throw ('ZIP entry count mismatch: '+$probe.Entries.Count+' vs '+$files.Count)}
+    foreach($entry in $probe.Entries){
+        if($entry.FullName.Contains('\')){throw ('Backslash in ZIP entry name: '+$entry.FullName)}
+        if($entry.FullName -notlike ($name+'/*')){throw ('Unexpected ZIP entry root: '+$entry.FullName)}
+    }
+}finally{$probe.Dispose()}
 $digest=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText(($zip+'.sha256'),($digest+'  '+[IO.Path]::GetFileName($zip)+"`n"),[Text.UTF8Encoding]::new($false))
 Write-Host ('Release ZIP: '+$zip)

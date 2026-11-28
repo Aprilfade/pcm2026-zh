@@ -16,11 +16,17 @@ def align(n,a):return (n+a-1)//a*a
 
 
 
+# Known original (unpatched) game DLLs, keyed by SHA256, with the RVA delta that
+# each build needs for the unicode and font helper regions. A new game build
+# must be analysed and added here only after the patch preconditions below have
+# been verified against its disassembly; bumping the hash alone is not enough.
+PROFILES={'f6d0de8ef2d13e731143e020571dd191107b485c7f58a62f7e77ffc9813f09d0':(20560,20448),'537cbba546b9f6e9beb2b631736632e62c8f884360642c117fe795a5df650f89':(24656,24544),'ef5ce7b20912b317db77c549f844206844b25d9ffb0a0f7e0e990744fcaac8d4':(0,0),'b1d51687cb2d232c9d66714868fdcb3a72a1dcae2e37065e4bd5c233a6957b89':(23200,23088)}
+
+
 def build_dll(mapping,diagnostic=False):
     data=bytearray((OUT/'GameCyclingDLL_Master.original.dll').read_bytes())
-    profiles={'f6d0de8ef2d13e731143e020571dd191107b485c7f58a62f7e77ffc9813f09d0':(20560,20448),'537cbba546b9f6e9beb2b631736632e62c8f884360642c117fe795a5df650f89':(24656,24544),'ef5ce7b20912b317db77c549f844206844b25d9ffb0a0f7e0e990744fcaac8d4':(0,0),'b1d51687cb2d232c9d66714868fdcb3a72a1dcae2e37065e4bd5c233a6957b89':(23200,23088)}
-    assert sha(data) in profiles,'Unsupported game DLL'
-    unicode_delta,font_delta=profiles[sha(data)]
+    assert sha(data) in PROFILES,'Unsupported game DLL'
+    unicode_delta,font_delta=PROFILES[sha(data)]
     # Build 25503277: PDB function boundaries and relocation-normalized code/table
     # comparison verified all three affected functions, not only patch bytes.
     def relocate(rva):

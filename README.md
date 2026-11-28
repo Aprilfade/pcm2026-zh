@@ -80,6 +80,8 @@ Pro Cycling Manager 2026 非官方简体中文补丁，当前版本 **v0.7.0-pre
 
 - [从源码构建](docs/BUILD.md)
 
+- [新版本适配清单](docs/ADAPTING.md)（先跑 `Adapt.ps1` 诊断）
+
 - [生成安装包与发布 Release](docs/RELEASING.md)
 
 - [贡献说明](CONTRIBUTING.md)
