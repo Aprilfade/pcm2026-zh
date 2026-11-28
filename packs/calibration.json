@@ -1,0 +1,10 @@
+{
+  "description": "标定用：把转会/赞助商/奖金系数推到已知档位，验证 GAM_config 枚举字段与界面预设的对应关系。",
+  "edits": [
+    {"table": "GAM_config", "column": "gene_i_transfert", "type": "int", "value": 3},
+    {"table": "GAM_config", "column": "gene_i_sponsorsGoal", "type": "int", "value": 3},
+    {"table": "GAM_config", "column": "gene_i_racePrime", "type": "int", "value": 3},
+    {"table": "GAM_config", "column": "gene_i_countdownTeam", "type": "int", "value": 30},
+    {"table": "GAM_config", "column": "gene_i_countdownRider", "type": "int", "value": 15}
+  ]
+}
