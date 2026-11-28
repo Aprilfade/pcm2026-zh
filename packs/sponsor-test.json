@@ -1,0 +1,7 @@
+{
+  "description": "验证用：把 Mavic 的国籍要求从 0 档提到 3 档，看赞助商页的「车队要求」是否出现新条目。",
+  "edits": [
+    {"table": "DYN_sponsor", "column": "value_i_condition_nationality", "row": 1043, "type": "int", "value": 3},
+    {"table": "DYN_sponsor", "column": "value_i_impact_nationality", "row": 1043, "type": "int", "value": 2}
+  ]
+}

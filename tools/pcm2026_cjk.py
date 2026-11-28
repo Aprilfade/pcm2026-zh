@@ -54,15 +54,7 @@ BUILDS={
          (0x750f76,'81FA13200000','jmp','map'),
          (0x709b67,'0F858F000000','bytes','0F828F000000'),
          (0x709faa,'410FB6CF488D41544803C041890CC6','jmp','guard'),
-         (0x70a427,'81FA000100007DEC','jmp','advance')],
-  # Behaviour constants, patched in place. Each entry is
-  # (RVA, bytes that must already be there, replacement of equal length).
-  # Names resolved from the build's PDB; see tools/pdb_symbols.py.
-  constants=[
-      # GM2_CGameProcess_Sponsors::s_iBudgetSeasonMaxMax
-      # 18,000,000 -> 12,000,000 (sponsor budget ceiling)
-      (0xbf6054,'80a81201','001bb700'),
-  ]),
+         (0x70a427,'81FA000100007DEC','jmp','advance')]),
 }
 
 

@@ -1,4 +1,4 @@
-"""Edit a career save (CDB) with a backup, then verify it re-reads.
+﻿"""Edit a career save (CDB) with a backup, then verify it re-reads.
 
 Career saves live at
     %APPDATA%\\Pro Cycling Manager 2026\\Cloud\\<steamid>\\Career_N.cdb
@@ -90,13 +90,17 @@ def apply(data, table, edit):
     if column not in cols:
         raise SystemExit(f'column {table}.{column} missing')
     off, rows = cols[column]
+    row = int(edit.get('row', 0))
+    if not 0 <= row < rows:
+        raise SystemExit(f'row {row} out of range for {table}.{column} ({rows} rows)')
     kind = edit.get('type') or ('float' if is_float_name(column) else 'int')
     value = edit['value']
     encoded = (struct.unpack('<I', struct.pack('<f', float(value)))[0]
                if kind == 'float' else (1 if value is True else 0 if value is False else int(value)))
-    old = struct.unpack_from('<I', data, off)[0]
-    struct.pack_into('<I', data, off, encoded)
-    return kind, old, encoded
+    at = off + row * 4
+    old = struct.unpack_from('<I', data, at)[0]
+    struct.pack_into('<I', data, at, encoded)
+    return kind, old, encoded, row
 
 
 def main():
@@ -116,14 +120,14 @@ def main():
         print_config(data)
         return
 
-    spec = json.loads(args.spec.read_text(encoding='utf-8'))
+    spec = json.loads(args.spec.read_text(encoding='utf-8-sig'))
     print(f'{args.save.name}  <- {args.spec.name}')
     planned = []
     for edit in spec.get('edits', []):
-        kind, old, new = apply(data, edit['table'], edit)
-        print(f'  {edit["table"]}.{edit["column"]:<34} '
+        kind, old, new, row = apply(data, edit['table'], edit)
+        print(f'  {edit["table"]}.{edit["column"]:<34} row={row:<5} '
               f'{show(kind, old):>10} -> {show(kind, new):>10}')
-        planned.append((edit['table'], edit['column'], kind, new))
+        planned.append((edit['table'], edit['column'], kind, new, row))
 
     if args.dry_run:
         print('  dry run: nothing written')
@@ -138,9 +142,9 @@ def main():
     check = read_cdb(str(args.save))
     names = tables_of(check)
     ok = True
-    for table, column, kind, expected in planned:
+    for table, column, kind, expected, row in planned:
         off, _ = columns_of(check, names[table])[column]
-        got = struct.unpack_from('<I', check, off)[0]
+        got = struct.unpack_from('<I', check, off + row * 4)[0]
         if got != expected:
             ok = False
             print(f'  MISMATCH {table}.{column}: want {expected:#x} got {got:#x}')

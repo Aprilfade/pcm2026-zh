@@ -1,4 +1,4 @@
-"""Build a local data pack for PCM2026 from the game's writable Default pack.
+﻿"""Build a local data pack for PCM2026 from the game's writable Default pack.
 
 A pack is a folder under
     %APPDATA%\\Pro Cycling Manager 2026\\Mod\\<Name>\\
@@ -149,7 +149,7 @@ def main():
 
     if not args.name:
         raise SystemExit('--name required (or use --print-defaults)')
-    spec = json.loads(args.spec.read_text(encoding='utf-8')) if args.spec else {'edits': []}
+    spec = json.loads(args.spec.read_text(encoding='utf-8-sig')) if args.spec else {'edits': []}
 
     print(f'pack: {args.name}')
     for edit in spec.get('edits', []):
