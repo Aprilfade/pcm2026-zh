@@ -1,8 +1,8 @@
-# v0.7.0-preview — Steam Build 26323369
+# v0.8.0-preview — Steam Build 26869579
 
-适配新版本字体 DLL，迁移最新译文并补译 8 条变化文本，保留此前点数与合同修订。仅挂丹麦语。
+Steam 更新至新 build 后重新定位字体补丁点（寄存器分配与跳转编码变化），文本库与字体资源逐字节未变。仅挂丹麦语。
 
-本机安装及文件校验通过；18 项测试和真实发行载荷的隔离安装、卸载、数据库比对通过。游戏内视觉回归尚未完成。退出游戏后运行 Repair.cmd；新版原文件备份目录为 PCM26-ZH-Backup-26323369。不要使用旧 DLL 恢复新版游戏。
+本机安装与文件校验通过；18 项测试通过；游戏内已实测主菜单、模组对话框、设置页中文显示正常。退出游戏后运行 Repair.cmd；新版原文件备份目录为 PCM26-ZH-Backup-26869579。不要使用旧 DLL 恢复新版游戏。
 
 # PCM26 简体中文汉化
 
@@ -52,9 +52,9 @@ Pro Cycling Manager 2026 非官方简体中文补丁，当前版本 **v0.7.0-pre
 
 | 平台 | Windows x64，Steam PCM2026 |
 
-| 已适配游戏版本 | Steam Build 26323369 |
+| 已适配游戏版本 | Steam Build 26869579 |
 
-| 原版 DLL SHA256 | `f6d0de8ef2d13e731143e020571dd191107b485c7f58a62f7e77ffc9813f09d0` |
+| 原版 DLL SHA256 | `da0188c3eaeb6d7321b80de380fd2bf518ee185dbf0eef1840eb1efbe0a5370f` |
 
 | 主文本 | 5560条非空记录已归类，5191条含中文 |
 
@@ -106,13 +106,13 @@ Steam 更新可能覆盖字体补丁 DLL，但留下汉化 pak，导致中文显
 
 
 
-1. 保存进度并退出游戏，检查本页的兼容 Steam Build。本版只适配 **26323369**。
+1. 保存进度并退出游戏，检查本页的兼容 Steam Build。本版只适配 **26869579**。
 
 2. 从 [Releases](https://github.com/huolianJiao/pcm2026-zh/releases) 下载匹配版本的安装 ZIP，完整解压到独立目录。
 
 3. 如果是更新后残留本项目旧汉化，双击 **Repair.cmd**，确认游戏根目录。首次安装使用 **Install.cmd**。
 
-4. 修复器核对新版原 DLL 和已知旧汉化包的哈希，将旧包保存到 `PCM26-ZH-Backup-26323369/update-*/previous-overlay.pak`，备份新版原 DLL，再安装新版补丁。遇到未知文件会停止。
+4. 修复器核对新版原 DLL 和已知旧汉化包的哈希，将旧包保存到 `PCM26-ZH-Backup-26869579/update-*/previous-overlay.pak`，备份新版原 DLL，再安装新版补丁。遇到未知文件会停止。
 
 5. 双击 **Check.cmd**。成功后启动游戏，语言选择 **Dansk（丹麦语）**；英语保持原文。
 

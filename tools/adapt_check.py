@@ -1,4 +1,4 @@
-"""Diagnose how far the local game install has drifted from this repository.
+﻿"""Diagnose how far the local game install has drifted from this repository.
 
 Read-only with respect to the game: it never writes into the game folder. It
 extracts the 14 tracked resources into a temporary directory, compares their
@@ -58,22 +58,49 @@ def describe_build(game):
 
 
 def describe_dll(game):
-    """Return the pristine original DLL hash, plus what is currently installed."""
+    """Identify the pristine original DLL, armed with what we installed ourselves.
+
+    A game folder can hold three different DLL states: clean (Steam's file),
+    our patch applied, or Steam having replaced the file again while an old
+    backup and installed.json linger. Trusting "the first backup is the
+    original" gives a false 'supported' verdict after a Steam update, so the
+    backup is only used when installed.json says our patch is what is on disk.
+    """
     current_path = game / 'PCM/Binaries/Win64/GameCyclingDLL_Master.dll'
     if not current_path.is_file():
         raise SystemExit('Not a PCM2026 installation: ' + str(current_path))
     current = sha256_file(current_path)
-    original, source = current, '游戏内 DLL（未找到备份）'
+    original, source, mod_installed, stale_state = current, '游戏内 DLL（未找到备份）', False, False
     for backup in sorted(game.glob('PCM26-ZH-Backup-*')):
         saved = backup / 'GameCyclingDLL_Master.original.dll'
-        if saved.is_file():
-            original, source = sha256_file(saved), str(saved.relative_to(game))
+        state_path = backup / 'installed.json'
+        if not saved.is_file():
+            continue
+        saved_hash = sha256_file(saved)
+        if saved_hash == current:
+            original, source = current, f'{backup.name} 备份与游戏内 DLL 一致'
             break
+        if state_path.is_file():
+            try:
+                state = json.loads(state_path.read_text(encoding='utf-8'))
+            except (ValueError, OSError):
+                continue
+            if current == state.get('dll_after'):
+                original = state.get('dll_before', saved_hash)
+                source = f'{backup.name}/installed.json（本补丁已安装）'
+                mod_installed = True
+                break
+            if current == state.get('dll_before'):
+                original, source = current, '游戏内 DLL（与登记的原版一致）'
+                break
+            stale_state = True
+            source = '游戏内 DLL（Steam 已替换文件，旧备份与登记已过期）'
     return dict(
         current=current,
         original=original,
         original_source=source,
-        mod_installed=current != original,
+        mod_installed=mod_installed,
+        stale_state=stale_state,
         overlay_paks=[p.name for p in (game / 'PCM/Content/Paks').glob('*PCM2026*.pak')],
     )
 
@@ -213,10 +240,10 @@ def main():
     dll = describe_dll(game)
     print(f'  当前 DLL    : {dll["current"]}')
     print(f'  原版 DLL    : {dll["original"]}   <- {dll["original_source"]}')
-    print(f'  当前状态    : {"已安装汉化（DLL 被补丁修改）" if dll["mod_installed"] else "未安装汉化"}')
+    print(f'  当前状态    : {"已安装汉化（DLL 被补丁修改）" if dll["mod_installed"] else ("Steam 已替换 DLL，旧登记过期" if dll["stale_state"] else "未安装汉化")}')
     if dll['overlay_paks']:
         print(f'  覆盖 pak    : {", ".join(dll["overlay_paks"])}')
-    known_profile = dll['original'] in pcm2026_cjk.PROFILES
+    known_profile = dll['original'] in pcm2026_cjk.BUILDS
     print(f'  已知 profile: {"是" if known_profile else "否 —— 需重新定位补丁点"}')
 
     resources, assets = [], None
