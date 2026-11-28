@@ -357,7 +357,7 @@
     "idloc": 130,
     "strid": "NewsFitness_FirstNews",
     "source_sha256": "f25c46871b6ecc1a40f9a52cb83f5f89ad2afbf8b8a662aaf8b5afd2b2a72981",
-    "zh": "除了身体能力（属性），车手的实际表现还取决于以下三个因素：\\n1) 竞技状态。这是影响车手表现最重要的因素，可通过高强度训练和参加比赛提升。\\n\\n2) 疲劳。应尽可能长时间地保持较低疲劳，让车手有效发挥。为此，你需要安排一些比赛和训练负担较轻的时段。一周的休息（对应 #PAGEPLANNER{$PAGEPLANNER_NAME} 页面上的 0）对降低疲劳非常重要。\\n\\n3) 体力充沛度。它每天都会变化，对多日赛尤为重要。发力会直接影响体力充沛度，连续突围也会产生明显影响。你还应争取在目标赛事前保持较高的体力充沛度。\\n\\n训练计划可在 #PAGEPLANNER{$PAGEPLANNER_NAME} 页面调整，点击相应按钮即可打开训练计划管理界面。"
+    "zh": "除了身体能力（属性），车手的实际表现还取决于以下三个因素：\\n1） 竞技状态。这是影响车手表现最重要的因素，可通过高强度训练和参加比赛提升。\\n\\n2） 疲劳。应尽可能长时间地保持较低疲劳，让车手有效发挥。为此，你需要安排一些比赛和训练负担较轻的时段。一周的休息（对应 #PAGEPLANNER{$PAGEPLANNER_NAME} 页面上的 0）对降低疲劳非常重要。\\n\\n3） 体力充沛度。它每天都会变化，对多日赛尤为重要。发力会直接影响体力充沛度，连续突围也会产生明显影响。你还应争取在目标赛事前保持较高的体力充沛度。\\n\\n训练计划可在 #PAGEPLANNER{$PAGEPLANNER_NAME} 页面调整，点击相应按钮即可打开训练计划管理界面。"
   },
   {
     "idloc": 131,
@@ -12189,7 +12189,7 @@
     "idloc": 10121,
     "strid": "NewsClassementCourse",
     "source_sha256": "62d44fcff1b816cb8682f03bd405507cabda45acb26560eda6319f6adf2b310c",
-    "zh": "#CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1} 赢得了 #RACE{$RACENAME}。\\n#CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2} 和 #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3} 分列其后。\\n\\n前十名冲线车手：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}, $TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}, $TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}, $TEAMNAME3\\n第4名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}, $TEAMNAME4\\n第5名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}, $TEAMNAME5\\n第6名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}, $TEAMNAME6\\n第7名： #CYCLIST7{$CYCLISTFIRSTNAME7 $CYCLISTNAME7}, $TEAMNAME7\\n第8名： #CYCLIST8{$CYCLISTFIRSTNAME8 $CYCLISTNAME8}, $TEAMNAME8\\n第9名： #CYCLIST9{$CYCLISTFIRSTNAME9 $CYCLISTNAME9}, $TEAMNAME9\\n第10名： #CYCLIST10{$CYCLISTFIRSTNAME10 $CYCLISTNAME10}, $TEAMNAME10"
+    "zh": "#CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1} 赢得了 #RACE{$RACENAME}。\\n#CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2} 和 #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3} 分列其后。\\n\\n前十名冲线车手：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}，$TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}，$TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}，$TEAMNAME3\\n第4名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}，$TEAMNAME4\\n第5名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}，$TEAMNAME5\\n第6名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}，$TEAMNAME6\\n第7名： #CYCLIST7{$CYCLISTFIRSTNAME7 $CYCLISTNAME7}，$TEAMNAME7\\n第8名： #CYCLIST8{$CYCLISTFIRSTNAME8 $CYCLISTNAME8}，$TEAMNAME8\\n第9名： #CYCLIST9{$CYCLISTFIRSTNAME9 $CYCLISTNAME9}，$TEAMNAME9\\n第10名： #CYCLIST10{$CYCLISTFIRSTNAME10 $CYCLISTNAME10}，$TEAMNAME10"
   },
   {
     "idloc": 10158,
@@ -12213,19 +12213,19 @@
     "idloc": 10171,
     "strid": "NewsClassementTour",
     "source_sha256": "3043df8d6301fca37139f296a6622db0c8b4e9a8b5447c52bab0301efca739c3",
-    "zh": "$STAGE，$NBKMS 公里\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}, $TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}, $TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}, $TEAMNAME3\\n\\n总成绩排名：\\n第1名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}, $TEAMNAME4\\n第2名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}, $TEAMNAME5\\n第3名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}, $TEAMNAME6\\n\\n可在最新赛果页面查看全部排名。"
+    "zh": "$STAGE，$NBKMS 公里\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}，$TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}，$TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}，$TEAMNAME3\\n\\n总成绩排名：\\n第1名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}，$TEAMNAME4\\n第2名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}，$TEAMNAME5\\n第3名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}，$TEAMNAME6\\n\\n可在最新赛果页面查看全部排名。"
   },
   {
     "idloc": 10172,
     "strid": "NewsClassementTourLastStage1",
     "source_sha256": "2a3a03e9a543017d90881b5614809fc87f615ec1b1a9d04ec551c24c415f68e0",
-    "zh": "#CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4} 赢得了 #RACE{$RACENAME} 的总成绩冠军。\\n最后一个赛段 $STAGE 的冠军是 #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}。\\n\\n$STAGE 赛段排名，赛程 $NBKMS 公里：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}, $TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}, $TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}, $TEAMNAME3\\n\\n最终总成绩排名：\\n第1名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}, $TEAMNAME4\\n第2名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}, $TEAMNAME5\\n第3名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}, $TEAMNAME6\\n\\n可在最新赛果页面查看排名。"
+    "zh": "#CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4} 赢得了 #RACE{$RACENAME} 的总成绩冠军。\\n最后一个赛段 $STAGE 的冠军是 #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}。\\n\\n$STAGE 赛段排名，赛程 $NBKMS 公里：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}，$TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}，$TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}，$TEAMNAME3\\n\\n最终总成绩排名：\\n第1名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}，$TEAMNAME4\\n第2名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}，$TEAMNAME5\\n第3名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}，$TEAMNAME6\\n\\n可在最新赛果页面查看排名。"
   },
   {
     "idloc": 10173,
     "strid": "NewsClassementTourLastStage2",
     "source_sha256": "99f6a477bb73220203c8d924d1579ac196e8c8407123447b2811057bf3c74c5b",
-    "zh": "#CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1} 赢得了 #RACE{$RACENAME} 的最后一个赛段。\\n他同时赢得了最终总成绩冠军。\\n\\n$STAGE 赛段排名，赛程 $NBKMS 公里：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}, $TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}, $TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}, $TEAMNAME3\\n\\n最终总成绩排名：\\n第1名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}, $TEAMNAME4\\n第2名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}, $TEAMNAME5\\n第3名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}, $TEAMNAME6\\n\\n可在最新赛果页面查看排名。"
+    "zh": "#CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1} 赢得了 #RACE{$RACENAME} 的最后一个赛段。\\n他同时赢得了最终总成绩冠军。\\n\\n$STAGE 赛段排名，赛程 $NBKMS 公里：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}，$TEAMNAME1\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}，$TEAMNAME2\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}，$TEAMNAME3\\n\\n最终总成绩排名：\\n第1名： #CYCLIST4{$CYCLISTFIRSTNAME4 $CYCLISTNAME4}，$TEAMNAME4\\n第2名： #CYCLIST5{$CYCLISTFIRSTNAME5 $CYCLISTNAME5}，$TEAMNAME5\\n第3名： #CYCLIST6{$CYCLISTFIRSTNAME6 $CYCLISTNAME6}，$TEAMNAME6\\n\\n可在最新赛果页面查看排名。"
   },
   {
     "idloc": 10183,
@@ -12327,7 +12327,7 @@
     "idloc": 10263,
     "strid": "NewsClassementTourTTT",
     "source_sha256": "cbf933f2e9c093e6c50cd3ac45898cc57510c447af1fd021702883fac3a996fd",
-    "zh": "$STAGE，$NBKMS 公里\\n第1名： #TEAM1{$TEAMNAME1}\\n第2名： #TEAM2{$TEAMNAME2}\\n第3名： #TEAM3{$TEAMNAME3}\\n\\n总成绩排名：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}, $TEAMNAME4\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}, $TEAMNAME5\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}, $TEAMNAME6\\n\\n可在最新赛果页面查看全部排名。"
+    "zh": "$STAGE，$NBKMS 公里\\n第1名： #TEAM1{$TEAMNAME1}\\n第2名： #TEAM2{$TEAMNAME2}\\n第3名： #TEAM3{$TEAMNAME3}\\n\\n总成绩排名：\\n第1名： #CYCLIST1{$CYCLISTFIRSTNAME1 $CYCLISTNAME1}，$TEAMNAME4\\n第2名： #CYCLIST2{$CYCLISTFIRSTNAME2 $CYCLISTNAME2}，$TEAMNAME5\\n第3名： #CYCLIST3{$CYCLISTFIRSTNAME3 $CYCLISTNAME3}，$TEAMNAME6\\n\\n可在最新赛果页面查看全部排名。"
   },
   {
     "idloc": 10269,
@@ -19743,7 +19743,7 @@
     "idloc": 16288,
     "strid": "CONNECT_INIT",
     "source_sha256": "8aa585d3782056040c46a23b2a680a2d62be530af7580b8ff765ffb5a9dc5095",
-    "zh": "正在连接..."
+    "zh": "正在连接……"
   },
   {
     "idloc": 16289,
@@ -19863,13 +19863,13 @@
     "idloc": 16312,
     "strid": "SatisfactionManager_InRaceEventObjectiveProgressionEscape",
     "source_sha256": "1f135e7ea389fff2981b031f6de04d15745d019d1db18f389f8adf6c3a439e6a",
-    "zh": "突围目标 $NUMBER1% ($NUMBER2 / $NUMBER3 公里)"
+    "zh": "突围目标 $NUMBER1% （$NUMBER2 / $NUMBER3 公里）"
   },
   {
     "idloc": 16313,
     "strid": "SatisfactionManager_InRaceEventObjectiveProgressionWork",
     "source_sha256": "20b86ca88756a7c58d99035afa7fba1526dfc2b5f7c8d09e45ba0a94fd596e3a",
-    "zh": "工作目标 $NUMBER1% ($NUMBER2 / $NUMBER3 公里)"
+    "zh": "工作目标 $NUMBER1% （$NUMBER2 / $NUMBER3 公里）"
   },
   {
     "idloc": 16314,
@@ -25521,7 +25521,7 @@
     "idloc": 18508,
     "strid": "News_Scouting_CyclingPopularityIncrease",
     "source_sha256": "2e50f2ec159eb706da1eb0fa9da79c3b055a81c116317b283c11a20690c68d22",
-    "zh": "#CYCLIST{$CYCLISTFIRSTNAME $CYCLISTNAME}（$COUNTRY）在 #RACE{$RACENAME} 中的出色表现引起了国内关注，无疑会激励众多青年车手追逐梦想。\\n该国自行车运动人气增加 $GAIN 点，现为 $VALUE 点。\\n人气越高，协会注册车手越多，其中也就有更多青年车手可能成长为未来的职业选手。"
+    "zh": "#CYCLIST{$CYCLISTFIRSTNAME $CYCLISTNAME}（$COUNTRY）在 #RACE{$RACENAME} 中的出色表现引起了国内关注，无疑会激励众多青年车手追逐梦想。\\n该国自行车运动人气增加 $GAIN 点，现为 $VALUE 点。\\n人气越高，协会注册车手越多，其中也就有更多青年车手可能成长为未来的职业车手。"
   },
   {
     "idloc": 18509,
@@ -26097,7 +26097,7 @@
     "idloc": 18610,
     "strid": "TargetBWithPercent",
     "source_sha256": "9b6a36e3aaaeb030440620fd30d2cfa1bb4df570c7bad0755cd70a8b2c5d7c3b",
-    "zh": "目标 « B » (90% 至 95%)"
+    "zh": "目标 « B » （90% 至 95%）"
   },
   {
     "idloc": 18611,
@@ -26217,43 +26217,43 @@
     "idloc": 18633,
     "strid": "Training_Hint_Timeslot_Flat",
     "source_sha256": "c701a6fe3b5e9ba3771d33f9d343624f232abe73843fe35f30b531aa1200e346",
-    "zh": "专项训练允许针对某一领域进行锻炼，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行锻炼的领域将逐渐减弱。"
+    "zh": "专项训练允许针对某一领域进行训练，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行训练的领域将逐渐减弱。"
   },
   {
     "idloc": 18634,
     "strid": "Training_Hint_Timeslot_Flandriennes",
     "source_sha256": "c701a6fe3b5e9ba3771d33f9d343624f232abe73843fe35f30b531aa1200e346",
-    "zh": "专项训练允许针对某一领域进行锻炼，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行锻炼的领域将逐渐减弱。"
+    "zh": "专项训练允许针对某一领域进行训练，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行训练的领域将逐渐减弱。"
   },
   {
     "idloc": 18635,
     "strid": "Training_Hint_Timeslot_Ardennaises",
     "source_sha256": "c701a6fe3b5e9ba3771d33f9d343624f232abe73843fe35f30b531aa1200e346",
-    "zh": "专项训练允许针对某一领域进行锻炼，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行锻炼的领域将逐渐减弱。"
+    "zh": "专项训练允许针对某一领域进行训练，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行训练的领域将逐渐减弱。"
   },
   {
     "idloc": 18636,
     "strid": "Training_Hint_Timeslot_Sprint",
     "source_sha256": "c701a6fe3b5e9ba3771d33f9d343624f232abe73843fe35f30b531aa1200e346",
-    "zh": "专项训练允许针对某一领域进行锻炼，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行锻炼的领域将逐渐减弱。"
+    "zh": "专项训练允许针对某一领域进行训练，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行训练的领域将逐渐减弱。"
   },
   {
     "idloc": 18637,
     "strid": "Training_Hint_Timeslot_Timetrial",
     "source_sha256": "c701a6fe3b5e9ba3771d33f9d343624f232abe73843fe35f30b531aa1200e346",
-    "zh": "专项训练允许针对某一领域进行锻炼，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行锻炼的领域将逐渐减弱。"
+    "zh": "专项训练允许针对某一领域进行训练，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行训练的领域将逐渐减弱。"
   },
   {
     "idloc": 18638,
     "strid": "Training_Hint_Timeslot_Mountain",
     "source_sha256": "c701a6fe3b5e9ba3771d33f9d343624f232abe73843fe35f30b531aa1200e346",
-    "zh": "专项训练允许针对某一领域进行锻炼，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行锻炼的领域将逐渐减弱。"
+    "zh": "专项训练允许针对某一领域进行训练，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行训练的领域将逐渐减弱。"
   },
   {
     "idloc": 18639,
     "strid": "Training_Hint_Timeslot_Tour",
     "source_sha256": "c701a6fe3b5e9ba3771d33f9d343624f232abe73843fe35f30b531aa1200e346",
-    "zh": "专项训练允许针对某一领域进行锻炼，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行锻炼的领域将逐渐减弱。"
+    "zh": "专项训练允许针对某一领域进行训练，以便未来提升等级，从而引导个人发展进程。\\n进步需要至少 $MINFORPROGRESSION% 的达标率。\\n要实现该领域的潜力进化，需达到至少 $MINFORLVLUP%。\\n\\n在进步过程中，此数值越高，收益越大。\\n未进行训练的领域将逐渐减弱。"
   },
   {
     "idloc": 18640,
@@ -27693,19 +27693,19 @@
     "idloc": 18946,
     "strid": "TeamObjectives_StrID_descriptionStageTop3",
     "source_sha256": "9d60fccbdc84061d397df9ad37c074abe6aa2614f376dcf575b58c1d393537a1",
-    "zh": "在比赛中的某个赛段中进入前 3 名次"
+    "zh": "在比赛中的某个赛段中进入前 3 名"
   },
   {
     "idloc": 18947,
     "strid": "TeamObjectives_StrID_descriptionStageTop5",
     "source_sha256": "c08e38e9ce841e09229579387b7e11d7b73b29627f5ea2adacd87ffe2aee1d5a",
-    "zh": "在比赛中的某个赛段中进入前 5 名次"
+    "zh": "在比赛中的某个赛段中进入前 5 名"
   },
   {
     "idloc": 18948,
     "strid": "TeamObjectives_StrID_descriptionStageTop10",
     "source_sha256": "0795fc2ec921b1fb8ee13576a3847834c2056fc849066f159df36b7bb5876a40",
-    "zh": "在比赛中的某个赛段中进入前 10 名次"
+    "zh": "在比赛中的某个赛段中进入前 10 名"
   },
   {
     "idloc": 18949,
@@ -29727,19 +29727,19 @@
     "idloc": 19341,
     "strid": "Assistant_SponsorsProspecting_Status_CouldSign2",
     "source_sha256": "d3d65a43e47fe5b0848042e09fe3c1b8f1be0114199aff8220da34562d894d10",
-    "zh": "以下是当前情况的总结：\\n- 下赛季合同仍持续：$SPONSORNAME1, $SPONSORNAME2。\\n\\n你最终或许可以签约第三家赞助商，但此时另外两家赞助商的金额将减少。"
+    "zh": "以下是当前情况的总结：\\n- 下赛季合同仍持续：$SPONSORNAME1，$SPONSORNAME2。\\n\\n你最终或许可以签约第三家赞助商，但此时另外两家赞助商的金额将减少。"
   },
   {
     "idloc": 19342,
     "strid": "Assistant_SponsorsProspecting_Status_CouldSign3",
     "source_sha256": "3ac1a1fffb32c931e18c022b63116aa6c4790bc251b72aabb990009b574b45ee",
-    "zh": "以下是当前情况的总结：\\n- 下赛季合同仍持续：$SPONSORNAME1。\\n- 本赛季结束时终止合同：$SPONSORNAME2, $SPONSORNAME3。\\n\\n需在年初密切关注 $SPONSORNAME2 和 $SPONSORNAME3 的意向。你或许可以与他们续签，或签订新的合同。"
+    "zh": "以下是当前情况的总结：\\n- 下赛季合同仍持续：$SPONSORNAME1。\\n- 本赛季结束时终止合同：$SPONSORNAME2，$SPONSORNAME3。\\n\\n需在年初密切关注 $SPONSORNAME2 和 $SPONSORNAME3 的意向。你或许可以与他们续签，或签订新的合同。"
   },
   {
     "idloc": 19343,
     "strid": "Assistant_SponsorsProspecting_Status_CouldSign4",
     "source_sha256": "84b8ce17a7d356d3bc256eedef8b995b96919d27d936b3c309025afb505db9b8",
-    "zh": "以下是当前情况的总结：\\n- 下赛季合同仍持续：$SPONSORNAME1, $SPONSORNAME2。\\n- 本赛季结束时终止合同：$SPONSORNAME3。\\n\\n需在年初密切关注 $SPONSORNAME3 的意向。你或许可以与他们续签，或签订新的合同。"
+    "zh": "以下是当前情况的总结：\\n- 下赛季合同仍持续：$SPONSORNAME1，$SPONSORNAME2。\\n- 本赛季结束时终止合同：$SPONSORNAME3。\\n\\n需在年初密切关注 $SPONSORNAME3 的意向。你或许可以与他们续签，或签订新的合同。"
   },
   {
     "idloc": 19344,
