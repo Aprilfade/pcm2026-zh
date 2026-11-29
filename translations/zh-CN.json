@@ -3645,7 +3645,7 @@
   "idloc": 1400,
   "strid": "News_ProCyclistCalendarReminder",
   "source_sha256": "4b710e4fd649ebaa1f22a38639f692dbed02a41533e89fd04fa11696bf6634f7",
-  "zh": "您的车队已确认本赛季全部赛事日程。您可通过访问 #PAGECALENDAR{$PAGECALENDARNAME} 页面，请求修改自身赛事日程。"
+  "zh": "你的车队已确认本赛季全部赛事日程。你可通过访问 #PAGECALENDAR{$PAGECALENDARNAME} 页面，请求修改自身赛事日程。"
  },
  {
   "idloc": 1401,
@@ -4191,7 +4191,7 @@
   "idloc": 1675,
   "strid": "WrongStageSelection",
   "source_sha256": "839105ac73fc277db428202fca59fbe28a06869bdefaffaf807cff211e8947b5",
-  "zh": "您必须至少选择一个赛段！"
+  "zh": "你必须至少选择一个赛段！"
  },
  {
   "idloc": 1676,
@@ -5217,7 +5217,7 @@
   "idloc": 2202,
   "strid": "Tuto_CareerInitC1",
   "source_sha256": "38c86333b6042b49bd82387534196e075a4ba6298267da1db6131fc8d2b10cc0",
-  "zh": "在游戏初期，我们将为您展示经理模式中需要掌握的主要功能。随着您逐步深入，其他功能将陆续呈现。"
+  "zh": "在游戏初期，我们将为你展示经理模式中需要掌握的主要功能。随着你逐步深入，其他功能将陆续呈现。"
  },
  {
   "idloc": 2203,
@@ -5619,7 +5619,7 @@
   "idloc": 2383,
   "strid": "Tuto_Race_Beginner_018",
   "source_sha256": "7f1559400c8356a8f4f32329d0d90e37469732e82311a1e877fb984c699dddd1",
-  "zh": "屏幕左下角可查看当前选中的车手信息。\\n\\n您可通过滚动鼠标滚轮或使用键盘上的左右箭头切换目标车手。\\n\\n会显示距离、坡度和风速数据，以及车手的主要属性。任何显示的增益或惩罚均源自车手的竞技状态与比赛日状态。这些信息仅对您的车队可见。\\n在多日赛期间，还会显示该车手在各类排名中的位置。"
+  "zh": "屏幕左下角可查看当前选中的车手信息。\\n\\n你可通过滚动鼠标滚轮或使用键盘上的左右箭头切换目标车手。\\n\\n会显示距离、坡度和风速数据，以及车手的主要属性。任何显示的增益或惩罚均源自车手的竞技状态与比赛日状态。这些信息仅对你的车队可见。\\n在多日赛期间，还会显示该车手在各类排名中的位置。"
  },
  {
   "idloc": 2384,
@@ -9939,7 +9939,7 @@
   "idloc": 5411,
   "strid": "SimuTeamFeedback_BreakAwayFailed_HadToWork_2",
   "source_sha256": "860a86f9baf28e9e0a44a5654d538c131521b6e1b6fa31ead8bd0edf633965ea",
-  "zh": "车队今天无处不在，完全盖过了其他队伍，几乎从头到尾掌控了比赛。"
+  "zh": "车队今天无处不在，完全盖过了其他车队，几乎从头到尾掌控了比赛。"
  },
  {
   "idloc": 5412,
@@ -9993,7 +9993,7 @@
   "idloc": 5422,
   "strid": "SimuTeamFeedback_BreakAwaySuccess_DidntHaveToWork_1",
   "source_sha256": "44616e8ceb200217253d47ed449afb1d289961b1858802f2943bad98fe291b2a",
-  "zh": "真让人惊讶！车队今天替其他队伍包办了工作，却白费力气：不仅全程领骑，甚至没能追回突围集团。"
+  "zh": "真让人惊讶！车队今天替其他车队包办了工作，却白费力气：不仅全程领骑，甚至没能追回突围集团。"
  },
  {
   "idloc": 5423,
@@ -11685,7 +11685,7 @@
   "idloc": 9001,
   "strid": "Tuto_ProCyclistInitC1",
   "source_sha256": "bc47382613a2d48082a9bef5cc314699412122d5dee73d9608c606f76068129c",
-  "zh": "我们将为您展示主要功能，以帮助您掌握‘职业车手’模式。其他功能将在您游戏进程推进时逐步介绍。"
+  "zh": "我们将为你展示主要功能，以帮助你掌握‘职业车手’模式。其他功能将在你游戏进程推进时逐步介绍。"
  },
  {
   "idloc": 9003,
@@ -12471,7 +12471,7 @@
   "idloc": 9679,
   "strid": "NewsInvitationTeamWhoAskWildCard",
   "source_sha256": "8b2aaeadbfbdcf564ed59121a12ca53ec8bf74886a50c8529b17753708f9aaf3",
-  "zh": "$NUMWANTEDWILDCARD 支队伍请求参加该赛事的邀请，最终入选结果将在 $DATEANNOUNCEMENT 公布。\\n候选队伍：\\n$TEAMLIST\\n请记得，$NUMGIVENWILDCARD 队伍将获得特别邀请资格。"
+  "zh": "$NUMWANTEDWILDCARD 支车队请求参加该赛事的邀请，最终入选结果将在 $DATEANNOUNCEMENT 公布。\\n候选车队：\\n$TEAMLIST\\n请记得，$NUMGIVENWILDCARD 车队将获得特别邀请资格。"
  },
  {
   "idloc": 9680,
@@ -12891,7 +12891,7 @@
   "idloc": 9939,
   "strid": "NewsRDVRefuseTeamPourrie2",
   "source_sha256": "bd7a35881cccc40d43b374961fbca64b017c6ce2713e989e757631971e90e57d",
-  "zh": "我不能接受会面邀请。我需要实力雄厚的队伍，你的车队无法吸引我。"
+  "zh": "我不能接受会面邀请。我需要实力雄厚的车队，你的车队无法吸引我。"
  },
  {
   "idloc": 9940,
@@ -14385,7 +14385,7 @@
   "idloc": 10387,
   "strid": "TransferDialbox_YourSalaryCap",
   "source_sha256": "7cb78a14fe64ee7945e0ac84575c51a7a28cf76f0b55b3a0a529e6fbbd4843bc",
-  "zh": "下一年您的薪资预算预计为：$MONEY/月\\n最高允许的薪资预算为 $MONEY1/月\\n您的管理层已设定该车手的最大月薪为 $MONEY2/月。"
+  "zh": "下一年你的薪资预算预计为：$MONEY/月\\n最高允许的薪资预算为 $MONEY1/月\\n你的管理层已设定该车手的最大月薪为 $MONEY2/月。"
  },
  {
   "idloc": 10388,
@@ -15021,7 +15021,7 @@
   "idloc": 10512,
   "strid": "News_PreSelectNatTeamWC",
   "source_sha256": "1669e1524779bf99eed94030b07589ee0b36d3761383edf521f1aa83c151c6f8",
-  "zh": "目前，您可以开始为世界锦标赛选拔车手。请通过\\\"赛事\\\"标签进入\\\"国家队\\\"选拔页面进行操作。"
+  "zh": "目前，你可以开始为世界锦标赛选拔车手。请通过\\\"赛事\\\"标签进入\\\"国家队\\\"选拔页面进行操作。"
  },
  {
   "idloc": 10513,
@@ -15447,7 +15447,7 @@
   "idloc": 10611,
   "strid": "NewsStarOfTheYearNominations",
   "source_sha256": "9360e14a44ebb5dcfd7b1ec89ae2de8f4bc8edb14b0a4d7bc48fd970ea8f422f",
-  "zh": "与往年一样，顶尖自行车记者将投票选出年度车手，授予备受追捧的“Cyanide奖”。最终人选将从本赛季最出色的10名车手中产生。作为密切关注自行车赛季的你，也受邀参与投票。只需前往“Cyanide奖”页面，选出心目中的前5名。每位记者都会选出前5名：第一名获5分，第二名获4分……最后一名获1分。\\n\\n获提名的10名车手为：$CYCLISTSLIST"
+  "zh": "与往年一样，顶尖自行车记者将投票选出年度车手，授予备受追捧的“Cyanide奖”。最终人选将从本赛季最出色的10名车手中产生。作为密切关注自行车赛季的你，也受邀参与投票。只需前往“Cyanide奖”页面，选出心目中的前5名。每位记者都会选出前5名：第1名获5分，第二名获4分……最后一名获1分。\\n\\n获提名的10名车手为：$CYCLISTSLIST"
  },
  {
   "idloc": 10612,
@@ -15705,13 +15705,13 @@
   "idloc": 10669,
   "strid": "NewsEqpmt_OffreContractRDLVL1_Money",
   "source_sha256": "6b8012e9b62d944bdb7506f83043c73adc4a3ba3333596defc024f318016b945",
-  "zh": "我们希望从下个赛季开始赞助您的车队。\\n我们将提供 $OFFRE 欧元的款项，合同将持续至 $ENDYEARCONTRACT 结束。\\n我们还可以为您提供整个研发计划在 $NEXTSEASON 赛季期间的专属特权。\\n在这种情况下，$MARQUE 将直接与您合作开发新产品，让您定义发展方向，并进行测试和反馈，以获得最佳装备。\\n您可以在 #PAGESPONSOR{$PAGEEQUIPEMENTIER} 页面回复此提议。"
+  "zh": "我们希望从下个赛季开始赞助你的车队。\\n我们将提供 $OFFRE 欧元的款项，合同将持续至 $ENDYEARCONTRACT 结束。\\n我们还可以为你提供整个研发计划在 $NEXTSEASON 赛季期间的专属特权。\\n在这种情况下，$MARQUE 将直接与你合作开发新产品，让你定义发展方向，并进行测试和反馈，以获得最佳装备。\\n你可以在 #PAGESPONSOR{$PAGEEQUIPEMENTIER} 页面回复此提议。"
  },
  {
   "idloc": 10670,
   "strid": "NewsEqpmt_OffreContractRDLVL1_NoMoney",
   "source_sha256": "335355d292ecbea9def91efd847a30fa0fa05d9dc4015f6fcfa4b9047e11b1ce",
-  "zh": "我们希望从下个赛季开始赞助您的车队。\\n所提出的合同将持续至 $ENDYEARCONTRACT 结束。\\n我们还可以为您提供整个研发计划在 $NEXTSEASON 赛季期间的专属特权。\\n在这种情况下，$MARQUE 将直接与您合作开发新产品，让您定义发展方向，并进行测试和反馈，以获得最佳装备。"
+  "zh": "我们希望从下个赛季开始赞助你的车队。\\n所提出的合同将持续至 $ENDYEARCONTRACT 结束。\\n我们还可以为你提供整个研发计划在 $NEXTSEASON 赛季期间的专属特权。\\n在这种情况下，$MARQUE 将直接与你合作开发新产品，让你定义发展方向，并进行测试和反馈，以获得最佳装备。"
  },
  {
   "idloc": 10671,
@@ -18759,7 +18759,7 @@
   "idloc": 11686,
   "strid": "LeaderType_Descr_ETPI",
   "source_sha256": "b549f8cd2c082c2f0ff64353e8442a180192c54aaad186a64e2aa8983747a0c5",
-  "zh": "我们指望你组织冲刺。比赛最后几公里启动冲刺时，你必须靠近队伍前方。"
+  "zh": "我们指望你组织冲刺。比赛最后几公里启动冲刺时，你必须靠近车队前方。"
  },
  {
   "idloc": 11687,
@@ -18903,7 +18903,7 @@
   "idloc": 11714,
   "strid": "TeammateProCyclistInstructions_TrainReturnGC_Again",
   "source_sha256": "4d0a3c19531566984e72bdef5544a49363acfb7dbb81cd79634a754b016300a1",
-  "zh": "我们不能让车手像那样轻易地提升总成绩排名，$PROCYCLISTFIRSTNAME；我们必须追上突围的队伍。"
+  "zh": "我们不能让车手像那样轻易地提升总成绩排名，$PROCYCLISTFIRSTNAME；我们必须追上突围的车队。"
  },
  {
   "idloc": 11715,
@@ -19269,7 +19269,7 @@
   "idloc": 11782,
   "strid": "Journal_SP_TTT_POS_P1",
   "source_sha256": "7eae7ab27046d5aa5523d80a497e8b0f7b5a066465d7be35a20f89557b34c7ed",
-  "zh": "车手们将在这场团体计时赛中一较高下，只有准备充分的队伍才能脱颖而出。这是在赛事初期抢占总成绩有利位置的机会。"
+  "zh": "车手们将在这场团体计时赛中一较高下，只有准备充分的车队才能脱颖而出。这是在赛事初期抢占总成绩有利位置的机会。"
  },
  {
   "idloc": 11783,
@@ -19281,7 +19281,7 @@
   "idloc": 11784,
   "strid": "Journal_SP_TTT_POS_F",
   "source_sha256": "704ba77852aed9fbda41fbf55a49c3eca74509857f9b6f63542b3d2570cf5278",
-  "zh": "主办方大胆地将团体计时赛安排为收官战。部分车队已有车手中途退赛，因此这绝非易事。整体实力出众的队伍将收获回报。"
+  "zh": "主办方大胆地将团体计时赛安排为收官战。部分车队已有车手中途退赛，因此这绝非易事。整体实力出众的车队将收获回报。"
  },
  {
   "idloc": 11785,
@@ -20997,7 +20997,7 @@
   "idloc": 16249,
   "strid": "SatisfactionManager_EvaluationProvisoireClassementGeneral",
   "source_sha256": "1b979fa4bebe07aa3bd83d8bf4972c4036fccdb9680fa284fa26d6f19342d5b1",
-  "zh": "总成绩排名阶段评价"
+  "zh": "暂定总成绩排名评价"
  },
  {
   "idloc": 16250,
@@ -21711,13 +21711,13 @@
   "idloc": 16402,
   "strid": "ProCyclist_LeaderRequests_TeammatesNews_SeasonStartAlmostMetLevelCondition",
   "source_sha256": "0822a3c3e46baf47f030db48ed9da8b873dbd6a3ed1325172627262550e5257a",
-  "zh": "您是团队中被重点关注的车手之一。一旦您取得一定进展，我们便可讨论为您挑选一些跟随您赛程安排的队友。\\n您必须提升至第 $MINLEVEL 级（当前为：$CURRENTLEVEL级），才能获得此选项。不仅如此！您必须值得承担此项责任，因此我要求您的\\\"经理满意度\\\"至少达到 $MINSATISFACTION%（目前为：$CURRENTSATISFACTION%）。\\n请访问 #PAGEPROCYCLISTLEADERREQUESTS{$PAGETEAMMATEREQUEST_NAME} 页面获取更多信息。"
+  "zh": "你是团队中被重点关注的车手之一。一旦你取得一定进展，我们便可讨论为你挑选一些跟随你赛程安排的队友。\\n你必须提升至第 $MINLEVEL 级（当前为：$CURRENTLEVEL级），才能获得此选项。不仅如此！你必须值得承担此项责任，因此我要求你的\\\"经理满意度\\\"至少达到 $MINSATISFACTION%（目前为：$CURRENTSATISFACTION%）。\\n请访问 #PAGEPROCYCLISTLEADERREQUESTS{$PAGETEAMMATEREQUEST_NAME} 页面获取更多信息。"
  },
  {
   "idloc": 16403,
   "strid": "ProCyclist_LeaderRequests_TeammatesNews_SeasonStartAlmostMetLevelAndEvalConditions",
   "source_sha256": "060bfd78a9e93022ddd4b6f4a148b44c108686e7631730a52c3d3ca257c97434",
-  "zh": "您是团队中被重点关注的车手之一。一旦您取得一定进展，我们便可讨论为您挑选一些跟随您赛程安排的队友。\\n\\n您必须提升至第 $MINLEVEL 级（当前为：$CURRENTLEVEL级），并成为团队中前 $MAXRANK 名车手之一（目前排名：$CURRENTRANK / $NUMCYCLISTSINTEAM），才能获得此选项。不仅如此！您必须值得承担此项责任，因此我要求您的\\\"经理满意度\\\"至少达到 $MINSATISFACTION%（当前为：$CURRENTSATISFACTION%）。\\n\\n请访问 #PAGEPROCYCLISTLEADERREQUESTS{$PAGETEAMMATEREQUEST_NAME} 页面获取更多信息。"
+  "zh": "你是团队中被重点关注的车手之一。一旦你取得一定进展，我们便可讨论为你挑选一些跟随你赛程安排的队友。\\n\\n你必须提升至第 $MINLEVEL 级（当前为：$CURRENTLEVEL级），并成为团队中前 $MAXRANK 名车手之一（目前排名：$CURRENTRANK / $NUMCYCLISTSINTEAM），才能获得此选项。不仅如此！你必须值得承担此项责任，因此我要求你的\\\"经理满意度\\\"至少达到 $MINSATISFACTION%（当前为：$CURRENTSATISFACTION%）。\\n\\n请访问 #PAGEPROCYCLISTLEADERREQUESTS{$PAGETEAMMATEREQUEST_NAME} 页面获取更多信息。"
  },
  {
   "idloc": 16404,
@@ -21729,7 +21729,7 @@
   "idloc": 16405,
   "strid": "ProCyclist_LeaderRequests_TeammatesNews_SeasonStartAlmostMetEvalCondition",
   "source_sha256": "dc9ba6daa529bb13504e8a104a8cb3cc50d7de95f1eb0c127a237a4237516796",
-  "zh": "您是团队中被重点关注的车手之一。一旦您取得一定进展，我们便可讨论为您挑选一些跟随您赛程安排的队友。\\n\\n您必须成为团队中最顶尖的 $MAXRANK 名车手之一（目前排名：$CURRENTRANK / $NUMCYCLISTSINTEAM），才能获得此选项。不仅如此！您必须值得承担此项责任，因此我要求您的\\\"经理满意度\\\"至少达到 $MINSATISFACTION%（当前为：$CURRENTSATISFACTION%）。\\n\\n请访问 #PAGEPROCYCLISTLEADERREQUESTS{$PAGETEAMMATEREQUEST_NAME} 页面获取更多信息。"
+  "zh": "你是团队中被重点关注的车手之一。一旦你取得一定进展，我们便可讨论为你挑选一些跟随你赛程安排的队友。\\n\\n你必须成为团队中最顶尖的 $MAXRANK 名车手之一（目前排名：$CURRENTRANK / $NUMCYCLISTSINTEAM），才能获得此选项。不仅如此！你必须值得承担此项责任，因此我要求你的\\\"经理满意度\\\"至少达到 $MINSATISFACTION%（当前为：$CURRENTSATISFACTION%）。\\n\\n请访问 #PAGEPROCYCLISTLEADERREQUESTS{$PAGETEAMMATEREQUEST_NAME} 页面获取更多信息。"
  },
  {
   "idloc": 16406,
@@ -21855,25 +21855,25 @@
   "idloc": 16430,
   "strid": "SatisfactionManager_EvaluationClassementGeneralProvisoire",
   "source_sha256": "9cb1814fba59fa6c581cbf048c114accc54b84098fa6141000755659849613c4",
-  "zh": "总成绩排名阶段评价"
+  "zh": "暂定总成绩排名评价"
  },
  {
   "idloc": 16431,
   "strid": "SatisfactionManager_EvaluationClassementParPointsProvisoire",
   "source_sha256": "b0d63776060668600d52bb147357519458e5aaa9ab85deae0fb606b6a0076f88",
-  "zh": "积分排名阶段评价"
+  "zh": "暂定积分排名评价"
  },
  {
   "idloc": 16432,
   "strid": "SatisfactionManager_EvaluationClassementDeLaMontagneProvisoire",
   "source_sha256": "64de59b322879faf797ee49c39758b88de66f0e0db5324e85650f6b0cac8d2f0",
-  "zh": "爬坡王排名阶段评价"
+  "zh": "暂定爬坡王排名评价"
  },
  {
   "idloc": 16433,
   "strid": "SatisfactionManager_EvaluationClassementDesJeunesProvisoire",
   "source_sha256": "2e9b6129f5b4711a88488a6039169d1a5e486c6075a89eaf058b28c3b398497e",
-  "zh": "青年车手排名阶段评价"
+  "zh": "暂定青年车手排名评价"
  },
  {
   "idloc": 16434,
@@ -23553,7 +23553,7 @@
   "idloc": 16920,
   "strid": "News_PromotionRelegation_TransferMarketClosing",
   "source_sha256": "a987be3816f476158fdb34fdf612ce9463cab6a760126b6fef49062b1421920f",
-  "zh": "联合会已确定赛季最终排名。\\n\\n您的排名：$RESULT\\n分级 $NEXTYEAR：$DIVNAME\\n\\n您可在此查阅完整排名：#PAGESTANDINGS{$PAGESTANDINGSNAME}。"
+  "zh": "联合会已确定赛季最终排名。\\n\\n你的排名：$RESULT\\n分级 $NEXTYEAR：$DIVNAME\\n\\n你可在此查阅完整排名：#PAGESTANDINGS{$PAGESTANDINGSNAME}。"
  },
  {
   "idloc": 16921,
@@ -24195,13 +24195,13 @@
   "idloc": 17997,
   "strid": "InfoWizard_SkPerfMental_Bonuses",
   "source_sha256": "4abd051d6d398860c203fe9badcd540db2a0f9196f0fbc8b4d6d5b83bb3d1aec",
-  "zh": "您可以使用意志力技能，在比赛日状态上获得 +3 的加成！\\n请记住，此类加成数量有限，并取决于您的技能等级。"
+  "zh": "你可以使用意志力技能，在比赛日状态上获得 +3 的加成！\\n请记住，此类加成数量有限，并取决于你的技能等级。"
  },
  {
   "idloc": 17998,
   "strid": "InfoWizard_SkPerfMental_NoBonuses",
   "source_sha256": "35dcda96b5a1a9cced6279d8311ed330e6fcf7e93740ff376c9f7797ffdb3aa2",
-  "zh": "本赛季您已无意志力加成可用。"
+  "zh": "本赛季你已无意志力加成可用。"
  },
  {
   "idloc": 17999,
@@ -24705,7 +24705,7 @@
   "idloc": 18083,
   "strid": "News_ProCyclist_PreContractMonthTurn",
   "source_sha256": "2e55680477dd8c9c0d0dbf490638b4a63888fa3fac8685c177b34cc6cc94a6c0",
-  "zh": "我已取得进展，完成了您 $NEXTYEAR 合同的资料准备。\\n您可通过访问 #PAGEPROCYCLISTCONTRACT{$PAGEPROCYCLISTCONTRACTNAME} 页面查看最新的情况，其中包含更新后的车队兴趣程度。\\n\\n请您使用您的\\\"意向联系机会\\\"，确认本月我需要重点跟进的资料清单。\\n\\n谢谢！"
+  "zh": "我已取得进展，完成了你 $NEXTYEAR 合同的资料准备。\\n你可通过访问 #PAGEPROCYCLISTCONTRACT{$PAGEPROCYCLISTCONTRACTNAME} 页面查看最新的情况，其中包含更新后的车队兴趣程度。\\n\\n请你使用你的\\\"意向联系机会\\\"，确认本月我需要重点跟进的资料清单。\\n\\n谢谢！"
  },
  {
   "idloc": 18084,
@@ -24717,7 +24717,7 @@
   "idloc": 18085,
   "strid": "News_ProCyclist_PreContractApril",
   "source_sha256": "8759642bd2976fc307c6c024583bdf802c9f9a081e72edd01066eeaf85624590",
-  "zh": "从现在起直到7月，每月初您都可以选择希望我投入更多时间跟进的车队，以提升其对您的兴趣程度。\\n\\n为此，您拥有从 1 到 4 个\\\"意向联系机会\\\"，需在 #PAGEPROCYCLISTCONTRACT{$PAGEPROCYCLISTCONTRACTNAME} 页面使用。\\n这些联系人让我了解需要重点跟进的车队，并在下个月初更新您关于各车队对您的兴趣变化情况。\\n\\n请勿忘记，提升您的人脉技能将使您拥有更多\\\"意向联系机会\\\"，从而提高与最感兴趣的车队签约的可能性。\\n\\n从今天起，请确认本月我需要重点跟进的资料清单。\\n\\n谢谢！"
+  "zh": "从现在起直到7月，每月初你都可以选择希望我投入更多时间跟进的车队，以提升其对你的兴趣程度。\\n\\n为此，你拥有从 1 到 4 个\\\"意向联系机会\\\"，需在 #PAGEPROCYCLISTCONTRACT{$PAGEPROCYCLISTCONTRACTNAME} 页面使用。\\n这些联系人让我了解需要重点跟进的车队，并在下个月初更新你关于各车队对你的兴趣变化情况。\\n\\n请勿忘记，提升你的人脉技能将使你拥有更多\\\"意向联系机会\\\"，从而提高与最感兴趣的车队签约的可能性。\\n\\n从今天起，请确认本月我需要重点跟进的资料清单。\\n\\n谢谢！"
  },
  {
   "idloc": 18086,
@@ -26265,13 +26265,13 @@
   "idloc": 18379,
   "strid": "CannotValidateDb_CreateGame",
   "source_sha256": "417afe17f3bdd786b04c7d8605fdac95f716ed0a098bd15cdbf34696963532fb",
-  "zh": "模组检查失败！\\n\\n你正在尝试使用存在修改错误的数据库创建游戏。\\n强烈建议取消创建。\\n如果选择忽略此警告，请注意：使用无效数据库游玩可能导致严重问题，包括游戏崩溃！\\n\\n无论如何，你都应联系模组作者，建议其修复全部错误。\\n\\n错误记录在 \\\"$PRODUCTNAME.log\\\" 中：\\n<CheckDatabase> (...) </CheckDatabase>\\n以及\\n<CheckRaces> (...) </CheckRaces>"
+  "zh": "模组检查失败！\\n\\n你正在尝试使用存在修改错误的数据库创建游戏。\\n强烈建议取消创建。\\n如果选择忽略此警告，请注意：使用无效数据库游玩可能导致严重问题，包括游戏崩溃！\\n\\n无论如何，你都应联系模组作者，建议其修复全部错误。\\n\\n错误记录在 \\\"$PRODUCTNAME.log\\\" 中：\\n<CheckDatabase> (……) </CheckDatabase>\\n以及\\n<CheckRaces> (……) </CheckRaces>"
  },
  {
   "idloc": 18380,
   "strid": "CannotValidateDb_SubmitMod",
   "source_sha256": "b4b3dcac51977568545f9f2a217c18cc3bb2a6d72f7e2890fc19511fb69d83d3",
-  "zh": "模组检查失败！\\n\\n你尝试提交的修改版数据库未通过验证。\\n必须修复全部错误后，才能将模组发布到“Steam 创意工坊”。\\n\\n错误记录在 \\\"$PRODUCTNAME.log\\\" 中，位于以下标签之间：\\n<CheckDatabase> (...) </CheckDatabase>\\n以及\\n<CheckRaces> (...) </CheckRaces>"
+  "zh": "模组检查失败！\\n\\n你尝试提交的修改版数据库未通过验证。\\n必须修复全部错误后，才能将模组发布到“Steam 创意工坊”。\\n\\n错误记录在 \\\"$PRODUCTNAME.log\\\" 中，位于以下标签之间：\\n<CheckDatabase> (……) </CheckDatabase>\\n以及\\n<CheckRaces> (……) </CheckRaces>"
  },
  {
   "idloc": 18381,
@@ -27165,7 +27165,7 @@
   "idloc": 18539,
   "strid": "TutoNew_Career_RidersObjectives_C2",
   "source_sha256": "88327b26035fec470fbef621459218abba6b631a527434eae7a6b606497b2e8f",
-  "zh": "你可以在主表格中选择一名或多名车手，然后执行以下操作：\\n* 在左侧表格中勾选比赛，再点击上方的 \\\"添加所选比赛...\\\" 按钮来添加目标。\\n* 删除这些车手的全部目标。\\n* 点击上方的 \\\"复制目标...\\\" 按钮，选择另一名车手，将其目标复制给这些车手。"
+  "zh": "你可以在主表格中选择一名或多名车手，然后执行以下操作：\\n* 在左侧表格中勾选比赛，再点击上方的 \\\"添加所选比赛……\\\" 按钮来添加目标。\\n* 删除这些车手的全部目标。\\n* 点击上方的 \\\"复制目标……\\\" 按钮，选择另一名车手，将其目标复制给这些车手。"
  },
  {
   "idloc": 18540,
@@ -27369,7 +27369,7 @@
   "idloc": 18575,
   "strid": "CannotValidateDb_LoadGame",
   "source_sha256": "77651d48140daf35a2b6aa28b114be4014cb8ff69daafddca38fbe90ea7e5c1f",
-  "zh": "存档检查失败！\\n\\n你正在尝试载入数据有误的存档。\\n建议取消载入。\\n若选择忽略此提示，请注意：使用错误数据库进行游戏可能导致游戏运行异常。\\n\\n检测到的错误已记录在\\\"$PRODUCTNAME.log\\\"文件中，位于以下标签之间：\\n<CheckDatabase> (...) </CheckDatabase>\\n以及\\n<CheckRaces> (...) </CheckRaces>"
+  "zh": "存档检查失败！\\n\\n你正在尝试载入数据有误的存档。\\n建议取消载入。\\n若选择忽略此提示，请注意：使用错误数据库进行游戏可能导致游戏运行异常。\\n\\n检测到的错误已记录在\\\"$PRODUCTNAME.log\\\"文件中，位于以下标签之间：\\n<CheckDatabase> (……) </CheckDatabase>\\n以及\\n<CheckRaces> (……) </CheckRaces>"
  },
  {
   "idloc": 18576,
@@ -28341,7 +28341,7 @@
   "idloc": 18753,
   "strid": "MyNacon_Connect",
   "source_sha256": "1fb6725104e98caa7826b4a473b59f615590af938d0ab703be0f9f1197741650",
-  "zh": "您必须登录或创建新的 MyNacon 账户，以获得所有 $PRODUCT_NAME 的优势和功能。即将链接的账户将作为您 MyNacon 经验的默认账户。您随时可以在 #URL{https://my.nacongaming.com} 中分离这些账户。"
+  "zh": "你必须登录或创建新的 MyNacon 账户，以获得所有 $PRODUCT_NAME 的优势和功能。即将链接的账户将作为你 MyNacon 经验的默认账户。你随时可以在 #URL{https://my.nacongaming.com} 中分离这些账户。"
  },
  {
   "idloc": 18754,
@@ -28359,7 +28359,7 @@
   "idloc": 18757,
   "strid": "MyNacon_UsernameSizeCondition",
   "source_sha256": "a16104fce2d03e7a5f85299728a9e3a8378e7a60d977c743fb717dfbf329c16f",
-  "zh": "您的用户名必须包含 4 到 15 个字符。"
+  "zh": "你的用户名必须包含 4 到 15 个字符。"
  },
  {
   "idloc": 18758,
@@ -28383,7 +28383,7 @@
   "idloc": 18763,
   "strid": "MyNacon_Description_ActivationInstruction",
   "source_sha256": "5fceeeacdf4cb832b1b5c3396b3be6eca1a340a7f152fae2b9fc5d23b81cf185",
-  "zh": "请按照消息中的说明确认您的电子邮件地址。如果未收到邮件，请检查垃圾邮件文件夹。"
+  "zh": "请按照消息中的说明确认你的电子邮件地址。如果未收到邮件，请检查垃圾邮件文件夹。"
  },
  {
   "idloc": 18764,
@@ -28437,13 +28437,13 @@
   "idloc": 18772,
   "strid": "MyNacon_Error_InvalidDob",
   "source_sha256": "fe6e35b131f42006db5979a44ac558554572fc381bd172d15fc212d0dc968619",
-  "zh": "您输入的出生日期无效。"
+  "zh": "你输入的出生日期无效。"
  },
  {
   "idloc": 18773,
   "strid": "MyNacon_Error_AcceptEULA",
   "source_sha256": "2dcf2fab19878f7fa5e87c2c72cdba9904510ab61377f8f7c561876db7c3648f",
-  "zh": "在继续注册前，您必须同意使用条款。"
+  "zh": "在继续注册前，你必须同意使用条款。"
  },
  {
   "idloc": 18774,
@@ -28455,7 +28455,7 @@
   "idloc": 18775,
   "strid": "MyNacon_Erorr_InactiveAccount",
   "source_sha256": "909c05e333e50028171f0a655e107682b22aeedb4fa7f9a7625d43706644b7f5",
-  "zh": "您要登录的账户目前未激活。"
+  "zh": "你要登录的账户目前未激活。"
  },
  {
   "idloc": 18776,
@@ -28479,25 +28479,25 @@
   "idloc": 18782,
   "strid": "MyNacon_Error_UsernameNoOffensiveWords",
   "source_sha256": "a47ffac0d867b08dc2b78fd1dfd7c68cc6613b3d7c650a2eb649ea301d633543",
-  "zh": "您的用户名不能包含被认为具有冒犯性的词语。"
+  "zh": "你的用户名不能包含被认为具有冒犯性的词语。"
  },
  {
   "idloc": 18783,
   "strid": "MyNacon_Error_EmailAlreadyInUse",
   "source_sha256": "7d978fb8dfb3da018a58525a4ad4a64784124904b51119bd7c84dfa1ee1de2c5",
-  "zh": "您输入的邮箱地址已关联到一个MyNacon账户。"
+  "zh": "你输入的邮箱地址已关联到一个MyNacon账户。"
  },
  {
   "idloc": 18784,
   "strid": "MyNacon_Error_MinAge",
   "source_sha256": "2fc580acc8b2809a6fc50770c8e05718d2e53e41f09297ea72c1df908f70ba03",
-  "zh": "根据您所在国家的法律，您未达到创建账户所需的最低年龄。"
+  "zh": "根据你所在国家的法律，你未达到创建账户所需的最低年龄。"
  },
  {
   "idloc": 18785,
   "strid": "MyNacon_Description_ForgotPassword",
   "source_sha256": "bcf9c360aff78400be51f0be89274ae0a520d2a7a6b478edbe7cdfa858855995",
-  "zh": "请输入您的邮箱地址，我们将发送重置密码的说明。"
+  "zh": "请输入你的邮箱地址，我们将发送重置密码的说明。"
  },
  {
   "idloc": 18786,
@@ -28509,7 +28509,7 @@
   "idloc": 18787,
   "strid": "MyNacon_Description_ForgotPasswordEmailSent",
   "source_sha256": "cedc40c29700a8739b7d460e9c27ae82815420733f08f94794d192c5f769be80",
-  "zh": "我们已向您发送一封包含重置密码链接的邮件。"
+  "zh": "我们已向你发送一封包含重置密码链接的邮件。"
  },
  {
   "idloc": 18788,
@@ -29127,13 +29127,13 @@
   "idloc": 18939,
   "strid": "TeamObjectives_StrID_descriptionMaillotSprinteur",
   "source_sha256": "c7b619dc4cf2abf410e65cda684a5c144988b7b70b871d294eeb9f903ce48764",
-  "zh": "在某赛段结束时领跑冲刺积分榜"
+  "zh": "赛段结束时，领跑冲刺积分榜。"
  },
  {
   "idloc": 18940,
   "strid": "TeamObjectives_StrID_descriptionMaillotGrimpeur",
   "source_sha256": "198a87416c1132eb26ddb17f6d2a1732c76f963b4408c87b12ee38634a5ec169",
-  "zh": "在某赛段结束时成为最佳爬坡手排名领先者"
+  "zh": "赛段结束时，领跑爬坡积分榜。"
  },
  {
   "idloc": 18941,
@@ -29493,13 +29493,13 @@
   "idloc": 19011,
   "strid": "News_SponsorObjectives_CommitObjectives",
   "source_sha256": "c0193896b958e21662fa3f4df1ff282d82357854a532e3d217ed0911ec329572",
-  "zh": "我们需要向我们的赞助商展示本 $YEAR 赛季的赛事目标。我们将根据达成这些目标的成功程度进行评估。\\n已经拟定了一份提案，将于今晚自动生效。您可在此处查看：\\n#PAGESPONSOR{$PAGESPONSORNAME}\\n\\n今日仍可修改，若您希望提出不同目标，请勿拖延。"
+  "zh": "我们需要向我们的赞助商展示本 $YEAR 赛季的赛事目标。我们将根据达成这些目标的成功程度进行评估。\\n已经拟定了一份提案，将于今晚自动生效。你可在此处查看：\\n#PAGESPONSOR{$PAGESPONSORNAME}\\n\\n今日仍可修改，若你希望提出不同目标，请勿拖延。"
  },
  {
   "idloc": 19015,
   "strid": "News_SponsorOffer_NewPack",
   "source_sha256": "6f8523d60506f4330d91367dcc5cc90854c13383839c370b94b0729b4202dd78",
-  "zh": "新增一项赞助合作方案：\\n$LISTSPONSORS\\n您可在 #PAGESPONSOR{$PAGESPONSORNAME} 页面跟踪进展"
+  "zh": "新增一项赞助合作方案：\\n$LISTSPONSORS\\n你可在 #PAGESPONSOR{$PAGESPONSORNAME} 页面跟踪进展"
  },
  {
   "idloc": 19016,
@@ -29511,7 +29511,7 @@
   "idloc": 19017,
   "strid": "NoSponsorOfferThisYear",
   "source_sha256": "2594a1e43531d96512467320744af4e84853a4ba41f05cfac83da495b4c58afa",
-  "zh": "您的赞助合同已签署至明年，目前无拓展计划。"
+  "zh": "你的赞助合同已签署至明年，目前无拓展计划。"
  },
  {
   "idloc": 19018,
@@ -29709,7 +29709,7 @@
   "idloc": 19050,
   "strid": "CalendarProCyclist_WarningQuit",
   "source_sha256": "42ca96d4ba73b44034e4c04d10f1b35c274440e6c632b01010fbb2597c2670f9",
-  "zh": "警告：已做的更改尚未确认。\\n您是否要取消这些更改？"
+  "zh": "警告：已做的更改尚未确认。\\n你是否要取消这些更改？"
  },
  {
   "idloc": 19051,
@@ -29763,13 +29763,13 @@
   "idloc": 19062,
   "strid": "Assistant_MaterialInvestment_AssistNotEnoughMoney",
   "source_sha256": "61910881cf151f129a61a1996efbf75b47604c7356679e218ac7e7364d891773",
-  "zh": "你好，\\n很遗憾，您目前资金不足，无法完成剩余投资。因此，我无法为您提供任何建议。"
+  "zh": "你好，\\n很遗憾，你目前资金不足，无法完成剩余投资。因此，我无法为你提供任何建议。"
  },
  {
   "idloc": 19063,
   "strid": "Assistant_MaterialInvestment_AssistEmptyShop",
   "source_sha256": "6f31758bccce141268589963cde6e8527708899417141c46aa61577c80bc1c8a",
-  "zh": "你好，\\n由于没有可用的投资项目，我无法为您提供建议。"
+  "zh": "你好，\\n由于没有可用的投资项目，我无法为你提供建议。"
  },
  {
   "idloc": 19064,
@@ -29901,7 +29901,7 @@
   "idloc": 19085,
   "strid": "DifficultyExplanation",
   "source_sha256": "046576fcb3cf4d1d38d356f1e13b6a1c0106505a806693fbae3f1e9461067202",
-  "zh": "默认在 <style color=Yellow_Light>游戏设置</style> 页面显示的难度级别。您随时可以稍后更改它。"
+  "zh": "默认在 <style color=Yellow_Light>游戏设置</style> 页面显示的难度级别。你随时可以稍后更改它。"
  },
  {
   "idloc": 19086,
@@ -29919,19 +29919,19 @@
   "idloc": 19088,
   "strid": "EulaIntroduction",
   "source_sha256": "8fa181bac43f4f4f4ce118dfc85b12cc175a847101e0444b8e05678224850405",
-  "zh": "§§§ 欢迎使用 Cyanide Studio。\\n本协议涵盖您对 Cyanide Studio 提供的产品、内容和服务的访问和使用，特别是游戏软件及相关更新、升级和功能，以及由 Cyanide Studio 组织或关联举办的各类赛事活动。本协议是您与 Cyanide Studio 之间的约定。"
+  "zh": "§§§ 欢迎使用 Cyanide Studio。\\n本协议涵盖你对 Cyanide Studio 提供的产品、内容和服务的访问和使用，特别是游戏软件及相关更新、升级和功能，以及由 Cyanide Studio 组织或关联举办的各类赛事活动。本协议是你与 Cyanide Studio 之间的约定。"
  },
  {
   "idloc": 19089,
   "strid": "EulaContract",
   "source_sha256": "a361738c9ea1a8f9b2833fd8b5e621188cd80e9d7656ec7bcf319b60ea7a40be",
-  "zh": "§§§ 在安装游戏（\"多媒体产品\"）之前，请仔细阅读本许可协议。该许可协议是您，即 \"用户\"，与 Nacon 及其许可方或受让方（\"Nacon\"）之间的一项协议，授予用户非独占、不可转让的权利以使用多媒体产品。本许可协议在法国有效。通过安装多媒体产品，用户同意遵守本许可协议的各项条款和条件。1。Nacon 许可协议授予用户一项非独占、不可转让的使用权来使用多媒体产品，但用户保留所有相关权利。本协议未明确转移的权利仍归 Nacon 所有。多媒体产品是授权给用户的，而非出售，仅供私人使用。该许可协议不赋予任何权利或所有权于多媒体产品，并且不应被解释为对多媒体产品的任何知识产权的转让。"
+  "zh": "§§§ 在安装游戏（“多媒体产品”）之前，请仔细阅读本许可协议。该许可协议是你，即 “用户”，与 Nacon 及其许可方或受让方（“Nacon”）之间的一项协议，授予用户非独占、不可转让的权利以使用多媒体产品。本许可协议在法国有效。通过安装多媒体产品，用户同意遵守本许可协议的各项条款和条件。1。Nacon 许可协议授予用户一项非独占、不可转让的使用权来使用多媒体产品，但用户保留所有相关权利。本协议未明确转移的权利仍归 Nacon 所有。多媒体产品是授权给用户的，而非出售，仅供私人使用。该许可协议不赋予任何权利或所有权于多媒体产品，并且不应被解释为对多媒体产品的任何知识产权的转让。"
  },
  {
   "idloc": 19090,
   "strid": "SoundExplanation",
   "source_sha256": "a113db8beb670a22b6cf836779a5abf1eaf1e62e368f79680182d6da1898adac",
-  "zh": "允许您设置游戏的整体音量。"
+  "zh": "允许你设置游戏的整体音量。"
  },
  {
   "idloc": 19096,
@@ -30027,7 +30027,7 @@
   "idloc": 19113,
   "strid": "LoadCommunityData",
   "source_sha256": "b9227d149dcc7152bff43fe30131898f40c9863a29f369e98f5ffcd564fae0d5",
-  "zh": "允许你从 \"工作坊\" 下载的社区数据包中选择一个。"
+  "zh": "允许你从 “工作坊” 下载的社区数据包中选择一个。"
  },
  {
   "idloc": 19114,
@@ -30135,7 +30135,7 @@
   "idloc": 19131,
   "strid": "InfoSponsorsGoal",
   "source_sha256": "07d1a048980cc429a5f5fc201bb9fbf5c5cb5c3ebb829e33a7889a5e1b96df60",
-  "zh": "此参数影响与赞助商相关的多个要素：赛季目标难度、队伍目标评估以及赛事目标评估。"
+  "zh": "此参数影响与赞助商相关的多个要素：赛季目标难度、车队目标评估以及赛事目标评估。"
  },
  {
   "idloc": 19132,
@@ -30237,7 +30237,7 @@
   "idloc": 19154,
   "strid": "InfoMultiCountdownTeam",
   "source_sha256": "488ad78a73efcb9ac7b55804f3a765ac4aa9a9785dac833f30b5f48c29aee664",
-  "zh": "选择队伍的时间限制"
+  "zh": "选择车队的时间限制"
  },
  {
   "idloc": 19155,
@@ -30249,7 +30249,7 @@
   "idloc": 19156,
   "strid": "InfoCustomDB",
   "source_sha256": "d70f68dafd3f59074e0752b38157748377df7edf7abaa72651dfac25df8e981d",
-  "zh": "您可以在下方选择数据包："
+  "zh": "你可以在下方选择数据包："
  },
  {
   "idloc": 19157,
@@ -30261,7 +30261,7 @@
   "idloc": 19158,
   "strid": "HintAccessibility",
   "source_sha256": "a7015166bf3b1ff768604a86328c597c82f326e8163d14c507341153f9a75455",
-  "zh": "根据您的需求调整游戏设置"
+  "zh": "根据你的需求调整游戏设置"
  },
  {
   "idloc": 19159,
@@ -30273,7 +30273,7 @@
   "idloc": 19161,
   "strid": "HintMyNacon",
   "source_sha256": "62dec72919a9b6dd417f814d334a5e88bb18b0a9841ce3614c10345ed007fce5",
-  "zh": "连接至您的 MyNacon 账户"
+  "zh": "连接至你的 MyNacon 账户"
  },
  {
   "idloc": 19162,
@@ -30471,7 +30471,7 @@
   "idloc": 19196,
   "strid": "News_Sponsor_Revial",
   "source_sha256": "d208277ebf7a6377fe3124b45a92a776bb1f5e0434872d3bb692b8e30bd79664",
-  "zh": "我们过去几周已多次与联系人沟通，部分对方表达了兴趣。您可以在#PAGESPONSOR{$PAGEPROSPECTIONNAME}页面查看最新进展。"
+  "zh": "我们过去几周已多次与联系人沟通，部分对方表达了兴趣。你可以在#PAGESPONSOR{$PAGEPROSPECTIONNAME}页面查看最新进展。"
  },
  {
   "idloc": 19197,
@@ -30501,7 +30501,7 @@
   "idloc": 19205,
   "strid": "Options_Effects_Hint",
   "source_sha256": "7282b9fb3b37a2a4ad0de52cc9175814daf838d90b762633ea453d96e6e01ec4",
-  "zh": "该设置允许您调整粒子特效的细节程度以及天空渲染的质量。"
+  "zh": "该设置允许你调整粒子特效的细节程度以及天空渲染的质量。"
  },
  {
   "idloc": 19206,
@@ -30681,7 +30681,7 @@
   "idloc": 19235,
   "strid": "SponsorCondNat_World_Hint",
   "source_sha256": "cfac30889a69ee1f783f747471201235679cf890de8692294ccf5e3e21f14dae",
-  "zh": "希望车队为国际化的多元文化队伍（至少包含 10 种国籍）。$IMPACT"
+  "zh": "希望车队为国际化的多元文化车队（至少包含 10 种国籍）。$IMPACT"
  },
  {
   "idloc": 19236,
@@ -30879,7 +30879,7 @@
   "idloc": 19272,
   "strid": "News_Sponsor_Offer_GiveUp",
   "source_sha256": "e0544136863a802e6fbfc8048995fa3a554ba1e3ba71a7c988605c60435231dc",
-  "zh": "$SPONSORNAME 认为您的积极性不足，因此决定不向车队投资。"
+  "zh": "$SPONSORNAME 认为你的积极性不足，因此决定不向车队投资。"
  },
  {
   "idloc": 19273,
@@ -30987,7 +30987,7 @@
   "idloc": 19293,
   "strid": "Sponsor_Prospecting_NoSponsorInfo",
   "source_sha256": "1e5c2f601530908ffce23b47705cb057b953fb968cb6480449d07f9f9eedc2c6",
-  "zh": "您尚未找到潜在赞助商。"
+  "zh": "你尚未找到潜在赞助商。"
  },
  {
   "idloc": 19294,
@@ -31077,7 +31077,7 @@
   "idloc": 19310,
   "strid": "World_Transferts_Dossiers_NoSponsorsYet",
   "source_sha256": "167cddace0f04f29ed4caef5604f99db6633296bf2b5fdd79fbd752482ce9a0c",
-  "zh": "目前，您尚未为 $YEAR 签约赞助商。签约新赞助商后才会显示可能的要求。"
+  "zh": "目前，你尚未为 $YEAR 签约赞助商。签约新赞助商后才会显示可能的要求。"
  },
  {
   "idloc": 19311,
@@ -31101,7 +31101,7 @@
   "idloc": 19323,
   "strid": "Assistant_SponsorsProspecting_AssistDetails",
   "source_sha256": "bea620b72d2d5565dbb7f0a55a96c01b4744a05bae3a0164b882d35af0e9c8e1",
-  "zh": "我可以为您解释如何识别赞助商、获取报价以及签约，以及各项参数的含义。"
+  "zh": "我可以为你解释如何识别赞助商、获取报价以及签约，以及各项参数的含义。"
  },
  {
   "idloc": 19324,
@@ -31131,7 +31131,7 @@
   "idloc": 19329,
   "strid": "News_Sponsor_InitRenew",
   "source_sha256": "7f59da8fa2703e48a5acff5026263d9c7bdc46ae23e7d68602f84924d8dd393e",
-  "zh": "我们与车队的合同将在赛季结束时终止，特此通知您，我们将于 $DATE 给出续约合作的可能性答复。"
+  "zh": "我们与车队的合同将在赛季结束时终止，特此通知你，我们将于 $DATE 给出续约合作的可能性答复。"
  },
  {
   "idloc": 19330,
@@ -31143,7 +31143,7 @@
   "idloc": 19331,
   "strid": "News_Sponsor_Renew",
   "source_sha256": "ae00b60cfc684549c9bec188c9ed6ab4c3ed3d62015b5c33604c860225b7843f",
-  "zh": "我们非常希望继续与车队的合作！我们已准备了一份优质方案，您可于 #PAGESPONSOR{$PAGEPROSPECTIONNAME} 页面查阅。\\n我们期待在 $DATE 前收到您的回复。"
+  "zh": "我们非常希望继续与车队的合作！我们已准备了一份优质方案，你可于 #PAGESPONSOR{$PAGEPROSPECTIONNAME} 页面查阅。\\n我们期待在 $DATE 前收到你的回复。"
  },
  {
   "idloc": 19332,
@@ -31161,19 +31161,19 @@
   "idloc": 19334,
   "strid": "News_Sponsor_NotRenew",
   "source_sha256": "49dbfaa40c5c1391784b455fd24b0069c9bcabfe2aa8eca3cb5a0bdaf4b88f00",
-  "zh": "很遗憾，我们决定在本赛季结束时终止与您的赞助合作。不过，这一年远未结束，我们仍有许多值得共同完成的事情！"
+  "zh": "很遗憾，我们决定在本赛季结束时终止与你的赞助合作。不过，这一年远未结束，我们仍有许多值得共同完成的事情！"
  },
  {
   "idloc": 19336,
   "strid": "Assistant_SponsorsProspecting_Status_NoSlot1",
   "source_sha256": "64a29cdb05794488d0ab449ca106a1e9356b1e1c1b168aef6fcd6550630043b5",
-  "zh": "您已拥有 3 家针对 $NEXTYEAR 的赞助商，因此无法再签约新的赞助商。为此，所有识别出的潜在赞助商将被标记为 \\\"不感兴趣\\\"，本赛季不会收到任何报价。\\n不过，未来仍建议持续探索潜在的新赞助商。"
+  "zh": "你已拥有 3 家针对 $NEXTYEAR 的赞助商，因此无法再签约新的赞助商。为此，所有识别出的潜在赞助商将被标记为 \\\"不感兴趣\\\"，本赛季不会收到任何报价。\\n不过，未来仍建议持续探索潜在的新赞助商。"
  },
  {
   "idloc": 19337,
   "strid": "Assistant_SponsorsProspecting_Status_NoSlot2",
   "source_sha256": "0f496885168d68af1316633a3b35e43425ea6f74609491892b55ff1e91d53d29",
-  "zh": "您已拥有 $NBSPONSORS 家针对 $NEXTYEAR 的赞助商。$SPONSORNAME 存在一项参数限制，禁止新增赞助商。因此，所有识别出的潜在赞助商将被标记为 \\\"不感兴趣\\\"，本赛季不会收到任何报价。"
+  "zh": "你已拥有 $NBSPONSORS 家针对 $NEXTYEAR 的赞助商。$SPONSORNAME 存在一项参数限制，禁止新增赞助商。因此，所有识别出的潜在赞助商将被标记为 \\\"不感兴趣\\\"，本赛季不会收到任何报价。"
  },
  {
   "idloc": 19338,
@@ -31221,7 +31221,7 @@
   "idloc": 19345,
   "strid": "Assistant_SponsorsProspecting_PlayerOverview_Explain",
   "source_sha256": "80507fe9392d90819e08ad386c9f0195fa6c87b322aefe810e277941e21eb053",
-  "zh": "赞助商会定期被识别并添加到本页面，无需你采取任何特别行动。\\n其规模只是一个大致参考值，从 1（最小）到 7（最大），他们对车队的兴趣也与此数值相关。\\n每家赞助商都具有多个参数。\\n在这里你可以当有报价时签约（通常在5月到7月之间）。\\n\"状态\"列提供了关于报价兴趣或进展的信息。该状态每年重置，某年不感兴趣的赞助商未来可能变得感兴趣。"
+  "zh": "赞助商会定期被识别并添加到本页面，无需你采取任何特别行动。\\n其规模只是一个大致参考值，从 1（最小）到 7（最大），他们对车队的兴趣也与此数值相关。\\n每家赞助商都具有多个参数。\\n在这里你可以当有报价时签约（通常在5月到7月之间）。\\n“状态”列提供了关于报价兴趣或进展的信息。该状态每年重置，某年不感兴趣的赞助商未来可能变得感兴趣。"
  },
  {
   "idloc": 19346,
@@ -31311,13 +31311,13 @@
   "idloc": 19539,
   "strid": "Assistant_SponsorsProjections_PlayerOverview_Explain",
   "source_sha256": "1918db5dbc1488b5bb297611c076f21a751c1b267082601dfefb74a55c2776b0",
-  "zh": "在这里，您可以查看本季及以后签约的赞助商。同时也可以调整下赛季赞助商的顺序，但此举可能影响您的预算。\\n此外，在非比赛季节期间可以更改车队身份。"
+  "zh": "在这里，你可以查看本季及以后签约的赞助商。同时也可以调整下赛季赞助商的顺序，但此举可能影响你的预算。\\n此外，在非比赛季节期间可以更改车队身份。"
  },
  {
   "idloc": 19540,
   "strid": "Assistant_SponsorsProjections_AssistDetails",
   "source_sha256": "ab22147d0b072c81eef408df034e3f3c8c95a726d224e9b6a34d47e8ae43b101",
-  "zh": "我可以为您提供车队身份和仪表盘的相关详情。"
+  "zh": "我可以为你提供车队身份和仪表盘的相关详情。"
  },
  {
   "idloc": 19541,
@@ -31335,13 +31335,13 @@
   "idloc": 19544,
   "strid": "Assistant_SponsorsProjections_Details_TeamIdentity",
   "source_sha256": "30fe6f4b6cff1ffda53b3603d980c779c506e7e063185cdcedc03e1955371633",
-  "zh": "车队身份允许您自定义其名称。更改只能在非比赛季节进行，即从11月1日到12月31日之间完成。"
+  "zh": "车队身份允许你自定义其名称。更改只能在非比赛季节进行，即从11月1日到12月31日之间完成。"
  },
  {
   "idloc": 19545,
   "strid": "Assistant_SponsorsProjections_Details_Dashboard",
   "source_sha256": "724baa30773169b3c26ef7c3a7d2033e5131804c4041da27bbf83248f3165728",
-  "zh": "赞助商仪表盘首先允许您查看未来赛季已签约的合作伙伴。\\n如果您有多个赞助商，可以调整下个赛季的顺序，但前提是第一个赞助商未设置‘希望成为唯一赞助商’选项。\\n此调整可能会影响每个赞助商分配到的预算。然而，部分赞助商不愿投资超过一定金额，这可能会使调整收益降低。\\n下赛季的赞助商排序可在10月31日之前进行调整。之后将在11月1日正式确认并最终生效。\\n此外，需要注意的是，第一个赞助商的要求将决定整个车队预期的表现水平。\\n\\n最后，您可以通过查看是否有空余名额来判断是否可以签约新的赞助商。如果您不确定这一点，我可以为您提供当前情况的更新。"
+  "zh": "赞助商仪表盘首先允许你查看未来赛季已签约的合作伙伴。\\n如果你有多个赞助商，可以调整下个赛季的顺序，但前提是第一个赞助商未设置‘希望成为唯一赞助商’选项。\\n此调整可能会影响每个赞助商分配到的预算。然而，部分赞助商不愿投资超过一定金额，这可能会使调整收益降低。\\n下赛季的赞助商排序可在10月31日之前进行调整。之后将在11月1日正式确认并最终生效。\\n此外，需要注意的是，第一个赞助商的要求将决定整个车队预期的表现水平。\\n\\n最后，你可以通过查看是否有空余名额来判断是否可以签约新的赞助商。如果你不确定这一点，我可以为你提供当前情况的更新。"
  },
  {
   "idloc": 19547,
@@ -31431,7 +31431,7 @@
   "idloc": 19561,
   "strid": "OptionsReloadTutorials_Description",
   "source_sha256": "e5e8dd288c4b0608ffa95ea3fa0b54d6b3eb5ec65bbdff3a1ab7fe727914b87a",
-  "zh": "您确定要重置教程吗？"
+  "zh": "你确定要重置教程吗？"
  },
  {
   "idloc": 19562,
@@ -31557,7 +31557,7 @@
   "idloc": 19584,
   "strid": "NationalTeamRefuseDesc",
   "source_sha256": "94aaaa6cfc212f7a119e6cc585b3c5dd76454c9f742d4e4e80e74459f311cef4",
-  "zh": "您已拒绝接受 $YEAR 的职位。"
+  "zh": "你已拒绝接受 $YEAR 的职位。"
  },
  {
   "idloc": 19585,
@@ -31761,7 +31761,7 @@
   "idloc": 19619,
   "strid": "ProcyclistSelection_NoRiderChosen",
   "source_sha256": "ab6d534d8108139fd74e776f9b01f78d6582b8e2c55d37fcb94a3c561bd3d114",
-  "zh": "您尚未选择车手"
+  "zh": "你尚未选择车手"
  },
  {
   "idloc": 19620,
@@ -31773,7 +31773,7 @@
   "idloc": 19621,
   "strid": "PlannerHierarchy_ConfirmReset",
   "source_sha256": "2a84e8818e30ea11e41d909bf7c7a7c936c5df71988e7bb6c1d11c8b7ecdef98",
-  "zh": "警告：您的更改将被覆盖。是否继续？"
+  "zh": "警告：你的更改将被覆盖。是否继续？"
  },
  {
   "idloc": 19622,
@@ -31839,7 +31839,7 @@
   "idloc": 19632,
   "strid": "MessageBox_CancelInvitationSteam",
   "source_sha256": "06ce8b6ccde8fe60bea14a5b340452eead11389ffa9c28f20012171603577ed2",
-  "zh": "您无法在本页面接受邀请。"
+  "zh": "你无法在本页面接受邀请。"
  },
  {
   "idloc": 19633,
@@ -31899,7 +31899,7 @@
   "idloc": 19642,
   "strid": "PlannerHierarchy_UnsavedChanges",
   "source_sha256": "2e10d944ce6ae747b0fd44a0c7d6441fb18d20556c8f3b8535a70f1dd2523909",
-  "zh": "警告：您的更改尚未保存。请应用您的选择，或恢复默认设置（重新计算车队地位）。"
+  "zh": "警告：你的更改尚未保存。请应用你的选择，或恢复默认设置（重新计算车队地位）。"
  },
  {
   "idloc": 19643,
@@ -32217,13 +32217,13 @@
   "idloc": 19701,
   "strid": "PlannerGroups_UnsavedChanges",
   "source_sha256": "39c9b9ab9c7403a0b5ac1b13950a58af5c2d35425fa6cde67299807424c165cb",
-  "zh": "警告：您的更改尚未保存。请应用您的选择，或恢复默认设置（重新计算分组）"
+  "zh": "警告：你的更改尚未保存。请应用你的选择，或恢复默认设置（重新计算分组）"
  },
  {
   "idloc": 19702,
   "strid": "PlannerSeasonProgram_UnsavedChanges",
   "source_sha256": "e015d735283f56e069e9390265bf96495c6fc3ba06f24de56e497fe10b5f9013",
-  "zh": "警告：您的更改尚未保存。请应用您的选择，或恢复默认设置（重新计算赛季赛程）"
+  "zh": "警告：你的更改尚未保存。请应用你的选择，或恢复默认设置（重新计算赛季赛程）"
  },
  {
   "idloc": 19703,
@@ -32439,7 +32439,7 @@
   "idloc": 19743,
   "strid": "Planner_Regen_Desc",
   "source_sha256": "3aa1dd8904a79548988df4ae86dace50ff05537d886ffdb1a03e4b60e82450c8",
-  "zh": "是否要同时重新计算某些项目并保存更改？\\n这将使我能够更有效地采纳您的修改。"
+  "zh": "是否要同时重新计算某些项目并保存更改？\\n这将使我能够更有效地采纳你的修改。"
  },
  {
   "idloc": 19744,
@@ -32487,7 +32487,7 @@
   "idloc": 19751,
   "strid": "Assistant_ProgramCompute_Done_Recomputeall",
   "source_sha256": "7d966881b1e4e45df418d400f57ccaddf552b18b5048b9bd8965d3ec1e82982b",
-  "zh": "好了，我已经根据您提供的各项因素重新计算了全部内容。"
+  "zh": "好了，我已经根据你提供的各项因素重新计算了全部内容。"
  },
  {
   "idloc": 19752,
@@ -32541,7 +32541,7 @@
   "idloc": 19760,
   "strid": "NewsAccueilProCyclist_Real",
   "source_sha256": "5977cbe530682e80405f1465acbea0dee4d4b5d4df7f2b3b5dab7b6dcb1da3c4",
-  "zh": "$CYCLISTFIRSTNAME，\\n\\n新赛季今日开启，迎来 #TEAM{$TEAMNAME}。\\n\\n我们希望共同创造精彩时刻，甚至赢得赛历中的部分重大赛事。\\n\\n全队祝您赛季愉快。\\n\\n祝您好运！"
+  "zh": "$CYCLISTFIRSTNAME，\\n\\n新赛季今日开启，迎来 #TEAM{$TEAMNAME}。\\n\\n我们希望共同创造精彩时刻，甚至赢得赛历中的部分重大赛事。\\n\\n全队祝你赛季愉快。\\n\\n祝你好运！"
  },
  {
   "idloc": 19761,
