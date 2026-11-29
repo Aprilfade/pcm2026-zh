@@ -1,27 +1,33 @@
-﻿"""Add 30 Chinese riders (surname 刘, attributes 80-85) to a career save.
+﻿"""Add 30 Chinese riders (English names, all attributes 85, age 18) to a save.
 
-Strategy: clone the column values of an existing Chinese rider as the template,
-override identity/attributes, then append one row per rider with the same
-re-parse-between-inserts approach as tools/append_row.py (the CDB keeps a
-sentinel slot after the last row, so every array must grow by exactly one).
+Requires the game to be CLOSED: if PCM is running it rewrites the save from
+memory when it exits and the inserted rows are lost.
+
+Riders are spread over the three Chinese teams in the save and get matching
+DYN_contract_cyclist rows so they appear on the rosters.
 """
 import random
 import struct
 import sys
+import shutil
 from pathlib import Path
 
 ROOT = Path(r"D:\Desktop\work\pcm2026-汉化")
 sys.path.insert(0, str(ROOT / "tools"))
 from cdb import read_cdb, write_cdb, parse_block, walk
 
-SAVE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160\Career_2.cdb")
+SAVE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
+    r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160\Career_2.cdb")
 TABLE = "DYN_cyclist"
-TEMPLATE_NAME = ("Su", "Haoyu")
 TEAMS = [219, 381, 446]
 COUNT = 30
-GIVEN = ["伟", "强", "磊", "军", "洋", "勇", "杰", "涛", "明", "超",
-         "峰", "鹏", "浩", "宇", "辉", "斌", "晨", "阳", "健", "波",
-         "刚", "毅", "凯", "翔", "楠", "睿", "哲", "楠", "然", "轩"]
+NAMES = ["Wei", "Qiang", "Lei", "Jun", "Yang", "Yong", "Jie", "Tao", "Ming", "Chao",
+         "Feng", "Peng", "Hao", "Yu", "Hui", "Bin", "Chen", "Yan", "Jian", "Bo",
+         "Gang", "Yi", "Kai", "Xiang", "Nan", "Rui", "Zhe", "Ran", "Xuan", "LKY"]
+BIRTH_YEAR = 2012          # 2030 season -> age 18
+ABILITY = 85.0
+POTENTIAL = 92.0
+LIMIT = 85
 
 random.seed(20261129)
 
@@ -35,14 +41,14 @@ def parts(data, f):
     return lengths, blob, kind
 
 
-def locate(data):
+def locate(data, table_name=TABLE):
     root = parse_block(bytes(data), 0)
-    table = next(b for b in walk(root) if b.btype == 16 and b.name == TABLE)
+    table = next(b for b in walk(root) if b.btype == 16 and b.name == table_name)
     meta17 = next(c for c in table.children if c.btype == 17)
     rows = struct.unpack_from("<I", data, meta17.payload_off)[0]
     container = next(c for c in table.children if c.btype == 18)
     fields = {f.name: f for f in container.children if f.btype == 32 and f.name}
-    return root, table, container, fields, rows, meta17
+    return table, container, fields, rows, meta17
 
 
 def read_row(data, fields, rows, idx):
@@ -90,13 +96,13 @@ def grow(data, block_start, delta):
         struct.pack_into("<I", data, anc.start + 4, cur + delta)
 
 
-def append_one(data, values):
-    root, table, container, fields, rows, meta17 = locate(data)
-    # strings first
+def append_row(data, table_name, values):
+    """values: {column: (kind, value)}; appends one row, returns new row count."""
+    # strings
     for name, (kind, val) in values.items():
         if kind != "str":
             continue
-        root, table, container, fields, rows, meta17 = locate(data)
+        table, container, fields, rows, meta17 = locate(data, table_name)
         f = fields[name]
         lengths, blob, _ = parts(data, f)
         old = struct.unpack_from("<I", data, blob.payload_off)[0]
@@ -106,11 +112,11 @@ def append_one(data, values):
         data[pos:pos] = text + b"\x00" * pad
         struct.pack_into("<I", data, blob.payload_off, old + len(text))
         grow(data, blob.start, len(text) + pad)
-    # list columns with items
+    # list items
     for name, (kind, val) in values.items():
         if kind != "list" or not val:
             continue
-        root, table, container, fields, rows, meta17 = locate(data)
+        table, container, fields, rows, meta17 = locate(data, table_name)
         f = fields[name]
         lengths, blob, _ = parts(data, f)
         old = struct.unpack_from("<I", data, blob.payload_off)[0]
@@ -119,9 +125,9 @@ def append_one(data, values):
         data[pos:pos] = raw
         struct.pack_into("<I", data, blob.payload_off, old + len(raw))
         grow(data, blob.start, len(raw))
-    # one value per column, inserted before the sentinel
+    # one value per column
     for name, (kind, val) in values.items():
-        root, table, container, fields, rows, meta17 = locate(data)
+        table, container, fields, rows, meta17 = locate(data, table_name)
         f = fields[name]
         lengths, blob, _ = parts(data, f)
         if kind == "str":
@@ -129,56 +135,63 @@ def append_one(data, values):
         elif kind == "list":
             stored = len(val)
         else:
-            stored = int(val)
+            stored = int(val) & 0xFFFFFFFF
         pos = lengths.payload_end - 4
         data[pos:pos] = struct.pack("<I", stored)
         grow(data, lengths.start, 4)
-    root, table, container, fields, rows, meta17 = locate(data)
+    table, container, fields, rows, meta17 = locate(data, table_name)
     struct.pack_into("<I", data, meta17.payload_off, rows + 1)
     return rows + 1
 
 
+def fbits(x):
+    return struct.unpack("<I", struct.pack("<f", x))[0]
+
+
 def main():
     data = bytearray(read_cdb(str(SAVE)))
-    root, table, container, fields, rows, meta17 = locate(data)
+    table, container, fields, rows, meta17 = locate(data)
     print(f"{TABLE}: rows={rows}")
 
-    _lv = next(g for g in fields["IDcyclist"].children if g.btype == 34)
-    ids = list(struct.unpack_from(f"<{rows + 1}I", data, _lv.payload_off))
-    real = [i for i in ids if i < 0xCCCCCCCC]
-    next_id = max(real) + 1
-    print("new ids from", next_id)
+    lv = next(g for g in fields["IDcyclist"].children if g.btype == 34)
+    ids = list(struct.unpack_from(f"<{rows + 1}I", data, lv.payload_off))
+    next_id = max(i for i in ids if i < 0xCCCCCCCC) + 1
+    print("new rider ids from", next_id)
 
-    # find template row
+    # template: any rider from China (region 2501)
     tmpl_idx = None
     for i in range(rows):
-        last = read_row(data, fields, rows, i)["gene_sz_lastname"][1]
-        if last == TEMPLATE_NAME[0]:
-            first = read_row(data, fields, rows, i)["gene_sz_firstname"][1]
-            if first == TEMPLATE_NAME[1]:
-                tmpl_idx = i
-                break
-    assert tmpl_idx is not None, "template rider not found"
-    template = read_row(data, fields, rows, tmpl_idx)
-    print("template row:", tmpl_idx)
+        row = read_row(data, fields, rows, i)
+        if row["fkIDregion"][1] == 2501:
+            tmpl_idx = i
+            template = row
+            break
+    assert tmpl_idx is not None, "no Chinese rider to use as template"
+    print("template row:", tmpl_idx, template["gene_sz_lastname"][1], template["gene_sz_firstname"][1])
 
+    new_ids = []
     for n in range(COUNT):
-        given = GIVEN[n]
+        given = NAMES[n]
         ident = next_id + n
-        team = TEAMS[n % len(TEAMS)]
+        family = "LKY" if given == "LKY" else "Liu"
+        first = "Kai" if given == "LKY" else given
         vals = dict(template)
         vals["IDcyclist"] = ("int", ident)
-        vals["gene_sz_lastname"] = ("str", "刘")
-        vals["gene_sz_firstname"] = ("str", given)
-        vals["gene_sz_firstlastname"] = ("str", "刘" + given)
+        vals["gene_sz_lastname"] = ("str", family)
+        vals["gene_sz_firstname"] = ("str", first)
+        vals["gene_sz_firstlastname"] = ("str", f"{family} {first[0]}.")
         vals["gene_sz_photo"] = ("str", "")
-        vals["gene_sz_soundname"] = ("str", f"Liu_{n:02d}")
-        vals["fkIDteam"] = ("int", team)
+        vals["gene_sz_soundname"] = ("str", f"{family}_{first}")
+        vals["fkIDteam"] = ("int", TEAMS[n % len(TEAMS)])
         vals["fkIDregion"] = ("int", 2501)
         vals["fkIDcontract"] = ("int", 0)
         vals["fkIDprevcontract"] = ("int", 0)
         vals["fkIDnextcontract"] = ("int", 0)
-        vals["gene_i_birthdate"] = ("int", random.randint(1998, 2003) * 10000 + random.randint(1, 12) * 100 + random.randint(1, 28))
+        is_lky = given == "LKY"
+        if is_lky:
+            vals["gene_i_birthdate"] = ("int", BIRTH_YEAR * 10000 + random.randint(1, 12) * 100 + random.randint(1, 28))
+        else:
+            vals["gene_i_birthdate"] = ("int", random.randint(1998, 2003) * 10000 + random.randint(1, 12) * 100 + random.randint(1, 28))
         vals["gene_i_size"] = ("int", random.randint(175, 186))
         vals["gene_i_weight"] = ("int", random.randint(62, 74))
         vals["fkIDtype_rider"] = ("int", random.randint(1, 7))
@@ -187,37 +200,62 @@ def main():
         vals["gene_b_will_retire"] = ("int", 0)
         vals["fkIDinjury"] = ("int", 0)
         vals["fitness_i_handicap"] = ("int", 0)
-        vals["value_i_yearneopro"] = ("int", 2026)
-        vals["value_f_current_ability"] = ("int", struct.unpack("<I", struct.pack("<f", random.uniform(80.0, 85.0)))[0])
-        vals["value_f_potentiel"] = ("int", struct.unpack("<I", struct.pack("<f", random.uniform(87.0, 92.0)))[0])
+        vals["value_i_yearneopro"] = ("int", 2030)
+        if is_lky:
+            vals["value_f_current_ability"] = ("int", fbits(ABILITY))
+            vals["value_f_potentiel"] = ("int", fbits(POTENTIAL))
+        else:
+            vals["value_f_current_ability"] = ("int", fbits(float(random.randint(80, 85))))
+            vals["value_f_potentiel"] = ("int", fbits(float(random.randint(87, 92))))
         for attr in ("plain", "mountain", "medium_mountain", "downhilling", "cobble",
                      "timetrial", "prologue", "sprint", "acceleration", "endurance",
                      "resistance", "recuperation", "hill", "baroudeur"):
-            vals[f"charac_i_{attr}"] = ("int", random.randint(80, 85))
-            vals[f"limit_i_{attr}"] = ("int", 85)
-        vals["gene_i_nb_total_victory"] = ("int", 0)
+            vals[f"charac_i_{attr}"] = ("int", LIMIT if is_lky else random.randint(80, 85))
+            vals[f"limit_i_{attr}"] = ("int", LIMIT)
         for k in list(vals):
-            if k.startswith("gene_i_nb_") and k != "gene_i_nb_total_victory" and k != "gene_i_nb_giro":
+            if k.startswith("gene_i_nb_"):
                 vals[k] = ("int", 0)
         vals["gene_ilist_fkIDfavorite_races"] = ("list", [])
-        rows = append_one(data, vals)
-        print(f"  +{n+1:>2}/{COUNT} id={ident} 刘{given} team={team} rows={rows}")
+        rows = append_row(data, TABLE, vals)
+        new_ids.append(ident)
+        print(f"  +{n+1:>2}/{COUNT} id={ident} {family} {first} team={TEAMS[n % len(TEAMS)]}")
 
-    stamp = "20261129-riders"
+    # contracts
+    ct = "DYN_contract_cyclist"
+    table, container, fields, rows, meta17 = locate(data, ct)
+    cv = next(g for g in fields["IDcontract_cyclist"].children if g.btype == 34)
+    cids = list(struct.unpack_from(f"<{rows + 1}I", data, cv.payload_off))
+    cnext = max(i for i in cids if i < 0xCCCCCCCC) + 1
+    for n, rider in enumerate(new_ids):
+        vals = {
+            "IDcontract_cyclist": ("int", cnext + n),
+            "fkIDcyclist": ("int", rider),
+            "fkIDteam": ("int", TEAMS[n % len(TEAMS)]),
+            "fkIDprevteam": ("int", 0),
+            "finan_i_period_wage": ("int", 1),
+            "iYearBegin": ("int", 2030),
+            "iYearEnd": ("int", 2033),
+            "gene_b_active_contract": ("int", 1),
+            "iRole": ("int", 6),
+            "gene_i_hierarchy": ("int", 40),
+            "gene_bitfield_group": ("int", 13),
+        }
+        append_row(data, ct, vals)
+    print("contracts added:", len(new_ids))
+
+    stamp = "20261129-en"
     backup = SAVE.with_name(SAVE.name + f".bak-{stamp}")
-    import shutil
     shutil.copy2(SAVE, backup)
     write_cdb(str(SAVE), bytes(data))
-    print(f"backup: {backup.name}")
-    print(f"written: {SAVE}")
+    print("backup:", backup.name)
+    print("written:", SAVE)
 
-    # verify
     check = read_cdb(str(SAVE))
-    r2 = parse_block(check, 0)
-    t2 = next(b for b in walk(r2) if b.btype == 16 and b.name == TABLE)
+    root = parse_block(check, 0)
+    t2 = next(b for b in walk(root) if b.btype == 16 and b.name == TABLE)
     m2 = next(c for c in t2.children if c.btype == 17)
-    n2 = struct.unpack_from("<I", check, m2.payload_off)[0]
-    print(f"re-read rows={n2} (expected {rows})")
+    print(f"re-read riders={struct.unpack_from('<I', check, m2.payload_off)[0]} "
+          f"root={struct.unpack_from('<I', check, 4)[0]} file={len(check)}")
 
 
 if __name__ == "__main__":
