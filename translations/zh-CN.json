@@ -6231,7 +6231,7 @@
   "idloc": 2994,
   "strid": "Charac_ABBR_CLM",
   "source_sha256": "b33e5f789e649d2da433d0ac28d5cbd2314cb7840526ff69f1e61178acd105cb",
-  "zh": "计时赛"
+  "zh": "计时"
  },
  {
   "idloc": 2995,
@@ -6261,13 +6261,13 @@
   "idloc": 2999,
   "strid": "Charac_ABBR_RES",
   "source_sha256": "25bb6d457cbf19613187c84160cc1fea803e8f0afa9551a77f8866cf1be162cd",
-  "zh": "抗疲劳"
+  "zh": "抗性"
  },
  {
   "idloc": 3000,
   "strid": "Charac_ABBR_PAV",
   "source_sha256": "8a8b0555f1e81fc1effdde08c7d55e39debf441df55af86d76cb2ce4c560fd53",
-  "zh": "石板路"
+  "zh": "石板"
  },
  {
   "idloc": 3001,
@@ -10605,7 +10605,7 @@
   "idloc": 5868,
   "strid": "Charac_ABBR_PRL",
   "source_sha256": "474af3c91e7f98c92b39e636b54a280a8976252a8ff3e0df296328850a031fbe",
-  "zh": "短计时"
+  "zh": "序幕"
  },
  {
   "idloc": 5879,
