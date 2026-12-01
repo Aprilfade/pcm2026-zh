@@ -1,0 +1,323 @@
+﻿"""Season challenge system for PCM 2026 career saves (v1).
+
+Runs entirely on the save file: reads the current-season race results, team
+ranking, rider world ranking, budget and rider abilities, compares them with a
+baseline recorded at `init`, and at `settle` pays the rewards into the team
+budget (DYN_team.value_i_budget, visible in the budget screen).
+
+Usage
+-----
+  python tools/season_challenge.py init   --save Career_2.cdb
+  python tools/season_challenge.py status --save Career_2.cdb
+  python tools/season_challenge.py settle --save Career_2.cdb [--dry-run]
+
+Notes
+-----
+* Close the game first. Only .cdb is written, a timestamped .bak is created.
+* Run `init` at the season start (January) and `settle` in December before the
+  next season starts, because DYN_result_season only holds the current season.
+  Starting mid-season scales the win/podium/points targets down to the months
+  that are left.
+* State is stored next to the workspace in build/challenges/<save>-<season>.json.
+"""
+import argparse
+import json
+import random
+import shutil
+import struct
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from cdb import read_cdb, write_cdb
+from extract import table_columns
+from rewrite_riders import set_int
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+STATE_DIR = ROOT / "build" / "challenges"
+
+# id, tier, label template, base target, reward, kind
+CHALLENGES = [
+    ("stage_wins", "easy", "赛季赢得 {target} 个赛段", 3, 300_000, "delta"),
+    ("podiums", "easy", "赛季登上领奖台 {target} 次", 10, 300_000, "delta"),
+    ("team_points", "easy", "车队赛季积分增加 {target}", 3000, 300_000, "delta"),
+    ("budget_floor", "easy", "赛季末预算不低于 {target:,} EUR", None, 300_000, "budget"),
+    ("stage_wins_mid", "medium", "赛季赢得 {target} 个赛段", 8, 1_000_000, "delta"),
+    ("race_wins", "medium", "赢得 {target} 个总冠军/单日赛冠军", 1, 1_000_000, "delta"),
+    ("rider_rank_50", "medium", "队内车手进入世界排名前 50", None, 1_000_000, "rank"),
+    ("team_rank_10", "medium", "车队世界排名进入前 10", None, 1_000_000, "team_rank"),
+    ("stage_wins_hard", "hard", "赛季赢得 {target} 个赛段", 15, 2_000_000, "delta"),
+    ("rider_rank_10", "hard", "队内车手进入世界排名前 10", None, 2_000_000, "rank"),
+    ("team_rank_1", "hard", "车队世界排名保持第 1", None, 2_000_000, "team_rank"),
+    ("young_growth", "hard", "一名 23 岁以下车手能力提升 {target}", 3, 2_000_000, "growth"),
+]
+TARGETS = {
+    "rider_rank_50": 50, "team_rank_10": 10, "team_rank_1": 1,
+}
+PENALTY = 500_000
+
+
+def load_cols(data, table):
+    return {c["name"]: c["values"] for c in table_columns(data, table)}
+
+
+def metrics(data):
+    user = load_cols(data, "GAM_user")
+    config = load_cols(data, "GAM_config")
+    team_id = user["fkIDteam_duplicate"][0]
+    date = config["gene_i_date"][0]
+    season, month = date // 10000, (date // 100) % 100
+
+    teams = load_cols(data, "DYN_team")
+    budget = 0
+    for i in range(len(teams["IDteam"])):
+        if teams["IDteam"][i] == team_id:
+            budget = teams["value_i_budget"][i]
+            break
+
+    # current-season race results of the team
+    rst = load_cols(data, "DYN_result_season_team")
+    races = load_cols(data, "STA_race")
+    last_stages = {races["fkIDlast_stage"][i] for i in range(len(races["IDrace"]))
+                   if races["fkIDlast_stage"][i] != 0xCCCCCCCC}
+    stage_wins = podiums = race_wins = 0
+    for i in range(len(rst["IDresult_season_team"])):
+        if rst["IDresult_season_team"][i] == 0xCCCCCCCC:
+            break
+        if rst["fkIDteam"][i] != team_id:
+            continue
+        rank_stage = rst["gene_i_rank_stage"][i]
+        if rank_stage == 1:
+            stage_wins += 1
+        if 1 <= rank_stage <= 3:
+            podiums += 1
+        if rst["gene_i_rank_race"][i] == 1 and rst["fkIDstage"][i] in last_stages:
+            race_wins += 1
+
+    # team world ranking + points
+    ranking = load_cols(data, "DYN_ranking")
+    team_points, team_rank = 0, 999
+    for i in range(len(ranking["IDranking"])):
+        if ranking["IDranking"][i] == 0xCCCCCCCC:
+            break
+        if ranking["fkIDitem_type"][i] == 3 and ranking["fkIDranking_type"][i] == 6 \
+                and ranking["fkIDitem"][i] == team_id:
+            team_points = ranking["value_i_points"][i]
+            team_rank = ranking["value_i_rank"][i]
+            break
+
+    # riders of the team: world rank + ability
+    cyclists = load_cols(data, "DYN_cyclist")
+    riders = {}
+    for i in range(len(cyclists["IDcyclist"])):
+        if cyclists["IDcyclist"][i] == 0xCCCCCCCC:
+            break
+        if cyclists["fkIDteam"][i] != team_id:
+            continue
+        birth = cyclists["gene_i_birthdate"][i]
+        age = season - birth // 10000
+        ability = struct.unpack("<f", struct.pack("<I", cyclists["value_f_current_ability"][i]))[0]
+        riders[cyclists["IDcyclist"][i]] = (age, round(ability, 1),
+                                          cyclists["gene_sz_lastname"][i])
+    best_rank = 999
+    for i in range(len(ranking["IDranking"])):
+        if ranking["IDranking"][i] == 0xCCCCCCCC:
+            break
+        if ranking["fkIDitem_type"][i] == 1 and ranking["fkIDranking_type"][i] == 6:
+            rid = ranking["fkIDitem"][i]
+            if rid in riders and ranking["value_i_rank"][i] < best_rank:
+                best_rank = ranking["value_i_rank"][i]
+    return dict(season=season, month=month, date=date, team_id=team_id,
+                budget=budget, stage_wins=stage_wins, podiums=podiums,
+                race_wins=race_wins, team_points=team_points, team_rank=team_rank,
+                best_rank=best_rank, riders=riders)
+
+
+
+
+def set_team_budget(data, team_id, value):
+    teams = load_cols(data, "DYN_team")
+    for i in range(len(teams["IDteam"])):
+        if teams["IDteam"][i] == team_id:
+            set_int(data, "DYN_team", "value_i_budget", i, value)
+            return
+    raise SystemExit(f"team not found: {team_id}")
+
+def state_path(save, season):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    return STATE_DIR / f"{save.stem}-{season}.json"
+
+
+def pick_challenges(factor):
+    rng = random.Random()
+    chosen = []
+    for tier in ("easy", "medium", "hard"):
+        pool = [c for c in CHALLENGES if c[1] == tier]
+        cid, _tier, label, base, reward, kind = rng.choice(pool)
+        if kind in ("delta", "growth") and base is not None:
+            base = max(1, round(base * factor))
+        chosen.append(dict(id=cid, tier=tier, kind=kind, reward=reward,
+                           label=label.format(target=base if base is not None else 0),
+                           base=base))
+    return chosen
+
+
+def challenge_target(ch, snapshot):
+    kind = ch["kind"]
+    if kind in ("delta", "growth"):
+        return ch["base"]
+    return TARGETS.get(ch["id"])
+
+
+def progress(ch, m, snap):
+    kind = ch["kind"]
+    if kind == "delta":
+        if ch["id"] == "stage_wins" or ch["id"] == "stage_wins_mid" or ch["id"] == "stage_wins_hard":
+            return m["stage_wins"] - snap["stage_wins"]
+        if ch["id"] == "podiums":
+            return m["podiums"] - snap["podiums"]
+        if ch["id"] == "race_wins":
+            return m["race_wins"] - snap["race_wins"]
+        if ch["id"] == "team_points":
+            return m["team_points"] - snap["team_points"]
+    if kind == "budget":
+        return m["budget"]
+    if kind == "rank":
+        return m["best_rank"]
+    if kind == "team_rank":
+        return m["team_rank"]
+    if kind == "growth":
+        gained = 0.0
+        for rid, (age, ability, _name) in m["riders"].items():
+            if age <= 23 and rid in snap["riders"]:
+                old = snap["riders"][rid][1]
+                gained = max(gained, ability - old)
+        return gained
+    return 0
+
+
+def achieved(ch, value):
+    kind = ch["kind"]
+    target = challenge_target(ch, None)
+    if kind in ("delta", "growth"):
+        return value >= target
+    if kind == "budget":
+        return value >= target
+    if kind in ("rank", "team_rank"):
+        return value <= target
+    return False
+
+
+def fmt_value(ch, value):
+    if isinstance(value, float):
+        return f"{value:+.1f}"
+    return str(value)
+
+
+def cmd_init(save):
+    data = bytearray(read_cdb(str(save)))
+    m = metrics(data)
+    months_left = max(1, 13 - m["month"])
+    factor = min(1.0, months_left / 12.0)
+    challenges = pick_challenges(factor)
+    budget_target = int(max(5_000_000, m["budget"]))
+    for ch in challenges:
+        if ch["kind"] == "budget":
+            ch["base"] = budget_target
+            ch["label"] = f"赛季末预算不低于 {budget_target:,} EUR"
+    snap = {k: v for k, v in m.items() if k != "riders"}
+    snap["riders"] = {rid: (age, ability, name) for rid, (age, ability, name) in m["riders"].items()}
+    state = dict(save=str(save), season=m["season"], date=m["date"],
+                 team_id=m["team_id"], snapshot=snap, challenges=challenges,
+                 settled=False, scaled=round(factor, 2), created=datetime.now().isoformat())
+    path = state_path(save, m["season"])
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"赛季 {m['season']}（{m['date']}）挑战已生成")
+    print(f"  存档日期折算剩余赛季 {months_left} 个月，目标系数 {factor:.2f}")
+    for ch in challenges:
+        print(f"  [{ch['tier']:<6}] {ch['label']}   奖金 {ch['reward']:,} EUR")
+    print(f"状态文件: {path}")
+
+
+def cmd_status(save):
+    data = bytearray(read_cdb(str(save)))
+    m = metrics(data)
+    path = state_path(save, m["season"])
+    if not path.exists():
+        print(f"本赛季（{m['season']}）还没有挑战，先运行 init")
+        return
+    state = json.loads(path.read_text(encoding="utf-8-sig"))
+    if state["settled"]:
+        print(f"赛季 {state['season']} 挑战已结算")
+        return
+    print(f"赛季 {state['season']} 挑战进度（当前 {m['date']}）")
+    for ch in state["challenges"]:
+        value = progress(ch, m, state["snapshot"])
+        ok = achieved(ch, value)
+        mark = "[达成]" if ok else "[  ]"
+        print(f"  {mark} {ch['label']:<32} 当前 {fmt_value(ch, value):>10}  "
+              f"奖金 {ch['reward']:,} EUR")
+
+
+def cmd_settle(save, dry_run):
+    data = bytearray(read_cdb(str(save)))
+    m = metrics(data)
+    path = state_path(save, m["season"])
+    if not path.exists():
+        print(f"本赛季（{m['season']}）没有挑战")
+        return
+    state = json.loads(path.read_text(encoding="utf-8-sig"))
+    if state["settled"]:
+        print("已经结算过了")
+        return
+    total = 0
+    lines = []
+    for ch in state["challenges"]:
+        value = progress(ch, m, state["snapshot"])
+        ok = achieved(ch, value)
+        if ok:
+            total += ch["reward"]
+        lines.append(f"  {'达成' if ok else '未达成'}  {ch['label']:<34} 当前 {fmt_value(ch, value):>10}"
+                     f"  {'+' if ok else ''}{ch['reward'] if ok else 0:,} EUR")
+    if total == 0:
+        total = -PENALTY
+    print(f"赛季 {state['season']} 挑战结算")
+    print("\n".join(lines))
+    print(f"  合计: {'+' if total > 0 else ''}{total:,} EUR")
+    if dry_run:
+        print("dry run: 存档未修改")
+        return
+    set_team_budget(data, state["team_id"], max(0, m["budget"] + total))
+    backup = save.with_name(save.name + f".bak-challenge-{datetime.now():%Y%m%d-%H%M%S}")
+    shutil.copy2(save, backup)
+    write_cdb(str(save), bytes(data))
+    state["settled"] = True
+    state["settled_at"] = datetime.now().isoformat()
+    state["result"] = total
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"已写入预算: {m['budget']:,} -> {max(0, m['budget'] + total):,} EUR（备份 {backup.name}）")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=("init", "status", "settle"))
+    ap.add_argument("--save", type=Path, required=True)
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    if args.command == "init":
+        cmd_init(args.save)
+    elif args.command == "status":
+        cmd_status(args.save)
+    else:
+        cmd_settle(args.save, args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

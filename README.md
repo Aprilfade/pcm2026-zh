@@ -1,4 +1,4 @@
-# PCM 2026 简体中文汉化
+﻿# PCM 2026 简体中文汉化
 
 《Pro Cycling Manager 2026》非官方简体中文补丁，附带一批存档/游戏性研究工具。
 
@@ -173,6 +173,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 | [docs/RIGHTS_REVIEW.md](docs/RIGHTS_REVIEW.md) | 公开发布风险核查 |
 | [docs/NATIONAL_TEAMS.md](docs/NATIONAL_TEAMS.md) | 国家队建队与邀请规则（已实测） |
 | [docs/GAMEPLAY_CONTRACTS.md](docs/GAMEPLAY_CONTRACTS.md) | 个人模式合同年限 DLL 补丁 |
+| [docs/SEASON_CHALLENGES.md](docs/SEASON_CHALLENGES.md) | 季节挑战系统（赛季目标玩法） |
 | [docs/HANDOFF_RIDERS.md](docs/HANDOFF_RIDERS.md) | 存档车手改造记录 |
 | [docs/RACE_CRASH_NATIONAL_TEAM.md](docs/RACE_CRASH_NATIONAL_TEAM.md) | 一次国家队插入导致的 3D 崩溃分析 |
 | [CHANGELOG.md](CHANGELOG.md) | 更新记录 |
