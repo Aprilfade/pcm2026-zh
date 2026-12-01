@@ -58,3 +58,25 @@ cd D:\Desktop\work\pcm2026-汉化
 - 挑战池目前 12 个，后续可以加：单日经典赛成绩、青年车手名次、国家锦标赛、
   连胜、零伤病等。
 - 结算是"离线"的：需要你在赛季末手动跑一次，不会自动触发。
+
+
+## 游戏内显示（收件箱通知）
+
+系统会把消息直接写进游戏的**消息（收件箱）**，标题为「通知」，发件人
+`board@team.com`，正文是中文的挑战列表 / 进度 / 结算结果。实现方式：
+
+- 主题用 `LOC 16927`（通知）
+- 正文用 `LOC 10278 NewsTransferSummary`，它的内容就是 `$CUSTOMNEWS` 占位符，
+  把任意文本写进同一条消息的 `CUSTOMNEWS` 标签即可原样显示
+- 通过向存档追加 `DYN_news` + `DYN_news_tag` 行实现（`tools/news_inject.py`），
+  不修改 pak/DLL，也不触碰 `.cdi` / `.bkp`
+
+`init` 会发"挑战已生成"，`settle` 会发"结算结果"；也可以随时手动发当前进度：
+
+```powershell
+.\.venv\Scripts\python.exe tools\season_challenge.py notify --save "<Career_X.cdb>"
+```
+
+注意：字体图集只包含译文里出现过的字符，工具会自动去掉不在图集里的字符
+（例如 `【】` 不在图集里，`「」：，。（）` 都有）。
+

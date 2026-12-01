@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from cdb import read_cdb, write_cdb
 from extract import table_columns
 from rewrite_riders import set_int
+from news_inject import inject_news
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -59,7 +60,7 @@ CHALLENGES = [
     ("young_growth", "hard", "一名 23 岁以下车手能力提升 {target}", 3, 2_000_000, "growth"),
 ]
 TARGETS = {
-    "rider_rank_50": 50, "team_rank_10": 10, "team_rank_1": 1,
+    "rider_rank_50": 50, "rider_rank_10": 10, "team_rank_10": 10, "team_rank_1": 1,
 }
 PENALTY = 500_000
 
@@ -142,6 +143,46 @@ def metrics(data):
 
 
 
+ALLOWED_CACHE = None
+
+
+def allowed_chars():
+    """Characters the localization font atlas actually contains."""
+    global ALLOWED_CACHE
+    if ALLOWED_CACHE is not None:
+        return ALLOWED_CACHE
+    import json
+    allowed = set("\n\r\t")
+    allowed.update(chr(c) for c in range(0x20, 0x7F))
+    tr = ROOT / "translations" / "zh-CN.json"
+    if tr.exists():
+        for entry in json.loads(tr.read_text(encoding="utf-8")):
+            allowed.update(entry.get("zh") or "")
+    ALLOWED_CACHE = allowed
+    return allowed
+
+
+def make_safe(text):
+    allowed = allowed_chars()
+    out, dropped = [], set()
+    for ch in text:
+        if ch in allowed:
+            out.append(ch)
+        else:
+            dropped.add(ch)
+            out.append("")
+    if dropped:
+        print(f"  [提示] 字体图集缺少字符 {''.join(sorted(dropped))!r}，已忽略")
+    return "".join(out)
+
+
+def save_with_backup(save, data):
+    backup = save.with_name(save.name + f".bak-challenge-{datetime.now():%Y%m%d-%H%M%S}")
+    shutil.copy2(save, backup)
+    write_cdb(str(save), bytes(data))
+    return backup
+
+
 def set_team_budget(data, team_id, value):
     teams = load_cols(data, "DYN_team")
     for i in range(len(teams["IDteam"])):
@@ -221,7 +262,7 @@ def fmt_value(ch, value):
     return str(value)
 
 
-def cmd_init(save):
+def cmd_init(save, news=True):
     data = bytearray(read_cdb(str(save)))
     m = metrics(data)
     months_left = max(1, 13 - m["month"])
@@ -244,6 +285,17 @@ def cmd_init(save):
     for ch in challenges:
         print(f"  [{ch['tier']:<6}] {ch['label']}   奖金 {ch['reward']:,} EUR")
     print(f"状态文件: {path}")
+    if news:
+        lines = [f"赛季挑战已生成（{m['season']} 赛季）："]
+        for i, ch in enumerate(challenges, 1):
+            lines.append(f"{i}. {ch['label']}  奖金 {ch['reward']:,} EUR")
+        lines.append("")
+        lines.append("达成目标后请在赛季末结算，奖金直接进车队预算。")
+        text = make_safe("\n".join(lines))
+        data2 = bytearray(read_cdb(str(save)))
+        inject_news(data2, "board@team.com", m["date"], text)
+        backup = save_with_backup(save, data2)
+        print(f"已写入游戏内通知（{m['date']}）备份 {backup.name}")
 
 
 def cmd_status(save):
@@ -266,7 +318,7 @@ def cmd_status(save):
               f"奖金 {ch['reward']:,} EUR")
 
 
-def cmd_settle(save, dry_run):
+def cmd_settle(save, dry_run, news=True):
     data = bytearray(read_cdb(str(save)))
     m = metrics(data)
     path = state_path(save, m["season"])
@@ -279,11 +331,13 @@ def cmd_settle(save, dry_run):
         return
     total = 0
     lines = []
+    results = []
     for ch in state["challenges"]:
         value = progress(ch, m, state["snapshot"])
         ok = achieved(ch, value)
         if ok:
             total += ch["reward"]
+        results.append((ch, ok, value))
         lines.append(f"  {'达成' if ok else '未达成'}  {ch['label']:<34} 当前 {fmt_value(ch, value):>10}"
                      f"  {'+' if ok else ''}{ch['reward'] if ok else 0:,} EUR")
     if total == 0:
@@ -295,9 +349,14 @@ def cmd_settle(save, dry_run):
         print("dry run: 存档未修改")
         return
     set_team_budget(data, state["team_id"], max(0, m["budget"] + total))
-    backup = save.with_name(save.name + f".bak-challenge-{datetime.now():%Y%m%d-%H%M%S}")
-    shutil.copy2(save, backup)
-    write_cdb(str(save), bytes(data))
+    if news:
+        msg = [f"赛季挑战结算（{state['season']} 赛季）："]
+        for ch, ok, value in results:
+            msg.append(f"{'达成' if ok else '未达成'} {ch['label']}（当前 {fmt_value(ch, value)}）")
+        msg.append("")
+        msg.append(f"合计 {'+' if total > 0 else ''}{total:,} EUR，已计入车队预算。")
+        inject_news(data, "board@team.com", m["date"], make_safe("\n".join(msg)))
+    backup = save_with_backup(save, data)
     state["settled"] = True
     state["settled_at"] = datetime.now().isoformat()
     state["result"] = total
@@ -305,18 +364,45 @@ def cmd_settle(save, dry_run):
     print(f"已写入预算: {m['budget']:,} -> {max(0, m['budget'] + total):,} EUR（备份 {backup.name}）")
 
 
+
+
+def cmd_notify(save):
+    data = bytearray(read_cdb(str(save)))
+    m = metrics(data)
+    path = state_path(save, m["season"])
+    if not path.exists():
+        print(f"本赛季（{m['season']}）没有挑战，先运行 init")
+        return
+    state = json.loads(path.read_text(encoding="utf-8-sig"))
+    if state["settled"]:
+        print("赛季挑战已结算")
+        return
+    lines = [f"赛季挑战（{state['season']} 赛季，当前 {m['date']}）："]
+    for i, ch in enumerate(state["challenges"], 1):
+        value = progress(ch, m, state["snapshot"])
+        mark = "已达成" if achieved(ch, value) else "进行中"
+        lines.append(f"{i}. {ch['label']}（{mark}，当前 {fmt_value(ch, value)}，奖金 {ch['reward']:,} EUR）")
+    lines.append("")
+    lines.append("赛季末结算，达成发奖金，直接进车队预算。")
+    inject_news(data, "board@team.com", m["date"], make_safe("\n".join(lines)))
+    backup = save_with_backup(save, data)
+    print(f"已写入游戏内通知，备份 {backup.name}")
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=("init", "status", "settle"))
+    ap.add_argument("command", choices=("init", "status", "settle", "notify"))
     ap.add_argument("--save", type=Path, required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-news", action="store_true")
     args = ap.parse_args()
     if args.command == "init":
-        cmd_init(args.save)
+        cmd_init(args.save, news=not args.no_news)
     elif args.command == "status":
         cmd_status(args.save)
+    elif args.command == "settle":
+        cmd_settle(args.save, args.dry_run, news=not args.no_news)
     else:
-        cmd_settle(args.save, args.dry_run)
+        cmd_notify(args.save)
 
 
 if __name__ == "__main__":
