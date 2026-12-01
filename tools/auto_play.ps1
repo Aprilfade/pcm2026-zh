@@ -1,14 +1,19 @@
-﻿# PCM2026 自动挑战启动器
-# 启动游戏 → 等待退出 → 自动检查赛季挑战（12 月自动结算 / 其他月份记录进度）
+﻿# PCM2026 自动挑战启动器（支持连续玩多个赛季）
+# 游戏运行时：每 10 秒检查新的每周自动备份，记录赛季进度
+# 游戏退出时：一次性结算所有未结算赛季（12 月自动结算 / 跨季补结算）
 param(
     [string]$CloudDir = "C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160",
     [string]$GameExe = "D:\Steam\steamapps\common\Pro Cycling Manager 2026\PCM\Binaries\Win64\PCM-Win64-Shipping.exe",
-    [string]$GameArgs = ""
+    [string]$GameArgs = "",
+    [int]$PollSeconds = 10
 )
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent
 $python = Join-Path $root ".venv\Scripts\python.exe"
 $tool = Join-Path $root "tools\season_challenge.py"
+$steamId = Split-Path $CloudDir -Leaf
+$appRoot = Split-Path (Split-Path $CloudDir -Parent) -Parent
+$weeklyDir = Join-Path $appRoot "WeeklySaves\$steamId"
 
 if (-not (Test-Path $GameExe)) {
     Write-Host "找不到游戏 exe：$GameExe" -ForegroundColor Red
@@ -16,17 +21,35 @@ if (-not (Test-Path $GameExe)) {
     exit 1
 }
 
+if (Test-Path $python) {
+    Write-Host "启动前检查上一次的结算..."
+    & $python $tool auto --cloud $CloudDir
+    Write-Host ""
+}
 Write-Host "正在启动游戏（不经 Steam 启动器）..."
 if ($GameArgs -ne "") {
     $game = Start-Process -FilePath $GameExe -ArgumentList $GameArgs -WorkingDirectory (Split-Path $GameExe) -PassThru
 } else {
     $game = Start-Process -FilePath $GameExe -WorkingDirectory (Split-Path $GameExe) -PassThru
 }
-Write-Host "游戏已启动 (PID $($game.Id))，正常游玩即可。退出游戏后会自动检查赛季挑战。"
-$game.WaitForExit()
+$startTime = (Get-Date).AddSeconds(-5)
+Write-Host "游戏已启动 (PID $($game.Id))。游戏中会自动记录每周进度，退出时统一结算。"
+
+$seen = @{}
+while (-not $game.HasExited) {
+    Start-Sleep -Seconds $PollSeconds
+    if ($game.HasExited) { break }
+    if (-not (Test-Path $weeklyDir)) { continue }
+    $newFiles = Get-ChildItem $weeklyDir -Filter "Career_*-*.cdb" -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -ge $startTime -and -not $seen.ContainsKey($_.FullName) }
+    foreach ($f in $newFiles) {
+        $seen[$f.FullName] = $true
+        & $python $tool snapshot --file $f.FullName 2>$null | Out-Host
+    }
+}
 
 Write-Host ""
-Write-Host "游戏已退出，检查赛季挑战..."
+Write-Host "游戏已退出，结算所有未完成赛季..."
 if (Test-Path $python) {
     & $python $tool auto --cloud $CloudDir
 } else {
