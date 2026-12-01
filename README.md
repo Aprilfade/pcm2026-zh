@@ -1,6 +1,6 @@
 # PCM 2026 简体中文汉化
 
-《Pro Cycling Manager 2026》非官方简体中文补丁与配套工具。
+《Pro Cycling Manager 2026》非官方简体中文补丁，附带一批存档/游戏性研究工具。
 
 只替换游戏内置的 **Dansk（丹麦语）** 文本列，英文与其他语言保持原样；不改存档、不破解、不绕过 DRM，请使用正版游戏。
 
@@ -12,6 +12,7 @@
 | 字体 | 四档图集（sma / nor / big / 4k），1673 个汉字、25095 个字形 |
 | 安装器 | `Install.cmd` / `Check.cmd` / `Repair.cmd` / `Recover.cmd` / `Uninstall.cmd` |
 | 运行验证 | 1080p 主菜单、模组、设置、经理模式主页、赛前简报、比赛 HUD 与比赛菜单 |
+| 发布包 | [Releases](https://github.com/Aprilfade/pcm2026-zh/releases)（预发布） |
 
 ---
 
@@ -27,7 +28,7 @@
 
 ## 玩家安装
 
-1. 下载发布包 `PCM26-ZH-v0.8.6-preview.zip`（**不要**下载 GitHub 的 Source code ZIP），完整解压到独立目录。
+1. 从 [Releases](https://github.com/Aprilfade/pcm2026-zh/releases) 下载 `PCM26-ZH-v0.8.6-preview.zip`（**不要**下载 Source code ZIP），完整解压到独立目录。
 2. **完全退出游戏**（Steam 可以开着）。
 3. 双击 **`Install.cmd`**：自动发现 Steam 游戏目录时确认；否则手动选到游戏根目录（含 `PCM` 的那一层）。
 4. 启动游戏 → 设置 → 游戏玩法 → 语言 → 选择 **Dansk（丹麦语）**。
@@ -50,18 +51,29 @@
 
 ---
 
-## 游戏性改动（可选，非汉化必需）
+## 存档与游戏性研究（可选，非汉化必需）
 
-仓库里的 `tools/` 除了汉化构建，还包含研究游戏存档（CDB）得到的一批工具，全部只写 `.cdb`，绝不改 `.cdi` / `.bkp`：
+`tools/` 里除汉化构建外，还有一批对 CDB 存档格式逆向得到的工具。**原则：只写 `.cdb`，绝不改 `.cdi` / `.bkp`**，写前自动备份。
 
-- **车队/车手批量修改**：`buff_team.py`、`add_chinese_riders.py`、`lock_age.py`、`rename_sponsor.py`、`extend_contracts.py`
-- **合同年限**：`add_rider_contracts.py`、`contract_stats.py`
-- **新闻/表结构**：`append_row.py`、`trim_table.py`、`truncate_table.py`、`edit_save.py`、`cdb.py`
-- **个人模式合同随机 1–5 年（DLL 补丁，实验性）**：`patch_contract_years.py`
-- **国家队**：见 [docs/NATIONAL_TEAMS.md](docs/NATIONAL_TEAMS.md) 与 [docs/RACE_CRASH_NATIONAL_TEAM.md](docs/RACE_CRASH_NATIONAL_TEAM.md)
-- **车手批量改造记录**：见 [docs/HANDOFF_RIDERS.md](docs/HANDOFF_RIDERS.md)
+**存档通用**
+- `cdb.py` / `extract.py` / `rewrite_riders.py`：CDB 容器、表、字段读写
+- `append_row.py`、`trim_table.py`、`truncate_table.py`、`edit_save.py`：加行、删行、改值
+- `basedb.py`：世界数据库（OfficialRelease.cdb）按真实列宽读取（u8/u16/u32 混合）
 
-个人模式合同补丁的原理、注入代码与风险见 [docs/GAMEPLAY_CONTRACTS.md](docs/GAMEPLAY_CONTRACTS.md)。
+**车队 / 车手 / 合同**
+- `buff_team.py`、`add_chinese_riders.py`、`lock_age.py`、`rename_sponsor.py`
+- `extend_contracts.py`、`add_rider_contracts.py`、`contract_stats.py`
+- `docs/HANDOFF_RIDERS.md`：一次车手批量改造的完整记录
+
+**国家队**
+- 建队规则：开档时 `STA_country` 世锦赛名额 > 0 的国家各生成一支；`tools/patch_china_slots.py`
+- 邀请规则：每年 1/30 邀请**车队中能力最高车手所属国家**的国家队；`tools/set_national_invite.py`
+- 完整证据与用法：[docs/NATIONAL_TEAMS.md](docs/NATIONAL_TEAMS.md)
+
+**个人模式合同（DLL 补丁，实验性）**
+- 原版个人模式签约固定 1 年；补丁改为随机 1–5 年
+- 原理、注入代码与风险：[docs/GAMEPLAY_CONTRACTS.md](docs/GAMEPLAY_CONTRACTS.md)
+
 这些属于存档/二进制修改，游戏更新会失效，使用前请备份存档。
 
 ---
@@ -74,15 +86,15 @@ Install.cmd / Check.cmd         玩家入口（安装 / 校验）
 Repair.cmd / Recover.cmd        更新修复 / 中断恢复
 Uninstall.cmd                   卸载还原
 New-Release.ps1                 生成发布 zip
-使用说明.txt                     给普通玩家的图文步骤说明
+使用说明.txt                     给普通玩家的步骤说明
 resources.json                  游戏版本、文件哈希、补丁资源清单
 translations/zh-CN.json         译文（5435 条，按英文原文 SHA256 校验）
-tools/                          CDB 读写、pak 构建、字体图集、DLL 补丁、发布校验
+tools/                          CDB 工具、pak 构建、字体图集、DLL 补丁、发布校验
 tests/                          安装/卸载/回滚/恢复测试
-docs/                           安装、构建、适配、发布、游戏性研究文档
+docs/                           安装、构建、适配、发布、国家队与游戏性研究
 ```
 
-仓库**不包含**游戏 DLL、数据库、纹理、字体文件、解压库或存档；这些由安装器在用户机器上根据原版游戏生成/替换。
+仓库**不包含**游戏 DLL、数据库、纹理、字体文件、解压库或存档。
 
 ---
 
@@ -159,9 +171,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 | [docs/RELEASING.md](docs/RELEASING.md) | 生成安装包与发布 |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | 校验项与验证范围 |
 | [docs/RIGHTS_REVIEW.md](docs/RIGHTS_REVIEW.md) | 公开发布风险核查 |
+| [docs/NATIONAL_TEAMS.md](docs/NATIONAL_TEAMS.md) | 国家队建队与邀请规则（已实测） |
 | [docs/GAMEPLAY_CONTRACTS.md](docs/GAMEPLAY_CONTRACTS.md) | 个人模式合同年限 DLL 补丁 |
-| [docs/NATIONAL_TEAMS.md](docs/NATIONAL_TEAMS.md) | 国家队生成规则与研究记录 |
 | [docs/HANDOFF_RIDERS.md](docs/HANDOFF_RIDERS.md) | 存档车手改造记录 |
+| [docs/RACE_CRASH_NATIONAL_TEAM.md](docs/RACE_CRASH_NATIONAL_TEAM.md) | 一次国家队插入导致的 3D 崩溃分析 |
 | [CHANGELOG.md](CHANGELOG.md) | 更新记录 |
 
 ---
@@ -169,6 +182,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 ## 仓库
 
 - 本仓库：<https://github.com/Aprilfade/pcm2026-zh>
+- 发布包：<https://github.com/Aprilfade/pcm2026-zh/releases>
 - 上游：<https://github.com/huolianJiao/pcm2026-zh>
 
 欢迎提交 Issue / PR；改动前请读 [CONTRIBUTING.md](CONTRIBUTING.md)。
