@@ -70,6 +70,11 @@
 - 邀请规则：每年 1/30 邀请**车队中能力最高车手所属国家**的国家队；`tools/set_national_invite.py`
 - 完整证据与用法：[docs/NATIONAL_TEAMS.md](docs/NATIONAL_TEAMS.md)
 
+**赛季挑战（元游戏，v1）**
+- 每赛季 3 个挑战（易/中/难），完成发奖金、全失败扣款，奖金写入车队预算
+- `tools/season_challenge.py`：`init`（建基线+抽挑战）/ `status`（看进度）/ `settle`（结算）
+- 挑战池、判定用的数据表与使用流程：[docs/SEASON_CHALLENGES.md](docs/SEASON_CHALLENGES.md)
+
 **个人模式合同（DLL 补丁，实验性）**
 - 原版个人模式签约固定 1 年；补丁改为随机 1–5 年
 - 原理、注入代码与风险：[docs/GAMEPLAY_CONTRACTS.md](docs/GAMEPLAY_CONTRACTS.md)
