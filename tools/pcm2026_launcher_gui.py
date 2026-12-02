@@ -243,11 +243,13 @@ class Launcher:
     # ------------------------------------------------------------------ 流程
     def settle(self) -> None:
         if game_running():
-            self.root.after(0, self.say, "检测到游戏正在运行：已跳过自动结算。")
-            self.root.after(0, self.say, "→ 请先在游戏里退回到主菜单，再点购买按钮（写入会在读档时生效）。")
-            self.root.after(0, self.say, "→ 结算成长/收入请退出游戏后重新打开启动器。")
+            self.root.after(0, self.say, "检测到游戏正在运行：跳过成长/防衰退结算（需退出游戏后结算）。")
+            self.root.after(0, self.say, "→ 购买可以直接点（请先退回主菜单，读档时生效）。")
+            text = self.run_tool(["tools/pcm2026_wallet.py", "income"])
+            self.root.after(0, self.say, "—— 钱包收入 ——")
+            self.root.after(0, self.say, text)
             self.root.after(0, self.refresh_balance)
-            self.root.after(0, self.paimon_says, "游戏开着呢～要买东西先回主菜单哦！")
+            self.root.after(0, self.paimon_says, "游戏开着呢～买东西先回主菜单哦！")
             return
         for name, args in (
             ("青训/经理模式", ["tools/youth_manager.py", "apply"]),
