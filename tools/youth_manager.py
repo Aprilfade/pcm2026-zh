@@ -39,6 +39,8 @@ CAP = 90
 RENEW_YEARS = 5
 PROMOTE_CAP = 90          # 达到该属性则考虑提拔
 PROMOTE_AGE = 19
+REJUV_AGE = 33            # 达到该年龄自动返老还童
+REJUV_TO = 27             # 返老还童后的年龄
 # 目标奖励：属性阈值 -> 奖金（每人每档一次）
 GOALS = [(72, 250_000), (78, 500_000), (84, 1_000_000), (90, 2_000_000)]
 
@@ -146,7 +148,9 @@ def cmd_status(args) -> None:
         end = int(con["iYearEnd"][ci]) if ci is not None else "?"
         h = hist.get(str(int(cyc["IDcyclist"][i])), [])
         curve = " → ".join(str(x.get("max", "?")) for x in h[-6:]) if h else "-"
-        print(f"{name:22s} {age_of(int(cyc['gene_i_birthdate'][i]), year):>3d} {mx:>6d} {str(end):>8s} {curve}")
+        age = age_of(int(cyc["gene_i_birthdate"][i]), year)
+        flag = "  ⚠即将返老还童" if age >= REJUV_AGE - 1 else ""
+        print(f"{name:22s} {age:>3d} {mx:>6d} {str(end):>8s} {curve}{flag}")
 
 
 def cmd_apply(args) -> None:
@@ -231,6 +235,19 @@ def cmd_apply(args) -> None:
                 set_int(data, "DYN_contract_cyclist", "fkIDteam", ci, main_team)
             promoted.append((name, mx, age))
 
+    # 自动返老还童：主队 + U23 队里年龄达到阈值的车手，改回 REJUV_TO 岁
+    rejuv = []
+    for i in range(len(cyc["IDcyclist"])):
+        team_id = int(cyc["fkIDteam"][i])
+        if team_id not in (main_team, u23_team):
+            continue
+        birth = int(cyc["gene_i_birthdate"][i])
+        age = age_of(birth, year)
+        if age >= REJUV_AGE:
+            new_birth = (year - REJUV_TO) * 10000 + (birth % 10000)
+            set_int(data, "DYN_cyclist", "gene_i_birthdate", i, new_birth)
+            rejuv.append((f"{cyc['gene_sz_firstname'][i]} {cyc['gene_sz_lastname'][i]}", age, REJUV_TO))
+
     if rewards and budget_idx is not None:
         old_budget = int(team["value_i_budget"][budget_idx])
         set_int(data, "DYN_team", "value_i_budget", budget_idx, old_budget + rewards)
@@ -253,6 +270,10 @@ def cmd_apply(args) -> None:
         print("自动提拔到主队：")
         for name, mx, age in promoted:
             print(f"  {name}: 最高属性 {mx}，{age} 岁 → 主队")
+    if rejuv:
+        print("自动返老还童（防退役）：")
+        for name, old_age, new_age in rejuv:
+            print(f"  {name}: {old_age} 岁 → {new_age} 岁")
     if rewards:
         print(f"青训目标奖励：+{rewards:,} 预算已加入车队")
     print(f"已备份存档: {backup.name}")
