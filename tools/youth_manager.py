@@ -154,8 +154,8 @@ def cmd_status(args) -> None:
 
 
 def cmd_apply(args) -> None:
-    if game_running():
-        raise SystemExit("游戏正在运行，请先退出游戏再结算")
+    if game_running() and not getattr(args, "force", False):
+        raise SystemExit("游戏正在运行。请先退回到主菜单（或在主菜单界面重开启动器），急用可加 --force；否则请退出游戏再结算")
     path = Path(args.save) if args.save else latest_save()
     data = bytearray(read_cdb(str(path)))
     main_team, u23_team, cyc, con, cfg, team = load_tables(data)
@@ -283,6 +283,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["status", "apply"])
     ap.add_argument("--save")
+    ap.add_argument("--force", action="store_true", help="游戏运行中（主菜单）也强制写入")
     args = ap.parse_args()
     cmd_status(args) if args.action == "status" else cmd_apply(args)
 

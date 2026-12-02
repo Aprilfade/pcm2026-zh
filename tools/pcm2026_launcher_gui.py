@@ -242,25 +242,28 @@ class Launcher:
 
     # ------------------------------------------------------------------ 流程
     def settle(self) -> None:
-        if game_running():
-            self.root.after(0, self.say, "检测到游戏正在运行：跳过成长/防衰退结算（需退出游戏后结算）。")
-            self.root.after(0, self.say, "→ 购买可以直接点（请先退回主菜单，读档时生效）。")
-            text = self.run_tool(["tools/pcm2026_wallet.py", "income"])
-            self.root.after(0, self.say, "—— 钱包收入 ——")
-            self.root.after(0, self.say, text)
-            self.root.after(0, self.refresh_balance)
-            self.root.after(0, self.paimon_says, "游戏开着呢～买东西先回主菜单哦！")
-            return
-        for name, args in (
-            ("青训/经理模式", ["tools/youth_manager.py", "apply"]),
-            ("个人模式", ["tools/pcm2026_procyclist.py", "auto"]),
-            ("钱包收入", ["tools/pcm2026_wallet.py", "income"]),
-        ):
+        running = game_running()
+        force = False
+        if running:
+            force = bool(messagebox.askyesno(
+                "派蒙提醒",
+                "检测到游戏正在运行。\n\n如果现在正停在【主菜单】（没有载入存档/比赛），\n"
+                "派蒙可以照常结算成长与防衰退，写入会在下次读档时生效。\n\n现在结算吗？",
+            ))
+            if not force:
+                self.root.after(0, self.say, "已跳过成长/防衰退结算（游戏运行中）。")
+        tasks = [
+            ("青训/经理模式", ["tools/youth_manager.py", "apply"] + (["--force"] if force else [])),
+            ("个人模式", ["tools/pcm2026_procyclist.py", "auto"] + (["--force"] if force else [])),
+            ("钱包收入", ["tools/pcm2026_wallet.py", "income"] + (["--force"] if force else [])),
+        ]
+        for name, args in tasks:
             self.root.after(0, self.say, f"—— {name} ——")
             text = self.run_tool(args)
             self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_balance)
-        self.root.after(0, self.paimon_says, "都算好啦！钱包鼓鼓的～")
+        self.root.after(0, self.paimon_says,
+                        "都算好啦！钱包鼓鼓的～" if force or not running else "需要结算的话下次关游戏再开哦～")
 
     def buy(self, item: str) -> None:
         extra = []

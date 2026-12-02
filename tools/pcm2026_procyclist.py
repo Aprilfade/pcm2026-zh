@@ -248,8 +248,8 @@ def cmd_config(args) -> None:
 
 
 def cmd_auto(args) -> None:
-    if game_running():
-        raise SystemExit("游戏正在运行，请先完全退出游戏再结算")
+    if game_running() and not getattr(args, "force", False):
+        raise SystemExit("游戏正在运行。请先退回到主菜单（或在主菜单界面重开启动器），急用可加 --force；否则请退出游戏再结算")
     path = Path(args.save) if args.save else latest_procyclist_save()
     data = bytearray(read_cdb(str(path)))
     st = load_state()
@@ -324,6 +324,7 @@ def main() -> None:
     ap.add_argument("--cap", type=int)
     ap.add_argument("--rejuv-age", type=int, dest="rejuv_age")
     ap.add_argument("--rejuv-to", type=int, dest="rejuv_to")
+    ap.add_argument("--force", action="store_true", help="游戏运行中（主菜单）也强制写入")
     args = ap.parse_args()
     if args.action == "status":
         cmd_status(args)
