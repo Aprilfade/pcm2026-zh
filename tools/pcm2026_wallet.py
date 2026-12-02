@@ -113,8 +113,9 @@ def get_save_data() -> tuple[Path, bytearray]:
 
 
 def cmd_buy(args) -> None:
-    if P.game_running():
-        raise SystemExit("游戏正在运行，请先完全退出游戏再消费")
+    if P.game_running() and not getattr(args, "force", False):
+        raise SystemExit("游戏正在运行。请先退回到主菜单（不要停在已载入的存档里），"
+                         "或等退出游戏后再购买；急用可加 --force 强制写入（可能被游戏覆盖）")
     item = args.item
     if item not in PRICES:
         raise SystemExit(f"未知商品: {item}")
@@ -185,6 +186,7 @@ def main() -> None:
     ap.add_argument("action", choices=["status", "income", "buy", "add"])
     ap.add_argument("item", nargs="?")
     ap.add_argument("amount", nargs="?", type=float)
+    ap.add_argument("--force", action="store_true", help="游戏运行中时强制写入（请先回到主菜单）")
     args = ap.parse_args()
     if args.action == "status":
         cmd_status(args)

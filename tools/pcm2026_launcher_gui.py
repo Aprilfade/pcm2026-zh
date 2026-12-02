@@ -58,6 +58,40 @@ def wallet_balance() -> int:
         return 0
 
 
+def game_running() -> bool:
+    import ctypes
+    from ctypes import wintypes
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    CreateToolhelp32Snapshot = k32.CreateToolhelp32Snapshot
+    CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    Process32First = k32.Process32FirstW
+    Process32Next = k32.Process32NextW
+
+    class PROCESSENTRY32W(ctypes.Structure):
+        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
+                    ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_void_p),
+                    ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+                    ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
+                    ("dwFlags", wintypes.DWORD), ("szExeFile", wintypes.WCHAR * 260)]
+
+    snap = CreateToolhelp32Snapshot(0x2, 0)
+    if snap in (0, -1):
+        return False
+    entry = PROCESSENTRY32W()
+    entry.dwSize = ctypes.sizeof(PROCESSENTRY32W)
+    try:
+        ok = Process32First(snap, ctypes.byref(entry))
+        while ok:
+            if entry.szExeFile.lower().startswith("pcm"):
+                return True
+            ok = Process32Next(snap, ctypes.byref(entry))
+    finally:
+        k32.CloseHandle(snap)
+    return False
+
+
 def rounded_rect(canvas: tk.Canvas, x1, y1, x2, y2, r, **kw):
     pts = [x1 + r, y1, x1 + r, y1, x2 - r, y1, x2 - r, y1, x2, y1, x2, y1 + r,
            x2, y1 + r, x2, y2 - r, x2, y2 - r, x2, y2, x2 - r, y2,
@@ -208,6 +242,13 @@ class Launcher:
 
     # ------------------------------------------------------------------ 流程
     def settle(self) -> None:
+        if game_running():
+            self.root.after(0, self.say, "检测到游戏正在运行：已跳过自动结算。")
+            self.root.after(0, self.say, "→ 请先在游戏里退回到主菜单，再点购买按钮（写入会在读档时生效）。")
+            self.root.after(0, self.say, "→ 结算成长/收入请退出游戏后重新打开启动器。")
+            self.root.after(0, self.refresh_balance)
+            self.root.after(0, self.paimon_says, "游戏开着呢～要买东西先回主菜单哦！")
+            return
         for name, args in (
             ("青训/经理模式", ["tools/youth_manager.py", "apply"]),
             ("个人模式", ["tools/pcm2026_procyclist.py", "auto"]),
@@ -220,19 +261,35 @@ class Launcher:
         self.root.after(0, self.paimon_says, "都算好啦！钱包鼓鼓的～")
 
     def buy(self, item: str) -> None:
+        extra = []
+        if game_running():
+            extra = ["--force"]
         self.root.after(0, self.say, f"—— 购买 {item} ——")
-        text = self.run_tool(["tools/pcm2026_wallet.py", "buy", item])
+        text = self.run_tool(["tools/pcm2026_wallet.py", "buy", item, *extra])
         self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_balance)
         self.root.after(0, self.paimon_says, random.choice(PAIMON_LINES))
 
+    def _confirm_running(self) -> bool:
+        if not game_running():
+            return True
+        return messagebox.askyesno(
+            "派蒙提醒",
+            "游戏正在运行。\n\n请先把游戏退回到【主菜单】（不要停在已载入的存档/比赛中），\n"
+            "确认后派蒙会直接写入存档，下次读档时生效。\n\n现在写入吗？",
+        )
+
     def buy_restore(self):
-        threading.Thread(target=self.buy, args=("restore",), daemon=True).start()
+        if self._confirm_running():
+            threading.Thread(target=self.buy, args=("restore",), daemon=True).start()
 
     def buy_agent(self):
-        threading.Thread(target=self.buy, args=("agent",), daemon=True).start()
+        if self._confirm_running():
+            threading.Thread(target=self.buy, args=("agent",), daemon=True).start()
 
     def buy_age(self):
+        if not self._confirm_running():
+            return
         if messagebox.askyesno("派蒙确认", "真的要花 100 万让车手年轻 1 岁吗？"):
             threading.Thread(target=self.buy, args=("age",), daemon=True).start()
 
