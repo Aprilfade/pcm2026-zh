@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import struct
 import sys
@@ -196,12 +197,142 @@ def cmd_buff(args) -> None:
     print("进游戏后打开技能树页面确认；如显示异常请告知，可用备份还原。")
 
 
+STATE = ROOT / "build" / "procyclist_manager_state.json"
+DEFAULTS = {"growth": False, "cap": CAP, "rejuv_age": 30, "rejuv_to": 26, "last_date": 0}
+
+
+def load_state() -> dict:
+    if STATE.exists():
+        try:
+            st = json.loads(STATE.read_text(encoding="utf-8"))
+            return {**DEFAULTS, **st}
+        except Exception:
+            pass
+    return dict(DEFAULTS)
+
+
+def save_state(st: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def career_date(data: bytes) -> int:
+    cfg = {c["name"]: c["values"] for c in table_columns(data, "GAM_config") if c["name"] != "CONSTANT"}
+    return int(cfg["gene_i_date"][0])
+
+
+def month_index(v: int) -> int:
+    return (v // 10000) * 12 + (v // 100 % 100 - 1)
+
+
+def decode_date(v: int) -> str:
+    return f"{v // 10000:04d}-{v // 100 % 100:02d}-{v % 100:02d}"
+
+
+def cmd_config(args) -> None:
+    st = load_state()
+    if args.growth is not None:
+        st["growth"] = args.growth == "on"
+    if args.cap is not None:
+        st["cap"] = max(50, min(99, args.cap))
+    if args.rejuv_age is not None:
+        st["rejuv_age"] = args.rejuv_age
+    if args.rejuv_to is not None:
+        st["rejuv_to"] = args.rejuv_to
+    save_state(st)
+    print("配置已更新:")
+    print(f"  每月自动成长: {'开启' if st['growth'] else '关闭'}")
+    print(f"  成长上限: {st['cap']}")
+    print(f"  返老还童: {st['rejuv_age']} 岁 → {st['rejuv_to']} 岁")
+    print(f"  状态文件: {STATE}")
+
+
+def cmd_auto(args) -> None:
+    if game_running():
+        raise SystemExit("游戏正在运行，请先完全退出游戏再结算")
+    path = Path(args.save) if args.save else latest_procyclist_save()
+    data = bytearray(read_cdb(str(path)))
+    st = load_state()
+    date = career_date(data)
+    year = date // 10000
+    dp, cyc, idx, rid = procyclist_info(data)
+    table = find_table(data, "DYN_cyclist")
+    name = f"{cyc['gene_sz_firstname'][idx]} {cyc['gene_sz_lastname'][idx]}"
+    birth = int(cyc["gene_i_birthdate"][idx])
+    age = year - birth // 10000
+    prev = st.get("last_date") or 0
+    months = max(0, month_index(date) - month_index(int(prev))) if prev else 0
+
+    print(f"存档: {path.name} | 车手: {name} | 日期: {decode_date(date)} | 年龄: {age}")
+    print(f"上次结算: {decode_date(int(prev)) if prev else '无'} | 间隔月份: {months}")
+    if not prev:
+        st["last_date"] = date
+        save_state(st)
+        print("已初始化结算日期（首次只记录日期，下次起生效）")
+        return
+
+    changed = False
+    backup = None
+    if months > 0:
+        backup = path.with_suffix(path.suffix + f".bak-pcauto-{datetime.now():%Y%m%d-%H%M%S}")
+        shutil.copy2(path, backup)
+
+    # 成长
+    if st["growth"] and months > 0:
+        charcols = [c for c in cyc if c.startswith("charac_i_")]
+        for c in charcols:
+            col = byte_column(data, table, c)
+            if not col:
+                continue
+            v = col[1][idx]
+            set_byte_column(data, table, c, idx, min(int(st["cap"]), v + months))
+        print(f"自动成长: {len([c for c in cyc if c.startswith('charac_i_')])} 项属性 +{months}（上限 {st['cap']}）")
+        changed = True
+    elif months > 0:
+        print("自动成长: 已关闭（仅做防衰退检查）")
+
+    # 防衰退/防退役：年龄达到阈值自动回到巅峰年龄
+    if age >= int(st["rejuv_age"]):
+        new_birth = (year - int(st["rejuv_to"])) * 10000 + (birth % 10000)
+    # 重新解析以写生日（值列是 u32 数组）
+    root = parse_block(bytes(data), 0)
+    t2 = next(b for b in walk(root) if b.btype == 16 and b.name == "DYN_cyclist")
+    cont = next(c for c in t2.children if c.btype == 18)
+    if age >= int(st["rejuv_age"]):
+        fb = next(x for x in cont.children if x.btype == 32 and x.name == "gene_i_birthdate")
+        blk = next(g for g in fb.children if g.btype == 34)
+        struct.pack_into("<I", data, blk.payload_off + idx * 4, (year - int(st["rejuv_to"])) * 10000 + (birth % 10000))
+        print(f"返老还童: {age} 岁 → {st['rejuv_to']} 岁（防属性衰退/退役）")
+        changed = True
+
+    if changed:
+        write_cdb(str(path), bytes(data))
+    st["last_date"] = date
+    save_state(st)
+    if backup and changed:
+        print(f"已备份: {backup.name}")
+    if not changed:
+        print("无需改动")
+
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["status", "buff"])
+    ap.add_argument("action", choices=["status", "buff", "auto", "config"])
     ap.add_argument("--save")
+    ap.add_argument("--growth", choices=["on", "off"])
+    ap.add_argument("--cap", type=int)
+    ap.add_argument("--rejuv-age", type=int, dest="rejuv_age")
+    ap.add_argument("--rejuv-to", type=int, dest="rejuv_to")
     args = ap.parse_args()
-    cmd_status(args) if args.action == "status" else cmd_buff(args)
+    if args.action == "status":
+        cmd_status(args)
+    elif args.action == "buff":
+        cmd_buff(args)
+    elif args.action == "config":
+        cmd_config(args)
+    else:
+        cmd_auto(args)
 
 
 if __name__ == "__main__":
