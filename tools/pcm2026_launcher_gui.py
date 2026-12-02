@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""PCM26 一站式启动器（图形界面）
+"""PCM26 中文版 · 派蒙启动器（二次元风格图形界面）
 
 打开后自动：
-  1. 青训/经理模式结算（成长、续约、目标奖励、返老还童）
+  1. 青训/经理模式结算
   2. 个人模式结算（防衰退）
   3. 个人钱包收入入账
-然后提供按钮：
-  - 状态恢复（2 万）/ 经纪人（30 万）/ 年轻 1 岁（100 万）
-  - 启动游戏
+按钮：状态恢复 / 经纪人 / 年轻1岁 / 启动游戏
 """
 from __future__ import annotations
 
 import json
+import os
+import random
 import subprocess
 import sys
 import threading
@@ -21,9 +21,33 @@ from pathlib import Path
 from tkinter import messagebox, scrolledtext
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
 PY = ROOT / ".venv" / "Scripts" / "python.exe"
 GAME_URI = "steam://rungameid/3936530"
 WALLET_STATE = ROOT / "build" / "procyclist_wallet.json"
+
+# 二次元配色
+BG = "#eaf5ff"
+CARD = "#ffffff"
+CARD_EDGE = "#bcdcf5"
+TITLE = "#4a6fa5"
+TEXT = "#4a5a72"
+ACCENT = "#7fb6e8"
+ACCENT_DARK = "#5d97cf"
+GOLD = "#f0c060"
+GOLD_DARK = "#d9a63c"
+GREEN = "#6fbf8f"
+GREEN_DARK = "#4f9e72"
+PINK = "#f5a9b8"
+
+PAIMON_LINES = [
+    "旅行者，今天也要好好训练哦！",
+    "派蒙帮你把钱包看好了！",
+    "哇，你的车手好厉害呀！",
+    "派蒙觉得这个价格很公道！",
+    "出发吧，向着冠军！",
+]
 
 
 def wallet_balance() -> int:
@@ -34,74 +58,158 @@ def wallet_balance() -> int:
         return 0
 
 
+def rounded_rect(canvas: tk.Canvas, x1, y1, x2, y2, r, **kw):
+    pts = [x1 + r, y1, x1 + r, y1, x2 - r, y1, x2 - r, y1, x2, y1, x2, y1 + r,
+           x2, y1 + r, x2, y2 - r, x2, y2 - r, x2, y2, x2 - r, y2,
+           x2 - r, y2, x1 + r, y2, x1 + r, y2, x1, y2, x1, y2 - r,
+           x1, y2 - r, x1, y1 + r, x1, y1 + r, x1, y1]
+    return canvas.create_polygon(pts, smooth=True, **kw)
+
+
+class RoundButton(tk.Canvas):
+    def __init__(self, parent, text, command, w=168, h=52, bg=ACCENT, hover=ACCENT_DARK, fg="white"):
+        super().__init__(parent, width=w, height=h, bg=parent["bg"], highlightthickness=0, bd=0)
+        self.w, self.h = w, h
+        self.command = command
+        self.bg_color = bg
+        self.hover_color = hover
+        self.enabled = True
+        self._shape = rounded_rect(self, 1, 1, w - 1, h - 1, 18, fill=bg, outline="")
+        self._text = self.create_text(w // 2, h // 2, text=text, fill=fg,
+                                      font=("Microsoft YaHei UI", 11, "bold"))
+        self.bind("<Enter>", self._on_enter)
+        self.bind("<Leave>", self._on_leave)
+        self.bind("<Button-1>", self._on_click)
+
+    def _on_enter(self, _):
+        if self.enabled:
+            self.itemconfig(self._shape, fill=self.hover_color)
+            self.configure(cursor="hand2")
+
+    def _on_leave(self, _):
+        self.itemconfig(self._shape, fill=self.bg_color if self.enabled else "#c9d6e4")
+        self.configure(cursor="")
+
+    def _on_click(self, _):
+        if self.enabled and self.command:
+            self.command()
+
+    def set_enabled(self, on: bool) -> None:
+        self.enabled = on
+        self.itemconfig(self._shape, fill=self.bg_color if on else "#c9d6e4")
+
+
 class Launcher:
     def __init__(self, root: tk.Tk):
         self.root = root
-        root.title("PCM26 中文版启动器")
-        root.geometry("620x520")
-        root.configure(bg="#1b1b24")
+        root.title("PCM26 中文版 · 派蒙启动器")
+        root.geometry("880x660")
+        root.configure(bg=BG)
         root.resizable(False, False)
 
-        title = tk.Label(root, text="PCM26 中文版  ·  一键启动", font=("Microsoft YaHei UI", 15, "bold"),
-                         fg="#f5c542", bg="#1b1b24")
-        title.pack(pady=10)
+        # 顶部标题
+        header = tk.Frame(root, bg=BG)
+        header.pack(fill="x", padx=18, pady=(12, 4))
+        tk.Label(header, text="✦ PCM26 中文版 ✦", font=("Microsoft YaHei UI", 20, "bold"),
+                 fg=TITLE, bg=BG).pack(side="left")
+        tk.Label(header, text="派蒙启动器", font=("Microsoft YaHei UI", 11),
+                 fg=ACCENT_DARK, bg=BG).pack(side="left", padx=10, pady=(8, 0))
 
-        self.balance_var = tk.StringVar(value="钱包余额：读取中…")
-        balance = tk.Label(root, textvariable=self.balance_var, font=("Microsoft YaHei UI", 12),
-                           fg="#7dd3fc", bg="#1b1b24")
-        balance.pack()
+        body = tk.Frame(root, bg=BG)
+        body.pack(fill="both", expand=True, padx=18, pady=6)
 
-        btn_frame = tk.Frame(root, bg="#1b1b24")
-        btn_frame.pack(pady=12)
+        # 左：派蒙 + 对话气泡
+        left = tk.Frame(body, bg=BG, width=290)
+        left.pack(side="left", fill="y")
+        left.pack_propagate(False)
+        try:
+            from PIL import ImageTk
+            import paimon_art
+            self.paimon_img = ImageTk.PhotoImage(paimon_art.draw_paimon(240))
+            tk.Label(left, image=self.paimon_img, bg=BG).pack(pady=(4, 2))
+        except Exception:
+            tk.Label(left, text="(✧∇✧)", font=("Microsoft YaHei UI", 44), fg=ACCENT_DARK,
+                     bg=BG).pack(pady=30)
 
-        def mk(text, cmd, color="#2d6cdf"):
-            return tk.Button(btn_frame, text=text, command=cmd, font=("Microsoft YaHei UI", 11, "bold"),
-                             bg=color, fg="white", activebackground="#444", width=16, height=2)
+        self.bubble = tk.Canvas(left, width=250, height=96, bg=BG, highlightthickness=0)
+        self.bubble.pack(pady=(0, 6))
+        rounded_rect(self.bubble, 4, 4, 246, 82, 18, fill=CARD, outline=CARD_EDGE, width=2)
+        self.bubble.create_polygon([96, 82, 116, 82, 104, 96], fill=CARD, outline=CARD_EDGE, width=2)
+        self.speech = self.bubble.create_text(125, 43, width=214, text="派蒙来帮忙啦！",
+                                              font=("Microsoft YaHei UI", 10), fill=TEXT,
+                                              justify="center")
 
-        mk("状态恢复 (2万)", self.buy_restore).grid(row=0, column=0, padx=6, pady=4)
-        mk("经纪人 (30万)", self.buy_agent).grid(row=0, column=1, padx=6, pady=4)
-        mk("年轻1岁 (100万)", self.buy_age).grid(row=0, column=2, padx=6, pady=4)
-        mk("启动游戏", self.launch_game, "#22a06b").grid(row=1, column=0, columnspan=3, sticky="ew",
-                                                          padx=6, pady=8)
+        # 右：余额 + 按钮 + 日志
+        right = tk.Frame(body, bg=BG)
+        right.pack(side="left", fill="both", expand=True, padx=(14, 0))
 
-        self.log = scrolledtext.ScrolledText(root, height=13, font=("Consolas", 9),
-                                             bg="#111118", fg="#d7d7e0", insertbackground="white")
-        self.log.pack(fill="both", expand=True, padx=12, pady=(4, 10))
+        card = tk.Frame(right, bg=CARD, highlightbackground=CARD_EDGE, highlightthickness=2)
+        card.pack(fill="x", pady=(2, 10))
+        tk.Label(card, text="钱包余额", font=("Microsoft YaHei UI", 10), fg=TEXT, bg=CARD).pack(pady=(10, 0))
+        self.balance_var = tk.StringVar(value="读取中…")
+        tk.Label(card, textvariable=self.balance_var, font=("Microsoft YaHei UI", 22, "bold"),
+                 fg=ACCENT_DARK, bg=CARD).pack(pady=(0, 10))
 
-        self.say("正在执行启动前结算…")
+        btns = tk.Frame(right, bg=BG)
+        btns.pack(fill="x")
+        self.btn_restore = RoundButton(btns, "状态恢复 2万", self.buy_restore, w=178, h=48, bg=ACCENT)
+        self.btn_restore.grid(row=0, column=0, padx=4, pady=4)
+        self.btn_agent = RoundButton(btns, "经纪人 30万", self.buy_agent, w=178, h=48, bg=GOLD, hover=GOLD_DARK)
+        self.btn_agent.grid(row=0, column=1, padx=4, pady=4)
+        self.btn_age = RoundButton(btns, "年轻1岁 100万", self.buy_age, w=178, h=48, bg=PINK, hover="#e3899c")
+        self.btn_age.grid(row=0, column=2, padx=4, pady=4)
+        self.btn_launch = RoundButton(right, "▶ 启动游戏", self.launch_game, w=558, h=56,
+                                      bg=GREEN, hover=GREEN_DARK)
+        self.btn_launch.pack(pady=(6, 10))
+
+        self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
+                                             bg="#f7fbff", fg=TEXT, relief="flat",
+                                             highlightbackground=CARD_EDGE, highlightthickness=2)
+        self.log.pack(fill="both", expand=True)
+
+        self.say("派蒙正在帮你结算…")
         threading.Thread(target=self.settle, daemon=True).start()
 
+    # ------------------------------------------------------------------ 工具
     def say(self, text: str) -> None:
         self.log.insert("end", text + "\n")
         self.log.see("end")
 
+    def paimon_says(self, text: str) -> None:
+        self.bubble.itemconfig(self.speech, text=text)
+
     def refresh_balance(self) -> None:
-        self.balance_var.set(f"钱包余额：{wallet_balance():,} 元")
+        self.balance_var.set(f"{wallet_balance():,} 元")
 
     def run_tool(self, args: list[str]) -> str:
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
         try:
             out = subprocess.run([str(PY), *args], cwd=str(ROOT), capture_output=True,
-                                 text=True, encoding="utf-8", errors="replace", timeout=600)
-            text = (out.stdout or "") + (out.stderr or "")
-            return text.strip()
+                                 text=True, encoding="utf-8", errors="replace",
+                                 env=env, timeout=600)
+            return ((out.stdout or "") + (out.stderr or "")).strip()
         except Exception as e:
             return f"执行失败: {e}"
 
+    # ------------------------------------------------------------------ 流程
     def settle(self) -> None:
         for name, args in (
             ("青训/经理模式", ["tools/youth_manager.py", "apply"]),
             ("个人模式", ["tools/pcm2026_procyclist.py", "auto"]),
             ("钱包收入", ["tools/pcm2026_wallet.py", "income"]),
         ):
-            self.say(f"—— {name} ——")
-            self.say(self.run_tool(args))
+            self.root.after(0, self.say, f"—— {name} ——")
+            text = self.run_tool(args)
+            self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_balance)
+        self.root.after(0, self.paimon_says, "都算好啦！钱包鼓鼓的～")
 
     def buy(self, item: str) -> None:
-        self.say(f"—— 购买 {item} ——")
+        self.root.after(0, self.say, f"—— 购买 {item} ——")
         text = self.run_tool(["tools/pcm2026_wallet.py", "buy", item])
-        self.say(text)
-        self.refresh_balance()
+        self.root.after(0, self.say, text)
+        self.root.after(0, self.refresh_balance)
+        self.root.after(0, self.paimon_says, random.choice(PAIMON_LINES))
 
     def buy_restore(self):
         threading.Thread(target=self.buy, args=("restore",), daemon=True).start()
@@ -110,20 +218,25 @@ class Launcher:
         threading.Thread(target=self.buy, args=("agent",), daemon=True).start()
 
     def buy_age(self):
-        if messagebox.askyesno("确认", "花费 100 万让车手年轻 1 岁？"):
+        if messagebox.askyesno("派蒙确认", "真的要花 100 万让车手年轻 1 岁吗？"):
             threading.Thread(target=self.buy, args=("age",), daemon=True).start()
 
     def launch_game(self) -> None:
+        self.paimon_says("出发！派蒙会给你加油的！")
         self.say("正在通过 Steam 启动 PCM26…")
         try:
-            import os
             os.startfile(GAME_URI)  # noqa: S606
         except Exception:
             subprocess.Popen(["cmd", "/c", "start", "", GAME_URI])
-        self.say("已发出启动请求，窗口可以关闭。")
+        self.say("已发出启动请求，这个窗口可以关掉啦～")
 
 
 def main() -> None:
+    try:  # 高 DPI 清晰显示
+        import ctypes
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
     root = tk.Tk()
     Launcher(root)
     root.mainloop()
