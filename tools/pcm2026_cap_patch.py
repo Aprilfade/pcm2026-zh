@@ -34,6 +34,7 @@ DLL_SITES = [
     (0x1E171B, "B8 55 00 00 00", "LoadFromTR_Age mov eax,85"),
     (0x34754C, "41 BB 55 00 00 00", "LoadFromDB clamp bound r11d,85"),
     (0x4DEC9E, "83 F8 55", "carac label cmp eax,85"),
+    (0x1DDDE5, "B8 55 00 00 00", "SetCarac mov eax,85 (真实函数)"),
     (0x347615, "83 F9 55", "LoadFromDB cmp ecx,85 (a)"),
     (0x347735, "83 F9 55", "LoadFromDB cmp ecx,85 (b)"),
 ]
