@@ -74,7 +74,7 @@ def inspect(p, extra=()):
                 method = (bits >> 23) & 63
                 entry = dict(path=path, offset=pos, size=rawsize, method=methods[method], encrypted=bool(bits & (1<<22)))
                 files.append(entry)
-                wanted = path in ['PCM/Content/Database/Local.cdb','PCM/Content/Database/OfficialRelease.cdb'] or path.startswith('PCM/Content/Gui/fonts') or path.startswith('PCM/Content/Gui/all_') or path in extra
+                wanted = path in ['PCM/Content/Database/Local.cdb','PCM/Content/Database/OfficialRelease.cdb','PCM/Content/Database/OfficialLocal.cdb'] or path.startswith('PCM/Content/Gui/fonts') or path.startswith('PCM/Content/Gui/all_') or path in extra
                 if not wanted or entry['encrypted']:
                     continue
                 f.seek(pos)
