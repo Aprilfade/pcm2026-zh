@@ -103,7 +103,7 @@ class Launcher:
     def __init__(self, root: tk.Tk):
         self.root = root
         root.title("PCM26 中文版 · 派蒙启动器")
-        root.geometry("880x660")
+        root.geometry("880x730")
         root.configure(bg=BG)
         root.resizable(False, False)
 
@@ -122,11 +122,26 @@ class Launcher:
         left = tk.Frame(body, bg=BG, width=290)
         left.pack(side="left", fill="y")
         left.pack_propagate(False)
+        self.paimon_photo = None
         try:
-            from PIL import ImageTk
-            import paimon_art
-            self.paimon_img = ImageTk.PhotoImage(paimon_art.draw_paimon(240))
-            tk.Label(left, image=self.paimon_img, bg=BG).pack(pady=(4, 2))
+            from PIL import Image, ImageTk
+            official = ROOT / "tools" / "assets" / "paimon_en.png"
+            if official.exists():
+                im = Image.open(official).convert("RGBA")
+                ratio = 300 / im.height
+                im = im.resize((max(1, int(im.width * ratio)), 300), Image.LANCZOS)
+                # 柔和底光
+                bgimg = Image.new("RGBA", (im.width + 40, im.height + 20), (0, 0, 0, 0))
+                bgimg.alpha_composite(im, (20, 10))
+                self.paimon_photo = ImageTk.PhotoImage(bgimg)
+            else:
+                import paimon_art
+                self.paimon_photo = ImageTk.PhotoImage(paimon_art.draw_paimon(240))
+            tk.Label(left, image=self.paimon_photo, bg=BG).pack(pady=(2, 0))
+            try:  # 窗口图标也用派蒙
+                root.iconphoto(True, self.paimon_photo)
+            except Exception:
+                pass
         except Exception:
             tk.Label(left, text="(✧∇✧)", font=("Microsoft YaHei UI", 44), fg=ACCENT_DARK,
                      bg=BG).pack(pady=30)
