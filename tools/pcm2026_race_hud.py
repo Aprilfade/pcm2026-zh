@@ -26,12 +26,6 @@ ROOT = Path(__file__).resolve().parents[1]
 POWER_STATE = ROOT / "build" / "race_power2_state.json"
 CONFIG_PATH = ROOT / "build" / "hud_config.json"
 REPORT_PATH = ROOT / "build" / "race_report.json"
-SPEED_STATE = ROOT / "build" / "race_speed2_state.json"
-BASE_MULT = 1.1
-BOOST_MULT = 1.4
-BOOST_SECONDS = 15
-ENERGY_SKILL_USES = 2
-SPEED_SKILL_USES = 2
 WALLET_PATH = ROOT / "build" / "procyclist_wallet.json"
 PROC = 0x0400 | 0x0008 | 0x0010 | 0x0020
 
@@ -144,9 +138,6 @@ class HUD:
         self.lbl_chal = tk.Label(pad, text="挑战 --", fg="#cfe8ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_chal.pack(anchor="w", pady=(4, 0))
-        self.lbl_skill = tk.Label(pad, text="技能：F7 回体力 ×2 · F8 加速 ×2", fg="#ffe08a", bg=BG,
-                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
-        self.lbl_skill.pack(anchor="w", pady=(4, 0))
         self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～", fg=PINK, bg=BG,
                                 font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_say.pack(anchor="w", pady=(6, 0))
@@ -164,7 +155,6 @@ class HUD:
         self._lost_since = None
         self.last_say = 0.0
         self._cfg_reload = time.time()
-        self.start_hotkeys()
         self.reset_race()
 
     # ---------------------------------------------------------------- 比赛统计
@@ -176,9 +166,6 @@ class HUD:
         }
         self.hist = deque(maxlen=300)  # (t, power, hr, energy_pct)
         self.report_done = False
-        self.energy_uses = ENERGY_SKILL_USES
-        self.speed_uses = SPEED_SKILL_USES
-        self._skill_labels_refresh()
 
     def finish_race(self) -> None:
         if self.report_done:
@@ -453,88 +440,6 @@ class HUD:
         except Exception:
             pass
         self.root.after(200, self.tick)
-
-    # ---------------------------------------------------------------- 派蒙技能
-    def _skill_labels_refresh(self) -> None:
-        try:
-            self.lbl_skill.config(
-                text=f"技能：F7 回体力 ×{self.energy_uses} · F8 加速 ×{self.speed_uses}")
-        except Exception:
-            pass
-
-    def _speed_state(self):
-        try:
-            return json.loads(SPEED_STATE.read_text(encoding="utf-8"))
-        except Exception:
-            return None
-
-    def _write_speed(self, mult, flag_on: bool) -> bool:
-        st = self._speed_state()
-        if not (self.mem and st):
-            return False
-        try:
-            ok1 = self.mem.wr(self.base + int(st["const"], 16), struct.pack("<f", mult))
-            ok2 = self.mem.wr(self.base + int(st["flag"], 16), b"\x01" if flag_on else b"\x00")
-            return bool(ok1 and ok2)
-        except Exception:
-            return False
-
-    def use_skill(self, sid: int) -> None:
-        if sid == 7:
-            if self.energy_uses <= 0:
-                self._skill_note("派蒙：体力技能用完了！")
-                return
-            if not (self.mem and self.ptr):
-                self._skill_note("派蒙：还没进比赛，用不了技能～")
-                return
-            try:
-                ph_raw = self.mem.rd(self.ptr + PHYSIO_OFF, 8)
-                ph = struct.unpack("<Q", ph_raw)[0]
-                cur = struct.unpack("<f", self.mem.rd(ph + BLUE_CUR, 4))[0]
-                mx = struct.unpack("<f", self.mem.rd(ph + BLUE_MAX, 4))[0]
-                newv = min(mx, cur + mx * 0.30)
-                if self.mem.wr(ph + BLUE_CUR, struct.pack("<f", newv)):
-                    self.energy_uses -= 1
-                    self._skill_labels_refresh()
-                    self._skill_note(f"派蒙：体力恢复！+30%（剩 {self.energy_uses} 次）")
-            except Exception:
-                self._skill_note("派蒙：体力恢复失败…")
-        elif sid == 8:
-            if self.speed_uses <= 0:
-                self._skill_note("派蒙：加速次数用完了！")
-                return
-            if self._write_speed(BOOST_MULT, True):
-                self.speed_uses -= 1
-                self._skill_labels_refresh()
-                self._skill_note(f"派蒙：冲刺加速 ×{BOOST_MULT} 持续 {BOOST_SECONDS} 秒！")
-                self.root.after(BOOST_SECONDS * 1000, self._speed_restore)
-            else:
-                self._skill_note("派蒙：加速失败（速度补丁未就绪）")
-
-    def _speed_restore(self) -> None:
-        self._write_speed(BASE_MULT, True)
-        self._skill_note("派蒙：加速结束，恢复正常速度～")
-
-    def _skill_note(self, text: str) -> None:
-        self.lbl_say.config(text=text)
-        self.last_say = time.time()
-
-    def start_hotkeys(self) -> None:
-        threading.Thread(target=self._hotkey_loop, daemon=True).start()
-
-    def _hotkey_loop(self) -> None:
-        try:
-            user32 = ctypes.WinDLL("user32", use_last_error=True)
-            user32.RegisterHotKey.restype = wt.BOOL
-            VK = {7: 0x76, 8: 0x77}  # F7=0x76, F8=0x77
-            for sid, vk in VK.items():
-                user32.RegisterHotKey(None, sid, 0x4000, vk)
-            msg = wt.MSG()
-            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
-                if msg.message == 0x0312:  # WM_HOTKEY
-                    self.root.after(0, self.use_skill, int(msg.wParam))
-        except Exception:
-            pass
 
     def _start(self, e):
         self._x, self._y = e.x_root, e.y_root
