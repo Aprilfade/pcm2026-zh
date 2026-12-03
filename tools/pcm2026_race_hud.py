@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""PCM26 派蒙赛事助手：透明置顶悬浮窗，实时显示速度/功率/心率/体力 + 派蒙解说。
+"""PCM26 派蒙赛事助手：透明置顶悬浮窗。
+
+显示：速度 / 功率 / W/kg / 心率 / 强度区间 / 体力 / 体力预测 / 挑战进度 / 派蒙解说
+比赛结束后生成战报（build/race_report.json）并按挑战完成数发放钱包奖励。
 
 数据来源：pcm2026_race_power2 补丁记录的玩家车手指针（slot2，倍率 1.0 中性）
-用法：游戏进入比赛后运行本程序（或从启动器启动）。
 """
 from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes as wt
 import json
-import asyncio
 import random
-import re
 import struct
 import subprocess
 import sys
 import threading
 import time
 import tkinter as tk
+from collections import deque
 from pathlib import Path
-
-from PIL import ImageGrab
 
 ROOT = Path(__file__).resolve().parents[1]
 POWER_STATE = ROOT / "build" / "race_power2_state.json"
+CONFIG_PATH = ROOT / "build" / "hud_config.json"
+REPORT_PATH = ROOT / "build" / "race_report.json"
+WALLET_PATH = ROOT / "build" / "procyclist_wallet.json"
 PROC = 0x0400 | 0x0008 | 0x0010 | 0x0020
 
 BG = "#101826"
@@ -33,13 +35,25 @@ ACCENT = "#7fd3ff"
 WARN = "#ff9b6a"
 GREEN = "#8ff0a4"
 PINK = "#ffd1e8"
+BLUE = "#9ad8ff"
 
 SPEED_OFF = 0x2BC
 POWER_OFF = 0x4B4
 PHYSIO_OFF = 0x490
 BLUE_CUR, BLUE_MAX = 0x4C, 0x5C
 HR_OFF = 0x1C
-SLOPE_BOX = (0, 795, 430, 850)  # 左下角车手面板：速度/坡度/风 那一行
+
+DEFAULT_CONFIG = {"weight_kg": 68.0, "max_hr": 190.0, "reward_per_challenge": 20000}
+
+
+def load_config() -> dict:
+    cfg = dict(DEFAULT_CONFIG)
+    try:
+        if CONFIG_PATH.exists():
+            cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
+    except Exception:
+        pass
+    return cfg
 
 
 def game_info():
@@ -50,7 +64,7 @@ def game_info():
              "if($p){$m=$p.Modules|Where-Object{$_.ModuleName -like 'GameCyclingDLL*'}|Select-Object -First 1;"
              "Write-Output \"$($p.Id) $($m.BaseAddress.ToString('x'))\"}else{Write-Output ''}"],
             timeout=15, stderr=subprocess.DEVNULL,
-            creationflags=0x08000000,  # CREATE_NO_WINDOW：不弹控制台窗口
+            creationflags=0x08000000,
         ).decode().strip()
     except Exception:
         return None
@@ -86,164 +100,161 @@ class Mem:
 
 class HUD:
     def __init__(self) -> None:
+        self.cfg = load_config()
         self.root = tk.Tk()
         self.root.title("派蒙赛事助手")
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.attributes("-alpha", 0.86)
+        self.root.attributes("-alpha", 0.87)
         self.root.configure(bg=BG)
         self.root.geometry("+40+120")
 
         pad = tk.Frame(self.root, bg=BG, padx=14, pady=10)
         pad.pack(fill="both", expand=True)
-
         tk.Label(pad, text="✦ 派蒙赛事助手 ✦", fg=PINK, bg=BG,
                  font=("Microsoft YaHei", 11, "bold")).pack(anchor="w")
 
         self.lbl_speed = tk.Label(pad, text="速度 --", fg=ACCENT, bg=BG,
                                   font=("Microsoft YaHei", 18, "bold"))
         self.lbl_speed.pack(anchor="w", pady=(6, 0))
-        self.lbl_power = tk.Label(pad, text="功率 --", fg=FG, bg=BG,
-                                  font=("Microsoft YaHei", 12))
+        self.lbl_power = tk.Label(pad, text="功率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_power.pack(anchor="w")
-        self.lbl_hr = tk.Label(pad, text="心率 --", fg=FG, bg=BG,
-                               font=("Microsoft YaHei", 12))
+        self.lbl_wkg = tk.Label(pad, text="W/kg --   强度 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
+        self.lbl_wkg.pack(anchor="w")
+        self.lbl_hr = tk.Label(pad, text="心率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_hr.pack(anchor="w")
-        self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG,
-                                   font=("Microsoft YaHei", 12))
+        self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_energy.pack(anchor="w")
+        self.lbl_eta = tk.Label(pad, text="体力预测 --", fg=BLUE, bg=BG, font=("Microsoft YaHei", 12))
+        self.lbl_eta.pack(anchor="w")
+        self.lbl_chal = tk.Label(pad, text="挑战 --", fg="#cfe8ff", bg=BG,
+                                 font=("Microsoft YaHei", 10), wraplength=250, justify="left")
+        self.lbl_chal.pack(anchor="w", pady=(4, 0))
         self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～", fg=PINK, bg=BG,
-                                font=("Microsoft YaHei", 10), wraplength=230, justify="left")
-        self.lbl_say.pack(anchor="w", pady=(8, 0))
+                                font=("Microsoft YaHei", 10), wraplength=250, justify="left")
+        self.lbl_say.pack(anchor="w", pady=(6, 0))
 
-        # 拖动
         for w in (self.root, pad):
             w.bind("<Button-1>", self._start)
             w.bind("<B1-Motion>", self._drag)
-        # 关闭：右键
         self.root.bind("<Button-3>", lambda e: self.root.destroy())
 
         self.pid = 0
         self.base = 0
         self.mem = None
         self.ptr = 0
-        self.state = None
-        self.say_until = 0.0
+        self._last_probe = 0.0
+        self._lost_since = None
         self.last_say = 0.0
-        self.slope = None
-        self.wind = None
+        self.reset_race()
 
-    # ------------------------------------------------------------- OCR（坡度）
-    def start_ocr(self) -> None:
-        self.slope = None
-        threading.Thread(target=self._ocr_loop, daemon=True).start()
+    # ---------------------------------------------------------------- 比赛统计
+    def reset_race(self) -> None:
+        self.stats = {
+            "power_sum": 0.0, "power_n": 0, "power_max": 0.0,
+            "hr_sum": 0.0, "hr_n": 0, "hr_max": 0.0,
+            "energy_min": None, "t_start": None, "t_last": None,
+        }
+        self.hist = deque(maxlen=300)  # (t, power, hr, energy_pct)
+        self.report_done = False
 
-    def _ocr_loop(self) -> None:
+    def finish_race(self) -> None:
+        if self.report_done:
+            return
+        self.report_done = True
+        st = self.stats
+        if not st["t_start"] or st["power_n"] <= 0:
+            return
+        duration = int((st["t_last"] or st["t_start"]) - st["t_start"])
+        avg_p = st["power_sum"] / st["power_n"]
+        avg_hr = st["hr_sum"] / st["hr_n"] if st["hr_n"] else 0.0
+        avg_wkg = avg_p / max(1.0, float(self.cfg["weight_kg"]))
+        challenges = [
+            {"name": f"平均功率 ≥ 180W", "ok": avg_p >= 180, "value": f"{avg_p:.0f}W"},
+            {"name": f"最高功率 ≥ 600W", "ok": st["power_max"] >= 600, "value": f"{st['power_max']:.0f}W"},
+            {"name": f"心率不超过 {int(float(self.cfg['max_hr']) * 0.9)}", "ok": st["hr_max"] <= float(self.cfg["max_hr"]) * 0.9,
+             "value": f"{st['hr_max']:.0f}bpm"},
+        ]
+        passed = sum(1 for c in challenges if c["ok"])
+        reward = int(passed * float(self.cfg["reward_per_challenge"]))
+        report = {
+            "time": time.strftime("%Y-%m-%d %H:%M"),
+            "duration_s": duration,
+            "avg_power": round(avg_p, 1),
+            "max_power": round(st["power_max"], 1),
+            "avg_wkg": round(avg_wkg, 2),
+            "avg_hr": round(avg_hr, 1),
+            "max_hr": round(st["hr_max"], 1),
+            "energy_min_pct": round(st["energy_min"], 1) if st["energy_min"] is not None else None,
+            "challenges": challenges,
+            "passed": passed,
+            "reward": reward,
+        }
         try:
-            from winsdk.windows.media.ocr import OcrEngine
-            from winsdk.windows.graphics.imaging import BitmapDecoder
-            from winsdk.windows.storage.streams import InMemoryRandomAccessStream, DataWriter
+            REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
         except Exception:
-            return
-        engine = OcrEngine.try_create_from_user_profile_languages()
-        if engine is None:
-            return
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-
-        async def ocr_bytes(png: bytes):
-            stream = InMemoryRandomAccessStream()
-            writer = DataWriter(stream)
-            writer.write_bytes(png)
-            await writer.store_async()
-            writer.detach_stream()
-            stream.seek(0)
-            decoder = await BitmapDecoder.create_async(stream)
-            bmp = await decoder.get_software_bitmap_async()
-            result = await engine.recognize_async(bmp)
-            return result.text
-
-        while True:
+            pass
+        # 发奖励到钱包
+        if reward:
             try:
-                img = ImageGrab.grab(bbox=SLOPE_BOX)
-                import io
-                buf = io.BytesIO()
-                img.save(buf, format="PNG")
-                text = loop.run_until_complete(ocr_bytes(buf.getvalue()))
-                nums = re.findall(r"-?\d+(?:\.\d+)?", text or "")
-                speed_now = getattr(self, "_speed_kmh", None)
-                cands = []
-                for tok in nums:
-                    try:
-                        v = float(tok)
-                    except ValueError:
-                        continue
-                    if not (-25.0 <= v <= 25.0):
-                        continue
-                    if speed_now is not None and abs(v - speed_now) < 1.5:
-                        continue
-                    cands.append(v)
-                if cands:
-                    # 坡度：带小数点/负号的优先，取绝对值较小者
-                    dec = [v for v in cands if abs(v - round(v)) > 1e-6 or v < 0]
-                    slope_pool = dec if dec else cands
-                    slope_pool.sort(key=abs)
-                    slope = slope_pool[0]
-                    self.slope = slope
-                    # 风：剩下的整数（0~99），取与坡度不同的值
-                    wind = None
-                    for v in cands:
-                        if v != slope and 0 <= v <= 99 and abs(v - round(v)) < 1e-6:
-                            wind = v
-                            break
-                    if wind is not None:
-                        self.wind = wind
+                wallet = {}
+                if WALLET_PATH.exists():
+                    wallet = json.loads(WALLET_PATH.read_text(encoding="utf-8"))
+                wallet["balance"] = int(wallet.get("balance", 0)) + reward
+                wallet.setdefault("log", []).append({
+                    "time": time.strftime("%Y-%m-%d %H:%M"),
+                    "text": f"比赛挑战奖励 +{reward:,}（{passed}/3 挑战完成）",
+                })
+                WALLET_PATH.write_text(json.dumps(wallet, ensure_ascii=False, indent=1), encoding="utf-8")
             except Exception:
                 pass
-            time.sleep(1.0)
+        self.root.after(0, self._show_report, report)
 
-    def _start(self, e):
-        self._x, self._y = e.x_root, e.y_root
+    def _show_report(self, report: dict) -> None:
+        msg = (f"比赛结束！时长 {report['duration_s']}s，"
+               f"平均 {report['avg_power']:.0f}W（{report['avg_wkg']:.2f}W/kg），"
+               f"最高 {report['max_power']:.0f}W，挑战 {report['passed']}/3，奖励 {report['reward']:,}")
+        self.lbl_say.config(text="派蒙：" + msg[:120])
 
-    def _drag(self, e):
-        dx, dy = e.x_root - self._x, e.y_root - self._y
-        self._x, self._y = e.x_root, e.y_root
-        gx, gy = self.root.winfo_x() + dx, self.root.winfo_y() + dy
-        self.root.geometry(f"+{gx}+{gy}")
-
+    # ---------------------------------------------------------------- 数据读取
     def connect(self) -> bool:
         now = time.time()
-        if self.mem and self.ptr and now - getattr(self, "_last_probe", 0) < 2.0:
-            # 已知指针，先验证还能读
+        if self.mem and self.ptr:
             raw = self.mem.rd(self.ptr + SPEED_OFF, 4)
             if len(raw) == 4:
+                self._lost_since = None
                 return True
-        if now - getattr(self, "_last_probe", 0) < 2.0:
+        if now - self._last_probe < 2.0:
             return False
         self._last_probe = now
         info = game_info()
         if not info:
             self.mem = None
-            self.ptr = 0
+            self._mark_lost()
             return False
         pid, base = info
         if pid != self.pid:
             self.pid, self.base = pid, base
             self.mem = Mem(pid)
             self.ptr = 0
-        if self.state is None and POWER_STATE.exists():
-            try:
-                self.state = json.loads(POWER_STATE.read_text(encoding="utf-8"))
-                self.mem.wr(self.base + int(self.state["flag"], 16), b"\x01")
-            except Exception:
-                self.state = None
-        if not self.ptr and self.state:
-            raw = self.mem.rd(self.base + int(self.state["slot2"], 16), 8)
+            self.reset_race()
+        try:
+            st = json.loads(POWER_STATE.read_text(encoding="utf-8"))
+            self.mem.wr(self.base + int(st["flag"], 16), b"\x01")
+            raw = self.mem.rd(self.base + int(st["slot2"], 16), 8)
             if len(raw) == 8:
                 cand = struct.unpack("<Q", raw)[0]
                 if 0x10000 < cand < 0x7FFFFFFFFFFF:
                     self.ptr = cand
-        return self.ptr != 0
+        except Exception:
+            pass
+        return bool(self.ptr)
+
+    def _mark_lost(self) -> None:
+        if self._lost_since is None:
+            self._lost_since = time.time()
+        elif time.time() - self._lost_since > 8 and self.stats["power_n"] > 30:
+            self.finish_race()
 
     def read(self):
         if not (self.mem and self.ptr):
@@ -267,6 +278,68 @@ class HUD:
         h = struct.unpack("<f", hr)[0] if len(hr) == 4 else None
         return speed, power, h, e, em
 
+    # ---------------------------------------------------------------- 强度/预测
+    def zone(self, hr) -> str:
+        if hr is None:
+            return "--"
+        pct = hr / max(1.0, float(self.cfg["max_hr"]))
+        if pct < 0.65:
+            return "恢复"
+        if pct < 0.75:
+            return "耐力"
+        if pct < 0.85:
+            return "节奏"
+        if pct < 0.92:
+            return "阈值"
+        return "无氧"
+
+    def update_stats(self, power, hr, pct, now) -> None:
+        st = self.stats
+        if st["t_start"] is None:
+            st["t_start"] = now
+        st["t_last"] = now
+        if power is not None and power >= 0:
+            st["power_sum"] += power
+            st["power_n"] += 1
+            st["power_max"] = max(st["power_max"], power)
+        if hr is not None and hr > 0:
+            st["hr_sum"] += hr
+            st["hr_n"] += 1
+            st["hr_max"] = max(st["hr_max"], hr)
+        if pct is not None:
+            st["energy_min"] = pct if st["energy_min"] is None else min(st["energy_min"], pct)
+        self.hist.append((now, power, hr, pct))
+
+    def eta_minutes(self, pct):
+        if pct is None or len(self.hist) < 20:
+            return None
+        recent = [h for h in self.hist if time.time() - h[0] <= 30 and h[3] is not None]
+        if len(recent) < 10:
+            return None
+        dt = recent[-1][0] - recent[0][0]
+        if dt <= 1:
+            return None
+        drop = recent[0][3] - recent[-1][3]
+        if drop <= 0.01:
+            return None
+        rate = drop / dt  # %/s
+        return pct / rate / 60.0
+
+    def challenge_line(self) -> str:
+        st = self.stats
+        if st["power_n"] <= 0:
+            return "挑战：均功180W / 最高600W / 心率≤90%"
+        avg_p = st["power_sum"] / st["power_n"]
+        parts = [
+            f"均功 {avg_p:.0f}W{'✓' if avg_p >= 180 else ''}",
+            f"峰值 {st['power_max']:.0f}W{'✓' if st['power_max'] >= 600 else ''}",
+        ]
+        if st["hr_n"]:
+            lim = float(self.cfg["max_hr"]) * 0.9
+            parts.append(f"心率 {st['hr_max']:.0f}≤{lim:.0f}{'✓' if st['hr_max'] <= lim else ''}")
+        return "挑战：" + "  ".join(parts)
+
+    # ---------------------------------------------------------------- 解说
     def say(self, now, speed, power, hr, pct):
         prev = getattr(self, "_prev", None)
         lines = []
@@ -274,13 +347,13 @@ class HUD:
             dspeed = (speed or 0) - prev[0]
             dpower = (power or 0) - prev[1]
             if dspeed >= 1.5:
-                lines.append("派蒙：加速了！有人在带节奏还是你自己冲？")
+                lines.append("派蒙：加速了！有人在带节奏？")
             elif dspeed <= -1.5:
                 lines.append("派蒙：速度掉了，是不是被卡位了？")
             if dpower >= 120:
                 lines.append("派蒙：功率猛拉！稳住呼吸～")
             elif dpower <= -120 and (power or 0) < 100:
-                lines.append("派蒙：收着踩了，留着体力等关键时刻～")
+                lines.append("派蒙：收着踩了，留体力等关键时刻～")
         self._prev = (speed or 0, power or 0)
         if speed is not None:
             if speed * 3.6 >= 55:
@@ -301,55 +374,62 @@ class HUD:
                 lines.append("派蒙：心率很稳，状态不错～")
         if pct is not None and pct <= 25:
             lines.append("派蒙：体力快见底了！快找地方跟车、吃能量胶！")
-        sl = getattr(self, "slope", None)
-        if sl is not None:
-            if sl >= 5:
-                lines.append("派蒙：上坡了！配速稳住，别拉爆！")
-            elif sl >= 2:
-                lines.append("派蒙：开始爬坡，注意节奏～")
-            elif sl <= -4:
-                lines.append("派蒙：下坡！注意速度和安全！")
-        if not lines:
-            return
-        if now - self.last_say < 6:
+        if not lines or now - self.last_say < 6:
             return
         self.last_say = now
         self.lbl_say.config(text=random.choice(lines))
 
+    # ---------------------------------------------------------------- 主循环
     def tick(self) -> None:
         try:
             if self.connect():
                 data = self.read()
                 if data:
                     speed, power, hr, e, em = data
+                    now = time.time()
+                    pct = None
+                    if e is not None and em:
+                        pct = max(0.0, min(100.0, e / em * 100.0))
                     if speed is not None:
                         self.lbl_speed.config(text=f"速度 {speed * 3.6:5.1f} km/h")
                     if power is not None:
                         self.lbl_power.config(text=f"功率 {power:5.0f} W")
+                    zone = self.zone(hr)
+                    wkg = None
+                    if power is not None:
+                        wkg = power / max(1.0, float(self.cfg["weight_kg"]))
+                        self.lbl_wkg.config(text=f"W/kg {wkg:4.2f}   强度 {zone}")
                     if hr is not None:
                         color = WARN if hr >= 170 else FG
                         self.lbl_hr.config(text=f"心率 {hr:5.0f} bpm", fg=color)
-                    pct = None
-                    if e is not None and em:
-                        pct = max(0.0, min(100.0, e / em * 100.0))
+                    if pct is not None:
                         color = WARN if pct <= 25 else GREEN
-                        self.lbl_energy.config(text=f"体力 {pct:5.1f}%", fg=color)
                         bar = "█" * int(pct / 10) + "░" * (10 - int(pct / 10))
                         self.lbl_energy.config(text=f"体力 {bar} {pct:4.1f}%", fg=color)
-                    if isinstance(speed, float):
-                        self._speed_kmh = speed * 3.6
-                    if self.slope is not None or getattr(self, "wind", None) is not None:
-                        sl = self.slope if self.slope is not None else 0.0
-                        color = WARN if sl >= 4 else (ACCENT if sl <= -3 else FG)
-                        w = getattr(self, "wind", None)
-                        wtxt = f"  风 {w:.0f}" if w is not None else ""
-                        self.lbl_slope.config(text=f"坡度 {sl:+.1f}%{wtxt}", fg=color)
-                    self.say(time.time(), speed, power, hr, pct)
+                        eta = self.eta_minutes(pct)
+                        if eta is None:
+                            self.lbl_eta.config(text="体力预测：节奏平稳", fg=BLUE)
+                        else:
+                            txt = f"体力预测：还能撑约 {eta:.0f} 分钟" if eta >= 1 else f"体力预测：不到 1 分钟！"
+                            self.lbl_eta.config(text=txt, fg=WARN if eta < 2 else BLUE)
+                    self.update_stats(power, hr, pct, now)
+                    self.lbl_chal.config(text=self.challenge_line())
+                    self.say(now, speed, power, hr, pct)
             else:
                 self.lbl_speed.config(text="等待游戏进入比赛…")
+                self._mark_lost()
         except Exception:
             pass
         self.root.after(200, self.tick)
+
+    def _start(self, e):
+        self._x, self._y = e.x_root, e.y_root
+
+    def _drag(self, e):
+        dx, dy = e.x_root - self._x, e.y_root - self._y
+        self._x, self._y = e.x_root, e.y_root
+        gx, gy = self.root.winfo_x() + dx, self.root.winfo_y() + dy
+        self.root.geometry(f"+{gx}+{gy}")
 
     def run(self) -> None:
         self.tick()
@@ -357,13 +437,11 @@ class HUD:
 
 
 def acquire_single_instance() -> bool:
-    """用命名互斥量保证只运行一个悬浮窗实例。"""
     try:
         k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        k32.CreateMutexW.restype = ctypes.wintypes.HANDLE
+        k32.CreateMutexW.restype = wt.HANDLE
         k32.CreateMutexW(None, False, "PCM26_PaimonRaceHUD")
-        err = ctypes.get_last_error()
-        if err == 183:  # ERROR_ALREADY_EXISTS
+        if ctypes.get_last_error() == 183:
             return False
     except Exception:
         pass

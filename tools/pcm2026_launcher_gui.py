@@ -277,6 +277,7 @@ class Launcher:
             self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_balance)
         self.root.after(0, self.refresh_boost)
+        self.root.after(0, self.show_last_race_report)
         self.root.after(0, self.paimon_says,
                         "都算好啦！钱包鼓鼓的～" if force or not running else "需要结算的话下次关游戏再开哦～")
 
@@ -353,6 +354,25 @@ class Launcher:
             return "off"
         return None
 
+    def show_last_race_report(self) -> None:
+        """启动时显示上一场比赛的战报（由赛事助手生成）。"""
+        rp = ROOT / "build" / "race_report.json"
+        if not rp.exists():
+            return
+        try:
+            r = json.loads(rp.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        self.say("📋 上一场战报：")
+        self.say(f"  时长 {r.get('duration_s', 0)} 秒 | 平均 {r.get('avg_power', 0):.0f}W "
+                 f"({r.get('avg_wkg', 0):.2f}W/kg) | 最高 {r.get('max_power', 0):.0f}W")
+        self.say(f"  平均心率 {r.get('avg_hr', 0):.0f} bpm | 挑战 {r.get('passed', 0)}/3 完成 "
+                 f"| 奖励 {r.get('reward', 0):,}")
+        for c in r.get("challenges", []):
+            self.say(f"  {'✅' if c.get('ok') else '❌'} {c.get('name')}（{c.get('value')}）")
+        if r.get("reward"):
+            self.say("  （奖励已加到钱包余额）")
+
     def refresh_boost(self) -> None:
         if not game_running():
             self.btn_boost.set_label("比赛加速：需进比赛", "#9aa7b8")
@@ -383,6 +403,7 @@ class Launcher:
         text = self.run_tool(["tools/pcm2026_race_speed2.py", action])
         self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_boost)
+        self.root.after(0, self.show_last_race_report)
         self.root.after(0, self.paimon_says,
                         "功率加成已开启，冲呀！" if action == "on" else "功率加成已关闭～")
 
