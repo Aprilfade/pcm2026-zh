@@ -77,17 +77,23 @@ def find_writable(dll_data: bytes, need: int = 64):
 
 
 def game_info():
-    out = subprocess.check_output(
-        ["powershell", "-NoProfile", "-Command",
-         "$p=Get-Process PCM-Win64-Shipping -ErrorAction SilentlyContinue | Select-Object -First 1;"
-         "if($p){$m=$p.Modules|Where-Object{$_.ModuleName -like 'GameCyclingDLL*'}|Select-Object -First 1;"
-         "Write-Output \"$($p.Id) $($m.BaseAddress.ToString('x'))\"}"],
-        timeout=15,
-    ).decode().strip()
+    try:
+        out = subprocess.check_output(
+            ["powershell", "-NoProfile", "-Command",
+             "$p=Get-Process PCM-Win64-Shipping -ErrorAction SilentlyContinue | Select-Object -First 1;"
+             "if($p){$m=$p.Modules|Where-Object{$_.ModuleName -like 'GameCyclingDLL*'}|Select-Object -First 1;"
+             "Write-Output \"$($p.Id) $($m.BaseAddress.ToString('x'))\"} else { Write-Output '' }"],
+            timeout=20, stderr=subprocess.DEVNULL,
+        ).decode().strip()
+    except Exception:
+        return None
     if not out:
         return None
-    pid, base = out.split()
-    return int(pid), int(base, 16)
+    try:
+        pid, base = out.split()
+        return int(pid), int(base, 16)
+    except Exception:
+        return None
 
 
 def build_stub(mult: float, counter_rva: int, mult_rva: int) -> bytes:
