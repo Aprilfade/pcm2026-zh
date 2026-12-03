@@ -280,7 +280,7 @@ class HUD:
             # 挑战结果
             y += 6
             for c in report.get("challenges", []):
-                mark = "✓" if c.get("ok") else "✗"
+                mark = "√" if c.get("ok") else "×"
                 color = (143, 240, 164, 255) if c.get("ok") else (255, 155, 106, 255)
                 d.text((210, y), f"{mark} {c.get('name')}（{c.get('value')}）", font=f_mid, fill=color)
                 y += 30
