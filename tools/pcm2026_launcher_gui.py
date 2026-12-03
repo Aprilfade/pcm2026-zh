@@ -247,9 +247,17 @@ class Launcher:
         self.btn_prof = RoundButton(act, "个人主页", self.open_profile, w=96, h=56,
                                     bg="#8fd3c7", hover="#6fb8ab")
         self.btn_prof.pack(side="left", padx=(8, 0))
-        self.btn_restore = RoundButton(right, "状态恢复（免费）", self.restore_state_free, w=240, h=40,
+        row2 = tk.Frame(right, bg=BG)
+        row2.pack(pady=(0, 8))
+        self.btn_restore = RoundButton(row2, "状态恢复（免费）", self.restore_state_free, w=180, h=40,
                                        bg="#c9e6b8", hover="#a9d294")
-        self.btn_restore.pack(pady=(0, 8))
+        self.btn_restore.pack(side="left")
+        self.btn_dbtables = RoundButton(row2, "数据表编辑器", self.open_dbedit, w=140, h=40,
+                                        bg="#a8c8e8", hover="#84aed6")
+        self.btn_dbtables.pack(side="left", padx=(8, 0))
+        self.btn_riders = RoundButton(row2, "车手编辑器", self.open_rider_editor, w=126, h=40,
+                                      bg="#e8c2a8", hover="#d6a884")
+        self.btn_riders.pack(side="left", padx=(8, 0))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -487,6 +495,22 @@ class Launcher:
         self.say(("✅ " if ok else "⚠ ") + msg)
         if ok:
             self.paimon_says("状态拉满！出发吧～")
+
+    def open_dbedit(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_dbedit.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开数据表编辑器（通用 CDB 表浏览/编辑）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
+
+    def open_rider_editor(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_editor.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开车手编辑器（属性/潜力/合同批量编辑）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
 
     # ---------------------------------------------------------- 个人主页
     def _read_personal_info(self) -> dict:
