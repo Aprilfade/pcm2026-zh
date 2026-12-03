@@ -386,6 +386,8 @@ class HUD:
                 data = self.read()
                 if data:
                     speed, power, hr, e, em = data
+                    if power is not None and power < 0:
+                        power = 0.0
                     now = time.time()
                     pct = None
                     if e is not None and em:
