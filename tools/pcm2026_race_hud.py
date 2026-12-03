@@ -147,6 +147,7 @@ class HUD:
         self._last_probe = 0.0
         self._lost_since = None
         self.last_say = 0.0
+        self._cfg_reload = time.time()
         self.reset_race()
 
     # ---------------------------------------------------------------- 比赛统计
@@ -386,6 +387,9 @@ class HUD:
 
     # ---------------------------------------------------------------- 主循环
     def tick(self) -> None:
+        if time.time() - getattr(self, "_cfg_reload", 0) > 5:
+            self._cfg_reload = time.time()
+            self.cfg = load_config()
         try:
             if self.connect():
                 data = self.read()
