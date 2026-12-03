@@ -155,7 +155,9 @@ def cmd_apply(args) -> None:
     data[off(data, ENTRY):off(data, ENTRY) + 5] = entry_patch
     data[off(data, RESULT):off(data, RESULT) + 5] = result_patch
     DLL.write_bytes(bytes(data))
-    STATE.write_text(json.dumps({"mult": mult, "slot": hex(slot), "flag": hex(flag)}, indent=1),
+    const_rva = CAVE + len(cave) - 4
+    STATE.write_text(json.dumps({"mult": mult, "slot": hex(slot), "flag": hex(flag),
+                                 "const": hex(const_rva)}, indent=1),
                      encoding="utf-8")
     print(f"已打速度补丁：×{mult}（默认关闭，进比赛后用 toggle 开启）")
     print(f"this 槽: {slot:#x} | 开关: {flag:#x} | 备份: {backup.name}")

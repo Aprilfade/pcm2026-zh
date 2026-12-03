@@ -82,6 +82,23 @@ def main() -> None:
     k32, h = open_proc(pid)
     if not h:
         raise SystemExit("无法打开游戏进程")
+    if action == "mult":
+        if len(sys.argv) < 3:
+            raise SystemExit("用法: pcm2026_race_toggle.py mult <数值>")
+        mult = float(sys.argv[2])
+        import struct as _struct
+        const_rva = int(st["const"], 16)
+        addr = base + const_rva
+        old = ctypes.c_ulong(0)
+        k32.VirtualProtectEx(h, ctypes.c_void_p(addr), 4, 0x04, ctypes.byref(old))
+        got = ctypes.c_size_t(0)
+        data = _struct.pack("<f", mult)
+        ok = bool(k32.WriteProcessMemory(h, ctypes.c_void_p(addr), data, 4, ctypes.byref(got)))
+        k32.VirtualProtectEx(h, ctypes.c_void_p(addr), 4, old.value, ctypes.byref(old))
+        print(f"倍率已改为 ×{mult}（地址 {addr:#x}）")
+        if not ok:
+            print("写入失败")
+        return
     if action in ("on", "off"):
         val = b"\x01" if action == "on" else b"\x00"
         ok = write_mem(k32, h, base + flag_rva, val)
