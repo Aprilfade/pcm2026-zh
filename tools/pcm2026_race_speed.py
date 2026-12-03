@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""PCM26 比赛「速度加成」补丁（仅玩家车手）
+"""PCM26 比赛「速度加成」补丁（带运行时开关，加载阶段零风险）
 
-目标函数：IRS3_CRoadCyclist::GetSpeedFromWish (0x6929E0)
-- 入口：把 this 指针保存到 .data 槽
-- 返回前（0x692A19 读结果处）：判断 IsHumanControlled(this)
-    玩家 → 期望速度 × mult
-    其他 → 原样
+目标：IRS3_CRoadCyclist::GetSpeedFromWish (0x6929E0)
+- 入口：把 this 保存到 .data 槽（不调用任何游戏函数，加载期安全）
+- 返回前：先检查开关字节
+     开关 = 0（默认/加载阶段）→ 原样返回
+     开关 = 1（进入比赛后由外部工具开启）→ 判断 IsHumanControlled：
+          玩家车手 → 期望速度 × mult
+          其他车手 → 原样
+
+开关由 tools/pcm2026_race_toggle.py 在游戏运行时写入。
 
 用法：
   python tools/pcm2026_race_speed.py apply [--mult 1.15]
@@ -25,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GAME = Path(r"D:\Steam\steamapps\common\Pro Cycling Manager 2026")
 DLL = GAME / "PCM" / "Binaries" / "Win64" / "GameCyclingDLL_Master.dll"
-STATE = ROOT / "build" / "race_speed_patch.json"
+STATE = ROOT / "build" / "race_speed_state.json"
 
 CAVE = 0xB9C82F
 ENTRY = 0x6929E0
@@ -56,7 +60,7 @@ def off(data: bytes, rva: int) -> int:
     raise SystemExit(f"RVA 不在段内: {rva:#x}")
 
 
-def find_writable(dll_data: bytes, need: int = 32):
+def find_writable(dll_data: bytes, need: int = 48):
     for name, vs, va, rs, ro, ch in sections(dll_data):
         if not (ch & 0x80000000):
             continue
@@ -68,7 +72,7 @@ def find_writable(dll_data: bytes, need: int = 32):
                 if run == 0:
                     start = i
                 run += 1
-                if run >= need and (va + start) % 8 == 0:
+                if run >= need and (va + start) % 16 == 0:
                     return va + start
             else:
                 run = 0
@@ -91,35 +95,40 @@ def rel32(target: int, addr: int) -> bytes:
     return struct.pack("<i", target - (addr + 5))
 
 
-def build_patches(mult: float, slot_rva: int):
+def build_patches(mult: float, slot_rva: int, flag_rva: int):
     cave = bytearray()
 
-    # cave1: 存 this + 复原原前 3 条指令
+    # cave1: 保存 this + 复原入口前 3 条指令（不调用游戏函数）
     a = CAVE
-    cave += b"\x48\x89\x0d" + struct.pack("<i", slot_rva - (a + 7))  # mov [rip+slot], rcx
-    cave += b"\x4c\x8b\xdc"                                          # mov r11, rsp
-    cave += b"\x48\x83\xec\x58"                                      # sub rsp, 0x58
-    cave += b"\x49\x8d\x43\x18"                                      # lea rax, [r11+0x18]
+    cave += b"\x48\x89\x0d" + struct.pack("<i", slot_rva - (a + 7))   # mov [rip+slot], rcx
+    cave += b"\x4c\x8b\xdc"                                            # mov r11, rsp
+    cave += b"\x48\x83\xec\x58"                                        # sub rsp, 0x58
+    cave += b"\x49\x8d\x43\x18"                                        # lea rax, [r11+0x18]
     a = CAVE + len(cave)
     cave += b"\xe9" + rel32(ENTRY_BACK, a)
     start2 = CAVE + len(cave)
 
-    # cave2: 返回前 human 判定 + 倍率
-    cave += b"\xf3\x0f\x10\x44\x24\x68"                              # movss xmm0,[rsp+0x68]
+    # cave2: 开关检查 → human 检查 → 倍率
+    cave += b"\xf3\x0f\x10\x44\x24\x68"                                # movss xmm0,[rsp+0x68]
     a = CAVE + len(cave)
-    cave += b"\x48\x8b\x0d" + struct.pack("<i", slot_rva - (a + 7))  # mov rcx,[rip+slot]
+    cave += b"\x80\x3d" + struct.pack("<i", flag_rva - (a + 7)) + b"\x00"  # cmp byte [rip+flag],0
+    jz_flag = len(cave)
+    cave += b"\x74\x00"                                                # jz skip
+    a = CAVE + len(cave)
+    cave += b"\x48\x8b\x0d" + struct.pack("<i", slot_rva - (a + 7))    # mov rcx,[rip+slot]
     a = CAVE + len(cave)
     cave += b"\xe8" + rel32(IS_HUMAN, a)
-    cave += b"\x85\xc0"                                               # test eax,eax
-    jz_pos = len(cave)
-    cave += b"\x74\x00"                                               # jz skip
+    cave += b"\x85\xc0"                                                 # test eax,eax
+    jz_human = len(cave)
+    cave += b"\x74\x00"                                                 # jz skip
     mul_pos = len(cave)
-    cave += b"\xf3\x0f\x59\x05" + b"\x00\x00\x00\x00"                 # mulss xmm0,[rip+const]
+    cave += b"\xf3\x0f\x59\x05" + b"\x00\x00\x00\x00"                   # mulss xmm0,[rip+const]
     skip_addr = CAVE + len(cave)
-    cave += b"\x48\x83\xc4\x58\xc3"                                   # add rsp,0x58; ret
+    cave += b"\x48\x83\xc4\x58\xc3"                                     # add rsp,0x58; ret
     const_rva = CAVE + len(cave)
     cave += struct.pack("<f", mult)
-    cave[jz_pos + 1] = (skip_addr - (CAVE + jz_pos + 2)) & 0xFF
+    cave[jz_flag + 1] = (skip_addr - (CAVE + jz_flag + 2)) & 0xFF
+    cave[jz_human + 1] = (skip_addr - (CAVE + jz_human + 2)) & 0xFF
     struct.pack_into("<i", cave, mul_pos + 4, const_rva - (CAVE + mul_pos + 8))
 
     entry_patch = b"\xe9" + rel32(CAVE, ENTRY)
@@ -132,10 +141,11 @@ def cmd_apply(args) -> None:
         raise SystemExit("游戏正在运行，请完全退出后再打补丁")
     mult = float(args.mult)
     data = bytearray(DLL.read_bytes())
-    slot = find_writable(data, 32)
     if data[off(data, ENTRY)] == 0xE9:
         raise SystemExit("已有速度补丁；请先 revert")
-    cave, entry_patch, result_patch = build_patches(mult, slot)
+    slot = find_writable(data, 48)
+    flag = slot + 16
+    cave, entry_patch, result_patch = build_patches(mult, slot, flag)
     if len(cave) > 96:
         raise SystemExit(f"cave 太长 {len(cave)}")
     backup = DLL.with_name(DLL.stem + ".bak-racespeed" + DLL.suffix)
@@ -145,9 +155,10 @@ def cmd_apply(args) -> None:
     data[off(data, ENTRY):off(data, ENTRY) + 5] = entry_patch
     data[off(data, RESULT):off(data, RESULT) + 5] = result_patch
     DLL.write_bytes(bytes(data))
-    STATE.write_text(json.dumps({"mult": mult, "slot": hex(slot)}, indent=1), encoding="utf-8")
-    print(f"已打速度补丁：玩家车手期望速度 ×{mult}")
-    print(f"this 槽: {slot:#x} | 备份: {backup.name}")
+    STATE.write_text(json.dumps({"mult": mult, "slot": hex(slot), "flag": hex(flag)}, indent=1),
+                     encoding="utf-8")
+    print(f"已打速度补丁：×{mult}（默认关闭，进比赛后用 toggle 开启）")
+    print(f"this 槽: {slot:#x} | 开关: {flag:#x} | 备份: {backup.name}")
 
 
 def cmd_revert(args) -> None:
@@ -166,6 +177,8 @@ def cmd_status(args) -> None:
     print("入口字节:", data[off(data, ENTRY):off(data, ENTRY) + 8].hex())
     print("返回点字节:", data[off(data, RESULT):off(data, RESULT) + 8].hex())
     print("速度补丁:", "已打" if data[off(data, ENTRY)] == 0xE9 else "未打")
+    if STATE.exists():
+        print(STATE.read_text(encoding="utf-8"))
 
 
 def main() -> None:
