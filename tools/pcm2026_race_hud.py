@@ -44,6 +44,7 @@ def game_info():
              "if($p){$m=$p.Modules|Where-Object{$_.ModuleName -like 'GameCyclingDLL*'}|Select-Object -First 1;"
              "Write-Output \"$($p.Id) $($m.BaseAddress.ToString('x'))\"}else{Write-Output ''}"],
             timeout=15, stderr=subprocess.DEVNULL,
+            creationflags=0x08000000,  # CREATE_NO_WINDOW：不弹控制台窗口
         ).decode().strip()
     except Exception:
         return None
@@ -134,6 +135,15 @@ class HUD:
         self.root.geometry(f"+{gx}+{gy}")
 
     def connect(self) -> bool:
+        now = time.time()
+        if self.mem and self.ptr and now - getattr(self, "_last_probe", 0) < 2.0:
+            # 已知指针，先验证还能读
+            raw = self.mem.rd(self.ptr + SPEED_OFF, 4)
+            if len(raw) == 4:
+                return True
+        if now - getattr(self, "_last_probe", 0) < 2.0:
+            return False
+        self._last_probe = now
         info = game_info()
         if not info:
             self.mem = None
@@ -238,5 +248,21 @@ class HUD:
         self.root.mainloop()
 
 
+def acquire_single_instance() -> bool:
+    """用命名互斥量保证只运行一个悬浮窗实例。"""
+    try:
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateMutexW.restype = ctypes.wintypes.HANDLE
+        k32.CreateMutexW(None, False, "PCM26_PaimonRaceHUD")
+        err = ctypes.get_last_error()
+        if err == 183:  # ERROR_ALREADY_EXISTS
+            return False
+    except Exception:
+        pass
+    return True
+
+
 if __name__ == "__main__":
+    if not acquire_single_instance():
+        sys.exit(0)
     HUD().run()
