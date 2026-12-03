@@ -34,6 +34,11 @@ CANDIDATES = [
     ("UpdatePower", 0x68E0A0),
     ("GetMaxPower", 0x68FF80),
     ("OneLoopPhysio", 0x5EB360),
+    ("s_ComputeSpeedFromPower", 0x690800),
+    ("s_ComputeSpeed_2_WithWatts", 0x68FAA0),
+    ("GetCyclistSpeedAtMyPositionWithGivenPower", 0x690B20),
+    ("ComputeSpeedRange", 0x68F060),
+    ("OneLoop2", 0x6144E0),
 ]
 
 CODE_RVA = 0x10AFEA2   # .cjkext 内的大片零区（可执行）
