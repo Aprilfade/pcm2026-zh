@@ -95,51 +95,62 @@ def game_running() -> bool:
 
 def build_stub(mult: float, flag_rva: int, const_rva: int,
                slot2_rva: int = 0, counter_rva: int = 0, target: str = "human") -> bytes:
-    """生成钩子桩。
+    """功率钩子桩（x64，严格指令长度）。
 
-    target="human"：只有玩家车手功率 ×mult，slot2 记录玩家指针
-    target="all"  ：所有车手功率 ×mult，但 slot2 仍然只记录玩家指针（HUD 依赖它）
+    结构：
+        cmp byte [rip+flag],0
+        jz  STORE                ; 关掉时原样存储
+        mov rcx,rbx ; call IsHuman ; test eax,eax
+        jz  MUL_OR_STORE         ; all: 继续乘(所有车手)；human: 跳到 STORE(只玩家乘)
+        mov [rip+slot2],rbx ; inc [rip+counter]
+    MUL:  mulss xmm0,[rip+const]
+    STORE: movss [rbx+0x4b4],xmm0
+           movss [rbx+0x4bc],xmm0
+           jmp RESUME
     """
     cave = bytearray()
-    a = lambda: CAVE + len(cave)
-    # cmp byte [rip+flag],0
-    cave += b"\x80\x3d" + struct.pack("<i", flag_rva - (a() + 6)) + b"\x00"
-    jz_flag = len(cave)
-    cave += b"\x74\x00"
-    # mov rcx, rbx ; call IsHumanControlled ; test eax,eax
-    cave += b"\x48\x89\xd9"
-    cave += b"\xe8" + rel32(IS_HUMAN, a() + 5)
-    cave += b"\x85\xc0"
-    jz_slot = len(cave)
-    cave += b"\x74\x00"
-    # 只有人类车手才记录 slot2 / counter
+    # 记录各跳转的占位位置
+    def add_cmp_flag() -> int:
+        p0 = CAVE + len(cave)
+        cave.extend(b"\x80\x3d")
+        cave.extend(struct.pack("<i", flag_rva - (p0 + 7)))
+        cave.extend(b"\x00")
+        return p0
+    p_flag = add_cmp_flag()
+    jz_flag_pos = len(cave)
+    cave.extend(b"\x74\x00")
+    cave.extend(b"\x48\x89\xd9")               # mov rcx,rbx
+    p_call = CAVE + len(cave)
+    cave.extend(b"\xe8")
+    cave.extend(struct.pack("<i", IS_HUMAN - (p_call + 5)))
+    cave.extend(b"\x85\xc0")                    # test eax,eax
+    jz_human_pos = len(cave)
+    cave.extend(b"\x74\x00")
     if slot2_rva:
-        cave += b"\x48\x89\x1d" + struct.pack("<i", slot2_rva - (a() + 7))
+        p = CAVE + len(cave)
+        cave.extend(b"\x48\x89\x1d")
+        cave.extend(struct.pack("<i", slot2_rva - (p + 7)))
     if counter_rva:
-        cave += b"\xff\x05" + struct.pack("<i", counter_rva - (a() + 6))
-    skip = CAVE + len(cave)
-    # 所有车手都乘倍率（target=all）/ 仅人类（target=human，此时跳过乘算）
-    if target == "human":
-        # 非人类直接跳到原始存储
-        cave += b"\xe9\x00\x00\x00\x00"
-        jmp_skip = len(cave) - 4
-        mul_pos = CAVE + len(cave)
-        a0 = CAVE + len(cave)
-        cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const_rva - (a0 + 8))
-        orig = CAVE + len(cave)
-        cave += b"\xf3\x0f\x11\x83\xb4\x04\x00\x00"
-        cave += b"\xf3\x0f\x11\x83\xb8\x04\x00\x00"
-        cave += b"\xe9" + rel32(RESUME, a() + 5)
-        cave[jmp_skip:jmp_skip + 4] = struct.pack("<i", orig - (CAVE + jmp_skip))
-        cave[jz_slot + 1] = mul_pos - (CAVE + jz_slot + 2)
-    else:
-        cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const_rva - (a() + 8))
-        orig = CAVE + len(cave)
-        cave += b"\xf3\x0f\x11\x83\xb4\x04\x00\x00"
-        cave += b"\xf3\x0f\x11\x83\xb8\x04\x00\x00"
-        cave += b"\xe9" + rel32(RESUME, a() + 5)
-        cave[jz_slot + 1] = skip - (CAVE + jz_slot + 2)
-    cave[jz_flag + 1] = orig - (CAVE + jz_flag + 2)
+        p = CAVE + len(cave)
+        cave.extend(b"\xff\x05")
+        cave.extend(struct.pack("<i", counter_rva - (p + 6)))
+    mul_pos = CAVE + len(cave)
+    p = CAVE + len(cave)
+    cave.extend(b"\xf3\x0f\x59\x05")
+    cave.extend(struct.pack("<i", const_rva - (p + 8)))
+    store_pos = CAVE + len(cave)
+    cave.extend(b"\xf3\x0f\x11\x83\xb4\x04\x00\x00")
+    cave.extend(b"\xf3\x0f\x11\x83\xbc\x04\x00\x00")
+    p = CAVE + len(cave)
+    cave.extend(b"\xe9")
+    cave.extend(struct.pack("<i", RESUME - (p + 5)))
+    # 回填 jz
+    def rel8(target: int, ins_pos_byte: int) -> int:
+        # jz 指令 2 字节：下一指令 = 指令首字节 + 2
+        return (target - (CAVE + ins_pos_byte + 2)) & 0xFF
+    cave[jz_flag_pos + 1] = rel8(store_pos, jz_flag_pos)
+    jump_target = mul_pos if target == "all" else store_pos
+    cave[jz_human_pos + 1] = rel8(jump_target, jz_human_pos)
     return bytes(cave)
 
 

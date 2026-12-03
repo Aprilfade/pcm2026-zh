@@ -49,7 +49,7 @@ WEIGHT_OFF = 0x574  # 车手体重（float, kg），实测玩家=70.0
 
 DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20000,
                   "chal_avg_power": 100.0, "chal_max_power": 300.0, "chal_hr_ratio": 0.9,
-                  "lock_hr": None, "lock_energy": None}
+                  "lock_hr": None, "lock_energy": None, "energy_comp": 0.0}
 
 
 def load_config() -> dict:
@@ -609,6 +609,17 @@ class HUD:
                             hr = float(lock_hr)
                         except Exception:
                             pass
+                    comp = float(self.cfg.get("energy_comp") or 0)
+                    prev_e = getattr(self, "_prev_e", None)
+                    if comp > 0 and prev_e is not None and em and e is not None:
+                        lost = prev_e - e
+                        if 0 < lost < 200:
+                            e = min(float(em), e + lost * min(0.9, comp))
+                            try:
+                                self.mem.wr(self._physio + 0x4C, struct.pack("<f", e))
+                            except Exception:
+                                pass
+                    self._prev_e = e
                     lock_energy = self.cfg.get("lock_energy")
                     if lock_energy is not None and em:
                         try:
@@ -664,6 +675,7 @@ class HUD:
                     self.say(now, speed, power, hr, pct)
             else:
                 self._idle = True
+                self._prev_e = None
                 for lb, txt in (
                     (self.lbl_speed, "派蒙：等待比赛开始…"),
                     (self.lbl_power, "功率 --"),
