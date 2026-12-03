@@ -1,0 +1,925 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""PCM26 中文版 · 派蒙启动器（二次元风格图形界面）
+
+打开后自动：
+  1. 青训/经理模式结算
+  2. 个人模式结算（防衰退）
+  3. 个人钱包收入入账
+按钮：状态恢复 / 经纪人 / 年轻1岁 / 启动游戏
+"""
+from __future__ import annotations
+
+import json
+import os
+import random
+import subprocess
+import sys
+import threading
+import tkinter as tk
+from pathlib import Path
+from tkinter import messagebox, scrolledtext
+
+import sys as _sys
+if getattr(_sys, "frozen", False):
+    ROOT = Path(_sys.executable).resolve().parent
+else:
+    ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+PY = ROOT / ".venv" / "Scripts" / "python.exe"
+GAME_URI = "steam://rungameid/3936530"
+WALLET_STATE = ROOT / "build" / "procyclist_wallet.json"
+
+# 二次元配色
+BG = "#eaf5ff"
+CARD = "#ffffff"
+CARD_EDGE = "#bcdcf5"
+TITLE = "#4a6fa5"
+TEXT = "#4a5a72"
+ACCENT = "#7fb6e8"
+ACCENT_DARK = "#5d97cf"
+GOLD = "#f0c060"
+GOLD_DARK = "#d9a63c"
+GREEN = "#6fbf8f"
+GREEN_DARK = "#4f9e72"
+PINK = "#f5a9b8"
+FG = "#33475b"
+WARN = "#d96a4a"
+
+PAIMON_LINES = [
+    "旅行者，今天也要好好训练哦！",
+    "派蒙帮你把钱包看好了！",
+    "哇，你的车手好厉害呀！",
+    "派蒙觉得这个价格很公道！",
+    "出发吧，向着冠军！",
+]
+
+
+def wallet_balance() -> int:
+    try:
+        st = json.loads(WALLET_STATE.read_text(encoding="utf-8"))
+        return int(st.get("balance", 0))
+    except Exception:
+        return 0
+
+
+def game_running() -> bool:
+    import ctypes
+    from ctypes import wintypes
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    CreateToolhelp32Snapshot = k32.CreateToolhelp32Snapshot
+    CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    Process32First = k32.Process32FirstW
+    Process32Next = k32.Process32NextW
+
+    class PROCESSENTRY32W(ctypes.Structure):
+        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
+                    ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_void_p),
+                    ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+                    ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
+                    ("dwFlags", wintypes.DWORD), ("szExeFile", wintypes.WCHAR * 260)]
+
+    snap = CreateToolhelp32Snapshot(0x2, 0)
+    if snap in (0, -1):
+        return False
+    entry = PROCESSENTRY32W()
+    entry.dwSize = ctypes.sizeof(PROCESSENTRY32W)
+    try:
+        ok = Process32First(snap, ctypes.byref(entry))
+        while ok:
+            if entry.szExeFile.lower().startswith("pcm"):
+                return True
+            ok = Process32Next(snap, ctypes.byref(entry))
+    finally:
+        k32.CloseHandle(snap)
+    return False
+
+
+def rounded_rect(canvas: tk.Canvas, x1, y1, x2, y2, r, **kw):
+    pts = [x1 + r, y1, x1 + r, y1, x2 - r, y1, x2 - r, y1, x2, y1, x2, y1 + r,
+           x2, y1 + r, x2, y2 - r, x2, y2 - r, x2, y2, x2 - r, y2,
+           x2 - r, y2, x1 + r, y2, x1 + r, y2, x1, y2, x1, y2 - r,
+           x1, y2 - r, x1, y1 + r, x1, y1 + r, x1, y1]
+    return canvas.create_polygon(pts, smooth=True, **kw)
+
+
+class RoundButton(tk.Canvas):
+    def __init__(self, parent, text, command, w=168, h=52, bg=ACCENT, hover=ACCENT_DARK, fg="white"):
+        super().__init__(parent, width=w, height=h, bg=parent["bg"], highlightthickness=0, bd=0)
+        self.w, self.h = w, h
+        self.command = command
+        self.bg_color = bg
+        self.hover_color = hover
+        self.enabled = True
+        self._shape = rounded_rect(self, 1, 1, w - 1, h - 1, 18, fill=bg, outline="")
+        self._text = self.create_text(w // 2, h // 2, text=text, fill=fg,
+                                      font=("Microsoft YaHei UI", 11, "bold"))
+        self.bind("<Enter>", self._on_enter)
+        self.bind("<Leave>", self._on_leave)
+        self.bind("<Button-1>", self._on_click)
+
+    def _on_enter(self, _):
+        if self.enabled:
+            self.itemconfig(self._shape, fill=self.hover_color)
+            self.configure(cursor="hand2")
+
+    def _on_leave(self, _):
+        self.itemconfig(self._shape, fill=self.bg_color if self.enabled else "#c9d6e4")
+        self.configure(cursor="")
+
+    def _on_click(self, _):
+        if self.enabled and self.command:
+            self.command()
+
+    def set_enabled(self, on: bool) -> None:
+        self.enabled = on
+        self.itemconfig(self._shape, fill=self.bg_color if on else "#c9d6e4")
+
+    def set_label(self, text: str, bg=None) -> None:
+        self.itemconfig(self._text, text=text)
+        if bg:
+            self.bg_color = bg
+            self.itemconfig(self._shape, fill=bg)
+
+
+class Launcher:
+    def __init__(self, root: tk.Tk):
+        self.root = root
+        root.title("PCM26 中文版 · 派蒙启动器")
+        root.geometry("880x730")
+        root.configure(bg=BG)
+        root.resizable(False, False)
+
+        # 顶部标题
+        header = tk.Frame(root, bg=BG)
+        header.pack(fill="x", padx=18, pady=(12, 4))
+        tk.Label(header, text="✦ PCM26 中文版 ✦", font=("Microsoft YaHei UI", 20, "bold"),
+                 fg=TITLE, bg=BG).pack(side="left")
+        tk.Label(header, text="派蒙启动器", font=("Microsoft YaHei UI", 11),
+                 fg=ACCENT_DARK, bg=BG).pack(side="left", padx=10, pady=(8, 0))
+
+        body = tk.Frame(root, bg=BG)
+        body.pack(fill="both", expand=True, padx=18, pady=6)
+
+        # 左：派蒙 + 对话气泡
+        left = tk.Frame(body, bg=BG, width=290)
+        left.pack(side="left", fill="y")
+        left.pack_propagate(False)
+        self.paimon_photo = None
+        try:
+            from PIL import Image, ImageTk
+            official = ROOT / "tools" / "assets" / "paimon_en.png"
+            if official.exists():
+                im = Image.open(official).convert("RGBA")
+                ratio = 300 / im.height
+                im = im.resize((max(1, int(im.width * ratio)), 300), Image.LANCZOS)
+                # 柔和底光
+                bgimg = Image.new("RGBA", (im.width + 40, im.height + 20), (0, 0, 0, 0))
+                bgimg.alpha_composite(im, (20, 10))
+                self.paimon_photo = ImageTk.PhotoImage(bgimg)
+            else:
+                import paimon_art
+                self.paimon_photo = ImageTk.PhotoImage(paimon_art.draw_paimon(240))
+            tk.Label(left, image=self.paimon_photo, bg=BG).pack(pady=(2, 0))
+            try:  # 窗口图标也用派蒙
+                root.iconphoto(True, self.paimon_photo)
+            except Exception:
+                pass
+            try:  # 任务栏图标：使用派蒙 ico + AppUserModelID
+                ico = ROOT / "tools" / "assets" / "paimon.ico"
+                if ico.exists():
+                    root.iconbitmap(str(ico))
+            except Exception:
+                pass
+            try:
+                import ctypes as _ct
+                _ct.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PCM26.PaimonLauncher")
+            except Exception:
+                pass
+        except Exception:
+            tk.Label(left, text="(✧∇✧)", font=("Microsoft YaHei UI", 44), fg=ACCENT_DARK,
+                     bg=BG).pack(pady=30)
+
+        self.bubble = tk.Canvas(left, width=250, height=96, bg=BG, highlightthickness=0)
+        self.bubble.pack(pady=(0, 6))
+        rounded_rect(self.bubble, 4, 4, 246, 82, 18, fill=CARD, outline=CARD_EDGE, width=2)
+        self.bubble.create_polygon([96, 82, 116, 82, 104, 96], fill=CARD, outline=CARD_EDGE, width=2)
+        self.speech = self.bubble.create_text(125, 43, width=214, text="派蒙来帮忙啦！",
+                                              font=("Microsoft YaHei UI", 10), fill=TEXT,
+                                              justify="center")
+
+        # 右：余额 + 按钮 + 日志
+        right = tk.Frame(body, bg=BG)
+        right.pack(side="left", fill="both", expand=True, padx=(14, 0))
+
+        card = tk.Frame(right, bg=CARD, highlightbackground=CARD_EDGE, highlightthickness=2)
+        card.pack(fill="x", pady=(2, 10))
+        tk.Label(card, text="钱包余额", font=("Microsoft YaHei UI", 10), fg=TEXT, bg=CARD).pack(pady=(10, 0))
+        self.balance_var = tk.StringVar(value="读取中…")
+        tk.Label(card, textvariable=self.balance_var, font=("Microsoft YaHei UI", 22, "bold"),
+                 fg=ACCENT_DARK, bg=CARD).pack(pady=(0, 10))
+
+        btns = tk.Frame(right, bg=BG)
+        btns.pack(fill="x")
+        self.btn_restore = RoundButton(btns, "状态恢复 2万", self.buy_restore, w=178, h=48, bg=ACCENT)
+        self.btn_restore.grid(row=0, column=0, padx=4, pady=4)
+        self.btn_agent = RoundButton(btns, "经纪人 30万", self.buy_agent, w=178, h=48, bg=GOLD, hover=GOLD_DARK)
+        self.btn_agent.grid(row=0, column=1, padx=4, pady=4)
+        self.btn_age = RoundButton(btns, "年轻1岁 100万", self.buy_age, w=178, h=48, bg=PINK, hover="#e3899c")
+        self.btn_age.grid(row=0, column=2, padx=4, pady=4)
+        act = tk.Frame(right, bg=BG)
+        act.pack(fill="x", pady=(6, 10))
+        self.btn_launch = RoundButton(act, "▶ 启动", self.launch_game, w=120, h=56,
+                                      bg=GREEN, hover=GREEN_DARK)
+        self.btn_launch.pack(side="left")
+        self.btn_boost = RoundButton(act, "加速", self.toggle_boost, w=76, h=56,
+                                     bg="#b48ad8", hover="#9a6cc4")
+        self.btn_boost.pack(side="left", padx=(8, 0))
+        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=86, h=56,
+                                   bg="#7fb8e8", hover="#5f9bd0")
+        self.btn_hud.pack(side="left", padx=(8, 0))
+        self.btn_hist = RoundButton(act, "战报", self.open_history, w=80, h=56,
+                                    bg="#e8b36a", hover="#d09a4f")
+        self.btn_hist.pack(side="left", padx=(8, 0))
+        self.btn_prof = RoundButton(act, "个人主页", self.open_profile, w=96, h=56,
+                                    bg="#8fd3c7", hover="#6fb8ab")
+        self.btn_prof.pack(side="left", padx=(8, 0))
+        row2 = tk.Frame(right, bg=BG)
+        row2.pack(pady=(0, 8))
+        self.btn_restore = RoundButton(row2, "状态恢复", self.restore_state_free, w=150, h=40,
+                                       bg="#c9e6b8", hover="#a9d294")
+        self.btn_restore.pack(side="left")
+        self.btn_tuning = RoundButton(row2, "个人调校", self.open_tuning, w=110, h=40,
+                                      bg="#f5d9a8", hover="#e8c48a")
+        self.btn_tuning.pack(side="left", padx=(8, 0))
+        self.btn_dbtables = RoundButton(row2, "数据表", self.open_dbedit, w=100, h=40,
+                                        bg="#a8c8e8", hover="#84aed6")
+        self.btn_dbtables.pack(side="left", padx=(8, 0))
+        self.btn_riders = RoundButton(row2, "车手表", self.open_rider_editor, w=100, h=40,
+                                      bg="#e8c2a8", hover="#d6a884")
+        self.btn_riders.pack(side="left", padx=(8, 0))
+        row3 = tk.Frame(right, bg=BG)
+        row3.pack(pady=(0, 8))
+        self.btn_content = RoundButton(row3, "内容增强（奖金/赞助/报价）", self.open_content, w=240, h=40,
+                                       bg="#f7c6d9", hover="#e8a8c2")
+        self.btn_content.pack(side="left")
+
+        self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
+                                             bg="#f7fbff", fg=TEXT, relief="flat",
+                                             highlightbackground=CARD_EDGE, highlightthickness=2)
+        self.log.pack(fill="both", expand=True)
+
+        self.say("派蒙正在帮你结算…")
+        threading.Thread(target=self.settle, daemon=True).start()
+
+    # ------------------------------------------------------------------ 工具
+    def say(self, text: str) -> None:
+        self.log.insert("end", text + "\n")
+        self.log.see("end")
+
+    def paimon_says(self, text: str) -> None:
+        self.bubble.itemconfig(self.speech, text=text)
+
+    def refresh_balance(self) -> None:
+        self.balance_var.set(f"{wallet_balance():,} 元")
+
+    def run_tool(self, args: list[str]) -> str:
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+        try:
+            out = subprocess.run([str(PY), *args], cwd=str(ROOT), capture_output=True,
+                                 text=True, encoding="utf-8", errors="replace",
+                                 env=env, timeout=600)
+            return ((out.stdout or "") + (out.stderr or "")).strip()
+        except Exception as e:
+            return f"执行失败: {e}"
+
+    # ------------------------------------------------------------------ 流程
+    def settle(self) -> None:
+        running = game_running()
+        force = False
+        if running:
+            force = bool(messagebox.askyesno(
+                "派蒙提醒",
+                "检测到游戏正在运行。\n\n如果现在正停在【主菜单】（没有载入存档/比赛），\n"
+                "派蒙可以照常结算成长与防衰退，写入会在下次读档时生效。\n\n现在结算吗？",
+            ))
+            if not force:
+                self.root.after(0, self.say, "已跳过成长/防衰退结算（游戏运行中）。")
+        tasks = [
+            ("青训/经理模式", ["tools/youth_manager.py", "apply"] + (["--force"] if force else [])),
+            ("个人模式", ["tools/pcm2026_procyclist.py", "auto"] + (["--force"] if force else [])),
+            ("钱包收入", ["tools/pcm2026_wallet.py", "income"] + (["--force"] if force else [])),
+        ]
+        for name, args in tasks:
+            self.root.after(0, self.say, f"—— {name} ——")
+            text = self.run_tool(args)
+            self.root.after(0, self.say, text)
+        self.root.after(0, self.refresh_balance)
+        self.root.after(0, self.refresh_boost)
+        self.root.after(0, self.show_last_race_report)
+
+        def _skill_notice():
+            try:
+                info = self._read_personal_info()
+                pcomp = info.get("pcomp") or 0
+                if pcomp > 0:
+                    self.say(f"✨ 你有 {pcomp} 点技能点可用！打开游戏 → 技能页面分配")
+                    self.paimon_says(f"技能点有 {pcomp} 点可用哦～")
+            except Exception:
+                pass
+        self.root.after(1200, _skill_notice)
+
+        def _auto_post_race():
+            try:
+                rp = ROOT / "build" / "race_report.json"
+                mk = ROOT / "build" / "last_auto_restore.json"
+                if not rp.exists():
+                    return
+                rep = json.loads(rp.read_text(encoding="utf-8"))
+                t = rep.get("time")
+                last = {}
+                if mk.exists():
+                    last = json.loads(mk.read_text(encoding="utf-8"))
+                if last.get("time") == t:
+                    return
+                ok, msg = self._do_restore()
+                if ok:
+                    self.say("🔄 赛后自动恢复：疲劳清零，体能/新鲜度已拉满（免费）")
+                    mk.write_text(json.dumps({"time": t}), encoding="utf-8")
+            except Exception:
+                pass
+        self.root.after(2500, _auto_post_race)
+        try:
+            self.root.after(0, self.show_objectives)
+        except Exception:
+            pass
+        self.root.after(0, self.paimon_says,
+                        "都算好啦！钱包鼓鼓的～" if force or not running else "需要结算的话下次关游戏再开哦～")
+
+    def buy(self, item: str) -> None:
+        extra = []
+        if game_running():
+            extra = ["--force"]
+        self.root.after(0, self.say, f"—— 购买 {item} ——")
+        text = self.run_tool(["tools/pcm2026_wallet.py", "buy", item, *extra])
+        self.root.after(0, self.say, text)
+        self.root.after(0, self.refresh_balance)
+        self.root.after(0, self.paimon_says, random.choice(PAIMON_LINES))
+
+    def _confirm_running(self) -> bool:
+        if not game_running():
+            return True
+        return messagebox.askyesno(
+            "派蒙提醒",
+            "游戏正在运行。\n\n请先把游戏退回到【主菜单】（不要停在已载入的存档/比赛中），\n"
+            "确认后派蒙会直接写入存档，下次读档时生效。\n\n现在写入吗？",
+        )
+
+    def buy_restore(self):
+        if self._confirm_running():
+            threading.Thread(target=self.buy, args=("restore",), daemon=True).start()
+
+    def buy_agent(self):
+        if self._confirm_running():
+            threading.Thread(target=self.buy, args=("agent",), daemon=True).start()
+
+    def buy_age(self):
+        if not self._confirm_running():
+            return
+        if messagebox.askyesno("派蒙确认", "真的要花 100 万让车手年轻 1 岁吗？"):
+            threading.Thread(target=self.buy, args=("age",), daemon=True).start()
+
+    def launch_game(self) -> None:
+        self._pre_race_check()
+        self.paimon_says("出发！派蒙会给你加油的！")
+        self.say("正在通过 Steam 启动 PCM26…")
+        try:
+            os.startfile(GAME_URI)  # noqa: S606
+        except Exception:
+            subprocess.Popen(["cmd", "/c", "start", "", GAME_URI])
+        self.say("已发出启动请求，这个窗口可以关掉啦～")
+        self.root.after(8000, self.refresh_boost)
+        self.root.after(1000, self._wait_game_then_hud)
+
+    def _wait_game_then_hud(self) -> None:
+        """游戏进程出现后自动打开赛事助手（只开一次，HUD 自带单实例保护）。"""
+        if game_running():
+            self.open_hud()
+            return
+        if getattr(self, "_hud_wait_rounds", 0) < 60:
+            self._hud_wait_rounds = getattr(self, "_hud_wait_rounds", 0) + 1
+            self.root.after(2000, self._wait_game_then_hud)
+
+    def open_hud(self) -> None:
+        """打开派蒙赛事助手悬浮窗（比赛中显示速度/功率/心率/体力）。"""
+        script = str(ROOT / "tools" / "pcm2026_race_hud.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script],
+                             cwd=str(ROOT))
+            self.say("赛事助手已打开：比赛中会显示速度/功率/心率/体力～")
+            self.paimon_says("派蒙把数据板搬过来啦！")
+        except Exception as e:
+            self.say(f"打开赛事助手失败: {e}")
+
+    def _pre_race_check(self) -> None:
+        """赛前准备检查：疲劳偏高/体能不足时提醒。"""
+        try:
+            info = self._read_personal_info()
+            fat = info.get("fatigue")
+            fit = info.get("fit")
+            fresh = info.get("fresh")
+            msgs = []
+            if fat is not None and fat > 20:
+                msgs.append(f"疲劳偏高（{fat}），建议先做状态恢复")
+            if fit is not None and fit < 70:
+                msgs.append(f"体能不足（{fit}），状态不佳")
+            if fresh is not None and fresh < 70:
+                msgs.append(f"新鲜度偏低（{fresh}）")
+            if msgs:
+                self.say("⚠ 赛前检查：" + "；".join(msgs))
+                self.paimon_says("派蒙：状态好像不太行，要恢复一下吗？")
+            else:
+                self.say("✅ 赛前检查：状态良好，出发！")
+        except Exception:
+            pass
+
+    def _do_restore(self):
+        """实际执行状态恢复，返回 (ok, msg)。游戏必须在关闭状态。"""
+        if game_running():
+            return False, "游戏正在运行，请先退出游戏再恢复状态"
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "tools"))
+            from cdb import read_cdb, write_cdb, parse_block, walk
+            from extract import table_columns
+            import struct as _struct, shutil as _shutil, datetime as _dt
+            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
+            if not cand:
+                return False, "找不到个人模式存档"
+            path = cand[-1]
+            data = bytearray(read_cdb(str(path)))
+            root = parse_block(bytes(data), 0)
+            tabs = {b.name: b for b in walk(root) if b.btype == 16 and b.name}
+            pc = {c["name"]: c["values"] for c in table_columns(bytes(data), "DYN_procyclist")}
+            rid = int(pc["fkIDcyclist"][0])
+            fit_blk = tabs.get("DYN_cyclist_fitness")
+            if fit_blk is None:
+                return False, "找不到体能表"
+            cont = next(c for c in fit_blk.children if c.btype == 18)
+            idf = next(x for x in cont.children if x.btype == 32 and x.name == "IDcyclist")
+            idg = next(g for g in idf.children if g.btype == 34)
+            row = None
+            for i in range(0, 20000):
+                off = idg.payload_off + i * 4
+                if off + 4 > len(data):
+                    break
+                if _struct.unpack_from("<i", data, off)[0] == rid:
+                    row = i
+                    break
+            if row is None:
+                return False, "找不到车手行"
+            for col, val in (("value_f_FIT", 100.0), ("value_f_prepa", 100.0), ("value_f_freshness", 100.0),
+                             ("value_f_fat_phy", 0.0), ("peak_value", 100.0)):
+                try:
+                    f = next(x for x in cont.children if x.btype == 32 and x.name == col)
+                    g = next(g for g in f.children if g.btype == 34)
+                    raw = _struct.unpack("<I", _struct.pack("<f", float(val)))[0]
+                    _struct.pack_into("<I", data, g.payload_off + row * 4, raw)
+                except Exception:
+                    pass
+            stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+            _shutil.copy2(path, path.with_name(path.name + f".bak-restore-{stamp}"))
+            write_cdb(str(path), bytes(data))
+            return True, "状态恢复完成：疲劳清零，体能/新鲜度/备战 100（免费）"
+        except Exception as e:
+            return False, f"状态恢复失败：{e}"
+
+    def restore_state_free(self) -> None:
+        ok, msg = self._do_restore()
+        self.say(("✅ " if ok else "⚠ ") + msg)
+        if ok:
+            self.paimon_says("状态拉满！出发吧～")
+
+    def open_content(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_content_boost.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开内容增强（比赛奖金/赞助预算/赛事声望/合同报价有效期）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
+
+    def open_tuning(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_procyclist_tuning.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开个人模式调校（成长速度/属性成长/疲劳/难度/XP）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
+
+    def open_dbedit(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_dbedit.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开数据表编辑器（通用 CDB 表浏览/编辑）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
+
+    def open_rider_editor(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_editor.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开车手编辑器（属性/潜力/合同批量编辑）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
+
+    # ---------------------------------------------------------- 个人主页
+    def _read_personal_info(self) -> dict:
+        """从个人模式存档读取：车手、等级XP、技能点、合同、球队、状态等。"""
+        info = {}
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "tools"))
+            from cdb import read_cdb, parse_block, walk
+            from extract import table_columns
+            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
+            if not cand:
+                return info
+            data = read_cdb(str(cand[-1]))
+            root = parse_block(data, 0)
+            tabs = {b.name for b in walk(root) if b.btype == 16 and b.name}
+
+            def cols(nm):
+                return {c["name"]: c["values"] for c in table_columns(data, nm)}
+
+            pc = cols("DYN_procyclist") if "DYN_procyclist" in tabs else {}
+            cyc = cols("DYN_cyclist") if "DYN_cyclist" in tabs else {}
+            rider_id = None
+            if pc.get("fkIDcyclist"):
+                rider_id = int(pc["fkIDcyclist"][0])
+                info["xp"] = int(pc.get("value_i_xp", [0])[0])
+                info["pcomp"] = int(pc.get("value_i_pcomp", [0])[0])
+            if rider_id and cyc.get("IDcyclist"):
+                idx = None
+                for i, cid in enumerate(cyc["IDcyclist"]):
+                    if int(cid) == rider_id:
+                        idx = i
+                        break
+                if idx is not None:
+                    info["name"] = f"{cyc['gene_sz_firstname'][idx]} {cyc['gene_sz_lastname'][idx]}"
+                    bd = int(cyc.get("gene_i_birthdate", [0])[idx]) if cyc.get("gene_i_birthdate") else 0
+                    info["birth"] = bd
+                    team_id = int(cyc.get("fkIDteam", [0])[idx]) if cyc.get("fkIDteam") else 0
+                    info["team_id"] = team_id
+            if "DYN_team" in tabs and info.get("team_id"):
+                team = cols("DYN_team")
+                for i, tid in enumerate(team.get("IDteam", [])):
+                    if int(tid) == info["team_id"]:
+                        info["team"] = team.get("gene_sz_name", [""])[i]
+                        break
+            if "DYN_cyclist_fitness" in tabs and rider_id:
+                import struct as _struct
+                fit = cols("DYN_cyclist_fitness")
+                fi = None
+                for i, cid in enumerate(fit.get("IDcyclist", [])):
+                    if int(cid) == rider_id:
+                        fi = i
+                        break
+                if fi is not None:
+                    def _f(col):
+                        try:
+                            raw = fit[col][fi]
+                            return round(_struct.unpack("<f", _struct.pack("<I", int(raw)))[0], 1)
+                        except Exception:
+                            return None
+                    info["fit"] = _f("value_f_FIT")
+                    info["prepa"] = _f("value_f_prepa")
+                    info["fresh"] = _f("value_f_freshness")
+                    info["fatigue"] = _f("value_f_fat_phy")
+            if "DYN_contract_cyclist" in tabs and rider_id:
+                con = cols("DYN_contract_cyclist")
+                for i, cid in enumerate(con.get("fkIDcyclist", [])):
+                    if int(cid) == rider_id and int(con.get("gene_b_active_contract", [0])[i] or 0):
+                        info["wage"] = int(con.get("finan_i_period_wage", [0])[i])
+                        info["year_begin"] = int(con.get("iYearBegin", [0])[i])
+                        info["year_end"] = int(con.get("iYearEnd", [0])[i])
+                        break
+        except Exception as e:
+            info["err"] = str(e)
+        # 钱包
+        try:
+            import json as _json
+            w = ROOT / "build" / "procyclist_wallet.json"
+            if w.exists():
+                info["wallet"] = int(_json.loads(w.read_text(encoding="utf-8")).get("balance", 0))
+        except Exception:
+            pass
+        return info
+
+    def _player_status_text(self) -> list:
+        """调用个人模式工具读取状态（疲劳/体能/新鲜度/备战/潜力等）。"""
+        try:
+            out = self.run_tool(["tools/pcm2026_procyclist.py", "status"])
+            lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+            return lines[:16]
+        except Exception:
+            return []
+
+    def open_profile(self) -> None:
+        import datetime as _dt
+        win = tk.Toplevel(self.root)
+        win.title("派蒙 · 个人主页")
+        win.configure(bg=BG)
+        win.geometry("560x620+260+120")
+        info = self._read_personal_info()
+        pad = tk.Frame(win, bg=BG, padx=16, pady=12)
+        pad.pack(fill="both", expand=True)
+        tk.Label(pad, text="✦ 个人模式主页 ✦", fg=ACCENT_DARK, bg=BG,
+                 font=("Microsoft YaHei", 14, "bold")).pack(anchor="w")
+
+        def row(label, value, color=TEXT):
+            f = tk.Frame(pad, bg=BG)
+            f.pack(fill="x", pady=1)
+            tk.Label(f, text=label, fg="#6b7c93", bg=BG, width=9, anchor="w",
+                     font=("Microsoft YaHei", 10)).pack(side="left")
+            tk.Label(f, text=str(value), fg=color, bg=BG, anchor="w",
+                     font=("Microsoft YaHei", 10, "bold")).pack(side="left")
+
+        row("车手", info.get("name", "?"))
+        row("车队", info.get("team", "?"))
+        bd = info.get("birth") or 0
+        if bd:
+            by, bm, bdd = bd // 10000, (bd // 100) % 100, bd % 100
+            today = _dt.date.today()
+            age = today.year - by - ((today.month, today.day) < (bm, bdd))
+            row("年龄", f"{age} 岁（{by}-{bm:02d}-{bdd:02d}）")
+        row("经验 XP", info.get("xp", "?"))
+        row("技能点", info.get("pcomp", "?"), ACCENT_DARK if info.get("pcomp") else TEXT)
+        row("钱包", f"{info.get('wallet', 0):,} 元")
+        if info.get("wage"):
+            row("合同", f"{info.get('year_begin')}~{info.get('year_end')} · 月薪 {info.get('wage',0):,}")
+        if info.get("fit") is not None:
+            fat = info.get("fatigue")
+            row("体能", f"{info.get('fit')}  （新鲜度 {info.get('fresh')} · 备战 {info.get('prepa')}）")
+            row("疲劳", f"{fat} " + ("⚠ 偏高" if fat and fat > 20 else "✅"), WARN if fat and fat > 20 else TEXT)
+
+        tk.Label(pad, text="「当前状态」", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 10, "bold")).pack(anchor="w", pady=(10, 2))
+        txt = tk.Text(pad, height=6, bg="#f7fbff", fg=TEXT, font=("Consolas", 9))
+        txt.pack(fill="x")
+        status_lines = self._player_status_text()
+        if status_lines:
+            txt.insert("end", "\n".join(status_lines))
+        else:
+            txt.insert("end", "（需要在游戏关闭时读取；或运行 tools/pcm2026_procyclist.py status）")
+        txt.config(state="disabled")
+
+        tk.Label(pad, text="「本赛季目标比赛」", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 10, "bold")).pack(anchor="w", pady=(10, 2))
+        names = self._load_objectives()
+        tk.Label(pad, text="、".join(names) if names else "（未读取到）",
+                 fg=TEXT, bg=BG, wraplength=500, justify="left",
+                 font=("Microsoft YaHei", 10)).pack(anchor="w")
+
+        tk.Button(pad, text="刷新", command=lambda: (win.destroy(), self.open_profile()),
+                  bg="#cfe8ff", fg=TEXT, relief="flat",
+                  font=("Microsoft YaHei", 10)).pack(anchor="e", pady=(12, 0))
+
+    # ---------------------------------------------------------- 战报/成长
+    def open_history(self) -> None:
+        """打开战报历史窗口：最近比赛列表 + 功率/心率/体力趋势曲线。"""
+        import json as _json
+        win = tk.Toplevel(self.root)
+        win.title("派蒙战报 · 成长曲线")
+        win.configure(bg=BG)
+        win.geometry("760x520+200+120")
+        win.attributes("-topmost", False)
+        hist = []
+        hp = ROOT / "build" / "race_history.json"
+        try:
+            if hp.exists():
+                hist = _json.loads(hp.read_text(encoding="utf-8"))
+        except Exception:
+            hist = []
+        tk.Label(win, text="比赛历史（最近 10 场）", fg=ACCENT, bg=BG,
+                 font=("Microsoft YaHei", 12, "bold")).pack(anchor="w", padx=12, pady=(10, 2))
+        txt = tk.Text(win, height=8, bg="#f7fbff", fg=FG, font=("Consolas", 9))
+        txt.pack(fill="x", padx=12)
+        if not hist:
+            txt.insert("end", "还没有比赛记录。跑一场完整比赛后会自动记录。")
+        else:
+            for r in hist[-10:][::-1]:
+                txt.insert("end", f"{r.get('time','?')} | {r.get('duration_s',0)}s | "
+                                   f"均功 {r.get('avg_power',0):.0f}W ({r.get('avg_wkg',0):.2f}W/kg) | "
+                                   f"峰值 {r.get('max_power',0):.0f}W | 心率 {r.get('avg_hr',0):.0f}/{r.get('max_hr',0):.0f} | "
+                                   f"最低体力 {r.get('energy_min_pct')}% | 挑战 {r.get('passed',0)}/3 | +{r.get('reward',0)}\n")
+        txt.config(state="disabled")
+
+        tk.Label(win, text="成长曲线（蓝=平均功率 红=平均心率 绿=最低体力%）", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 10)).pack(anchor="w", padx=12, pady=(8, 2))
+        cv = tk.Canvas(win, bg="#f7fbff", height=230, highlightthickness=0)
+        cv.pack(fill="x", padx=12, pady=(0, 10))
+        self._draw_curves(cv, hist[-20:])
+
+        def on_resize(_e):
+            cv.delete("all")
+            self._draw_curves(cv, hist[-20:])
+        cv.bind("<Configure>", on_resize)
+
+        # 战报卡片图片
+        try:
+            card = ROOT / "build" / "report_card.png"
+            if card.exists():
+                im = Image.open(card)
+                im.thumbnail((760, 250))
+                self._hist_card_img = ImageTk.PhotoImage(im)
+                tk.Label(win, image=self._hist_card_img, bg=BG).pack(pady=(0, 8))
+        except Exception:
+            pass
+
+    def _draw_curves(self, cv: tk.Canvas, data: list) -> None:
+        w = cv.winfo_width() or 720
+        h = cv.winfo_height() or 230
+        pad = 30
+        if not data:
+            cv.create_text(w // 2, h // 2, text="暂无数据（跑几场比赛后出现曲线）", fill=FG)
+            return
+
+        def series(key):
+            vals = []
+            for r in data:
+                v = r.get(key)
+                if v is None:
+                    vals.append(0.0)
+                else:
+                    vals.append(float(v))
+            return vals
+
+        pv = series("avg_power")
+        hv = series("avg_hr")
+        ev = series("energy_min_pct")
+        n = len(data)
+        maxp = max(1.0, max(pv))
+        maxh = max(1.0, max(hv))
+
+        def points(vals, vmax):
+            pts = []
+            for i, v in enumerate(vals):
+                x = pad + (w - 2 * pad) * (i / max(1, n - 1))
+                y = h - pad - (h - 2 * pad) * (v / vmax)
+                pts.extend([x, y])
+            return pts
+
+        cv.create_line(pad, h - pad, w - pad, h - pad, fill="#334")
+        cv.create_line(pad, pad, pad, h - pad, fill="#334")
+        cv.create_line(*points(pv, maxp), fill=ACCENT, width=2)
+        cv.create_line(*points(hv, maxh), fill=WARN, width=2)
+        cv.create_line(*points(ev, 100.0), fill=GREEN, width=2)
+        cv.create_text(pad + 4, pad + 2, text=f"功率峰值 {maxp:.0f}W", fill=ACCENT, anchor="nw")
+        cv.create_text(w - pad - 4, pad + 2, text=f"心率峰值 {maxh:.0f}", fill=WARN, anchor="ne")
+
+    def _load_objectives(self):
+        """从个人模式存档读取本赛季目标比赛名称。"""
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "tools"))
+            from cdb import read_cdb, parse_block, walk
+            from extract import table_columns
+            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
+            if not cand:
+                return []
+            data = read_cdb(str(cand[-1]))
+            root = parse_block(data, 0)
+            tabs = {b.name: b for b in walk(root) if b.btype == 16 and b.name}
+            if "DYN_cyclist_objective" not in tabs or "STA_race" not in tabs:
+                return []
+            obj = {c["name"]: c["values"] for c in table_columns(data, "DYN_cyclist_objective")}
+            pc = {c["name"]: c["values"] for c in table_columns(data, "DYN_procyclist")}
+            rider_ids = set(pc.get("fkIDcyclist", []))
+            race_tab = {c["name"]: c["values"] for c in table_columns(data, "STA_race")}
+            id2name = {}
+            for i, rid in enumerate(race_tab.get("IDrace", [])):
+                nm = race_tab.get("gene_sz_race_name", [None] * len(race_tab["IDrace"]))[i]
+                if nm:
+                    id2name[int(rid)] = nm
+            out = []
+            for i, cid in enumerate(obj.get("fkIDcyclist", [])):
+                if int(cid) in rider_ids:
+                    rid = int(obj["fkIDrace"][i])
+                    if rid in id2name:
+                        out.append(id2name[rid])
+            return out
+        except Exception:
+            return []
+
+    def show_objectives(self) -> None:
+        names = self._load_objectives()
+        if not names:
+            return
+        self.say("🎯 本赛季目标比赛：" + "、".join(names))
+
+    # ---------------------------------------------------------- 比赛加速开关
+    def boost_read(self) -> str | None:
+        text = self.run_tool(["tools/pcm2026_race_speed2.py", "read"])
+        if "开关: 01" in text:
+            return "on"
+        if "开关: 00" in text:
+            return "off"
+        return None
+
+    def show_last_race_report(self) -> None:
+        """启动时显示上一场比赛的战报（由赛事助手生成）。"""
+        rp = ROOT / "build" / "race_report.json"
+        if not rp.exists():
+            return
+        try:
+            r = json.loads(rp.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        self.say("📋 上一场战报：")
+        self.say(f"  时长 {r.get('duration_s', 0)} 秒 | 平均 {r.get('avg_power', 0):.0f}W "
+                 f"({r.get('avg_wkg', 0):.2f}W/kg) | 最高 {r.get('max_power', 0):.0f}W")
+        self.say(f"  平均心率 {r.get('avg_hr', 0):.0f} bpm | 挑战 {r.get('passed', 0)}/3 完成 "
+                 f"| 奖励 {r.get('reward', 0):,}")
+        for c in r.get("challenges", []):
+            self.say(f"  {'✅' if c.get('ok') else '❌'} {c.get('name')}（{c.get('value')}）")
+        if r.get("reward"):
+            self.say("  （奖励已加到钱包余额）")
+
+    def refresh_boost(self) -> None:
+        if not game_running():
+            self.btn_boost.set_label("比赛加速：需进比赛", "#9aa7b8")
+            return
+        state = self.boost_read()
+        if state == "on":
+            self.btn_boost.set_label("比赛加速：已开启", "#e08a3c")
+        elif state == "off":
+            self.btn_boost.set_label("比赛加速：已关闭", "#b48ad8")
+        else:
+            self.btn_boost.set_label("比赛加速：不可用", "#9aa7b8")
+
+    def toggle_boost(self) -> None:
+        if not game_running():
+            self.say("游戏未运行：请先进比赛，再点这个按钮开启加速。")
+            self.paimon_says("先进比赛再点派蒙哦～")
+            self.refresh_boost()
+            return
+        threading.Thread(target=self._do_toggle_boost, daemon=True).start()
+
+    def _do_toggle_boost(self) -> None:
+        current = self.boost_read()
+        if current is None:
+            self.root.after(0, self.say, "比赛加速不可用：补丁未安装或游戏版本不匹配。")
+            self.root.after(0, self.refresh_boost)
+            return
+        action = "off" if current == "on" else "on"
+        text = self.run_tool(["tools/pcm2026_race_speed2.py", action])
+        self.root.after(0, self.say, text)
+        self.root.after(0, self.refresh_boost)
+        self.root.after(0, self.show_last_race_report)
+        try:
+            self.root.after(0, self.show_objectives)
+        except Exception:
+            pass
+        self.root.after(0, self.paimon_says,
+                        "功率加成已开启，冲呀！" if action == "on" else "功率加成已关闭～")
+
+
+def main() -> None:
+    try:  # 高 DPI 清晰显示
+        import ctypes
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
+    root = tk.Tk()
+    _pos_file = ROOT / "build" / "launcher_position.json"
+    try:
+        if _pos_file.exists():
+            _pos = __import__("json").loads(_pos_file.read_text(encoding="utf-8"))
+            root.geometry(f"+{int(_pos.get('x', 0))}+{int(_pos.get('y', 0))}")
+    except Exception:
+        pass
+    Launcher(root)
+    _last = {"t": 0.0, "x": -1, "y": -1}
+    def _save_pos(_e=None):
+        import time as _t, json as _j
+        now = _t.time()
+        x, y = root.winfo_x(), root.winfo_y()
+        if now - _last["t"] > 1.0 and (abs(x - _last["x"]) > 4 or abs(y - _last["y"]) > 4):
+            _last.update(t=now, x=x, y=y)
+            try:
+                (ROOT / "build" / "launcher_position.json").write_text(
+                    _j.dumps({"x": x, "y": y}), encoding="utf-8")
+            except Exception:
+                pass
+    root.bind("<Configure>", _save_pos)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
