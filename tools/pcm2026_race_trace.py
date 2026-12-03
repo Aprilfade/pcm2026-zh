@@ -62,23 +62,25 @@ def off(data: bytes, rva: int) -> int:
     raise SystemExit(f"RVA 不在段内: {rva:#x}")
 
 
-def find_writable(data: bytes, need: int):
+def alloc_counters(data: bytes, n: int):
+    """在可写段里找 n 个 16 对齐的零 dword 作为计数器。"""
+    result = []
     for name, vs, va, rs, ro, ch in sections(data):
         if not (ch & 0x80000000):
             continue
         blob = data[ro:ro + rs]
-        run = 0
-        start = 0
-        for i, b in enumerate(blob):
-            if b == 0:
-                if run == 0:
-                    start = i
-                run += 1
-                if run >= need and (va + start) % 16 == 0:
-                    return va + start
+        i = 0
+        while i + 16 <= len(blob) and len(result) < n:
+            if (va + i) % 16 == 0 and blob[i:i + 16] == b"\x00" * 16:
+                result.append(va + i)
+                i += 16
             else:
-                run = 0
-    raise SystemExit("找不到可写空闲区")
+                i += 4
+        if len(result) >= n:
+            break
+    if len(result) < n:
+        raise SystemExit(f"可写空闲区不足：需要 {n} 个，找到 {len(result)} 个")
+    return result
 
 
 def game_running() -> bool:
@@ -121,19 +123,24 @@ def rel32(target: int, addr: int) -> bytes:
 def cmd_apply(args) -> None:
     if game_running():
         raise SystemExit("游戏正在运行，请完全退出后再安装探针")
+    cands = CANDIDATES
+    if getattr(args, "only", None):
+        cands = [c for c in CANDIDATES if c[0] == args.only]
+        if not cands:
+            raise SystemExit(f"未知探针: {args.only}")
     data = bytearray(DLL.read_bytes())
-    counters = find_writable(data, 16 * len(CANDIDATES) + 16)
+    counters = alloc_counters(data, len(cands))
     backup = DLL.with_name(DLL.stem + ".bak-racetrace" + DLL.suffix)
     if not backup.exists():
         shutil.copy2(DLL, backup)
     code_cur = CODE_RVA
     patches = []
-    for i, (name, rva) in enumerate(CANDIDATES):
+    for i, (name, rva) in enumerate(cands):
         prefix = safe_prefix(data, rva)
         if not prefix:
             print(f"[跳过] {name}: 入口前 {6} 字节内有 RIP/跳转指令")
             continue
-        counter_rva = counters + i * 4
+        counter_rva = counters[i]
         stub_at = code_cur
         code_cur += 0x40
         stub = bytearray()
@@ -213,6 +220,7 @@ def cmd_revert(args) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["apply", "read", "revert"])
+    ap.add_argument("--only", help="只安装指定名字的探针")
     args = ap.parse_args()
     {"apply": cmd_apply, "read": cmd_read, "revert": cmd_revert}[args.action](args)
 
