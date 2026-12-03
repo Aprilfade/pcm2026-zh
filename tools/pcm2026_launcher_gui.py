@@ -322,6 +322,16 @@ class Launcher:
             subprocess.Popen(["cmd", "/c", "start", "", GAME_URI])
         self.say("已发出启动请求，这个窗口可以关掉啦～")
         self.root.after(8000, self.refresh_boost)
+        self.root.after(1000, self._wait_game_then_hud)
+
+    def _wait_game_then_hud(self) -> None:
+        """游戏进程出现后自动打开赛事助手（只开一次，HUD 自带单实例保护）。"""
+        if game_running():
+            self.open_hud()
+            return
+        if getattr(self, "_hud_wait_rounds", 0) < 60:
+            self._hud_wait_rounds = getattr(self, "_hud_wait_rounds", 0) + 1
+            self.root.after(2000, self._wait_game_then_hud)
 
     def open_hud(self) -> None:
         """打开派蒙赛事助手悬浮窗（比赛中显示速度/功率/心率/体力）。"""

@@ -191,7 +191,20 @@ class HUD:
         return speed, power, h, e, em
 
     def say(self, now, speed, power, hr, pct):
+        prev = getattr(self, "_prev", None)
         lines = []
+        if prev:
+            dspeed = (speed or 0) - prev[0]
+            dpower = (power or 0) - prev[1]
+            if dspeed >= 1.5:
+                lines.append("派蒙：加速了！有人在带节奏还是你自己冲？")
+            elif dspeed <= -1.5:
+                lines.append("派蒙：速度掉了，是不是被卡位了？")
+            if dpower >= 120:
+                lines.append("派蒙：功率猛拉！稳住呼吸～")
+            elif dpower <= -120 and (power or 0) < 100:
+                lines.append("派蒙：收着踩了，留着体力等关键时刻～")
+        self._prev = (speed or 0, power or 0)
         if speed is not None:
             if speed * 3.6 >= 55:
                 lines.append("派蒙：这速度飞起来了！稳住别飘～")
@@ -205,6 +218,8 @@ class HUD:
         if hr is not None:
             if hr >= 175:
                 lines.append("派蒙：心率快爆了！深呼吸，稳住节奏！")
+            elif hr >= 160:
+                lines.append("派蒙：心率很高了，注意别拉爆自己！")
             elif hr <= 105:
                 lines.append("派蒙：心率很稳，状态不错～")
         if pct is not None and pct <= 25:
