@@ -247,6 +247,9 @@ class Launcher:
         self.btn_prof = RoundButton(act, "个人主页", self.open_profile, w=96, h=56,
                                     bg="#8fd3c7", hover="#6fb8ab")
         self.btn_prof.pack(side="left", padx=(8, 0))
+        self.btn_restore = RoundButton(right, "状态恢复（免费）", self.restore_state_free, w=240, h=40,
+                                       bg="#c9e6b8", hover="#a9d294")
+        self.btn_restore.pack(pady=(0, 8))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -301,6 +304,17 @@ class Launcher:
         self.root.after(0, self.refresh_balance)
         self.root.after(0, self.refresh_boost)
         self.root.after(0, self.show_last_race_report)
+
+        def _skill_notice():
+            try:
+                info = self._read_personal_info()
+                pcomp = info.get("pcomp") or 0
+                if pcomp > 0:
+                    self.say(f"✨ 你有 {pcomp} 点技能点可用！打开游戏 → 技能页面分配")
+                    self.paimon_says(f"技能点有 {pcomp} 点可用哦～")
+            except Exception:
+                pass
+        self.root.after(1200, _skill_notice)
         try:
             self.root.after(0, self.show_objectives)
         except Exception:
@@ -394,6 +408,66 @@ class Launcher:
                 self.say("✅ 赛前检查：状态良好，出发！")
         except Exception:
             pass
+
+    def restore_state_free(self) -> None:
+        """免费状态恢复：写存档，疲劳清零、体能/新鲜度/备战拉满（需游戏关闭）。"""
+        if game_running():
+            self.say("⚠ 游戏正在运行，请先退出游戏再恢复状态。")
+            return
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "tools"))
+            from cdb import read_cdb, write_cdb, parse_block, walk
+            from extract import table_columns
+            import struct as _struct, shutil as _shutil, datetime as _dt
+            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
+            if not cand:
+                self.say("找不到个人模式存档。")
+                return
+            path = cand[-1]
+            data = bytearray(read_cdb(str(path)))
+            root = parse_block(bytes(data), 0)
+            # 找到 player rider id
+            tabs = {b.name: b for b in walk(root) if b.btype == 16 and b.name}
+            pc = {c["name"]: c["values"] for c in table_columns(bytes(data), "DYN_procyclist")}
+            rid = int(pc["fkIDcyclist"][0])
+            fit_blk = tabs.get("DYN_cyclist_fitness")
+            if fit_blk is None:
+                self.say("找不到体能表。")
+                return
+            cont = next(c for c in fit_blk.children if c.btype == 18)
+            def set_float(col, val):
+                f = next(x for x in cont.children if x.btype == 32 and x.name == col)
+                g = next(g for g in f.children if g.btype == 34)
+                raw = _struct.pack("<I", _struct.unpack("<I", _struct.pack("<f", float(val)))[0])
+                # 行号：IDcyclist 列中的行
+                idf = next(x for x in cont.children if x.btype == 32 and x.name == "IDcyclist")
+                idg = next(g for g in idf.children if g.btype == 34)
+                row = None
+                for i in range(0, 10000):
+                    off = idg.payload_off + i * 4
+                    if off + 4 > len(data):
+                        break
+                    if _struct.unpack_from("<i", data, off)[0] == rid:
+                        row = i
+                        break
+                if row is None:
+                    raise RuntimeError("找不到车手行")
+                _struct.pack_into("<I", data, g.payload_off + row * 4, _struct.unpack("<I", raw)[0])
+            for col, val in (("value_f_FIT", 100.0), ("value_f_prepa", 100.0), ("value_f_freshness", 100.0),
+                             ("value_f_fat_phy", 0.0), ("peak_value", 100.0)):
+                try:
+                    set_float(col, val)
+                except Exception:
+                    pass
+            stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+            _shutil.copy2(path, path.with_name(path.name + f".bak-restore-{stamp}"))
+            write_cdb(str(path), bytes(data))
+            self.say("✅ 状态恢复完成：疲劳清零，体能/新鲜度/备战 100（免费）")
+            self.paimon_says("状态拉满！出发吧～")
+        except Exception as e:
+            self.say(f"状态恢复失败：{e}")
 
     # ---------------------------------------------------------- 个人主页
     def _read_personal_info(self) -> dict:
@@ -745,7 +819,27 @@ def main() -> None:
     except Exception:
         pass
     root = tk.Tk()
+    _pos_file = ROOT / "build" / "launcher_position.json"
+    try:
+        if _pos_file.exists():
+            _pos = __import__("json").loads(_pos_file.read_text(encoding="utf-8"))
+            root.geometry(f"+{int(_pos.get('x', 0))}+{int(_pos.get('y', 0))}")
+    except Exception:
+        pass
     Launcher(root)
+    _last = {"t": 0.0, "x": -1, "y": -1}
+    def _save_pos(_e=None):
+        import time as _t, json as _j
+        now = _t.time()
+        x, y = root.winfo_x(), root.winfo_y()
+        if now - _last["t"] > 1.0 and (abs(x - _last["x"]) > 4 or abs(y - _last["y"]) > 4):
+            _last.update(t=now, x=x, y=y)
+            try:
+                (ROOT / "build" / "launcher_position.json").write_text(
+                    _j.dumps({"x": x, "y": y}), encoding="utf-8")
+            except Exception:
+                pass
+    root.bind("<Configure>", _save_pos)
     root.mainloop()
 
 

@@ -46,7 +46,8 @@ BLUE_CUR, BLUE_MAX = 0x4C, 0x5C
 HR_OFF = 0x1C
 WEIGHT_OFF = 0x574  # 车手体重（float, kg），实测玩家=70.0
 
-DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20000}
+DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20000,
+                  "chal_avg_power": 100.0, "chal_max_power": 300.0, "chal_hr_ratio": 0.9}
 
 
 def load_config() -> dict:
@@ -188,11 +189,13 @@ class HUD:
         avg_p = st["power_sum"] / st["power_n"]
         avg_hr = st["hr_sum"] / st["hr_n"] if st["hr_n"] else 0.0
         avg_wkg = avg_p / max(1.0, float(self.cfg["weight_kg"]))
+        c_avg = float(self.cfg.get("chal_avg_power", 100))
+        c_max = float(self.cfg.get("chal_max_power", 300))
+        c_hr = float(self.cfg["max_hr"]) * float(self.cfg.get("chal_hr_ratio", 0.9))
         challenges = [
-            {"name": f"平均功率 ≥ 180W", "ok": avg_p >= 180, "value": f"{avg_p:.0f}W"},
-            {"name": f"最高功率 ≥ 600W", "ok": st["power_max"] >= 600, "value": f"{st['power_max']:.0f}W"},
-            {"name": f"心率不超过 {int(float(self.cfg['max_hr']) * 0.9)}", "ok": st["hr_max"] <= float(self.cfg["max_hr"]) * 0.9,
-             "value": f"{st['hr_max']:.0f}bpm"},
+            {"name": f"平均功率 ≥ {c_avg:.0f}W", "ok": avg_p >= c_avg, "value": f"{avg_p:.0f}W"},
+            {"name": f"最高功率 ≥ {c_max:.0f}W", "ok": st["power_max"] >= c_max, "value": f"{st['power_max']:.0f}W"},
+            {"name": f"心率不超过 {c_hr:.0f}", "ok": st["hr_max"] <= c_hr, "value": f"{st['hr_max']:.0f}bpm"},
         ]
         passed = sum(1 for c in challenges if c["ok"])
         reward = int(passed * float(self.cfg["reward_per_challenge"]))
@@ -361,12 +364,14 @@ class HUD:
         if st["power_n"] <= 0:
             return "挑战：均功180W / 最高600W / 心率≤90%"
         avg_p = st["power_sum"] / st["power_n"]
+        c_avg = float(self.cfg.get("chal_avg_power", 100))
+        c_max = float(self.cfg.get("chal_max_power", 300))
+        lim = float(self.cfg["max_hr"]) * float(self.cfg.get("chal_hr_ratio", 0.9))
         parts = [
-            f"均功 {avg_p:.0f}W{'✓' if avg_p >= 180 else ''}",
-            f"峰值 {st['power_max']:.0f}W{'✓' if st['power_max'] >= 600 else ''}",
+            f"均功 {avg_p:.0f}/{c_avg:.0f}{'✓' if avg_p >= c_avg else ''}",
+            f"峰值 {st['power_max']:.0f}/{c_max:.0f}{'✓' if st['power_max'] >= c_max else ''}",
         ]
         if st["hr_n"]:
-            lim = float(self.cfg["max_hr"]) * 0.9
             parts.append(f"心率 {st['hr_max']:.0f}≤{lim:.0f}{'✓' if st['hr_max'] <= lim else ''}")
         return "挑战：" + "  ".join(parts)
 
@@ -419,6 +424,9 @@ class HUD:
             if self.connect():
                 data = self.read()
                 if data:
+                    if getattr(self, "_idle", False):
+                        self._idle = False
+                        self.reset_race()
                     speed, power, hr, e, em, weight = data
                     if power is not None and power < 0:
                         power = 0.0
@@ -453,7 +461,20 @@ class HUD:
                     self.lbl_chal.config(text=self.challenge_line())
                     self.say(now, speed, power, hr, pct)
             else:
-                self.lbl_speed.config(text="等待游戏进入比赛…")
+                self._idle = True
+                for lb, txt in (
+                    (self.lbl_speed, "派蒙：等待比赛开始…"),
+                    (self.lbl_power, "功率 --"),
+                    (self.lbl_wkg, "W/kg --   强度 --"),
+                    (self.lbl_hr, "心率 --"),
+                    (self.lbl_energy, "体力 --"),
+                    (self.lbl_eta, "体力预测 --"),
+                    (self.lbl_chal, "挑战 --"),
+                ):
+                    try:
+                        lb.config(text=txt)
+                    except Exception:
+                        pass
                 self._mark_lost()
         except Exception:
             pass
