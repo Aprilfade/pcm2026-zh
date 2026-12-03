@@ -322,7 +322,7 @@ class Launcher:
 
     # ---------------------------------------------------------- 比赛加速开关
     def boost_read(self) -> str | None:
-        text = self.run_tool(["tools/pcm2026_race_power2.py", "read"])
+        text = self.run_tool(["tools/pcm2026_race_speed2.py", "read"])
         if "开关: 01" in text:
             return "on"
         if "开关: 00" in text:
@@ -356,7 +356,7 @@ class Launcher:
             self.root.after(0, self.refresh_boost)
             return
         action = "off" if current == "on" else "on"
-        text = self.run_tool(["tools/pcm2026_race_power2.py", action])
+        text = self.run_tool(["tools/pcm2026_race_speed2.py", action])
         self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_boost)
         self.root.after(0, self.paimon_says,

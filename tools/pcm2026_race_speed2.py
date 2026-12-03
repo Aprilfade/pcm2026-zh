@@ -104,17 +104,7 @@ def build(mult: float, flag: int, const: int, slotA: int, slotB: int, counter: i
     a = CAVE + len(cave)
     cave += b"\xe9" + rel32(0x690475, a)
     entryA = b"\xe9" + rel32(CAVE, ENTRY_A)
-
-    # ---- cave B: 保存 rcx（s_ 入口）----
-    startB = CAVE + len(cave)
-    a = startB
-    cave += b"\x48\x89\x0d" + struct.pack("<i", slotB - (a + 7))    # mov [slotB], rcx
-    cave += b"\x48\x8b\xc4"                                          # mov rax, rsp
-    cave += b"\x53"                                                  # push rbx
-    cave += b"\x48\x81\xec\xe0\x00\x00\x00"                          # sub rsp, 0xe0
-    a = CAVE + len(cave)
-    cave += b"\xe9" + rel32(0x6905FB, a)
-    entryB = b"\xe9" + rel32(startB, ENTRY_B)
+    entryB = b"\x90" * 5
 
     # ---- cave C: 最终速度处理 ----
     startC = CAVE + len(cave)
@@ -124,13 +114,15 @@ def build(mult: float, flag: int, const: int, slotA: int, slotB: int, counter: i
     jz1 = len(cave)
     cave += b"\x74\x00"
     a = CAVE + len(cave)
-    cave += b"\x48\x8b\x0d" + struct.pack("<i", slotB - (a + 7))     # mov rcx,[slotB]
+    cave += b"\x48\x8b\x0d" + struct.pack("<i", slotA - (a + 7))     # mov rcx,[slotA]
     cave += b"\x48\x85\xc9"                                          # test rcx,rcx
     jz2 = len(cave)
     cave += b"\x74\x00"
-    cave += b"\x48\x81\xf9" + struct.pack("<I", 0x7FFFFFFF)          # cmp rcx, 0x7FFFFFFF（防坏指针）
+    cave += b"\x48\x89\xc8"                                          # mov rax, rcx
+    cave += b"\x48\xc1\xe8\x2f"                                      # shr rax, 47
+    cave += b"\x48\x85\xc0"                                          # test rax, rax
     jae_j = len(cave)
-    cave += b"\x73\x00"
+    cave += b"\x75\x00"
     a = CAVE + len(cave)
     cave += b"\xe8" + rel32(IS_HUMAN, a)
     cave += b"\x85\xc0"
@@ -138,6 +130,8 @@ def build(mult: float, flag: int, const: int, slotA: int, slotB: int, counter: i
     cave += b"\x74\x00"
     a = CAVE + len(cave)
     cave += b"\xff\x05" + struct.pack("<i", counter - (a + 6))       # inc dword [counter]
+    a = CAVE + len(cave)
+    cave += b"\x48\x89\x0d" + struct.pack("<i", slotB - (a + 7))     # mov [slotB], rcx（记录玩家车手）
     a = CAVE + len(cave)
     cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const - (a + 8)) # mulss xmm0,[const]
     orig = CAVE + len(cave)
@@ -157,7 +151,7 @@ def cmd_apply(args) -> None:
         raise SystemExit("游戏正在运行，请完全退出后再打补丁")
     mult = float(args.mult)
     data = bytearray(DLL.read_bytes())
-    if data[off(data, ENTRY_A)] == 0xE9 or data[off(data, EPI)] == 0xE9:
+    if data[off(data, ENTRY_A)] == 0xE9:
         raise SystemExit("已有速度补丁；请先 revert")
     slot = find_writable(data, 64)
     flag, const = slot, slot + 8
@@ -170,7 +164,6 @@ def cmd_apply(args) -> None:
         shutil.copy2(DLL, backup)
     data[off(data, CAVE):off(data, CAVE) + len(cave)] = cave
     data[off(data, ENTRY_A):off(data, ENTRY_A) + 5] = entryA
-    data[off(data, ENTRY_B):off(data, ENTRY_B) + 5] = entryB
     data[off(data, EPI):off(data, EPI) + 5] = epi_patch
     struct.pack_into("<f", data, off(data, const), mult)
     DLL.write_bytes(bytes(data))
