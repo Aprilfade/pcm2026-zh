@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""PCM26 「加速但消耗不变」补偿器（B 方案）
+"""PCM26 「加速但体力净消耗不变」（B 方案，合并版）
 
-原理：速度 ×mult 后，引擎按更高速度算体力消耗。本工具在外部循环里
-把多掉的那部分体力补回去，使净消耗速率 ≈ 未加速时的水平：
+依赖：
+  - pcm2026_race_speed2 补丁：最终速度 ×mult（带开关）
+  - pcm2026_race_power2 补丁：倍率设为 1.0（中性），仅用于记录玩家车手指针 slot2
 
-  每次采样：drain = prev - now（本次掉量）
-  补偿写回：now' = now + (1 - 1/mult) * drain
-  → 净掉量 ≈ drain / mult，配合速度 ×mult，消耗与原来持平
-
-依赖 pcm2026_race_speed2 补丁记录的 slotB（玩家车手）。
+循环逻辑：
+  读取玩家车手指针 → 体力对象 → 当前体力
+  当速度开关开启时：把多掉的体力补回 (1 - 1/mult)，使净消耗≈未加速水平
 
 用法：
-  python tools/pcm2026_race_energy.py run [--interval 0.05]
+  python tools/pcm2026_race_energy.py run
 """
 from __future__ import annotations
 
@@ -26,7 +25,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STATE = ROOT / "build" / "race_speed2_state.json"
+SPEED_STATE = ROOT / "build" / "race_speed2_state.json"
+POWER_STATE = ROOT / "build" / "race_power2_state.json"
 PROC = 0x0400 | 0x0008 | 0x0010 | 0x0020
 PHYSIO_OFF = 0x490
 BLUE_CUR, BLUE_MAX = 0x4C, 0x5C
@@ -76,56 +76,53 @@ class Proc:
         return ok
 
 
-def get_human_ptr(p: Proc, base: int, st: dict) -> int:
-    v = p.rd(base + int(st["slotB"], 16), 8)
-    if len(v) == 8:
-        ptr = struct.unpack("<Q", v)[0]
-        if 0x10000 < ptr < 0x7FFFFFFFFFFF:
-            return ptr
-    return 0
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["run"], default="run", nargs="?")
+    ap.add_argument("action", nargs="?", default="run")
     ap.add_argument("--interval", type=float, default=0.05)
     args = ap.parse_args()
-    st = json.loads(STATE.read_text(encoding="utf-8"))
-    mult = float(st["mult"])
-    if mult <= 1.0:
-        raise SystemExit("倍率必须 >1")
-    comp = 1.0 - 1.0 / mult
+    sp = json.loads(SPEED_STATE.read_text(encoding="utf-8"))
+    pw = json.loads(POWER_STATE.read_text(encoding="utf-8"))
+    mult = float(sp["mult"])
+    comp = 1.0 - 1.0 / mult if mult > 1.0 else 0.0
     info = game_info()
     if not info:
         raise SystemExit("游戏没有运行")
     pid, base = info
     p = Proc(pid)
-    flag_addr = base + int(st["flag"], 16)
-
+    flag_speed = base + int(sp["flag"], 16)
+    flag_power = base + int(pw["flag"], 16)
+    slot2 = base + int(pw["slot2"], 16)
     ptr = 0
-    physio = 0
     prev = {}
-    print(f"消耗补偿器启动：速度 ×{mult}，补偿比例 {comp:.3f}", flush=True)
-    print("（速度开关关闭时不做任何写回）", flush=True)
+    print(f"消耗补偿器启动（速度 ×{mult}，补偿 {comp:.3f}）", flush=True)
+    try:
+        p.wr(flag_power, b"\x01")  # 中性功率补丁开启（用于记录指针）
+    except Exception:
+        pass
     while True:
         try:
             if not ptr:
-                ptr = get_human_ptr(p, base, st)
+                v = p.rd(slot2, 8)
+                if len(v) == 8:
+                    cand = struct.unpack("<Q", v)[0]
+                    if 0x10000 < cand < 0x7FFFFFFFFFFF:
+                        ptr = cand
                 if not ptr:
                     time.sleep(0.5)
                     continue
-                print(f"玩家车手: {ptr:#x}", flush=True)
             v = p.rd(ptr + PHYSIO_OFF, 8)
             if len(v) != 8:
                 ptr = 0
-                time.sleep(0.3)
+                time.sleep(0.2)
                 continue
             physio = struct.unpack("<Q", v)[0]
             if not (0x10000 < physio < 0x7FFFFFFFFFFF):
                 ptr = 0
+                time.sleep(0.2)
                 continue
-            flag = p.rd(flag_addr, 1)
-            enabled = flag and flag[0] == 1
+            flag = p.rd(flag_speed, 1)
+            enabled = bool(flag and flag[0] == 1)
             for name, cur, mx in (("blue", BLUE_CUR, BLUE_MAX), ("red", RED_CUR, RED_MAX)):
                 raw = p.rd(physio + cur, 4)
                 if len(raw) != 4:
@@ -134,12 +131,12 @@ def main() -> None:
                 if name in prev and enabled:
                     drain = prev[name] - now
                     if drain > 0:
-                        add = comp * drain
-                        newv = now + add
-                        p.wr(physio + cur, struct.pack("<f", newv))
-                        now = newv
+                        newv = now + comp * drain
+                        if p.wr(physio + cur, struct.pack("<f", newv)):
+                            now = newv
                 prev[name] = now
         except Exception:
+            ptr = 0
             time.sleep(0.3)
         time.sleep(args.interval)
 
