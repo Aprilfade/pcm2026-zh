@@ -145,6 +145,8 @@ class HUD:
         self.lbl_energy.pack(anchor="w")
         self.lbl_eta = tk.Label(pad, text="体力预测 --", fg=BLUE, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_eta.pack(anchor="w")
+        self.lbl_rec = tk.Label(pad, text="恢复 --", fg=BLUE, bg=BG, font=("Microsoft YaHei", 12))
+        self.lbl_rec.pack(anchor="w")
         self.lbl_chal = tk.Label(pad, text="挑战 --", fg="#cfe8ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_chal.pack(anchor="w", pady=(4, 0))
@@ -177,6 +179,7 @@ class HUD:
             "energy_min": None, "t_start": None, "t_last": None,
         }
         self.hist = deque(maxlen=300)  # (t, power, hr, energy_pct)
+        self.rec_hist = []             # (时间, 体力%, 功率) 用于恢复状态/阈值
         self.report_done = False
 
     def finish_race(self) -> None:
@@ -394,6 +397,39 @@ class HUD:
             st["energy_min"] = pct if st["energy_min"] is None else min(st["energy_min"], pct)
         self.hist.append((now, power, hr, pct))
 
+    def recovery_status(self, pct, power):
+        """估算恢复状态与恢复功率阈值（只看功率/体力变化，与心率无关）。"""
+        now = time.time()
+        if pct is None:
+            return None, None
+        self.rec_hist.append((now, pct, power if power is not None else 0.0))
+        self.rec_hist = [x for x in self.rec_hist if now - x[0] <= 20]
+        if len(self.rec_hist) < 8:
+            return None, None
+        old_t, old_pct, _ = self.rec_hist[0]
+        dt = now - old_t
+        if dt < 6:
+            return None, None
+        rate = (pct - old_pct) / dt
+        if rate > 0.02:
+            status = "恢复中"
+        elif rate < -0.02:
+            status = "消耗中"
+        else:
+            status = "持平"
+        thr = None
+        if len(self.rec_hist) >= 14 and dt > 10:
+            mid = len(self.rec_hist) // 2
+            early = self.rec_hist[:mid]
+            late = self.rec_hist[mid:]
+            pct_early = sum(x[1] for x in early) / len(early)
+            pct_late = sum(x[1] for x in late) / len(late)
+            r = (pct_late - pct_early) / max(1.0, late[-1][0] - early[-1][0])
+            avg_power = sum(x[2] for x in self.rec_hist) / len(self.rec_hist)
+            if abs(r) < 0.01:
+                thr = avg_power
+        return status, thr
+
     def eta_minutes(self, pct):
         if pct is None or len(self.hist) < 20:
             return None
@@ -501,7 +537,15 @@ class HUD:
                         color = WARN if pct <= 25 else GREEN
                         bar = "█" * int(pct / 10) + "░" * (10 - int(pct / 10))
                         self.lbl_energy.config(text=f"体力 {bar} {pct:4.1f}%", fg=color)
-                        eta = self.eta_minutes(pct)
+                        status, thr = self.recovery_status(pct, power)
+        if status:
+            txt = f"恢复 {status}"
+            if thr is not None and thr > 0:
+                txt += f"（阈值≈{thr:.0f}W）"
+            self.lbl_rec.config(text=txt, fg=(GREEN if status == "恢复中" else (WARN if status == "消耗中" else FG)))
+        else:
+            self.lbl_rec.config(text="恢复 --", fg=BLUE)
+        eta = self.eta_minutes(pct)
                         if eta is None:
                             self.lbl_eta.config(text="体力预测：节奏平稳", fg=BLUE)
                         else:
@@ -519,6 +563,7 @@ class HUD:
                     (self.lbl_hr, "心率 --"),
                     (self.lbl_energy, "体力 --"),
                     (self.lbl_eta, "体力预测 --"),
+                    (self.lbl_rec, "恢复 --"),
                     (self.lbl_chal, "挑战 --"),
                 ):
                     try:
