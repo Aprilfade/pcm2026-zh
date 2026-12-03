@@ -315,6 +315,27 @@ class Launcher:
             except Exception:
                 pass
         self.root.after(1200, _skill_notice)
+
+        def _auto_post_race():
+            try:
+                rp = ROOT / "build" / "race_report.json"
+                mk = ROOT / "build" / "last_auto_restore.json"
+                if not rp.exists():
+                    return
+                rep = json.loads(rp.read_text(encoding="utf-8"))
+                t = rep.get("time")
+                last = {}
+                if mk.exists():
+                    last = json.loads(mk.read_text(encoding="utf-8"))
+                if last.get("time") == t:
+                    return
+                ok, msg = self._do_restore()
+                if ok:
+                    self.say("🔄 赛后自动恢复：疲劳清零，体能/新鲜度已拉满（免费）")
+                    mk.write_text(json.dumps({"time": t}), encoding="utf-8")
+            except Exception:
+                pass
+        self.root.after(2500, _auto_post_race)
         try:
             self.root.after(0, self.show_objectives)
         except Exception:
@@ -409,11 +430,10 @@ class Launcher:
         except Exception:
             pass
 
-    def restore_state_free(self) -> None:
-        """免费状态恢复：写存档，疲劳清零、体能/新鲜度/备战拉满（需游戏关闭）。"""
+    def _do_restore(self):
+        """实际执行状态恢复，返回 (ok, msg)。游戏必须在关闭状态。"""
         if game_running():
-            self.say("⚠ 游戏正在运行，请先退出游戏再恢复状态。")
-            return
+            return False, "游戏正在运行，请先退出游戏再恢复状态"
         try:
             import sys as _sys
             _sys.path.insert(0, str(ROOT / "tools"))
@@ -423,51 +443,50 @@ class Launcher:
             save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
             cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
             if not cand:
-                self.say("找不到个人模式存档。")
-                return
+                return False, "找不到个人模式存档"
             path = cand[-1]
             data = bytearray(read_cdb(str(path)))
             root = parse_block(bytes(data), 0)
-            # 找到 player rider id
             tabs = {b.name: b for b in walk(root) if b.btype == 16 and b.name}
             pc = {c["name"]: c["values"] for c in table_columns(bytes(data), "DYN_procyclist")}
             rid = int(pc["fkIDcyclist"][0])
             fit_blk = tabs.get("DYN_cyclist_fitness")
             if fit_blk is None:
-                self.say("找不到体能表。")
-                return
+                return False, "找不到体能表"
             cont = next(c for c in fit_blk.children if c.btype == 18)
-            def set_float(col, val):
-                f = next(x for x in cont.children if x.btype == 32 and x.name == col)
-                g = next(g for g in f.children if g.btype == 34)
-                raw = _struct.pack("<I", _struct.unpack("<I", _struct.pack("<f", float(val)))[0])
-                # 行号：IDcyclist 列中的行
-                idf = next(x for x in cont.children if x.btype == 32 and x.name == "IDcyclist")
-                idg = next(g for g in idf.children if g.btype == 34)
-                row = None
-                for i in range(0, 10000):
-                    off = idg.payload_off + i * 4
-                    if off + 4 > len(data):
-                        break
-                    if _struct.unpack_from("<i", data, off)[0] == rid:
-                        row = i
-                        break
-                if row is None:
-                    raise RuntimeError("找不到车手行")
-                _struct.pack_into("<I", data, g.payload_off + row * 4, _struct.unpack("<I", raw)[0])
+            idf = next(x for x in cont.children if x.btype == 32 and x.name == "IDcyclist")
+            idg = next(g for g in idf.children if g.btype == 34)
+            row = None
+            for i in range(0, 20000):
+                off = idg.payload_off + i * 4
+                if off + 4 > len(data):
+                    break
+                if _struct.unpack_from("<i", data, off)[0] == rid:
+                    row = i
+                    break
+            if row is None:
+                return False, "找不到车手行"
             for col, val in (("value_f_FIT", 100.0), ("value_f_prepa", 100.0), ("value_f_freshness", 100.0),
                              ("value_f_fat_phy", 0.0), ("peak_value", 100.0)):
                 try:
-                    set_float(col, val)
+                    f = next(x for x in cont.children if x.btype == 32 and x.name == col)
+                    g = next(g for g in f.children if g.btype == 34)
+                    raw = _struct.unpack("<I", _struct.pack("<f", float(val)))[0]
+                    _struct.pack_into("<I", data, g.payload_off + row * 4, raw)
                 except Exception:
                     pass
             stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
             _shutil.copy2(path, path.with_name(path.name + f".bak-restore-{stamp}"))
             write_cdb(str(path), bytes(data))
-            self.say("✅ 状态恢复完成：疲劳清零，体能/新鲜度/备战 100（免费）")
-            self.paimon_says("状态拉满！出发吧～")
+            return True, "状态恢复完成：疲劳清零，体能/新鲜度/备战 100（免费）"
         except Exception as e:
-            self.say(f"状态恢复失败：{e}")
+            return False, f"状态恢复失败：{e}"
+
+    def restore_state_free(self) -> None:
+        ok, msg = self._do_restore()
+        self.say(("✅ " if ok else "⚠ ") + msg)
+        if ok:
+            self.paimon_says("状态拉满！出发吧～")
 
     # ---------------------------------------------------------- 个人主页
     def _read_personal_info(self) -> dict:
@@ -662,6 +681,17 @@ class Launcher:
             cv.delete("all")
             self._draw_curves(cv, hist[-20:])
         cv.bind("<Configure>", on_resize)
+
+        # 战报卡片图片
+        try:
+            card = ROOT / "build" / "report_card.png"
+            if card.exists():
+                im = Image.open(card)
+                im.thumbnail((760, 250))
+                self._hist_card_img = ImageTk.PhotoImage(im)
+                tk.Label(win, image=self._hist_card_img, bg=BG).pack(pady=(0, 8))
+        except Exception:
+            pass
 
     def _draw_curves(self, cv: tk.Canvas, data: list) -> None:
         w = cv.winfo_width() or 720

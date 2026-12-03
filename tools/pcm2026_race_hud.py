@@ -148,7 +148,7 @@ class HUD:
         self.lbl_chal = tk.Label(pad, text="挑战 --", fg="#cfe8ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_chal.pack(anchor="w", pady=(4, 0))
-        self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～", fg=PINK, bg=BG,
+        self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～（F9 隐藏/显示）", fg=PINK, bg=BG,
                                 font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_say.pack(anchor="w", pady=(6, 0))
 
@@ -166,6 +166,7 @@ class HUD:
         self._lost_since = None
         self.last_say = 0.0
         self._cfg_reload = time.time()
+        self.start_hide_hotkey()
         self.reset_race()
 
     # ---------------------------------------------------------------- 比赛统计
@@ -239,6 +240,55 @@ class HUD:
             except Exception:
                 pass
         self.root.after(0, self._show_report, report)
+        self._make_report_card(report)
+
+    def _make_report_card(self, report: dict) -> None:
+        """生成战报卡片图片（build/report_card.png）。"""
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            W, H = 640, 420
+            img = Image.new("RGBA", (W, H), (16, 24, 38, 255))
+            d = ImageDraw.Draw(img)
+            # 派蒙头像
+            paimon = ROOT / "tools" / "assets" / "paimon_en.png"
+            if paimon.exists():
+                pi = Image.open(paimon).convert("RGBA")
+                pi.thumbnail((170, 260))
+                img.alpha_composite(pi, (20, 120))
+            # 边框
+            d.rounded_rectangle((8, 8, W - 9, H - 9), 16, outline=(127, 211, 255, 255), width=2)
+            try:
+                f_title = ImageFont.truetype("msyh.ttc", 26)
+                f_big = ImageFont.truetype("msyh.ttc", 34)
+                f_mid = ImageFont.truetype("msyh.ttc", 20)
+            except Exception:
+                f_title = f_big = f_mid = ImageFont.load_default()
+            d.text((210, 24), "PCM26 · 派蒙战报", font=f_title, fill=(255, 209, 232, 255))
+            d.text((210, 70), report.get("time", ""), font=f_mid, fill=(200, 220, 240, 255))
+            lines = [
+                f"时长 {report.get('duration_s', 0)} 秒",
+                f"平均功率 {report.get('avg_power', 0):.0f}W（{report.get('avg_wkg', 0):.2f}W/kg）",
+                f"最高功率 {report.get('max_power', 0):.0f}W",
+                f"平均心率 {report.get('avg_hr', 0):.0f} bpm / 最高 {report.get('max_hr', 0):.0f}",
+                f"最低体力 {report.get('energy_min_pct')}%",
+                f"挑战 {report.get('passed', 0)}/3 完成 · 奖励 +{report.get('reward', 0):,} 元",
+            ]
+            y = 110
+            for ln in lines:
+                d.text((210, y), ln, font=f_mid, fill=(234, 242, 255, 255))
+                y += 34
+            # 挑战结果
+            y += 6
+            for c in report.get("challenges", []):
+                mark = "✓" if c.get("ok") else "✗"
+                color = (143, 240, 164, 255) if c.get("ok") else (255, 155, 106, 255)
+                d.text((210, y), f"{mark} {c.get('name')}（{c.get('value')}）", font=f_mid, fill=color)
+                y += 30
+            out = ROOT / "build" / "report_card.png"
+            img.convert("RGB").save(out, format="PNG")
+            self.lbl_say.config(text="派蒙：战报卡片已生成（build/report_card.png）")
+        except Exception:
+            pass
 
     def _show_report(self, report: dict) -> None:
         msg = (f"比赛结束！时长 {report['duration_s']}s，"
@@ -479,6 +529,32 @@ class HUD:
         except Exception:
             pass
         self.root.after(200, self.tick)
+
+    def start_hide_hotkey(self) -> None:
+        threading.Thread(target=self._hide_hotkey_loop, daemon=True).start()
+
+    def _hide_hotkey_loop(self) -> None:
+        try:
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            user32.RegisterHotKey.restype = wt.BOOL
+            if not user32.RegisterHotKey(None, 9, 0x4000, 0x78):  # F9
+                return
+            msg = wt.MSG()
+            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
+                if msg.message == 0x0312:
+                    self.root.after(0, self._toggle_visible)
+        except Exception:
+            pass
+
+    def _toggle_visible(self) -> None:
+        try:
+            if self.root.state() == "withdrawn":
+                self.root.deiconify()
+                self.root.attributes("-topmost", True)
+            else:
+                self.root.withdraw()
+        except Exception:
+            pass
 
     def _start(self, e):
         self._x, self._y = e.x_root, e.y_root
