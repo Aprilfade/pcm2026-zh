@@ -182,6 +182,17 @@ class Launcher:
             tk.Label(left, image=self.paimon_photo, bg=BG).pack(pady=(2, 0))
             try:  # 窗口图标也用派蒙
                 root.iconphoto(True, self.paimon_photo)
+        try:
+            ico = ROOT / "tools" / "assets" / "paimon.ico"
+            if ico.exists():
+                root.iconbitmap(str(ico))
+        except Exception:
+            pass
+        try:
+            import ctypes as _ct
+            _ct.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PCM26.PaimonLauncher")
+        except Exception:
+            pass
             except Exception:
                 pass
         except Exception:
