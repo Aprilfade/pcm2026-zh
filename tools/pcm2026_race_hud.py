@@ -42,6 +42,7 @@ POWER_OFF = 0x4B4
 PHYSIO_OFF = 0x490
 BLUE_CUR, BLUE_MAX = 0x4C, 0x5C
 HR_OFF = 0x1C
+WEIGHT_OFF = 0x574  # 车手体重（float, kg），实测玩家=70.0
 
 DEFAULT_CONFIG = {"weight_kg": 68.0, "max_hr": 190.0, "reward_per_challenge": 20000}
 
@@ -276,7 +277,11 @@ class HUD:
         e = struct.unpack("<f", cur)[0] if len(cur) == 4 else None
         em = struct.unpack("<f", mx)[0] if len(mx) == 4 else None
         h = struct.unpack("<f", hr)[0] if len(hr) == 4 else None
-        return speed, power, h, e, em
+        wraw = m.rd(self.ptr + WEIGHT_OFF, 4)
+        w = struct.unpack("<f", wraw)[0] if len(wraw) == 4 else None
+        if w is not None and not (40.0 <= w <= 120.0):
+            w = None
+        return speed, power, h, e, em, w
 
     # ---------------------------------------------------------------- 强度/预测
     def zone(self, hr) -> str:
@@ -385,7 +390,7 @@ class HUD:
             if self.connect():
                 data = self.read()
                 if data:
-                    speed, power, hr, e, em = data
+                    speed, power, hr, e, em, weight = data
                     if power is not None and power < 0:
                         power = 0.0
                     now = time.time()
@@ -398,9 +403,10 @@ class HUD:
                         self.lbl_power.config(text=f"功率 {power:5.0f} W")
                     zone = self.zone(hr)
                     wkg = None
+                    wt_kg = weight if weight else float(self.cfg["weight_kg"])
                     if power is not None:
-                        wkg = power / max(1.0, float(self.cfg["weight_kg"]))
-                        self.lbl_wkg.config(text=f"W/kg {wkg:4.2f}   强度 {zone}")
+                        wkg = power / max(1.0, wt_kg)
+                        self.lbl_wkg.config(text=f"W/kg {wkg:4.2f}（{wt_kg:.0f}kg）   强度 {zone}")
                     if hr is not None:
                         color = WARN if hr >= 170 else FG
                         self.lbl_hr.config(text=f"心率 {hr:5.0f} bpm", fg=color)
