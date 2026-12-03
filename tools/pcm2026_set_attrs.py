@@ -96,7 +96,8 @@ def main() -> None:
     for a in ATTRS:
         poff, elem = fields[f"charac_i_{a}"]
         orig[a] = int(data[poff + row])
-    BAK_JSON.write_text(json.dumps(orig), encoding="utf-8")
+    if not BAK_JSON.exists():
+        BAK_JSON.write_text(json.dumps(orig), encoding="utf-8")
 
     sets = {}
     for part in args.set.split(","):

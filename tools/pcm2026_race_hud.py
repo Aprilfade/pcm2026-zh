@@ -173,6 +173,8 @@ class HUD:
 
     # ---------------------------------------------------------------- 比赛统计
     def reset_race(self) -> None:
+        self.wkg_all = []
+        self.wkg_max = 0.0
         self.stats = {
             "power_sum": 0.0, "power_n": 0, "power_max": 0.0,
             "hr_sum": 0.0, "hr_n": 0, "hr_max": 0.0,
@@ -180,6 +182,8 @@ class HUD:
         }
         self.hist = deque(maxlen=300)  # (t, power, hr, energy_pct)
         self.rec_hist = []             # (时间, 体力%, 功率) 用于恢复状态/阈值
+        self.wkg_all = []              # (相对秒, W/kg, 功率) 整场采样
+        self.wkg_max = 0.0
         self._rec_log_path = ROOT / "build" / "rec_log.csv"
         try:
             if not self._rec_log_path.exists():
@@ -187,6 +191,31 @@ class HUD:
         except Exception:
             pass
         self.report_done = False
+
+    def power_profile(self) -> dict:
+        """整场最佳平均 W/kg：5s/30s/1min/5min/20min/40min。"""
+        data = self.wkg_all
+        out = {}
+        if len(data) < 10:
+            return out
+        times = [x[0] for x in data]
+        vals = [x[1] for x in data]
+        for dur in (5, 30, 60, 300, 1200, 2400):
+            best = 0.0
+            j = 0
+            ssum = 0.0
+            for i in range(len(data)):
+                ssum += vals[i]
+                while times[i] - times[j] > dur:
+                    ssum -= vals[j]
+                    j += 1
+                span = times[i] - times[j]
+                if span > 0.5:
+                    avg = ssum / max(1, i - j + 1)
+                    if avg > best:
+                        best = avg
+            out[str(dur)] = round(best, 2)
+        return out
 
     def finish_race(self) -> None:
         if self.report_done:
@@ -209,8 +238,16 @@ class HUD:
         ]
         passed = sum(1 for c in challenges if c["ok"])
         reward = int(passed * float(self.cfg["reward_per_challenge"]))
+        profile = self.power_profile()
+        try:
+            (ROOT / "build" / "power_profile.json").write_text(
+                json.dumps({"time": time.strftime("%Y-%m-%d %H:%M"), "profile": profile},
+                           ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:
+            pass
         report = {
             "time": time.strftime("%Y-%m-%d %H:%M"),
+            "power_profile": profile,
             "duration_s": duration,
             "avg_power": round(avg_p, 1),
             "max_power": round(st["power_max"], 1),
@@ -248,6 +285,9 @@ class HUD:
                 WALLET_PATH.write_text(json.dumps(wallet, ensure_ascii=False, indent=1), encoding="utf-8")
             except Exception:
                 pass
+        if profile:
+            self.lbl_say.config(text="派蒙：整场 W/kg 最佳——" + "  ".join(
+                f"{k}s:{v}" for k, v in profile.items()))
         self.root.after(0, self._show_report, report)
         self._make_report_card(report)
 
@@ -474,6 +514,7 @@ class HUD:
         ]
         if st["hr_n"]:
             parts.append(f"心率 {st['hr_max']:.0f}≤{lim:.0f}{'✓' if st['hr_max'] <= lim else ''}")
+        parts.append(f"峰值 {self.wkg_max:.2f}W/kg")
         return "挑战：" + "  ".join(parts)
 
     # ---------------------------------------------------------------- 解说
@@ -545,6 +586,10 @@ class HUD:
                     if power is not None:
                         wkg = power / max(1.0, wt_kg)
                         self.lbl_wkg.config(text=f"W/kg {wkg:4.2f}（{wt_kg:.0f}kg）   强度 {zone}")
+                        if wkg > self.wkg_max:
+                            self.wkg_max = wkg
+                        if self.stats.get("t_start"):
+                            self.wkg_all.append((now - self.stats["t_start"], wkg, power))
                     if hr is not None:
                         color = WARN if hr >= 170 else FG
                         self.lbl_hr.config(text=f"心率 {hr:5.0f} bpm", fg=color)

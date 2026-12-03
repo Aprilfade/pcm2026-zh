@@ -94,20 +94,21 @@ def game_running() -> bool:
 
 
 def build_stub(mult: float, flag_rva: int, const_rva: int,
-               slot2_rva: int = 0, counter_rva: int = 0) -> bytes:
+               slot2_rva: int = 0, counter_rva: int = 0, target: str = "human") -> bytes:
     cave = bytearray()
     # cmp byte [rip+flag],0
     a = CAVE
     cave += b"\x80\x3d" + struct.pack("<i", flag_rva - (a + 7)) + b"\x00"
     jz_flag = len(cave)
     cave += b"\x74\x00"
-    # mov rcx, rbx
-    cave += b"\x48\x89\xd9"
-    a = CAVE + len(cave)
-    cave += b"\xe8" + rel32(IS_HUMAN, a)
-    cave += b"\x85\xc0"
-    jz_human = len(cave)
-    cave += b"\x74\x00"
+    jz_human = None
+    if target == "human":
+        cave += b"\x48\x89\xd9"
+        a = CAVE + len(cave)
+        cave += b"\xe8" + rel32(IS_HUMAN, a)
+        cave += b"\x85\xc0"
+        jz_human = len(cave)
+        cave += b"\x74\x00"
     if slot2_rva:
         a = CAVE + len(cave)
         cave += b"\x48\x89\x1d" + struct.pack("<i", slot2_rva - (a + 7))   # mov [rip+slot2], rbx
@@ -124,7 +125,8 @@ def build_stub(mult: float, flag_rva: int, const_rva: int,
     a = CAVE + len(cave)
     cave += b"\xe9" + rel32(RESUME, a)
     cave[jz_flag + 1] = (orig - (CAVE + jz_flag + 2)) & 0xFF
-    cave[jz_human + 1] = (orig - (CAVE + jz_human + 2)) & 0xFF
+    if jz_human is not None:
+        cave[jz_human + 1] = (orig - (CAVE + jz_human + 2)) & 0xFF
     return bytes(cave)
 
 
@@ -140,7 +142,8 @@ def cmd_apply(args) -> None:
     const_rva = slot + 8
     slot2_rva = slot + 16
     counter_rva = slot + 24
-    stub = build_stub(mult, flag_rva, const_rva, slot2_rva, counter_rva)
+    target = getattr(args, "target", "human")
+    stub = build_stub(mult, flag_rva, const_rva, slot2_rva, counter_rva, target)
     if len(stub) > 96:
         raise SystemExit(f"桩太长 {len(stub)}")
     backup = DLL.with_name(DLL.stem + ".bak-racepower2" + DLL.suffix)
@@ -154,7 +157,7 @@ def cmd_apply(args) -> None:
     site_off = off(data, SITE)
     data[site_off:site_off + 5] = b"\xe9" + rel32(CAVE, SITE)
     DLL.write_bytes(bytes(data))
-    STATE.write_text(json.dumps({"mult": mult, "flag": hex(flag_rva), "const": hex(const_rva),
+    STATE.write_text(json.dumps({"mult": mult, "target": target, "flag": hex(flag_rva), "const": hex(const_rva),
                                  "slot2": hex(slot2_rva), "counter": hex(counter_rva),
                                  "site": hex(SITE), "cave": hex(CAVE)}, indent=1), encoding="utf-8")
     print(f"已打功率倍率补丁：×{mult}（默认关闭，比赛中用 on 开启）")
@@ -259,6 +262,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["apply", "revert", "status", "on", "off", "mult", "read"])
     ap.add_argument("--mult", default="1.5")
+    ap.add_argument("--target", choices=["human", "all"], default="human")
     ap.add_argument("value", nargs="?", help="mult 的数值")
     args = ap.parse_args()
     if args.action in ("on", "off", "mult", "read"):
