@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""PCM26 数据库表编辑器（派蒙版）
+"""PCM26 数据库表编辑器（派蒙版 · 性能优化版）
 
-参考 Lachis Editor 的「按表网格编辑」思路，但直接使用我们自己的 CDB 读写引擎
-（不依赖 Exporter.exe，因此 PCM26 的 CDB 也能安全修改）。
-
-功能：
-- 打开任意 CDB（经理/个人存档；游戏数据库同样适用）
-- 列出全部表，按表分页浏览
-- 双击单元格编辑（自动识别 整数/浮点/字符串/数组列）
-- 写回前自动备份
+参考 Lachis Editor 的「按表网格编辑」思路，但直接使用我们自己的 CDB 引擎：
+- 打开时只扫描表名（不解析内容），秒开
+- 选中表时才解析该表一次，之后全部走缓存
+- 渲染/筛选只访问缓存列表，不再逐单元格解析（消除卡死）
 """
 from __future__ import annotations
 
@@ -17,6 +13,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
@@ -38,9 +35,9 @@ TEXT = "#33475b"
 ACCENT = "#7fb6e8"
 ACCENT_DARK = "#5d97cf"
 GREEN = "#6fbf8f"
-PINK = "#f5a9b8"
 
-PAGE = 400
+PAGE = 300
+FILTER_COLS = 8
 
 
 def game_running() -> bool:
@@ -63,92 +60,129 @@ def f_from_bits(v) -> float:
 
 def is_float_col(name: str) -> bool:
     n = name.lower()
-    return ("_f_" in n) or n.startswith("value_f_") or n.startswith("gene_f_") or n.startswith("charac_f_") or n.startswith("finan_f_")
+    return ("_f_" in n) or n.startswith("value_f_") or n.startswith("gene_f_") \
+        or n.startswith("charac_f_") or n.startswith("finan_f_")
 
 
 class CdbWork:
     def __init__(self, path: Path):
         self.path = path
+        t0 = time.time()
         self.data = bytearray(read_cdb(str(path)))
-        self.tables: dict[str, list[dict]] = {}
+        self.names: dict[str, object] = {}
+        self.cache: dict[str, dict] = {}
         self._scan()
+        self.open_time = time.time() - t0
 
     def _scan(self) -> None:
         root = parse_block(bytes(self.data), 0)
         for b in walk(root):
             if b.btype == 16 and b.name:
+                self.names[b.name] = b
+        self.cache.clear()
+
+    def tables(self) -> list[str]:
+        return sorted(self.names)
+
+    # ---------------------------------------------------------------- table
+    def ensure(self, name: str) -> dict:
+        if name in self.cache:
+            return self.cache[name]
+        t0 = time.time()
+        raw_cols = table_columns(bytes(self.data), name)
+        block = self.names[name]
+        nrows = max(0, len(raw_cols[0]["values"]) - 1) if raw_cols else 0
+        cols = []
+        for c in raw_cols:
+            cn = c["name"]
+            kind = c.get("kind")
+            is_str = kind == "str"
+            is_list = kind in ("list_int", "list_float") or str(kind).startswith("list")
+            is_float = (not is_str) and (not is_list) and is_float_col(cn)
+            entry = {"name": cn, "kind": kind, "str": is_str, "list": is_list,
+                     "float": is_float, "values": c["values"], "payload_off": 0,
+                     "size": 0, "elem": 4}
+            if not is_str:
                 try:
-                    self.tables[b.name] = table_columns(bytes(self.data), b.name)
+                    cont = next(x for x in block.children if x.btype == 18)
+                    f = next(x for x in cont.children if x.btype == 32 and x.name == cn)
+                    g = next(x for x in f.children if x.btype == 34)
+                    entry["payload_off"] = g.payload_off
+                    entry["size"] = g.payload_end - g.payload_off
+                    if nrows:
+                        if entry["size"] >= nrows * 4:
+                            entry["elem"] = 4
+                        elif entry["size"] >= nrows * 2:
+                            entry["elem"] = 2
+                        else:
+                            entry["elem"] = 1
                 except Exception:
-                    self.tables[b.name] = []
+                    pass
+            cols.append(entry)
+        t = {"name": name, "cols": cols, "rows": nrows, "load_ms": int((time.time() - t0) * 1000)}
+        self.cache[name] = t
+        return t
 
-    def rows(self, table: str) -> int:
-        cols = self.tables.get(table) or []
-        if not cols:
-            return 0
-        return max(0, len(cols[0].get("values", [])) - 1)
-
-    def col_meta(self, table: str, column: str):
-        """返回 (payload_off, payload_size, rows, kind)。"""
-        root = parse_block(bytes(self.data), 0)
-        tb = next(b for b in walk(root) if b.btype == 16 and b.name == table)
-        cont = next(c for c in tb.children if c.btype == 18)
-        f = next(x for x in cont.children if x.btype == 32 and x.name == column)
-        g = next(x for x in f.children if x.btype == 34)
-        rows = self.rows(table)
-        return g.payload_off, g.payload_end - g.payload_off, rows, f
-
-    def get_cell(self, table: str, column: str, row: int):
-        poff, size, rows, f = self.col_meta(table, column)
-        if is_float_col(column):
-            if size >= rows * 4:
-                return f_from_bits(struct.unpack_from("<I", self.data, poff + row * 4)[0])
-        # 字符串列
+    def cell(self, table: str, ci: int, row: int) -> str:
+        t = self.ensure(table)
+        c = t["cols"][ci]
+        vals = c["values"]
         try:
-            kind = next(c for c in self.tables[table] if c["name"] == column).get("kind")
+            v = vals[row]
         except Exception:
-            kind = None
-        if kind == "str":
-            try:
-                from rewrite_riders import read_strings
-                vals = read_strings(self.data, table, column)
-                return vals[row] if row < len(vals) else ""
-            except Exception:
-                return ""
-        if size >= rows * 4:
-            return struct.unpack_from("<I", self.data, poff + row * 4)[0]
-        if size >= rows * 2:
-            return struct.unpack_from("<H", self.data, poff + row * 2)[0]
-        if size >= rows:
-            return self.data[poff + row]
-        return 0
+            return ""
+        if c["str"]:
+            return v if isinstance(v, str) else str(v)
+        if c["float"]:
+            return f"{f_from_bits(v):.2f}"
+        if c["list"]:
+            if isinstance(v, (list, tuple)):
+                return ",".join(str(x) for x in v)
+            return str(v)
+        return str(v)
 
-    def set_cell(self, table: str, column: str, row: int, value, as_float: bool) -> None:
-        poff, size, rows, f = self.col_meta(table, column)
-        if as_float and size >= rows * 4:
+    def set_cell(self, table: str, ci: int, row: int, text: str, as_float: bool) -> bool:
+        """返回是否改变了数据布局（字符串列会变，需要重新扫描）。"""
+        t = self.ensure(table)
+        c = t["cols"][ci]
+        if c["str"]:
+            rebuild_string_column(self.data, table, c["name"], {row: text})
+            self._scan()
+            return True
+        raw = c["values"][row]
+        if as_float or c["float"]:
             try:
-                v = fbits(float(value))
+                bits = fbits(float(text.split()[0]))
+            except Exception:
+                bits = 0
+            if c["elem"] == 4:
+                struct.pack_into("<I", self.data, c["payload_off"] + row * 4, bits & 0xFFFFFFFF)
+            elif c["elem"] == 2:
+                struct.pack_into("<H", self.data, c["payload_off"] + row * 2, bits & 0xFFFF)
+            else:
+                self.data[c["payload_off"] + row] = bits & 0xFF
+        else:
+            try:
+                v = int(float(text.split()[0]))
             except Exception:
                 v = 0
-            struct.pack_into("<I", self.data, poff + row * 4, v & 0xFFFFFFFF)
-            return
+            v &= 0xFFFFFFFF
+            if c["elem"] == 4:
+                struct.pack_into("<I", self.data, c["payload_off"] + row * 4, v)
+            elif c["elem"] == 2:
+                struct.pack_into("<H", self.data, c["payload_off"] + row * 2, v & 0xFFFF)
+            else:
+                self.data[c["payload_off"] + row] = v & 0xFF
+        # 更新缓存值（避免重解析）
         try:
-            v = int(value)
+            if as_float or c["float"]:
+                bits = fbits(float(text.split()[0]))
+                c["values"][row] = bits if c["elem"] == 4 else (bits & 0xFFFF if c["elem"] == 2 else bits & 0xFF)
+            else:
+                c["values"][row] = v if c["elem"] == 4 else (v & 0xFFFF if c["elem"] == 2 else v & 0xFF)
         except Exception:
-            try:
-                v = int(float(value))
-            except Exception:
-                v = 0
-        v &= 0xFFFFFFFF
-        if size >= rows * 4:
-            struct.pack_into("<I", self.data, poff + row * 4, v)
-        elif size >= rows * 2:
-            struct.pack_into("<H", self.data, poff + row * 2, v & 0xFFFF)
-        elif size >= rows:
-            self.data[poff + row] = v & 0xFF
-
-    def set_string(self, table: str, column: str, row: int, text: str) -> None:
-        rebuild_string_column(self.data, table, column, {row: text})
+            pass
+        return False
 
     def save(self) -> None:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -173,15 +207,16 @@ class App(tk.Tk):
         self.page = 0
         self.filter_var = tk.StringVar()
         self._build()
+        self._auto_open()
 
     def _build(self) -> None:
         top = tk.Frame(self, bg=BG, padx=10, pady=8)
         top.pack(fill="x")
         tk.Label(top, text="◎ 派蒙数据库表编辑器", fg=ACCENT_DARK, bg=BG,
                  font=("Microsoft YaHei", 15, "bold")).pack(side="left")
-        tk.Label(top, text="CDB 文件：", fg=TEXT, bg=BG, font=("Microsoft YaHei", 10)).pack(side="left", padx=(16, 2))
+        tk.Label(top, text="CDB：", fg=TEXT, bg=BG, font=("Microsoft YaHei", 10)).pack(side="left", padx=(14, 2))
         self.path_var = tk.StringVar()
-        tk.Entry(top, textvariable=self.path_var, width=70).pack(side="left")
+        tk.Entry(top, textvariable=self.path_var, width=66).pack(side="left")
         tk.Button(top, text="选择", command=self.choose_cdb, bg=CARD, fg=TEXT, relief="flat",
                   font=("Microsoft YaHei", 10)).pack(side="left", padx=4)
         tk.Button(top, text="打开", command=self.do_open, bg=ACCENT, fg="white", relief="flat",
@@ -230,9 +265,12 @@ class App(tk.Tk):
         frame.columnconfigure(0, weight=1)
         self.tree.bind("<Double-1>", self.on_double_click)
 
-        self.log = tk.Text(self, height=5, bg="#f7fbff", fg=TEXT, font=("Consolas", 9))
+        self.log = tk.Text(self, height=4, bg="#f7fbff", fg=TEXT, font=("Consolas", 9))
         self.log.pack(fill="x", padx=10, pady=(0, 8))
         self.say("选择 CDB → 打开 → 左侧选表 → 双击单元格编辑 → 保存到 CDB（自动备份）")
+
+    # ---------------------------------------------------------------- actions
+    def _auto_open(self) -> None:
         try:
             files = sorted(SAVE_DIR.glob("*.cdb"), key=lambda x: x.stat().st_mtime, reverse=True)
             files = [f for f in files if not any(k in f.name for k in (".bak", ".before", ".test", ".skillrevert", ".xprevert"))]
@@ -242,7 +280,6 @@ class App(tk.Tk):
         except Exception:
             pass
 
-    # ---------------------------------------------------------------- actions
     def choose_cdb(self) -> None:
         p = filedialog.askopenfilename(title="选择 CDB 文件", initialdir=str(SAVE_DIR),
                                        filetypes=[("CDB", "*.cdb"), ("所有文件", "*.*")])
@@ -254,20 +291,32 @@ class App(tk.Tk):
         if not p.exists():
             messagebox.showwarning("提示", "请先选择存在的 .cdb 文件")
             return
+        self.say("正在读取 CDB…")
+        self.update_idletasks()
         try:
             self.work = CdbWork(p)
         except Exception as e:
             messagebox.showerror("打开失败", str(e))
             return
         self.refresh_tables()
-        self.say(f"已打开 {p.name}：{len(self.work.tables)} 张表")
+        self.say(f"已打开 {p.name}：{len(self.work.names)} 张表（{self.work.open_time:.2f} 秒）")
+        try:
+            names = list(self.tbl_list.get(0, "end"))
+            if "DYN_cyclist" in names:
+                idx = names.index("DYN_cyclist")
+                self.tbl_list.selection_clear(0, "end")
+                self.tbl_list.selection_set(idx)
+                self.tbl_list.see(idx)
+                self.on_table_select()
+        except Exception:
+            pass
 
     def refresh_tables(self) -> None:
         if not self.work:
             return
         q = self.tbl_filter.get().lower()
         self.tbl_list.delete(0, "end")
-        for name in sorted(self.work.tables):
+        for name in self.work.tables():
             if q and q not in name.lower():
                 continue
             self.tbl_list.insert("end", name)
@@ -280,72 +329,56 @@ class App(tk.Tk):
             return
         self.table_name = self.tbl_list.get(sel[0])
         self.page = 0
-        n = self.work.rows(self.table_name)
-        ncols = len(self.work.tables.get(self.table_name, []))
-        self.title_lbl.config(text=f"{self.table_name}  ·  {n} 行 × {ncols} 列")
+        self.filter_var.set("")
+        t = self.work.ensure(self.table_name)
+        self.title_lbl.config(text=f"{self.table_name}  ·  {t['rows']} 行 × {len(t['cols'])} 列  ·  载入 {t['load_ms']}ms")
         self.render_rows()
 
-    def _filtered_rows(self) -> list[int]:
+    def _row_ids(self) -> list[int]:
         if not (self.work and self.table_name):
             return []
-        cols = self.work.tables[self.table_name]
-        n = self.work.rows(self.table_name)
+        t = self.work.ensure(self.table_name)
         q = self.filter_var.get().strip().lower()
+        if not q:
+            return list(range(t["rows"]))
         out = []
-        for r in range(n):
-            if q:
-                parts = []
-                for c in cols[:12]:
-                    try:
-                        parts.append(str(self.work.get_cell(self.table_name, c["name"], r)))
-                    except Exception:
-                        pass
-                if q not in " ".join(parts).lower():
-                    continue
-            out.append(r)
+        cols = min(FILTER_COLS, len(t["cols"]))
+        for r in range(t["rows"]):
+            hit = False
+            for ci in range(cols):
+                if q in self.work.cell(self.table_name, ci, r).lower():
+                    hit = True
+                    break
+            if hit:
+                out.append(r)
         return out
 
     def render_rows(self) -> None:
         if not (self.work and self.table_name):
             return
-        cols = self.work.tables[self.table_name]
-        rows = self._filtered_rows()
+        t0 = time.time()
+        t = self.work.ensure(self.table_name)
+        rows = self._row_ids()
         start = self.page * PAGE
         chunk = rows[start:start + PAGE]
+        names = [c["name"] for c in t["cols"]]
         self.tree.delete(*self.tree.get_children())
-        names = [c["name"] for c in cols]
         self.tree["columns"] = names
-        for c in cols:
-            nm = c["name"]
-            self.tree.heading(nm, text=nm)
-            self.tree.column(nm, width=110, anchor="w")
+        for c in t["cols"]:
+            self.tree.heading(c["name"], text=c["name"])
+            self.tree.column(c["name"], width=110, anchor="w")
         for r in chunk:
-            vals = []
-            for c in cols:
-                try:
-                    vals.append(str(self.work.get_cell(self.table_name, c["name"], r)))
-                except Exception:
-                    vals.append("")
+            vals = [self.work.cell(self.table_name, ci, r) for ci in range(len(t["cols"]))]
             self.tree.insert("", "end", iid=str(r), values=vals)
         total_pages = max(1, (len(rows) + PAGE - 1) // PAGE)
-        self.page_lbl.config(text=f"第 {self.page + 1}/{total_pages} 页 · 共 {len(rows)} 行")
+        self.page_lbl.config(text=f"第 {self.page + 1}/{total_pages} 页 · 共 {len(rows)} 行 · 渲染 {int((time.time() - t0) * 1000)}ms")
 
     def flip(self, d: int) -> None:
         if not (self.work and self.table_name):
             return
-        total = max(1, (len(self._filtered_rows()) + PAGE - 1) // PAGE)
+        total = max(1, (len(self._row_ids()) + PAGE - 1) // PAGE)
         self.page = max(0, min(total - 1, self.page + d))
         self.render_rows()
-
-    def _col_kind(self, column: str) -> str:
-        for c in self.work.tables.get(self.table_name, []):
-            if c["name"] == column:
-                k = c.get("kind")
-                if k == "str":
-                    return "字符串"
-        if is_float_col(column):
-            return "浮点"
-        return "整数"
 
     def on_double_click(self, e) -> None:
         if not (self.work and self.table_name):
@@ -355,37 +388,36 @@ class App(tk.Tk):
         if not iid or not col:
             return
         ci = int(col[1:]) - 1
-        cols = self.work.tables[self.table_name]
-        if ci >= len(cols):
+        t = self.work.ensure(self.table_name)
+        if ci >= len(t["cols"]):
             return
-        column = cols[ci]["name"]
+        c = t["cols"][ci]
         row = int(iid)
-        cur = self.work.get_cell(self.table_name, column, row)
-        kind = self._col_kind(column)
+        cur = self.work.cell(self.table_name, ci, row)
+        kind = "字符串" if c["str"] else ("浮点" if c["float"] else "整数")
 
         win = tk.Toplevel(self)
         win.title("编辑单元格")
         win.configure(bg=CARD)
-        tk.Label(win, text=f"行 {row} · {column}（{kind}）", bg=CARD, fg=TEXT,
+        tk.Label(win, text=f"行 {row} · {c['name']}（{kind}）", bg=CARD, fg=TEXT,
                  font=("Microsoft YaHei", 10)).pack(padx=10, pady=6)
-        var = tk.StringVar(value=str(cur))
+        var = tk.StringVar(value=cur)
         tk.Entry(win, textvariable=var, width=60).pack(padx=10)
-        as_float_var = tk.IntVar(value=1 if kind == "浮点" else 0)
-        if kind in ("浮点", "整数"):
-            tk.Checkbutton(win, text="按浮点写入", variable=as_float_var, bg=CARD, fg=TEXT).pack(anchor="w", padx=10)
+        as_float = tk.IntVar(value=1 if c["float"] else 0)
+        if not c["str"]:
+            tk.Checkbutton(win, text="按浮点写入", variable=as_float, bg=CARD, fg=TEXT).pack(anchor="w", padx=10)
 
         def ok() -> None:
-            val = var.get().strip()
             try:
-                if kind == "字符串":
-                    self.work.set_string(self.table_name, column, row, val)
-                else:
-                    self.work.set_cell(self.table_name, column, row, val, bool(as_float_var.get()))
+                relayout = self.work.set_cell(self.table_name, ci, row, var.get().strip(), bool(as_float.get()))
             except Exception as ex:
                 messagebox.showerror("写入失败", str(ex))
                 return
             win.destroy()
-            self.render_rows()
+            if relayout:
+                self.on_table_select()
+            else:
+                self.render_rows()
 
         tk.Button(win, text="确定", command=ok, bg=GREEN, fg="white", relief="flat").pack(pady=8)
 
