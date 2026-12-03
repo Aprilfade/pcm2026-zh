@@ -157,20 +157,33 @@ class CdbWork:
     def cell(self, table: str, ci: int, row: int) -> str:
         t = self.ensure(table)
         c = t["cols"][ci]
-        vals = c["values"]
-        try:
-            v = vals[row]
-        except Exception:
-            return ""
         if c["str"]:
-            return v if isinstance(v, str) else str(v)
-        if c["float"]:
-            return f"{f_from_bits(v):.2f}"
+            try:
+                return str(c["values"][row])
+            except Exception:
+                return ""
         if c["list"]:
+            try:
+                v = c["values"][row]
+            except Exception:
+                return ""
             if isinstance(v, (list, tuple)):
                 return ",".join(str(x) for x in v)
             return str(v)
-        return str(v)
+        # 数值列：直接从 payload 读（支持 u32/u16/u8 数组）
+        try:
+            off = c["payload_off"] + row * c["elem"]
+            if c["elem"] == 4:
+                raw = struct.unpack_from("<I", self.data, off)[0]
+            elif c["elem"] == 2:
+                raw = struct.unpack_from("<H", self.data, off)[0]
+            else:
+                raw = self.data[off]
+        except Exception:
+            return ""
+        if c["float"]:
+            return f"{f_from_bits(raw):.2f}"
+        return str(raw)
 
     def set_cell(self, table: str, ci: int, row: int, text: str, as_float: bool) -> bool:
         """返回是否改变了数据布局（字符串列会变，需要重新扫描）。"""
@@ -204,15 +217,6 @@ class CdbWork:
                 struct.pack_into("<H", self.data, c["payload_off"] + row * 2, v & 0xFFFF)
             else:
                 self.data[c["payload_off"] + row] = v & 0xFF
-        # 更新缓存值（避免重解析）
-        try:
-            if as_float or c["float"]:
-                bits = fbits(float(text.split()[0]))
-                c["values"][row] = bits if c["elem"] == 4 else (bits & 0xFFFF if c["elem"] == 2 else bits & 0xFF)
-            else:
-                c["values"][row] = v if c["elem"] == 4 else (v & 0xFFFF if c["elem"] == 2 else v & 0xFF)
-        except Exception:
-            pass
         return False
 
     def save(self) -> None:
@@ -239,6 +243,8 @@ class App(tk.Tk):
         self.col_page = 0
         self.filter_var = tk.StringVar()
         self.team_var = tk.StringVar(value="全部车队")
+        self.sort_ci = None
+        self.sort_desc = False
         self._build()
         self._auto_open()
 
@@ -292,6 +298,8 @@ class App(tk.Tk):
         self.team_box = ttk.Combobox(bar, textvariable=self.team_var, width=22, state="readonly")
         self.team_box.pack(side="left")
         self.team_box.bind("<<ComboboxSelected>>", lambda e: self.on_team_filter())
+        tk.Button(bar, text="批量修改", command=self.batch_edit, bg="#e8c2a8", fg=TEXT, relief="flat",
+                  font=("Microsoft YaHei", 9, "bold")).pack(side="right", padx=(8, 0))
 
         frame = tk.Frame(right, bg=CARD)
         frame.pack(fill="both", expand=True, padx=6, pady=(0, 6))
@@ -414,7 +422,96 @@ class App(tk.Tk):
                 if not hit:
                     continue
             out.append(r)
+        if self.sort_ci is not None:
+            out.sort(key=self._sort_key, reverse=self.sort_desc)
         return out
+
+    def _sort_key(self, r: int):
+        try:
+            v = self.work.cell(self.table_name, self.sort_ci, r)
+        except Exception:
+            return (1, 0.0)
+        try:
+            return (0, float(v.replace(",", "").split()[0]))
+        except Exception:
+            return (1, v.lower())
+
+    def sort_by(self, ci: int) -> None:
+        if self.sort_ci == ci:
+            if self.sort_desc:
+                self.sort_ci = None
+                self.sort_desc = False
+            else:
+                self.sort_desc = True
+        else:
+            self.sort_ci = ci
+            self.sort_desc = False
+        self.page = 0
+        self.render_rows()
+
+    def batch_edit(self) -> None:
+        """批量修改：针对当前筛选出的行（例如某支车队）做统一/缩放修改。"""
+        if not (self.work and self.table_name):
+            return
+        t = self.work.ensure(self.table_name)
+        numeric_cols = [(i, c["name"]) for i, c in enumerate(t["cols"]) if not c["str"]]
+        if not numeric_cols:
+            messagebox.showinfo("提示", "当前表没有可批量修改的数值列")
+            return
+        win = tk.Toplevel(self)
+        win.title("批量修改")
+        win.configure(bg=CARD)
+        tk.Label(win, text="作用于当前筛选出的所有行", bg=CARD, fg=TEXT,
+                 font=("Microsoft YaHei", 10)).pack(padx=10, pady=4)
+        var_col = tk.StringVar(value=numeric_cols[0][1])
+        ttk.Combobox(win, textvariable=var_col, values=[n for _, n in numeric_cols],
+                     state="readonly", width=30).pack(padx=10, pady=4)
+        var_op = tk.StringVar(value="乘以")
+        ttk.Combobox(win, textvariable=var_op, values=["设为", "乘以", "加上"], state="readonly", width=10).pack(padx=10, pady=4)
+        var_val = tk.StringVar(value="1.0")
+        tk.Entry(win, textvariable=var_val, width=20).pack(padx=10, pady=4)
+        tk.Label(win, text="示例：选车队→筛选→列=charac_i_plain，乘以 1.2，把该队属性统一放大 20%",
+                 bg=CARD, fg="#6b7c93", font=("Microsoft YaHei", 9), wraplength=360).pack(padx=10)
+
+        def apply_batch() -> None:
+            col_name = var_col.get()
+            ci = self.work.col_index(self.table_name, col_name)
+            if ci is None:
+                return
+            try:
+                num = float(var_val.get())
+            except Exception:
+                messagebox.showerror("错误", "请输入数字")
+                return
+            rows = self._row_ids()
+            c = t["cols"][ci]
+            is_float_col = c["float"]
+            changed = 0
+            for r in rows:
+                try:
+                    cur = float(self.work.cell(self.table_name, ci, r).split()[0])
+                except Exception:
+                    cur = 0.0
+                if var_op.get() == "设为":
+                    new = num
+                elif var_op.get() == "乘以":
+                    new = cur * num
+                else:
+                    new = cur + num
+                if is_float_col:
+                    new = max(-1e6, min(1e6, new))
+                else:
+                    new = int(round(new))
+                try:
+                    self.work.set_cell(self.table_name, ci, r, str(new), is_float_col)
+                    changed += 1
+                except Exception:
+                    pass
+            win.destroy()
+            self.render_rows()
+            self.say(f"批量修改完成：{col_name} × {var_op.get()} {num}，共 {changed} 行")
+
+        tk.Button(win, text="执行", command=apply_batch, bg=GREEN, fg="white", relief="flat").pack(pady=8)
 
     def on_team_filter(self) -> None:
         self.page = 0
@@ -446,7 +543,10 @@ class App(tk.Tk):
             self.tree.column("车队", width=170, minwidth=120, stretch=False, anchor="w")
         for ci in shown:
             nm = all_cols[ci]["name"]
-            self.tree.heading(nm, text=nm)
+            arrow = ""
+            if self.sort_ci == ci:
+                arrow = " ▼" if self.sort_desc else " ▲"
+            self.tree.heading(nm, text=nm + arrow, command=lambda c=ci: self.sort_by(c))
             self.tree.column(nm, width=150, minwidth=80, stretch=False, anchor="w")
         for r in chunk:
             vals = [str(r)]
