@@ -95,38 +95,51 @@ def game_running() -> bool:
 
 def build_stub(mult: float, flag_rva: int, const_rva: int,
                slot2_rva: int = 0, counter_rva: int = 0, target: str = "human") -> bytes:
+    """生成钩子桩。
+
+    target="human"：只有玩家车手功率 ×mult，slot2 记录玩家指针
+    target="all"  ：所有车手功率 ×mult，但 slot2 仍然只记录玩家指针（HUD 依赖它）
+    """
     cave = bytearray()
+    a = lambda: CAVE + len(cave)
     # cmp byte [rip+flag],0
-    a = CAVE
-    cave += b"\x80\x3d" + struct.pack("<i", flag_rva - (a + 7)) + b"\x00"
+    cave += b"\x80\x3d" + struct.pack("<i", flag_rva - (a() + 6)) + b"\x00"
     jz_flag = len(cave)
     cave += b"\x74\x00"
-    jz_human = None
-    if target == "human":
-        cave += b"\x48\x89\xd9"
-        a = CAVE + len(cave)
-        cave += b"\xe8" + rel32(IS_HUMAN, a)
-        cave += b"\x85\xc0"
-        jz_human = len(cave)
-        cave += b"\x74\x00"
+    # mov rcx, rbx ; call IsHumanControlled ; test eax,eax
+    cave += b"\x48\x89\xd9"
+    cave += b"\xe8" + rel32(IS_HUMAN, a() + 5)
+    cave += b"\x85\xc0"
+    jz_slot = len(cave)
+    cave += b"\x74\x00"
+    # 只有人类车手才记录 slot2 / counter
     if slot2_rva:
-        a = CAVE + len(cave)
-        cave += b"\x48\x89\x1d" + struct.pack("<i", slot2_rva - (a + 7))   # mov [rip+slot2], rbx
+        cave += b"\x48\x89\x1d" + struct.pack("<i", slot2_rva - (a() + 7))
     if counter_rva:
-        a = CAVE + len(cave)
-        cave += b"\xff\x05" + struct.pack("<i", counter_rva - (a + 6))      # inc dword [rip+counter]
-    a = CAVE + len(cave)
-    cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const_rva - (a + 8))
-    orig = CAVE + len(cave)
-    # movss [rbx+0x4b4], xmm0
-    cave += b"\xf3\x0f\x11\x83\xb4\x04\x00\x00"
-    # movss [rbx+0x4bc], xmm0
-    cave += b"\xf3\x0f\x11\x83\xb8\x04\x00\x00"
-    a = CAVE + len(cave)
-    cave += b"\xe9" + rel32(RESUME, a)
-    cave[jz_flag + 1] = (orig - (CAVE + jz_flag + 2)) & 0xFF
-    if jz_human is not None:
-        cave[jz_human + 1] = (orig - (CAVE + jz_human + 2)) & 0xFF
+        cave += b"\xff\x05" + struct.pack("<i", counter_rva - (a() + 6))
+    skip = CAVE + len(cave)
+    # 所有车手都乘倍率（target=all）/ 仅人类（target=human，此时跳过乘算）
+    if target == "human":
+        # 非人类直接跳到原始存储
+        cave += b"\xe9\x00\x00\x00\x00"
+        jmp_skip = len(cave) - 4
+        mul_pos = CAVE + len(cave)
+        a0 = CAVE + len(cave)
+        cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const_rva - (a0 + 8))
+        orig = CAVE + len(cave)
+        cave += b"\xf3\x0f\x11\x83\xb4\x04\x00\x00"
+        cave += b"\xf3\x0f\x11\x83\xb8\x04\x00\x00"
+        cave += b"\xe9" + rel32(RESUME, a() + 5)
+        cave[jmp_skip:jmp_skip + 4] = struct.pack("<i", orig - (CAVE + jmp_skip))
+        cave[jz_slot + 1] = mul_pos - (CAVE + jz_slot + 2)
+    else:
+        cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const_rva - (a() + 8))
+        orig = CAVE + len(cave)
+        cave += b"\xf3\x0f\x11\x83\xb4\x04\x00\x00"
+        cave += b"\xf3\x0f\x11\x83\xb8\x04\x00\x00"
+        cave += b"\xe9" + rel32(RESUME, a() + 5)
+        cave[jz_slot + 1] = skip - (CAVE + jz_slot + 2)
+    cave[jz_flag + 1] = orig - (CAVE + jz_flag + 2)
     return bytes(cave)
 
 
