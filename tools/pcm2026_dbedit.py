@@ -193,7 +193,6 @@ class CdbWork:
             rebuild_string_column(self.data, table, c["name"], {row: text})
             self._scan()
             return True
-        raw = c["values"][row]
         if as_float or c["float"]:
             try:
                 bits = fbits(float(text.split()[0]))
