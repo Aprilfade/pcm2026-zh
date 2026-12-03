@@ -31,8 +31,8 @@ DLL = GAME / "PCM" / "Binaries" / "Win64" / "GameCyclingDLL_Master.dll"
 STATE = ROOT / "build" / "race_power2_state.json"
 
 CAVE = 0xB9C82F
-SITE = 0x690A3E
-RESUME = 0x690A4E
+SITE = 0x68E0DE
+RESUME = 0x68E0EE
 IS_HUMAN = 0x5D5080
 
 
@@ -93,7 +93,8 @@ def game_running() -> bool:
         return False
 
 
-def build_stub(mult: float, flag_rva: int, const_rva: int) -> bytes:
+def build_stub(mult: float, flag_rva: int, const_rva: int,
+               slot2_rva: int = 0, counter_rva: int = 0) -> bytes:
     cave = bytearray()
     # cmp byte [rip+flag],0
     a = CAVE
@@ -107,13 +108,19 @@ def build_stub(mult: float, flag_rva: int, const_rva: int) -> bytes:
     cave += b"\x85\xc0"
     jz_human = len(cave)
     cave += b"\x74\x00"
+    if slot2_rva:
+        a = CAVE + len(cave)
+        cave += b"\x48\x89\x1d" + struct.pack("<i", slot2_rva - (a + 7))   # mov [rip+slot2], rbx
+    if counter_rva:
+        a = CAVE + len(cave)
+        cave += b"\xff\x05" + struct.pack("<i", counter_rva - (a + 6))      # inc dword [rip+counter]
     a = CAVE + len(cave)
     cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const_rva - (a + 8))
     orig = CAVE + len(cave)
     # movss [rbx+0x4b4], xmm0
     cave += b"\xf3\x0f\x11\x83\xb4\x04\x00\x00"
     # movss [rbx+0x4bc], xmm0
-    cave += b"\xf3\x0f\x11\x83\xbc\x04\x00\x00"
+    cave += b"\xf3\x0f\x11\x83\xb8\x04\x00\x00"
     a = CAVE + len(cave)
     cave += b"\xe9" + rel32(RESUME, a)
     cave[jz_flag + 1] = (orig - (CAVE + jz_flag + 2)) & 0xFF
@@ -128,10 +135,12 @@ def cmd_apply(args) -> None:
     data = bytearray(DLL.read_bytes())
     if data[off(data, SITE)] == 0xE9:
         raise SystemExit("已有功率补丁；请先 revert")
-    slot = find_writable(data, 32)
+    slot = find_writable(data, 64)
     flag_rva = slot
     const_rva = slot + 8
-    stub = build_stub(mult, flag_rva, const_rva)
+    slot2_rva = slot + 16
+    counter_rva = slot + 24
+    stub = build_stub(mult, flag_rva, const_rva, slot2_rva, counter_rva)
     if len(stub) > 96:
         raise SystemExit(f"桩太长 {len(stub)}")
     backup = DLL.with_name(DLL.stem + ".bak-racepower2" + DLL.suffix)
@@ -146,6 +155,7 @@ def cmd_apply(args) -> None:
     data[site_off:site_off + 5] = b"\xe9" + rel32(CAVE, SITE)
     DLL.write_bytes(bytes(data))
     STATE.write_text(json.dumps({"mult": mult, "flag": hex(flag_rva), "const": hex(const_rva),
+                                 "slot2": hex(slot2_rva), "counter": hex(counter_rva),
                                  "site": hex(SITE), "cave": hex(CAVE)}, indent=1), encoding="utf-8")
     print(f"已打功率倍率补丁：×{mult}（默认关闭，比赛中用 on 开启）")
     print(f"开关 {flag_rva:#x} | 倍率 {const_rva:#x}")
@@ -232,9 +242,9 @@ def runtime(args) -> None:
         ok = write_proc(pid, flag_addr, b"\x01" if action == "on" else b"\x00", protect_rw=False)
         print(f"功率加成已{'开启' if action == 'on' else '关闭'}（{flag_addr:#x}）{'✅' if ok else '❌写入失败'}")
     elif action == "mult":
-        if len(sys.argv) < 3:
+        if not getattr(args, "value", None):
             raise SystemExit("用法: mult <数值>")
-        mult = float(sys.argv[2])
+        mult = float(args.value)
         ok = write_proc(pid, const_addr, struct.pack("<f", mult), protect_rw=False)
         print(f"倍率已改为 ×{mult} {'✅' if ok else '❌写入失败'}")
     else:
@@ -249,6 +259,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["apply", "revert", "status", "on", "off", "mult", "read"])
     ap.add_argument("--mult", default="1.5")
+    ap.add_argument("value", nargs="?", help="mult 的数值")
     args = ap.parse_args()
     if args.action in ("on", "off", "mult", "read"):
         args.run_cmd = args.action

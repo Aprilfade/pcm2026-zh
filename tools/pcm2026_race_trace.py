@@ -125,7 +125,8 @@ def cmd_apply(args) -> None:
         raise SystemExit("游戏正在运行，请完全退出后再安装探针")
     cands = CANDIDATES
     if getattr(args, "only", None):
-        cands = [c for c in CANDIDATES if c[0] == args.only]
+        wanted = [x.strip() for x in args.only.split(",") if x.strip()]
+        cands = [c for c in CANDIDATES if c[0] in wanted]
         if not cands:
             raise SystemExit(f"未知探针: {args.only}")
     data = bytearray(DLL.read_bytes())
