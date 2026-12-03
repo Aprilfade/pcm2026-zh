@@ -27,6 +27,7 @@ POWER_STATE = ROOT / "build" / "race_power2_state.json"
 CONFIG_PATH = ROOT / "build" / "hud_config.json"
 REPORT_PATH = ROOT / "build" / "race_report.json"
 HISTORY_PATH = ROOT / "build" / "race_history.json"
+POS_PATH = ROOT / "build" / "hud_position.json"
 WALLET_PATH = ROOT / "build" / "procyclist_wallet.json"
 PROC = 0x0400 | 0x0008 | 0x0010 | 0x0020
 
@@ -116,7 +117,14 @@ class HUD:
         self.root.attributes("-topmost", True)
         self.root.attributes("-alpha", 0.87)
         self.root.configure(bg=BG)
-        self.root.geometry("+40+120")
+        px, py = 40, 120
+        try:
+            if POS_PATH.exists():
+                pos = json.loads(POS_PATH.read_text(encoding="utf-8"))
+                px, py = int(pos.get("x", px)), int(pos.get("y", py))
+        except Exception:
+            pass
+        self.root.geometry(f"+{px}+{py}")
 
         pad = tk.Frame(self.root, bg=BG, padx=14, pady=10)
         pad.pack(fill="both", expand=True)
@@ -146,7 +154,8 @@ class HUD:
         for w in (self.root, pad):
             w.bind("<Button-1>", self._start)
             w.bind("<B1-Motion>", self._drag)
-        self.root.bind("<Button-3>", lambda e: self.root.destroy())
+        self.root.bind("<ButtonRelease-1>", lambda e: self._save_pos())
+        self.root.bind("<Button-3>", lambda e: (self._save_pos(), self.root.destroy()))
 
         self.pid = 0
         self.base = 0
@@ -458,6 +467,13 @@ class HUD:
         self._x, self._y = e.x_root, e.y_root
         gx, gy = self.root.winfo_x() + dx, self.root.winfo_y() + dy
         self.root.geometry(f"+{gx}+{gy}")
+
+    def _save_pos(self) -> None:
+        try:
+            POS_PATH.write_text(json.dumps({"x": self.root.winfo_x(), "y": self.root.winfo_y()}),
+                                encoding="utf-8")
+        except Exception:
+            pass
 
     def run(self) -> None:
         self.tick()

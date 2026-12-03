@@ -20,7 +20,11 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, scrolledtext
 
-ROOT = Path(__file__).resolve().parents[1]
+import sys as _sys
+if getattr(_sys, "frozen", False):
+    ROOT = Path(_sys.executable).resolve().parent
+else:
+    ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 PY = ROOT / ".venv" / "Scripts" / "python.exe"
@@ -228,18 +232,21 @@ class Launcher:
         self.btn_age.grid(row=0, column=2, padx=4, pady=4)
         act = tk.Frame(right, bg=BG)
         act.pack(fill="x", pady=(6, 10))
-        self.btn_launch = RoundButton(act, "▶ 启动", self.launch_game, w=150, h=56,
+        self.btn_launch = RoundButton(act, "▶ 启动", self.launch_game, w=120, h=56,
                                       bg=GREEN, hover=GREEN_DARK)
         self.btn_launch.pack(side="left")
-        self.btn_boost = RoundButton(act, "加速", self.toggle_boost, w=100, h=56,
+        self.btn_boost = RoundButton(act, "加速", self.toggle_boost, w=76, h=56,
                                      bg="#b48ad8", hover="#9a6cc4")
         self.btn_boost.pack(side="left", padx=(8, 0))
-        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=100, h=56,
+        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=86, h=56,
                                    bg="#7fb8e8", hover="#5f9bd0")
         self.btn_hud.pack(side="left", padx=(8, 0))
-        self.btn_hist = RoundButton(act, "战报/成长", self.open_history, w=110, h=56,
+        self.btn_hist = RoundButton(act, "战报", self.open_history, w=80, h=56,
                                     bg="#e8b36a", hover="#d09a4f")
         self.btn_hist.pack(side="left", padx=(8, 0))
+        self.btn_prof = RoundButton(act, "个人主页", self.open_profile, w=96, h=56,
+                                    bg="#8fd3c7", hover="#6fb8ab")
+        self.btn_prof.pack(side="left", padx=(8, 0))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -335,6 +342,7 @@ class Launcher:
             threading.Thread(target=self.buy, args=("age",), daemon=True).start()
 
     def launch_game(self) -> None:
+        self._pre_race_check()
         self.paimon_says("出发！派蒙会给你加油的！")
         self.say("正在通过 Steam 启动 PCM26…")
         try:
@@ -364,6 +372,181 @@ class Launcher:
             self.paimon_says("派蒙把数据板搬过来啦！")
         except Exception as e:
             self.say(f"打开赛事助手失败: {e}")
+
+    def _pre_race_check(self) -> None:
+        """赛前准备检查：疲劳偏高/体能不足时提醒。"""
+        try:
+            info = self._read_personal_info()
+            fat = info.get("fatigue")
+            fit = info.get("fit")
+            fresh = info.get("fresh")
+            msgs = []
+            if fat is not None and fat > 20:
+                msgs.append(f"疲劳偏高（{fat}），建议先做状态恢复")
+            if fit is not None and fit < 70:
+                msgs.append(f"体能不足（{fit}），状态不佳")
+            if fresh is not None and fresh < 70:
+                msgs.append(f"新鲜度偏低（{fresh}）")
+            if msgs:
+                self.say("⚠ 赛前检查：" + "；".join(msgs))
+                self.paimon_says("派蒙：状态好像不太行，要恢复一下吗？")
+            else:
+                self.say("✅ 赛前检查：状态良好，出发！")
+        except Exception:
+            pass
+
+    # ---------------------------------------------------------- 个人主页
+    def _read_personal_info(self) -> dict:
+        """从个人模式存档读取：车手、等级XP、技能点、合同、球队、状态等。"""
+        info = {}
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "tools"))
+            from cdb import read_cdb, parse_block, walk
+            from extract import table_columns
+            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
+            if not cand:
+                return info
+            data = read_cdb(str(cand[-1]))
+            root = parse_block(data, 0)
+            tabs = {b.name for b in walk(root) if b.btype == 16 and b.name}
+
+            def cols(nm):
+                return {c["name"]: c["values"] for c in table_columns(data, nm)}
+
+            pc = cols("DYN_procyclist") if "DYN_procyclist" in tabs else {}
+            cyc = cols("DYN_cyclist") if "DYN_cyclist" in tabs else {}
+            rider_id = None
+            if pc.get("fkIDcyclist"):
+                rider_id = int(pc["fkIDcyclist"][0])
+                info["xp"] = int(pc.get("value_i_xp", [0])[0])
+                info["pcomp"] = int(pc.get("value_i_pcomp", [0])[0])
+            if rider_id and cyc.get("IDcyclist"):
+                idx = None
+                for i, cid in enumerate(cyc["IDcyclist"]):
+                    if int(cid) == rider_id:
+                        idx = i
+                        break
+                if idx is not None:
+                    info["name"] = f"{cyc['gene_sz_firstname'][idx]} {cyc['gene_sz_lastname'][idx]}"
+                    bd = int(cyc.get("gene_i_birthdate", [0])[idx]) if cyc.get("gene_i_birthdate") else 0
+                    info["birth"] = bd
+                    team_id = int(cyc.get("fkIDteam", [0])[idx]) if cyc.get("fkIDteam") else 0
+                    info["team_id"] = team_id
+            if "DYN_team" in tabs and info.get("team_id"):
+                team = cols("DYN_team")
+                for i, tid in enumerate(team.get("IDteam", [])):
+                    if int(tid) == info["team_id"]:
+                        info["team"] = team.get("gene_sz_name", [""])[i]
+                        break
+            if "DYN_cyclist_fitness" in tabs and rider_id:
+                import struct as _struct
+                fit = cols("DYN_cyclist_fitness")
+                fi = None
+                for i, cid in enumerate(fit.get("IDcyclist", [])):
+                    if int(cid) == rider_id:
+                        fi = i
+                        break
+                if fi is not None:
+                    def _f(col):
+                        try:
+                            raw = fit[col][fi]
+                            return round(_struct.unpack("<f", _struct.pack("<I", int(raw)))[0], 1)
+                        except Exception:
+                            return None
+                    info["fit"] = _f("value_f_FIT")
+                    info["prepa"] = _f("value_f_prepa")
+                    info["fresh"] = _f("value_f_freshness")
+                    info["fatigue"] = _f("value_f_fat_phy")
+            if "DYN_contract_cyclist" in tabs and rider_id:
+                con = cols("DYN_contract_cyclist")
+                for i, cid in enumerate(con.get("fkIDcyclist", [])):
+                    if int(cid) == rider_id and int(con.get("gene_b_active_contract", [0])[i] or 0):
+                        info["wage"] = int(con.get("finan_i_period_wage", [0])[i])
+                        info["year_begin"] = int(con.get("iYearBegin", [0])[i])
+                        info["year_end"] = int(con.get("iYearEnd", [0])[i])
+                        break
+        except Exception as e:
+            info["err"] = str(e)
+        # 钱包
+        try:
+            import json as _json
+            w = ROOT / "build" / "procyclist_wallet.json"
+            if w.exists():
+                info["wallet"] = int(_json.loads(w.read_text(encoding="utf-8")).get("balance", 0))
+        except Exception:
+            pass
+        return info
+
+    def _player_status_text(self) -> list:
+        """调用个人模式工具读取状态（疲劳/体能/新鲜度/备战/潜力等）。"""
+        try:
+            out = self.run_tool(["tools/pcm2026_procyclist.py", "status"])
+            lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+            return lines[:16]
+        except Exception:
+            return []
+
+    def open_profile(self) -> None:
+        import datetime as _dt
+        win = tk.Toplevel(self.root)
+        win.title("派蒙 · 个人主页")
+        win.configure(bg=BG)
+        win.geometry("560x620+260+120")
+        info = self._read_personal_info()
+        pad = tk.Frame(win, bg=BG, padx=16, pady=12)
+        pad.pack(fill="both", expand=True)
+        tk.Label(pad, text="✦ 个人模式主页 ✦", fg=ACCENT_DARK, bg=BG,
+                 font=("Microsoft YaHei", 14, "bold")).pack(anchor="w")
+
+        def row(label, value, color=TEXT):
+            f = tk.Frame(pad, bg=BG)
+            f.pack(fill="x", pady=1)
+            tk.Label(f, text=label, fg="#6b7c93", bg=BG, width=9, anchor="w",
+                     font=("Microsoft YaHei", 10)).pack(side="left")
+            tk.Label(f, text=str(value), fg=color, bg=BG, anchor="w",
+                     font=("Microsoft YaHei", 10, "bold")).pack(side="left")
+
+        row("车手", info.get("name", "?"))
+        row("车队", info.get("team", "?"))
+        bd = info.get("birth") or 0
+        if bd:
+            by, bm, bdd = bd // 10000, (bd // 100) % 100, bd % 100
+            today = _dt.date.today()
+            age = today.year - by - ((today.month, today.day) < (bm, bdd))
+            row("年龄", f"{age} 岁（{by}-{bm:02d}-{bdd:02d}）")
+        row("经验 XP", info.get("xp", "?"))
+        row("技能点", info.get("pcomp", "?"), ACCENT_DARK if info.get("pcomp") else TEXT)
+        row("钱包", f"{info.get('wallet', 0):,} 元")
+        if info.get("wage"):
+            row("合同", f"{info.get('year_begin')}~{info.get('year_end')} · 月薪 {info.get('wage',0):,}")
+        if info.get("fit") is not None:
+            fat = info.get("fatigue")
+            row("体能", f"{info.get('fit')}  （新鲜度 {info.get('fresh')} · 备战 {info.get('prepa')}）")
+            row("疲劳", f"{fat} " + ("⚠ 偏高" if fat and fat > 20 else "✅"), WARN if fat and fat > 20 else TEXT)
+
+        tk.Label(pad, text="「当前状态」", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 10, "bold")).pack(anchor="w", pady=(10, 2))
+        txt = tk.Text(pad, height=6, bg="#f7fbff", fg=TEXT, font=("Consolas", 9))
+        txt.pack(fill="x")
+        status_lines = self._player_status_text()
+        if status_lines:
+            txt.insert("end", "\n".join(status_lines))
+        else:
+            txt.insert("end", "（需要在游戏关闭时读取；或运行 tools/pcm2026_procyclist.py status）")
+        txt.config(state="disabled")
+
+        tk.Label(pad, text="「本赛季目标比赛」", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 10, "bold")).pack(anchor="w", pady=(10, 2))
+        names = self._load_objectives()
+        tk.Label(pad, text="、".join(names) if names else "（未读取到）",
+                 fg=TEXT, bg=BG, wraplength=500, justify="left",
+                 font=("Microsoft YaHei", 10)).pack(anchor="w")
+
+        tk.Button(pad, text="刷新", command=lambda: (win.destroy(), self.open_profile()),
+                  bg="#cfe8ff", fg=TEXT, relief="flat",
+                  font=("Microsoft YaHei", 10)).pack(anchor="e", pady=(12, 0))
 
     # ---------------------------------------------------------- 战报/成长
     def open_history(self) -> None:
