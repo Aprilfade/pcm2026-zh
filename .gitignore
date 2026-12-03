@@ -13,3 +13,9 @@ __pycache__/
 *.bgra
 *.zip
 /PCM26-ZH-Backup/
+
+# release binaries (distributed via GitHub Release, not git)
+PCM26PaimonLauncher.exe
+paimon-assistant/PCM26PaimonLauncher.exe
+dist/
+*.zip
