@@ -322,10 +322,10 @@ class Launcher:
 
     # ---------------------------------------------------------- 比赛加速开关
     def boost_read(self) -> str | None:
-        text = self.run_tool(["tools/pcm2026_race_toggle.py", "status"])
-        if "当前开关值: 01" in text:
+        text = self.run_tool(["tools/pcm2026_race_power2.py", "read"])
+        if "开关: 01" in text:
             return "on"
-        if "当前开关值: 00" in text:
+        if "开关: 00" in text:
             return "off"
         return None
 
@@ -352,15 +352,15 @@ class Launcher:
     def _do_toggle_boost(self) -> None:
         current = self.boost_read()
         if current is None:
-            self.root.after(0, self.say, "比赛加速不可用：可能补丁未安装，或游戏版本不匹配。")
+            self.root.after(0, self.say, "比赛加速不可用：补丁未安装或游戏版本不匹配。")
             self.root.after(0, self.refresh_boost)
             return
         action = "off" if current == "on" else "on"
-        text = self.run_tool(["tools/pcm2026_race_toggle.py", action])
+        text = self.run_tool(["tools/pcm2026_race_power2.py", action])
         self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_boost)
         self.root.after(0, self.paimon_says,
-                        "速度加成已开启，冲呀！" if action == "on" else "速度加成已关闭～")
+                        "功率加成已开启，冲呀！" if action == "on" else "功率加成已关闭～")
 
 
 def main() -> None:
