@@ -538,14 +538,14 @@ class HUD:
                         bar = "█" * int(pct / 10) + "░" * (10 - int(pct / 10))
                         self.lbl_energy.config(text=f"体力 {bar} {pct:4.1f}%", fg=color)
                         status, thr = self.recovery_status(pct, power)
-        if status:
-            txt = f"恢复 {status}"
-            if thr is not None and thr > 0:
-                txt += f"（阈值≈{thr:.0f}W）"
-            self.lbl_rec.config(text=txt, fg=(GREEN if status == "恢复中" else (WARN if status == "消耗中" else FG)))
-        else:
-            self.lbl_rec.config(text="恢复 --", fg=BLUE)
-        eta = self.eta_minutes(pct)
+                        if status:
+                            txt = f"恢复 {status}"
+                            if thr is not None and thr > 0:
+                                txt += f"（阈值≈{thr:.0f}W）"
+                            self.lbl_rec.config(text=txt, fg=(GREEN if status == "恢复中" else (WARN if status == "消耗中" else FG)))
+                        else:
+                            self.lbl_rec.config(text="恢复 --", fg=BLUE)
+                        eta = self.eta_minutes(pct)
                         if eta is None:
                             self.lbl_eta.config(text="体力预测：节奏平稳", fg=BLUE)
                         else:
