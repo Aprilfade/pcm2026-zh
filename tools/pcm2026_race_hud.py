@@ -112,9 +112,6 @@ class HUD:
         self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG,
                                    font=("Microsoft YaHei", 12))
         self.lbl_energy.pack(anchor="w")
-        self.lbl_group = tk.Label(pad, text="集团 --", fg=FG, bg=BG,
-                                  font=("Microsoft YaHei", 12))
-        self.lbl_group.pack(anchor="w")
         self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～", fg=PINK, bg=BG,
                                 font=("Microsoft YaHei", 10), wraplength=230, justify="left")
         self.lbl_say.pack(anchor="w", pady=(8, 0))
@@ -135,8 +132,6 @@ class HUD:
         self.last_say = 0.0
         self.slope = None
         self.wind = None
-        self.irc2 = 0
-        self.irc2_scan_started = False
 
     # ------------------------------------------------------------- OCR（坡度）
     def start_ocr(self) -> None:
@@ -206,54 +201,6 @@ class HUD:
             except Exception:
                 pass
             time.sleep(1.0)
-
-    # ------------------------------------------------------- 找 IRC2 界面对象
-    def _scan_irc2(self) -> None:
-        try:
-            import numpy as np
-            m = self.mem
-            if not (m and self.ptr):
-                return
-            power = struct.unpack("<f", m.rd(self.ptr + POWER_OFF, 4))[0]
-            vt = self.base + 0xC04BF0
-            hits = []
-            addr = 0
-
-            class MBI(ctypes.Structure):
-                _fields_ = [("BaseAddress", ctypes.c_ulonglong), ("AllocationBase", ctypes.c_ulonglong),
-                            ("AllocationProtect", wt.DWORD), ("__a1", wt.DWORD),
-                            ("RegionSize", ctypes.c_ulonglong), ("State", wt.DWORD),
-                            ("Protect", wt.DWORD), ("Type", wt.DWORD), ("__a2", wt.DWORD)]
-
-            while True:
-                mbi = MBI()
-                if not m.k32.VirtualQueryEx(m.h, ctypes.c_void_p(addr), ctypes.byref(mbi), ctypes.sizeof(mbi)):
-                    break
-                size = int(mbi.RegionSize)
-                if size and mbi.State == 0x1000 and mbi.Protect in (0x04, 0x20, 0x40, 0x02, 0x80) \
-                        and 0x1000 <= size < 64 * 1024 * 1024:
-                    blob = m.rd(addr, size)
-                    n = len(blob) // 8
-                    if n > 8:
-                        arr = np.frombuffer(blob[:n * 8], dtype="<u8")
-                        for i in np.nonzero(arr == np.uint64(vt))[0][:400]:
-                            hits.append(addr + int(i) * 8)
-                addr += size
-                if addr > 0x7FFFFFFFFFFFFF or len(hits) > 3000:
-                    break
-            best = None
-            for obj in hits:
-                b = m.rd(obj + 0x1a8, 4)
-                if len(b) == 4:
-                    pv = struct.unpack("<f", b)[0]
-                    if pv > 0:
-                        d = abs(pv - power)
-                        if best is None or d < best[0]:
-                            best = (d, obj)
-            if best:
-                self.irc2 = best[1]
-        except Exception:
-            pass
 
     def _start(self, e):
         self._x, self._y = e.x_root, e.y_root
@@ -398,18 +345,6 @@ class HUD:
                         wtxt = f"  风 {w:.0f}" if w is not None else ""
                         self.lbl_slope.config(text=f"坡度 {sl:+.1f}%{wtxt}", fg=color)
                     self.say(time.time(), speed, power, hr, pct)
-                if self.mem and self.ptr and not self.irc2 and not self.irc2_scan_started:
-                    self.irc2_scan_started = True
-                    threading.Thread(target=self._scan_irc2, daemon=True).start()
-                if self.irc2:
-                    raw = self.mem.rd(self.irc2 + 0x178, 4)
-                    ldr = self.mem.rd(self.irc2 + 0x17c, 4)
-                    if len(raw) == 4:
-                        gi = struct.unpack("<i", raw)[0]
-                        lead = struct.unpack("<i", ldr)[0] if len(ldr) == 4 else 0
-                        self.lbl_group.config(
-                            text=f"集团 {gi}" + ("（领骑）" if lead else ""),
-                            fg=ACCENT if lead else FG)
             else:
                 self.lbl_speed.config(text="等待游戏进入比赛…")
         except Exception:
