@@ -1,0 +1,8 @@
+﻿{
+    "weight_kg":  69.0,
+    "max_hr":  190.0,
+    "reward_per_challenge":  20000,
+    "lock_hr":  null,
+    "lock_energy":  null,
+    "energy_comp":  0
+}
