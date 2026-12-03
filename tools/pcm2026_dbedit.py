@@ -81,6 +81,36 @@ class CdbWork:
             if b.btype == 16 and b.name:
                 self.names[b.name] = b
         self.cache.clear()
+        self._team_map = None
+
+    def team_map(self) -> dict[int, str]:
+        if getattr(self, "_team_map", None) is not None:
+            return self._team_map
+        out: dict[int, str] = {}
+        try:
+            if "DYN_team" in self.names:
+                t = self.ensure("DYN_team")
+                id_ci = next((i for i, c in enumerate(t["cols"]) if c["name"] == "IDteam"), None)
+                nm_ci = next((i for i, c in enumerate(t["cols"]) if c["name"] == "gene_sz_name"), None)
+                if id_ci is not None and nm_ci is not None:
+                    for r in range(t["rows"]):
+                        try:
+                            tid = int(float(self.cell("DYN_team", id_ci, r)))
+                            name = self.cell("DYN_team", nm_ci, r)
+                            out[tid] = name
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+        self._team_map = out
+        return out
+
+    def col_index(self, table: str, name: str) -> int | None:
+        t = self.ensure(table)
+        for i, c in enumerate(t["cols"]):
+            if c["name"] == name:
+                return i
+        return None
 
     def tables(self) -> list[str]:
         return sorted(self.names)
@@ -208,6 +238,7 @@ class App(tk.Tk):
         self.page = 0
         self.col_page = 0
         self.filter_var = tk.StringVar()
+        self.team_var = tk.StringVar(value="全部车队")
         self._build()
         self._auto_open()
 
@@ -257,6 +288,10 @@ class App(tk.Tk):
         self.col_lbl = tk.Label(bar, text="列 --", fg=TEXT, bg=CARD, font=("Microsoft YaHei", 9))
         self.col_lbl.pack(side="left", padx=4)
         tk.Button(bar, text="列 ▶", command=lambda: self.flip_col(1), bg=CARD, fg=TEXT, relief="flat").pack(side="left")
+        tk.Label(bar, text="车队：", fg=TEXT, bg=CARD, font=("Microsoft YaHei", 9)).pack(side="left", padx=(14, 2))
+        self.team_box = ttk.Combobox(bar, textvariable=self.team_var, width=22, state="readonly")
+        self.team_box.pack(side="left")
+        self.team_box.bind("<<ComboboxSelected>>", lambda e: self.on_team_filter())
 
         frame = tk.Frame(right, bg=CARD)
         frame.pack(fill="both", expand=True, padx=6, pady=(0, 6))
@@ -305,6 +340,13 @@ class App(tk.Tk):
             messagebox.showerror("打开失败", str(e))
             return
         self.refresh_tables()
+        try:
+            tm = self.work.team_map()
+            items = ["全部车队"] + [f"{tid}:{nm}" for tid, nm in sorted(tm.items())]
+            self.team_box["values"] = items
+            self.team_var.set("全部车队")
+        except Exception:
+            pass
         self.say(f"已打开 {p.name}：{len(self.work.names)} 张表（{self.work.open_time:.2f} 秒）")
         try:
             names = list(self.tbl_list.get(0, "end"))
@@ -346,19 +388,37 @@ class App(tk.Tk):
             return []
         t = self.work.ensure(self.table_name)
         q = self.filter_var.get().strip().lower()
-        if not q:
-            return list(range(t["rows"]))
+        team_ci = self.work.col_index(self.table_name, "fkIDteam")
+        team_sel = self.team_var.get()
+        team_id = None
+        if team_sel and team_sel != "全部车队" and ":" in team_sel:
+            try:
+                team_id = int(team_sel.split(":", 1)[0])
+            except Exception:
+                team_id = None
         out = []
         cols = min(FILTER_COLS, len(t["cols"]))
         for r in range(t["rows"]):
-            hit = False
-            for ci in range(cols):
-                if q in self.work.cell(self.table_name, ci, r).lower():
-                    hit = True
-                    break
-            if hit:
-                out.append(r)
+            if team_id is not None and team_ci is not None:
+                try:
+                    if int(float(self.work.cell(self.table_name, team_ci, r))) != team_id:
+                        continue
+                except Exception:
+                    continue
+            if q:
+                hit = False
+                for ci in range(cols):
+                    if q in self.work.cell(self.table_name, ci, r).lower():
+                        hit = True
+                        break
+                if not hit:
+                    continue
+            out.append(r)
         return out
+
+    def on_team_filter(self) -> None:
+        self.page = 0
+        self.render_rows()
 
     def render_rows(self) -> None:
         if not (self.work and self.table_name):
@@ -374,17 +434,29 @@ class App(tk.Tk):
         ci0 = self.col_page * COL_PAGE
         ci1 = min(ncol, ci0 + COL_PAGE)
         shown = list(range(ci0, ci1))
-        names = ["行"] + [all_cols[ci]["name"] for ci in shown]
+        team_ci = self.work.col_index(self.table_name, "fkIDteam")
+        team_map = self.work.team_map() if team_ci is not None else {}
+        names = ["行"] + (["车队"] if team_ci is not None else []) + [all_cols[ci]["name"] for ci in shown]
         self.tree.delete(*self.tree.get_children())
         self.tree["columns"] = names
         self.tree.heading("行", text="行")
         self.tree.column("行", width=56, minwidth=40, stretch=False, anchor="center")
+        if team_ci is not None:
+            self.tree.heading("车队", text="车队")
+            self.tree.column("车队", width=170, minwidth=120, stretch=False, anchor="w")
         for ci in shown:
             nm = all_cols[ci]["name"]
             self.tree.heading(nm, text=nm)
             self.tree.column(nm, width=150, minwidth=80, stretch=False, anchor="w")
         for r in chunk:
-            vals = [str(r)] + [self.work.cell(self.table_name, ci, r) for ci in shown]
+            vals = [str(r)]
+            if team_ci is not None:
+                try:
+                    tid = int(float(self.work.cell(self.table_name, team_ci, r)))
+                except Exception:
+                    tid = 0
+                vals.append(team_map.get(tid, str(tid)))
+            vals += [self.work.cell(self.table_name, ci, r) for ci in shown]
             self.tree.insert("", "end", iid=str(r), values=vals)
         total_pages = max(1, (len(rows) + PAGE - 1) // PAGE)
         self.page_lbl.config(text=f"第 {self.page + 1}/{total_pages} 页 · 共 {len(rows)} 行 · 渲染 {int((time.time() - t0) * 1000)}ms")
