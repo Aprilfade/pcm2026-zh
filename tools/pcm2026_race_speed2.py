@@ -95,7 +95,7 @@ def game_running() -> bool:
         return False
 
 
-def build(mult: float, flag: int, const: int, slotA: int, slotB: int, counter: int):
+def build(mult: float, flag: int, const: int, slotA: int, slotB: int, counter: int, target: str = 'human'):
     cave = bytearray()
     # ---- cave A: 保存 this（ComputeSpeedFromPower 入口）----
     a = CAVE
@@ -113,35 +113,44 @@ def build(mult: float, flag: int, const: int, slotA: int, slotB: int, counter: i
     cave += b"\x80\x3d" + struct.pack("<i", flag - (a + 7)) + b"\x00"  # cmp byte [flag],0
     jz1 = len(cave)
     cave += b"\x74\x00"
-    a = CAVE + len(cave)
-    cave += b"\x48\x8b\x0d" + struct.pack("<i", slotA - (a + 7))     # mov rcx,[slotA]
-    cave += b"\x48\x85\xc9"                                          # test rcx,rcx
-    jz2 = len(cave)
-    cave += b"\x74\x00"
-    cave += b"\x48\x89\xc8"                                          # mov rax, rcx
-    cave += b"\x48\xc1\xe8\x2f"                                      # shr rax, 47
-    cave += b"\x48\x85\xc0"                                          # test rax, rax
-    jae_j = len(cave)
-    cave += b"\x75\x00"
-    a = CAVE + len(cave)
-    cave += b"\xe8" + rel32(IS_HUMAN, a)
-    cave += b"\x85\xc0"
-    jz3 = len(cave)
-    cave += b"\x74\x00"
-    a = CAVE + len(cave)
-    cave += b"\xff\x05" + struct.pack("<i", counter - (a + 6))       # inc dword [counter]
-    a = CAVE + len(cave)
-    cave += b"\x48\x89\x0d" + struct.pack("<i", slotB - (a + 7))     # mov [slotB], rcx（记录玩家车手）
+    if target == "human":
+        a = CAVE + len(cave)
+        cave += b"\x48\x8b\x0d" + struct.pack("<i", slotA - (a + 7))     # mov rcx,[slotA]
+        cave += b"\x48\x85\xc9"                                          # test rcx,rcx
+        jz2 = len(cave)
+        cave += b"\x74\x00"
+        cave += b"\x48\x89\xc8"                                          # mov rax, rcx
+        cave += b"\x48\xc1\xe8\x2f"                                      # shr rax, 47
+        cave += b"\x48\x85\xc0"                                          # test rax, rax
+        jae_j = len(cave)
+        cave += b"\x75\x00"
+        a = CAVE + len(cave)
+        cave += b"\xe8" + rel32(IS_HUMAN, a)
+        cave += b"\x85\xc0"
+        jz3 = len(cave)
+        cave += b"\x74\x00"
+        a = CAVE + len(cave)
+        cave += b"\xff\x05" + struct.pack("<i", counter - (a + 6))
+        a = CAVE + len(cave)
+        cave += b"\x48\x89\x0d" + struct.pack("<i", slotB - (a + 7))
+        jz_list = [jz2, jz3]
+        jae_list = [jae_j]
+    else:
+        a = CAVE + len(cave)
+        cave += b"\xff\x05" + struct.pack("<i", counter - (a + 6))
+        jz_list = []
+        jae_list = []
     a = CAVE + len(cave)
     cave += b"\xf3\x0f\x59\x05" + struct.pack("<i", const - (a + 8)) # mulss xmm0,[const]
     orig = CAVE + len(cave)
-    # 复原第二条：movaps xmm8, [rsp+0xb0]
-    cave += b"\x44\x0f\x28\x84\x24\xb0\x00\x00\x00"
+    cave += b"\x44\x0f\x28\x84\x24\xb0\x00\x00\x00"               # movaps xmm8, [rsp+0xb0]
     a = CAVE + len(cave)
     cave += b"\xe9" + rel32(EPI_NEXT, a)
-    for jp in (jz1, jz2, jz3):
+    cave[jz1 + 1] = (orig - (CAVE + jz1 + 2)) & 0xFF
+    for jp in jz_list:
         cave[jp + 1] = (orig - (CAVE + jp + 2)) & 0xFF
-    cave[jae_j + 1] = (orig - (CAVE + jae_j + 2)) & 0xFF
+    for jp in jae_list:
+        cave[jp + 1] = (orig - (CAVE + jp + 2)) & 0xFF
     epi_patch = b"\xe9" + rel32(startC, EPI)
     return bytes(cave), entryA, entryB, epi_patch
 
@@ -156,7 +165,7 @@ def cmd_apply(args) -> None:
     slot = find_writable(data, 64)
     flag, const = slot, slot + 8
     slotA, slotB, counter = slot + 16, slot + 24, slot + 32
-    cave, entryA, entryB, epi_patch = build(mult, flag, const, slotA, slotB, counter)
+    cave, entryA, entryB, epi_patch = build(mult, flag, const, slotA, slotB, counter, args.target)
     if len(cave) > 0x400:
         raise SystemExit(f"cave 太长 {len(cave)}")
     backup = DLL.with_name(DLL.stem + ".bak-racespeed2" + DLL.suffix)
@@ -167,7 +176,7 @@ def cmd_apply(args) -> None:
     data[off(data, EPI):off(data, EPI) + 5] = epi_patch
     struct.pack_into("<f", data, off(data, const), mult)
     DLL.write_bytes(bytes(data))
-    STATE.write_text(json.dumps({"mult": mult, "flag": hex(flag), "const": hex(const),
+    STATE.write_text(json.dumps({"mult": mult, "target": args.target, "flag": hex(flag), "const": hex(const),
                                  "slotA": hex(slotA), "slotB": hex(slotB), "counter": hex(counter),
                                  "cave": hex(CAVE)}, indent=1), encoding="utf-8")
     print(f"已打速度倍率补丁：最终速度 ×{mult}（默认关闭）")
@@ -265,6 +274,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["apply", "revert", "status", "on", "off", "mult", "read"])
     ap.add_argument("--mult", default="1.3")
+    ap.add_argument("--target", choices=["human", "all"], default="human", help="human=只玩家; all=所有车手")
     ap.add_argument("value", nargs="?")
     args = ap.parse_args()
     if args.action in ("on", "off", "mult", "read"):

@@ -215,12 +215,15 @@ class Launcher:
         self.btn_age.grid(row=0, column=2, padx=4, pady=4)
         act = tk.Frame(right, bg=BG)
         act.pack(fill="x", pady=(6, 10))
-        self.btn_launch = RoundButton(act, "▶ 启动游戏", self.launch_game, w=372, h=56,
+        self.btn_launch = RoundButton(act, "▶ 启动游戏", self.launch_game, w=268, h=56,
                                       bg=GREEN, hover=GREEN_DARK)
         self.btn_launch.pack(side="left")
-        self.btn_boost = RoundButton(act, "比赛加速：未知", self.toggle_boost, w=180, h=56,
+        self.btn_boost = RoundButton(act, "比赛加速：未知", self.toggle_boost, w=136, h=56,
                                      bg="#b48ad8", hover="#9a6cc4")
-        self.btn_boost.pack(side="left", padx=(12, 0))
+        self.btn_boost.pack(side="left", padx=(10, 0))
+        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=120, h=56,
+                                   bg="#7fb8e8", hover="#5f9bd0")
+        self.btn_hud.pack(side="left", padx=(10, 0))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -319,6 +322,17 @@ class Launcher:
             subprocess.Popen(["cmd", "/c", "start", "", GAME_URI])
         self.say("已发出启动请求，这个窗口可以关掉啦～")
         self.root.after(8000, self.refresh_boost)
+
+    def open_hud(self) -> None:
+        """打开派蒙赛事助手悬浮窗（比赛中显示速度/功率/心率/体力）。"""
+        script = str(ROOT / "tools" / "pcm2026_race_hud.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script],
+                             cwd=str(ROOT))
+            self.say("赛事助手已打开：比赛中会显示速度/功率/心率/体力～")
+            self.paimon_says("派蒙把数据板搬过来啦！")
+        except Exception as e:
+            self.say(f"打开赛事助手失败: {e}")
 
     # ---------------------------------------------------------- 比赛加速开关
     def boost_read(self) -> str | None:
