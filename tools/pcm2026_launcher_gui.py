@@ -261,6 +261,11 @@ class Launcher:
         self.btn_riders = RoundButton(row2, "车手表", self.open_rider_editor, w=100, h=40,
                                       bg="#e8c2a8", hover="#d6a884")
         self.btn_riders.pack(side="left", padx=(8, 0))
+        row3 = tk.Frame(right, bg=BG)
+        row3.pack(pady=(0, 8))
+        self.btn_content = RoundButton(row3, "内容增强（奖金/赞助/报价）", self.open_content, w=240, h=40,
+                                       bg="#f7c6d9", hover="#e8a8c2")
+        self.btn_content.pack(side="left")
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -498,6 +503,14 @@ class Launcher:
         self.say(("✅ " if ok else "⚠ ") + msg)
         if ok:
             self.paimon_says("状态拉满！出发吧～")
+
+    def open_content(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_content_boost.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开内容增强（比赛奖金/赞助预算/赛事声望/合同报价有效期）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
 
     def open_tuning(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_procyclist_tuning.py")
