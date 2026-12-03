@@ -39,7 +39,7 @@ POWER_OFF = 0x4B4
 PHYSIO_OFF = 0x490
 BLUE_CUR, BLUE_MAX = 0x4C, 0x5C
 HR_OFF = 0x1C
-SLOPE_BOX = (0, 795, 340, 850)  # 左下角车手面板：速度/坡度那一行
+SLOPE_BOX = (0, 795, 430, 850)  # 左下角车手面板：速度/坡度/风 那一行
 
 
 def game_info():
@@ -112,7 +112,7 @@ class HUD:
         self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG,
                                    font=("Microsoft YaHei", 12))
         self.lbl_energy.pack(anchor="w")
-        self.lbl_slope = tk.Label(pad, text="坡度 --", fg=FG, bg=BG,
+        self.lbl_slope = tk.Label(pad, text="坡度 --  风 --", fg=FG, bg=BG,
                                   font=("Microsoft YaHei", 12))
         self.lbl_slope.pack(anchor="w")
         self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～", fg=PINK, bg=BG,
@@ -134,6 +134,7 @@ class HUD:
         self.say_until = 0.0
         self.last_say = 0.0
         self.slope = None
+        self.wind = None
         self.start_ocr()
 
     # ------------------------------------------------------------- OCR（坡度）
@@ -187,11 +188,20 @@ class HUD:
                         continue
                     cands.append(v)
                 if cands:
-                    # 优先带小数点/负号的（坡度形如 -0.4 / 5.2），再取绝对值最小的
+                    # 坡度：带小数点/负号的优先，取绝对值较小者
                     dec = [v for v in cands if abs(v - round(v)) > 1e-6 or v < 0]
-                    pool = dec if dec else cands
-                    pool.sort(key=abs)
-                    self.slope = pool[0]
+                    slope_pool = dec if dec else cands
+                    slope_pool.sort(key=abs)
+                    slope = slope_pool[0]
+                    self.slope = slope
+                    # 风：剩下的整数（0~99），取与坡度不同的值
+                    wind = None
+                    for v in cands:
+                        if v != slope and 0 <= v <= 99 and abs(v - round(v)) < 1e-6:
+                            wind = v
+                            break
+                    if wind is not None:
+                        self.wind = wind
             except Exception:
                 pass
             time.sleep(1.0)
@@ -332,10 +342,12 @@ class HUD:
                         self.lbl_energy.config(text=f"体力 {bar} {pct:4.1f}%", fg=color)
                     if isinstance(speed, float):
                         self._speed_kmh = speed * 3.6
-                    if self.slope is not None:
-                        sl = self.slope
+                    if self.slope is not None or getattr(self, "wind", None) is not None:
+                        sl = self.slope if self.slope is not None else 0.0
                         color = WARN if sl >= 4 else (ACCENT if sl <= -3 else FG)
-                        self.lbl_slope.config(text=f"坡度 {sl:+.1f}%", fg=color)
+                        w = getattr(self, "wind", None)
+                        wtxt = f"  风 {w:.0f}" if w is not None else ""
+                        self.lbl_slope.config(text=f"坡度 {sl:+.1f}%{wtxt}", fg=color)
                     self.say(time.time(), speed, power, hr, pct)
             else:
                 self.lbl_speed.config(text="等待游戏进入比赛…")
