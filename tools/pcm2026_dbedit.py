@@ -297,6 +297,8 @@ class App(tk.Tk):
         self.team_box = ttk.Combobox(bar, textvariable=self.team_var, width=22, state="readonly")
         self.team_box.pack(side="left")
         self.team_box.bind("<<ComboboxSelected>>", lambda e: self.on_team_filter())
+        tk.Button(bar, text="车队统计", command=self.team_stats, bg="#c9b3f0", fg=TEXT, relief="flat",
+                  font=("Microsoft YaHei", 9, "bold")).pack(side="right", padx=(8, 0))
         tk.Button(bar, text="批量修改", command=self.batch_edit, bg="#e8c2a8", fg=TEXT, relief="flat",
                   font=("Microsoft YaHei", 9, "bold")).pack(side="right", padx=(8, 0))
 
@@ -447,6 +449,86 @@ class App(tk.Tk):
             self.sort_desc = False
         self.page = 0
         self.render_rows()
+
+    def team_stats(self) -> None:
+        """按车队分组统计（人数/平均/最小/最大）。"""
+        if not (self.work and self.table_name):
+            return
+        t = self.work.ensure(self.table_name)
+        team_ci = self.work.col_index(self.table_name, "fkIDteam")
+        if team_ci is None:
+            messagebox.showinfo("提示", "当前表没有 fkIDteam 列，无法按车队统计")
+            return
+        numeric_cols = [c["name"] for c in t["cols"] if not c["str"] and not c["list"]]
+        if not numeric_cols:
+            messagebox.showinfo("提示", "当前表没有数值列")
+            return
+        team_map = self.work.team_map()
+
+        win = tk.Toplevel(self)
+        win.title("车队统计")
+        win.configure(bg=CARD)
+        win.geometry("760x620")
+        tk.Label(win, text=f"按车队统计 · {self.table_name}", bg=CARD, fg=ACCENT_DARK,
+                 font=("Microsoft YaHei", 12, "bold")).pack(anchor="w", padx=10, pady=(8, 2))
+        row = tk.Frame(win, bg=CARD)
+        row.pack(fill="x", padx=10)
+        tk.Label(row, text="统计列：", bg=CARD, fg=TEXT, font=("Microsoft YaHei", 9)).pack(side="left")
+        var_col = tk.StringVar(value="value_f_current_ability" if "value_f_current_ability" in numeric_cols else numeric_cols[0])
+        cb = ttk.Combobox(row, textvariable=var_col, values=numeric_cols, state="readonly", width=34)
+        cb.pack(side="left", padx=4)
+        var_sort = tk.BooleanVar(value=True)
+        tk.Checkbutton(row, text="按平均排序", variable=var_sort, bg=CARD, fg=TEXT).pack(side="left", padx=8)
+
+        frame = tk.Frame(win, bg=CARD)
+        frame.pack(fill="both", expand=True, padx=10, pady=8)
+        cols = ("team", "n", "avg", "min", "max")
+        tree = ttk.Treeview(frame, columns=cols, show="headings")
+        for c, txt, w in (("team", "车队", 250), ("n", "人数", 60), ("avg", "平均", 90),
+                          ("min", "最小", 80), ("max", "最大", 80)):
+            tree.heading(c, text=txt)
+            tree.column(c, width=w, anchor="center" if c != "team" else "w")
+        ys = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=ys.set)
+        tree.pack(side="left", fill="both", expand=True)
+        ys.pack(side="left", fill="y")
+
+        def compute(*_a) -> None:
+            ci = self.work.col_index(self.table_name, var_col.get())
+            if ci is None:
+                return
+            agg: dict[int, list[float]] = {}
+            nrows = t["rows"]
+            for r in range(nrows):
+                try:
+                    tid = int(float(self.work.cell(self.table_name, team_ci, r)))
+                except Exception:
+                    continue
+                try:
+                    v = float(self.work.cell(self.table_name, ci, r).split()[0])
+                except Exception:
+                    continue
+                agg.setdefault(tid, []).append(v)
+            data = []
+            for tid, vals in agg.items():
+                if not vals:
+                    continue
+                data.append((team_map.get(tid, str(tid)), len(vals), sum(vals) / len(vals),
+                             min(vals), max(vals)))
+            if var_sort.get():
+                data.sort(key=lambda x: -x[2])
+            else:
+                data.sort(key=lambda x: x[0])
+            tree.delete(*tree.get_children())
+            for d in data:
+                tree.insert("", "end", values=(d[0], d[1], f"{d[2]:.2f}", f"{d[3]:.0f}", f"{d[4]:.0f}"))
+            info_lbl.config(text=f"共 {len(data)} 支车队 · 车手 {nrows} 人 · 统计列 {var_col.get()}")
+
+        info_lbl = tk.Label(win, text="", bg=CARD, fg="#6b7c93", font=("Microsoft YaHei", 9))
+        info_lbl.pack(anchor="w", padx=10, pady=(0, 8))
+        cb.bind("<<ComboboxSelected>>", compute)
+        var_sort.trace_add("write", lambda *a: compute())
+        compute()
 
     def batch_edit(self) -> None:
         """批量修改：针对当前筛选出的行（例如某支车队）做统一/缩放修改。"""
