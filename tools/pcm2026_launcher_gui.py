@@ -132,6 +132,12 @@ class RoundButton(tk.Canvas):
         self.enabled = on
         self.itemconfig(self._shape, fill=self.bg_color if on else "#c9d6e4")
 
+    def set_label(self, text: str, bg=None) -> None:
+        self.itemconfig(self._text, text=text)
+        if bg:
+            self.bg_color = bg
+            self.itemconfig(self._shape, fill=bg)
+
 
 class Launcher:
     def __init__(self, root: tk.Tk):
@@ -207,9 +213,14 @@ class Launcher:
         self.btn_agent.grid(row=0, column=1, padx=4, pady=4)
         self.btn_age = RoundButton(btns, "年轻1岁 100万", self.buy_age, w=178, h=48, bg=PINK, hover="#e3899c")
         self.btn_age.grid(row=0, column=2, padx=4, pady=4)
-        self.btn_launch = RoundButton(right, "▶ 启动游戏", self.launch_game, w=558, h=56,
+        act = tk.Frame(right, bg=BG)
+        act.pack(fill="x", pady=(6, 10))
+        self.btn_launch = RoundButton(act, "▶ 启动游戏", self.launch_game, w=372, h=56,
                                       bg=GREEN, hover=GREEN_DARK)
-        self.btn_launch.pack(pady=(6, 10))
+        self.btn_launch.pack(side="left")
+        self.btn_boost = RoundButton(act, "比赛加速：未知", self.toggle_boost, w=180, h=56,
+                                     bg="#b48ad8", hover="#9a6cc4")
+        self.btn_boost.pack(side="left", padx=(12, 0))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -262,6 +273,7 @@ class Launcher:
             text = self.run_tool(args)
             self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_balance)
+        self.root.after(0, self.refresh_boost)
         self.root.after(0, self.paimon_says,
                         "都算好啦！钱包鼓鼓的～" if force or not running else "需要结算的话下次关游戏再开哦～")
 
@@ -306,6 +318,49 @@ class Launcher:
         except Exception:
             subprocess.Popen(["cmd", "/c", "start", "", GAME_URI])
         self.say("已发出启动请求，这个窗口可以关掉啦～")
+        self.root.after(8000, self.refresh_boost)
+
+    # ---------------------------------------------------------- 比赛加速开关
+    def boost_read(self) -> str | None:
+        text = self.run_tool(["tools/pcm2026_race_toggle.py", "status"])
+        if "当前开关值: 01" in text:
+            return "on"
+        if "当前开关值: 00" in text:
+            return "off"
+        return None
+
+    def refresh_boost(self) -> None:
+        if not game_running():
+            self.btn_boost.set_label("比赛加速：需进比赛", "#9aa7b8")
+            return
+        state = self.boost_read()
+        if state == "on":
+            self.btn_boost.set_label("比赛加速：已开启", "#e08a3c")
+        elif state == "off":
+            self.btn_boost.set_label("比赛加速：已关闭", "#b48ad8")
+        else:
+            self.btn_boost.set_label("比赛加速：不可用", "#9aa7b8")
+
+    def toggle_boost(self) -> None:
+        if not game_running():
+            self.say("游戏未运行：请先进比赛，再点这个按钮开启加速。")
+            self.paimon_says("先进比赛再点派蒙哦～")
+            self.refresh_boost()
+            return
+        threading.Thread(target=self._do_toggle_boost, daemon=True).start()
+
+    def _do_toggle_boost(self) -> None:
+        current = self.boost_read()
+        if current is None:
+            self.root.after(0, self.say, "比赛加速不可用：可能补丁未安装，或游戏版本不匹配。")
+            self.root.after(0, self.refresh_boost)
+            return
+        action = "off" if current == "on" else "on"
+        text = self.run_tool(["tools/pcm2026_race_toggle.py", action])
+        self.root.after(0, self.say, text)
+        self.root.after(0, self.refresh_boost)
+        self.root.after(0, self.paimon_says,
+                        "速度加成已开启，冲呀！" if action == "on" else "速度加成已关闭～")
 
 
 def main() -> None:
