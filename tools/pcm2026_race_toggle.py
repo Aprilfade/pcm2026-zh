@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import ctypes
+import ctypes.wintypes
 import json
 import struct
 import subprocess
@@ -47,6 +48,8 @@ def game_info():
 
 def open_proc(pid):
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.OpenProcess.restype = ctypes.wintypes.HANDLE
+    k32.OpenProcess.argtypes = [ctypes.wintypes.DWORD, ctypes.wintypes.BOOL, ctypes.wintypes.DWORD]
     return k32, k32.OpenProcess(0x0400 | 0x0010 | 0x0020, False, pid)
 
 
