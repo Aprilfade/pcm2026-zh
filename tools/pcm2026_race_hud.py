@@ -47,7 +47,8 @@ HR_OFF = 0x1C
 WEIGHT_OFF = 0x574  # 车手体重（float, kg），实测玩家=70.0
 
 DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20000,
-                  "chal_avg_power": 100.0, "chal_max_power": 300.0, "chal_hr_ratio": 0.9}
+                  "chal_avg_power": 100.0, "chal_max_power": 300.0, "chal_hr_ratio": 0.9,
+                  "lock_hr": None, "lock_energy": None}
 
 
 def load_config() -> dict:
@@ -397,6 +398,7 @@ class HUD:
         if len(ph_raw) != 8:
             return None
         physio = struct.unpack("<Q", ph_raw)[0]
+        self._physio = physio
         if not (0x10000 < physio < 0x7FFFFFFFFFFF):
             return None
         cur = m.rd(physio + BLUE_CUR, 4)
@@ -572,6 +574,27 @@ class HUD:
                     speed, power, hr, e, em, weight = data
                     if power is not None and power < 0:
                         power = 0.0
+                    # ---- 数据锁定（只写数据，不碰代码）----
+                    lock_hr = self.cfg.get("lock_hr")
+                    if lock_hr and getattr(self, "_physio", 0):
+                        try:
+                            val = struct.pack("<f", float(lock_hr))
+                            self.mem.wr(self._physio + 0x1C, val)
+                            self.mem.wr(self._physio + 0x20, val)
+                            hr = float(lock_hr)
+                        except Exception:
+                            pass
+                    lock_energy = self.cfg.get("lock_energy")
+                    if lock_energy is not None and em:
+                        try:
+                            if str(lock_energy).lower() == "full":
+                                target = float(em)
+                            else:
+                                target = float(em) * float(lock_energy) / 100.0
+                            self.mem.wr(self._physio + 0x4C, struct.pack("<f", target))
+                            e = target
+                        except Exception:
+                            pass
                     now = time.time()
                     pct = None
                     if e is not None and em:
