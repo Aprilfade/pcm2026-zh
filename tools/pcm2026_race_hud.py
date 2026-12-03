@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POWER_STATE = ROOT / "build" / "race_power2_state.json"
 CONFIG_PATH = ROOT / "build" / "hud_config.json"
 REPORT_PATH = ROOT / "build" / "race_report.json"
+HISTORY_PATH = ROOT / "build" / "race_history.json"
 WALLET_PATH = ROOT / "build" / "procyclist_wallet.json"
 PROC = 0x0400 | 0x0008 | 0x0010 | 0x0020
 
@@ -201,6 +202,14 @@ class HUD:
         }
         try:
             REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:
+            pass
+        try:
+            hist = []
+            if HISTORY_PATH.exists():
+                hist = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+            hist.append(report)
+            HISTORY_PATH.write_text(json.dumps(hist[-200:], ensure_ascii=False, indent=1), encoding="utf-8")
         except Exception:
             pass
         # 发奖励到钱包

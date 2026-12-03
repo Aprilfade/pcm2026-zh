@@ -40,6 +40,8 @@ GOLD_DARK = "#d9a63c"
 GREEN = "#6fbf8f"
 GREEN_DARK = "#4f9e72"
 PINK = "#f5a9b8"
+FG = "#33475b"
+WARN = "#d96a4a"
 
 PAIMON_LINES = [
     "旅行者，今天也要好好训练哦！",
@@ -215,15 +217,18 @@ class Launcher:
         self.btn_age.grid(row=0, column=2, padx=4, pady=4)
         act = tk.Frame(right, bg=BG)
         act.pack(fill="x", pady=(6, 10))
-        self.btn_launch = RoundButton(act, "▶ 启动游戏", self.launch_game, w=268, h=56,
+        self.btn_launch = RoundButton(act, "▶ 启动", self.launch_game, w=150, h=56,
                                       bg=GREEN, hover=GREEN_DARK)
         self.btn_launch.pack(side="left")
-        self.btn_boost = RoundButton(act, "比赛加速：未知", self.toggle_boost, w=136, h=56,
+        self.btn_boost = RoundButton(act, "加速", self.toggle_boost, w=100, h=56,
                                      bg="#b48ad8", hover="#9a6cc4")
-        self.btn_boost.pack(side="left", padx=(10, 0))
-        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=120, h=56,
+        self.btn_boost.pack(side="left", padx=(8, 0))
+        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=100, h=56,
                                    bg="#7fb8e8", hover="#5f9bd0")
-        self.btn_hud.pack(side="left", padx=(10, 0))
+        self.btn_hud.pack(side="left", padx=(8, 0))
+        self.btn_hist = RoundButton(act, "战报/成长", self.open_history, w=110, h=56,
+                                    bg="#e8b36a", hover="#d09a4f")
+        self.btn_hist.pack(side="left", padx=(8, 0))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -278,6 +283,10 @@ class Launcher:
         self.root.after(0, self.refresh_balance)
         self.root.after(0, self.refresh_boost)
         self.root.after(0, self.show_last_race_report)
+        try:
+            self.root.after(0, self.show_objectives)
+        except Exception:
+            pass
         self.root.after(0, self.paimon_says,
                         "都算好啦！钱包鼓鼓的～" if force or not running else "需要结算的话下次关游戏再开哦～")
 
@@ -345,6 +354,129 @@ class Launcher:
         except Exception as e:
             self.say(f"打开赛事助手失败: {e}")
 
+    # ---------------------------------------------------------- 战报/成长
+    def open_history(self) -> None:
+        """打开战报历史窗口：最近比赛列表 + 功率/心率/体力趋势曲线。"""
+        import json as _json
+        win = tk.Toplevel(self.root)
+        win.title("派蒙战报 · 成长曲线")
+        win.configure(bg=BG)
+        win.geometry("760x520+200+120")
+        win.attributes("-topmost", False)
+        hist = []
+        hp = ROOT / "build" / "race_history.json"
+        try:
+            if hp.exists():
+                hist = _json.loads(hp.read_text(encoding="utf-8"))
+        except Exception:
+            hist = []
+        tk.Label(win, text="比赛历史（最近 10 场）", fg=ACCENT, bg=BG,
+                 font=("Microsoft YaHei", 12, "bold")).pack(anchor="w", padx=12, pady=(10, 2))
+        txt = tk.Text(win, height=8, bg="#f7fbff", fg=FG, font=("Consolas", 9))
+        txt.pack(fill="x", padx=12)
+        if not hist:
+            txt.insert("end", "还没有比赛记录。跑一场完整比赛后会自动记录。")
+        else:
+            for r in hist[-10:][::-1]:
+                txt.insert("end", f"{r.get('time','?')} | {r.get('duration_s',0)}s | "
+                                   f"均功 {r.get('avg_power',0):.0f}W ({r.get('avg_wkg',0):.2f}W/kg) | "
+                                   f"峰值 {r.get('max_power',0):.0f}W | 心率 {r.get('avg_hr',0):.0f}/{r.get('max_hr',0):.0f} | "
+                                   f"最低体力 {r.get('energy_min_pct')}% | 挑战 {r.get('passed',0)}/3 | +{r.get('reward',0)}\n")
+        txt.config(state="disabled")
+
+        tk.Label(win, text="成长曲线（蓝=平均功率 红=平均心率 绿=最低体力%）", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 10)).pack(anchor="w", padx=12, pady=(8, 2))
+        cv = tk.Canvas(win, bg="#f7fbff", height=230, highlightthickness=0)
+        cv.pack(fill="x", padx=12, pady=(0, 10))
+        self._draw_curves(cv, hist[-20:])
+
+        def on_resize(_e):
+            cv.delete("all")
+            self._draw_curves(cv, hist[-20:])
+        cv.bind("<Configure>", on_resize)
+
+    def _draw_curves(self, cv: tk.Canvas, data: list) -> None:
+        w = cv.winfo_width() or 720
+        h = cv.winfo_height() or 230
+        pad = 30
+        if not data:
+            cv.create_text(w // 2, h // 2, text="暂无数据（跑几场比赛后出现曲线）", fill=FG)
+            return
+
+        def series(key):
+            vals = []
+            for r in data:
+                v = r.get(key)
+                if v is None:
+                    vals.append(0.0)
+                else:
+                    vals.append(float(v))
+            return vals
+
+        pv = series("avg_power")
+        hv = series("avg_hr")
+        ev = series("energy_min_pct")
+        n = len(data)
+        maxp = max(1.0, max(pv))
+        maxh = max(1.0, max(hv))
+
+        def points(vals, vmax):
+            pts = []
+            for i, v in enumerate(vals):
+                x = pad + (w - 2 * pad) * (i / max(1, n - 1))
+                y = h - pad - (h - 2 * pad) * (v / vmax)
+                pts.extend([x, y])
+            return pts
+
+        cv.create_line(pad, h - pad, w - pad, h - pad, fill="#334")
+        cv.create_line(pad, pad, pad, h - pad, fill="#334")
+        cv.create_line(*points(pv, maxp), fill=ACCENT, width=2)
+        cv.create_line(*points(hv, maxh), fill=WARN, width=2)
+        cv.create_line(*points(ev, 100.0), fill=GREEN, width=2)
+        cv.create_text(pad + 4, pad + 2, text=f"功率峰值 {maxp:.0f}W", fill=ACCENT, anchor="nw")
+        cv.create_text(w - pad - 4, pad + 2, text=f"心率峰值 {maxh:.0f}", fill=WARN, anchor="ne")
+
+    def _load_objectives(self):
+        """从个人模式存档读取本赛季目标比赛名称。"""
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "tools"))
+            from cdb import read_cdb, parse_block, walk
+            from extract import table_columns
+            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
+            if not cand:
+                return []
+            data = read_cdb(str(cand[-1]))
+            root = parse_block(data, 0)
+            tabs = {b.name: b for b in walk(root) if b.btype == 16 and b.name}
+            if "DYN_cyclist_objective" not in tabs or "STA_race" not in tabs:
+                return []
+            obj = {c["name"]: c["values"] for c in table_columns(data, "DYN_cyclist_objective")}
+            pc = {c["name"]: c["values"] for c in table_columns(data, "DYN_procyclist")}
+            rider_ids = set(pc.get("fkIDcyclist", []))
+            race_tab = {c["name"]: c["values"] for c in table_columns(data, "STA_race")}
+            id2name = {}
+            for i, rid in enumerate(race_tab.get("IDrace", [])):
+                nm = race_tab.get("gene_sz_race_name", [None] * len(race_tab["IDrace"]))[i]
+                if nm:
+                    id2name[int(rid)] = nm
+            out = []
+            for i, cid in enumerate(obj.get("fkIDcyclist", [])):
+                if int(cid) in rider_ids:
+                    rid = int(obj["fkIDrace"][i])
+                    if rid in id2name:
+                        out.append(id2name[rid])
+            return out
+        except Exception:
+            return []
+
+    def show_objectives(self) -> None:
+        names = self._load_objectives()
+        if not names:
+            return
+        self.say("🎯 本赛季目标比赛：" + "、".join(names))
+
     # ---------------------------------------------------------- 比赛加速开关
     def boost_read(self) -> str | None:
         text = self.run_tool(["tools/pcm2026_race_speed2.py", "read"])
@@ -404,6 +536,10 @@ class Launcher:
         self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_boost)
         self.root.after(0, self.show_last_race_report)
+        try:
+            self.root.after(0, self.show_objectives)
+        except Exception:
+            pass
         self.root.after(0, self.paimon_says,
                         "功率加成已开启，冲呀！" if action == "on" else "功率加成已关闭～")
 
