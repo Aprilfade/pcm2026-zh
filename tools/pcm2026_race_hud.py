@@ -180,6 +180,12 @@ class HUD:
         }
         self.hist = deque(maxlen=300)  # (t, power, hr, energy_pct)
         self.rec_hist = []             # (时间, 体力%, 功率) 用于恢复状态/阈值
+        self._rec_log_path = ROOT / "build" / "rec_log.csv"
+        try:
+            if not self._rec_log_path.exists():
+                self._rec_log_path.write_text("t,power,pct,rate,status\n", encoding="utf-8")
+        except Exception:
+            pass
         self.report_done = False
 
     def finish_race(self) -> None:
@@ -428,6 +434,15 @@ class HUD:
             avg_power = sum(x[2] for x in self.rec_hist) / len(self.rec_hist)
             if abs(r) < 0.01:
                 thr = avg_power
+        last = getattr(self, "_rec_last_log", 0)
+        if now - last >= 2.0:
+            self._rec_last_log = now
+            try:
+                with open(self._rec_log_path, "a", encoding="utf-8") as f:
+                    f.write(f"{self.stats.get('t_start') and (now - self.stats['t_start']):.0f},"
+                            f"{(power or 0):.1f},{pct:.2f},{rate:.4f},{status}\n")
+            except Exception:
+                pass
         return status, thr
 
     def eta_minutes(self, pct):
