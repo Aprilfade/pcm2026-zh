@@ -38,6 +38,7 @@ GREEN = "#6fbf8f"
 
 PAGE = 300
 FILTER_COLS = 8
+COL_PAGE = 18   # 每屏显示列数（可翻列组）
 
 
 def game_running() -> bool:
@@ -205,6 +206,7 @@ class App(tk.Tk):
         self.work: CdbWork | None = None
         self.table_name = ""
         self.page = 0
+        self.col_page = 0
         self.filter_var = tk.StringVar()
         self._build()
         self._auto_open()
@@ -251,6 +253,10 @@ class App(tk.Tk):
         self.page_lbl.pack(side="left", padx=10)
         tk.Button(bar, text="上一页", command=lambda: self.flip(-1), bg=CARD, fg=TEXT, relief="flat").pack(side="left")
         tk.Button(bar, text="下一页", command=lambda: self.flip(1), bg=CARD, fg=TEXT, relief="flat").pack(side="left", padx=4)
+        tk.Button(bar, text="◀ 列", command=lambda: self.flip_col(-1), bg=CARD, fg=TEXT, relief="flat").pack(side="left", padx=(12, 0))
+        self.col_lbl = tk.Label(bar, text="列 --", fg=TEXT, bg=CARD, font=("Microsoft YaHei", 9))
+        self.col_lbl.pack(side="left", padx=4)
+        tk.Button(bar, text="列 ▶", command=lambda: self.flip_col(1), bg=CARD, fg=TEXT, relief="flat").pack(side="left")
 
         frame = tk.Frame(right, bg=CARD)
         frame.pack(fill="both", expand=True, padx=6, pady=(0, 6))
@@ -329,6 +335,7 @@ class App(tk.Tk):
             return
         self.table_name = self.tbl_list.get(sel[0])
         self.page = 0
+        self.col_page = 0
         self.filter_var.set("")
         t = self.work.ensure(self.table_name)
         self.title_lbl.config(text=f"{self.table_name}  ·  {t['rows']} 行 × {len(t['cols'])} 列  ·  载入 {t['load_ms']}ms")
@@ -361,17 +368,35 @@ class App(tk.Tk):
         rows = self._row_ids()
         start = self.page * PAGE
         chunk = rows[start:start + PAGE]
-        names = [c["name"] for c in t["cols"]]
+        all_cols = t["cols"]
+        ncol = len(all_cols)
+        col_groups = max(1, (ncol + COL_PAGE - 1) // COL_PAGE)
+        ci0 = self.col_page * COL_PAGE
+        ci1 = min(ncol, ci0 + COL_PAGE)
+        shown = list(range(ci0, ci1))
+        names = ["行"] + [all_cols[ci]["name"] for ci in shown]
         self.tree.delete(*self.tree.get_children())
         self.tree["columns"] = names
-        for c in t["cols"]:
-            self.tree.heading(c["name"], text=c["name"])
-            self.tree.column(c["name"], width=110, anchor="w")
+        self.tree.heading("行", text="行")
+        self.tree.column("行", width=56, minwidth=40, stretch=False, anchor="center")
+        for ci in shown:
+            nm = all_cols[ci]["name"]
+            self.tree.heading(nm, text=nm)
+            self.tree.column(nm, width=150, minwidth=80, stretch=False, anchor="w")
         for r in chunk:
-            vals = [self.work.cell(self.table_name, ci, r) for ci in range(len(t["cols"]))]
+            vals = [str(r)] + [self.work.cell(self.table_name, ci, r) for ci in shown]
             self.tree.insert("", "end", iid=str(r), values=vals)
         total_pages = max(1, (len(rows) + PAGE - 1) // PAGE)
         self.page_lbl.config(text=f"第 {self.page + 1}/{total_pages} 页 · 共 {len(rows)} 行 · 渲染 {int((time.time() - t0) * 1000)}ms")
+        self.col_lbl.config(text=f"列 {ci0 + 1}-{ci1}/{ncol}（第 {self.col_page + 1}/{col_groups} 组）")
+
+    def flip_col(self, d: int) -> None:
+        if not (self.work and self.table_name):
+            return
+        t = self.work.ensure(self.table_name)
+        groups = max(1, (len(t["cols"]) + COL_PAGE - 1) // COL_PAGE)
+        self.col_page = max(0, min(groups - 1, self.col_page + d))
+        self.render_rows()
 
     def flip(self, d: int) -> None:
         if not (self.work and self.table_name):
