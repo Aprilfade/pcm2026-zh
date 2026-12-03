@@ -135,7 +135,8 @@ class HUD:
         self.last_say = 0.0
         self.slope = None
         self.wind = None
-        self.start_ocr()
+        # OCR 已停用（太慢），改用内存直接读取方案
+        # self.start_ocr()
 
     # ------------------------------------------------------------- OCR（坡度）
     def start_ocr(self) -> None:
