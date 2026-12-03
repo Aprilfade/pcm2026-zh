@@ -10,13 +10,18 @@ from __future__ import annotations
 import ctypes
 import ctypes.wintypes as wt
 import json
+import asyncio
 import random
+import re
 import struct
 import subprocess
 import sys
+import threading
 import time
 import tkinter as tk
 from pathlib import Path
+
+from PIL import ImageGrab
 
 ROOT = Path(__file__).resolve().parents[1]
 POWER_STATE = ROOT / "build" / "race_power2_state.json"
@@ -34,6 +39,7 @@ POWER_OFF = 0x4B4
 PHYSIO_OFF = 0x490
 BLUE_CUR, BLUE_MAX = 0x4C, 0x5C
 HR_OFF = 0x1C
+SLOPE_BOX = (0, 795, 340, 850)  # 左下角车手面板：速度/坡度那一行
 
 
 def game_info():
@@ -106,6 +112,9 @@ class HUD:
         self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG,
                                    font=("Microsoft YaHei", 12))
         self.lbl_energy.pack(anchor="w")
+        self.lbl_slope = tk.Label(pad, text="坡度 --", fg=FG, bg=BG,
+                                  font=("Microsoft YaHei", 12))
+        self.lbl_slope.pack(anchor="w")
         self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～", fg=PINK, bg=BG,
                                 font=("Microsoft YaHei", 10), wraplength=230, justify="left")
         self.lbl_say.pack(anchor="w", pady=(8, 0))
@@ -124,6 +133,68 @@ class HUD:
         self.state = None
         self.say_until = 0.0
         self.last_say = 0.0
+        self.slope = None
+        self.start_ocr()
+
+    # ------------------------------------------------------------- OCR（坡度）
+    def start_ocr(self) -> None:
+        self.slope = None
+        threading.Thread(target=self._ocr_loop, daemon=True).start()
+
+    def _ocr_loop(self) -> None:
+        try:
+            from winsdk.windows.media.ocr import OcrEngine
+            from winsdk.windows.graphics.imaging import BitmapDecoder
+            from winsdk.windows.storage.streams import InMemoryRandomAccessStream, DataWriter
+        except Exception:
+            return
+        engine = OcrEngine.try_create_from_user_profile_languages()
+        if engine is None:
+            return
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+
+        async def ocr_bytes(png: bytes):
+            stream = InMemoryRandomAccessStream()
+            writer = DataWriter(stream)
+            writer.write_bytes(png)
+            await writer.store_async()
+            writer.detach_stream()
+            stream.seek(0)
+            decoder = await BitmapDecoder.create_async(stream)
+            bmp = await decoder.get_software_bitmap_async()
+            result = await engine.recognize_async(bmp)
+            return result.text
+
+        while True:
+            try:
+                img = ImageGrab.grab(bbox=SLOPE_BOX)
+                import io
+                buf = io.BytesIO()
+                img.save(buf, format="PNG")
+                text = loop.run_until_complete(ocr_bytes(buf.getvalue()))
+                nums = re.findall(r"-?\d+(?:\.\d+)?", text or "")
+                speed_now = getattr(self, "_speed_kmh", None)
+                cands = []
+                for tok in nums:
+                    try:
+                        v = float(tok)
+                    except ValueError:
+                        continue
+                    if not (-25.0 <= v <= 25.0):
+                        continue
+                    if speed_now is not None and abs(v - speed_now) < 1.5:
+                        continue
+                    cands.append(v)
+                if cands:
+                    # 优先带小数点/负号的（坡度形如 -0.4 / 5.2），再取绝对值最小的
+                    dec = [v for v in cands if abs(v - round(v)) > 1e-6 or v < 0]
+                    pool = dec if dec else cands
+                    pool.sort(key=abs)
+                    self.slope = pool[0]
+            except Exception:
+                pass
+            time.sleep(1.0)
 
     def _start(self, e):
         self._x, self._y = e.x_root, e.y_root
@@ -224,6 +295,14 @@ class HUD:
                 lines.append("派蒙：心率很稳，状态不错～")
         if pct is not None and pct <= 25:
             lines.append("派蒙：体力快见底了！快找地方跟车、吃能量胶！")
+        sl = getattr(self, "slope", None)
+        if sl is not None:
+            if sl >= 5:
+                lines.append("派蒙：上坡了！配速稳住，别拉爆！")
+            elif sl >= 2:
+                lines.append("派蒙：开始爬坡，注意节奏～")
+            elif sl <= -4:
+                lines.append("派蒙：下坡！注意速度和安全！")
         if not lines:
             return
         if now - self.last_say < 6:
@@ -251,6 +330,12 @@ class HUD:
                         self.lbl_energy.config(text=f"体力 {pct:5.1f}%", fg=color)
                         bar = "█" * int(pct / 10) + "░" * (10 - int(pct / 10))
                         self.lbl_energy.config(text=f"体力 {bar} {pct:4.1f}%", fg=color)
+                    if isinstance(speed, float):
+                        self._speed_kmh = speed * 3.6
+                    if self.slope is not None:
+                        sl = self.slope
+                        color = WARN if sl >= 4 else (ACCENT if sl <= -3 else FG)
+                        self.lbl_slope.config(text=f"坡度 {sl:+.1f}%", fg=color)
                     self.say(time.time(), speed, power, hr, pct)
             else:
                 self.lbl_speed.config(text="等待游戏进入比赛…")
