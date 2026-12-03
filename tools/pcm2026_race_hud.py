@@ -23,6 +23,7 @@ from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SPEED_STATE = ROOT / "build" / "race_speed2_state.json"
 POWER_STATE = ROOT / "build" / "race_power2_state.json"
 CONFIG_PATH = ROOT / "build" / "hud_config.json"
 REPORT_PATH = ROOT / "build" / "race_report.json"
@@ -368,16 +369,40 @@ class HUD:
             self.mem = Mem(pid)
             self.ptr = 0
             self.reset_race()
+        def _valid(addr: int) -> bool:
+            if not (0x10000 < addr < 0x7FFFFFFFFFFF):
+                return False
+            for off, lo, hi in ((SPEED_OFF, 0.0, 40.0), (0x4B4, 0.0, 3000.0)):
+                raw = self.mem.rd(addr + off, 4)
+                if len(raw) != 4:
+                    return False
+                v = struct.unpack("<f", raw)[0]
+                if not (lo <= v <= hi):
+                    return False
+            return True
+
+        # 1) 优先 power2 的 slot2（玩家指针）
         try:
             st = json.loads(POWER_STATE.read_text(encoding="utf-8"))
             self.mem.wr(self.base + int(st["flag"], 16), b"\x01")
             raw = self.mem.rd(self.base + int(st["slot2"], 16), 8)
             if len(raw) == 8:
                 cand = struct.unpack("<Q", raw)[0]
-                if 0x10000 < cand < 0x7FFFFFFFFFFF:
+                if _valid(cand):
                     self.ptr = cand
         except Exception:
             pass
+        # 2) 回退：speed2 的 slotA（只记录玩家）
+        if not self.ptr or not _valid(self.ptr):
+            try:
+                st = json.loads(SPEED_STATE.read_text(encoding="utf-8"))
+                raw = self.mem.rd(self.base + int(st["slotA"], 16), 8)
+                if len(raw) == 8:
+                    cand = struct.unpack("<Q", raw)[0]
+                    if _valid(cand):
+                        self.ptr = cand
+            except Exception:
+                pass
         return bool(self.ptr)
 
     def _mark_lost(self) -> None:
