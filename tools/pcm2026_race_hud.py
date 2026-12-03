@@ -403,7 +403,7 @@ class HUD:
                         self.lbl_power.config(text=f"功率 {power:5.0f} W")
                     zone = self.zone(hr)
                     wkg = None
-                    wt_kg = weight if weight else float(self.cfg["weight_kg"])
+                    wt_kg = float(self.cfg["weight_kg"])
                     if power is not None:
                         wkg = power / max(1.0, wt_kg)
                         self.lbl_wkg.config(text=f"W/kg {wkg:4.2f}（{wt_kg:.0f}kg）   强度 {zone}")
