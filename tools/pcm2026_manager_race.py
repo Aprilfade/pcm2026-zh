@@ -95,7 +95,7 @@ class Proc:
             return False
         if pid != self.pid:
             self.pid = pid
-            self.h = self.k32.OpenProcess(0x0400 | 0x0010, False, pid)
+            self.h = self.k32.OpenProcess(0x0400 | 0x0010 | 0x0020 | 0x0008, False, pid)
             self.base = self._module_base()
         return self.h is not None and self.base is not None
 
