@@ -579,7 +579,7 @@ class Career:
             elif fit.get("fit", 100) < 70:
                 out.append((WARN, f"{nm} 体能低 {fit['fit']:.0f}"))
             elif fit.get("fresh", 100) < 70:
-                out.append((YELLOW, f"{nm} 新鲜度低 {fit['fresh']:.0f}"))
+                out.append((YELLOW, f"{nm} 锐度低 {fit['fresh']:.0f}"))
             elif fit.get("fat", 0) > 20:
                 out.append((YELLOW, f"{nm} 疲劳 {fit['fat']:.1f}"))
         out.sort(key=lambda x: 0 if x[0] == WARN else 1)

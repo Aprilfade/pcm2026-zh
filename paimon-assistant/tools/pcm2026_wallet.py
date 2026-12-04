@@ -5,7 +5,7 @@
 游戏内个人模式没有消费系统，本工具通过存档实现：
 - 每次结算（按生涯月份）发放收入：合同月薪 + 比赛补贴
 - 消费：
-    restore  状态恢复（疲劳清零、体能/新鲜度拉满） 2 万
+    restore  状态恢复（疲劳清零、体能/锐度拉满） 2 万
     age      年轻 1 岁（年龄 -1）                   100 万
     agent    经纪人（声望拉满 + 当前合同薪资 +50%，吸引更强车队） 30 万
 
@@ -139,7 +139,7 @@ def cmd_buy(args) -> None:
                          ("value_f_fat_phy", 0.0), ("peak_value", 100.0)):
             if col in fit and fi < len(fit[col]):
                 set_int(data, "DYN_cyclist_fitness", col, fi, fbits(val))
-        msg = "状态恢复：疲劳清零、体能/新鲜度/备战 100"
+        msg = "状态恢复：疲劳清零、体能/锐度/备战 100"
 
     elif item == "age":
         year = P.career_date(data) // 10000

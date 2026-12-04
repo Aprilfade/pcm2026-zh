@@ -350,7 +350,7 @@ class Launcher:
                     return
                 ok, msg = self._do_restore()
                 if ok:
-                    self.say("🔄 赛后自动恢复：疲劳清零，体能/新鲜度已拉满（免费）")
+                    self.say("🔄 赛后自动恢复：疲劳清零，体能/锐度已拉满（免费）")
                     mk.write_text(json.dumps({"time": t}), encoding="utf-8")
             except Exception:
                 pass
@@ -440,7 +440,7 @@ class Launcher:
             if fit is not None and fit < 70:
                 msgs.append(f"体能不足（{fit}），状态不佳")
             if fresh is not None and fresh < 70:
-                msgs.append(f"新鲜度偏低（{fresh}）")
+                msgs.append(f"锐度偏低（{fresh}）")
             if msgs:
                 self.say("⚠ 赛前检查：" + "；".join(msgs))
                 self.paimon_says("派蒙：状态好像不太行，要恢复一下吗？")
@@ -497,7 +497,7 @@ class Launcher:
             stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
             _shutil.copy2(path, path.with_name(path.name + f".bak-restore-{stamp}"))
             write_cdb(str(path), bytes(data))
-            return True, "状态恢复完成：疲劳清零，体能/新鲜度/备战 100（免费）"
+            return True, "状态恢复完成：疲劳清零，体能/锐度/备战 100（免费）"
         except Exception as e:
             return False, f"状态恢复失败：{e}"
 
@@ -632,7 +632,7 @@ class Launcher:
         return info
 
     def _player_status_text(self) -> list:
-        """调用个人模式工具读取状态（疲劳/体能/新鲜度/备战/潜力等）。"""
+        """调用个人模式工具读取状态（疲劳/体能/锐度/备战/潜力等）。"""
         try:
             out = self.run_tool(["tools/pcm2026_procyclist.py", "status"])
             lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
@@ -675,7 +675,7 @@ class Launcher:
             row("合同", f"{info.get('year_begin')}~{info.get('year_end')} · 月薪 {info.get('wage',0):,}")
         if info.get("fit") is not None:
             fat = info.get("fatigue")
-            row("体能", f"{info.get('fit')}  （新鲜度 {info.get('fresh')} · 备战 {info.get('prepa')}）")
+            row("体能", f"{info.get('fit')}  （锐度 {info.get('fresh')} · 备战 {info.get('prepa')}）")
             row("疲劳", f"{fat} " + ("⚠ 偏高" if fat and fat > 20 else "✅"), WARN if fat and fat > 20 else TEXT)
 
         tk.Label(pad, text="「当前状态」", fg=PINK, bg=BG,
