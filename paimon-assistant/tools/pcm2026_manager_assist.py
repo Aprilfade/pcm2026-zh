@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""PCM26 经理模式 · 派蒙助手 v3（悬浮窗 + 赛前决策）
+"""PCM26 经理模式 · 派蒙助手 v4（悬浮窗 + 赛前决策 + 可玩性）
 
-新增（v3）：
-- 首发推荐：按下一场比赛地形权重给全队打分，推荐 8 人首发
-- 阵容缺口：统计未来赛事类型需求 vs 现有车手类型，提示缺哪类
-- 状态预警：体能/新鲜度/疲劳/伤病异常提醒
-- 转会估值：用存档 value_f_capital 作为身价参考，给出性价比排序
-- 悬浮窗设置：缩放 / 透明度 / 板块开关（保存配置）
-快捷键：F10 隐藏/显示悬浮窗
-只读 Career 存档，不修改任何数据。
+v4 新增：
+- 战术建议：按地形+对手强弱给战术（控场/冲刺/突围/计时），并分配角色
+- 对手分析：同场比赛对手车队强度排名 + 对方主将 + 威胁等级
+- 重点赛事：目标赛事在赛程中标记
+- 派蒙挑战：本赛季目标（预算/能力/无伤病/合同/胜场/潜力），完成记录
+- 车队雷达图：六维（爬坡/冲刺/计时/石板/耐力/恢复）
+- 悬浮窗设置：缩放/透明度/板块开关
+快捷键：F10 隐藏/显示；只读存档，不修改数据。
 """
 from __future__ import annotations
 
@@ -33,6 +33,7 @@ from extract import table_columns                               # noqa: E402
 SAVE_DIR = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
 POS_FILE = ROOT / "build" / "manager_overlay_position.json"
 CFG_FILE = ROOT / "build" / "manager_overlay_config.json"
+CHAL_FILE = ROOT / "build" / "manager_challenges.json"
 
 BG = "#141c28"
 CARD = "#1b2635"
@@ -46,15 +47,44 @@ PINK = "#f5a9b8"
 WARN = "#ff9b6a"
 
 SECTIONS = [
+    ("tactics", "战术建议"),
+    ("opponents", "对手分析"),
     ("lineup", "首发推荐"),
     ("warnings", "状态预警"),
     ("gaps", "阵容缺口"),
+    ("keyraces", "重点赛事"),
+    ("challenges", "派蒙挑战"),
     ("races", "下一场比赛"),
     ("contracts", "合同到期"),
     ("talents", "潜力目标"),
     ("finance", "最近财务"),
 ]
 DEFAULT_CFG = {"scale": 1.0, "opacity": 1.0, "sections": {k: True for k, _ in SECTIONS}}
+
+TYPE_STYLE = {
+    "GRAND_TOUR": "大环赛", "PETITS_TOURS_MO_TT": "山地多日", "PETITS_TOURS_MO_NOTT": "山地多日",
+    "PETITS_TOURS_VAL_TT": "丘陵多日", "PETITS_TOURS_VAL_NOTT": "丘陵多日", "PETITS_TOURS_NORD": "北方多日",
+    "PETITS_TOURS_PL_VAL": "平路/丘陵多日", "PETITS_TOURS_PL_TT": "平路多日", "CLAS_PLVAL": "平路/丘陵经典",
+    "CLAS_VAL": "丘陵经典", "CLAS_ROUBAIX": "石板经典", "CLAS_RVV": "石板经典", "CLAS_TT_MO": "山地计时",
+    "CLAS_MO": "山地经典", "CLAS_PLONLY": "平路经典", "PETITS_TOURS_PL_NOTT": "平路多日",
+    "CLAS_PLPAV": "平路/石板", "PETITS_TOURS_MO_GOATS": "山地多日", "CLAS_TT_FLAT": "平路计时",
+    "CLAS_TT_FLATHILL": "平路/丘陵计时", "CLAS_TT_HILL": "丘陵计时", "CLAS_TT_FLATMO": "平路/山地计时",
+    "CLAS_MM": "中丘经典",
+}
+
+WEIGHT_KEYS = [("mo_weight", "mountain"), ("val_weight", "hill"),
+               ("rec_weight", "medium_mountain"), ("itt_weight", "timetrial"),
+               ("pav_weight", "cobble"), ("sp_weight", "sprint"),
+               ("pl_weight", "plain"), ("mm_weight", "medium_mountain")]
+
+RADAR_KEYS = [
+    ("爬坡", ["mountain", "hill", "medium_mountain"]),
+    ("冲刺", ["sprint", "acceleration"]),
+    ("计时", ["timetrial", "prologue"]),
+    ("石板", ["cobble", "resistance"]),
+    ("耐力", ["endurance", "plain"]),
+    ("恢复", ["recuperation", "downhilling"]),
+]
 
 
 def f_from_bits(v) -> float:
@@ -70,40 +100,29 @@ def latest_save() -> Path | None:
     return files[0] if files else None
 
 
-def load_cfg() -> dict:
+def load_json(path: Path, default: dict) -> dict:
     try:
-        cfg = json.loads(CFG_FILE.read_text(encoding="utf-8"))
+        d = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(d, dict):
+            return d
     except Exception:
-        cfg = {}
-    out = json.loads(json.dumps(DEFAULT_CFG))
-    out.update({k: cfg.get(k, out[k]) for k in ("scale", "opacity")})
-    out["sections"].update(cfg.get("sections", {}))
-    return out
+        pass
+    return default
 
 
-def save_cfg(cfg: dict) -> None:
+def save_json(path: Path, data: dict) -> None:
     try:
-        CFG_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:
         pass
 
 
-# 比赛类型 -> (属性权重, 显示名)
-TYPE_STYLE = {
-    "GRAND_TOUR": "大环赛", "PETITS_TOURS_MO_TT": "山地多日", "PETITS_TOURS_MO_NOTT": "山地多日",
-    "PETITS_TOURS_VAL_TT": "丘陵多日", "PETITS_TOURS_VAL_NOTT": "丘陵多日", "PETITS_TOURS_NORD": "北方多日",
-    "PETITS_TOURS_PL_VAL": "平路/丘陵多日", "PETITS_TOURS_PL_TT": "平路多日", "CLAS_PLVAL": "平路/丘陵经典",
-    "CLAS_VAL": "丘陵经典", "CLAS_ROUBAIX": "石板经典", "CLAS_RVV": "石板经典", "CLAS_TT_MO": "山地计时",
-    "CLAS_MO": "山地经典", "CLAS_PLONLY": "平路经典", "PETITS_TOURS_PL_NOTT": "平路多日",
-    "CLAS_PLPAV": "平路/石板", "PETITS_TOURS_MO_GOATS": "山地多日", "CLAS_TT_FLAT": "平路计时",
-    "CLAS_TT_FLATHILL": "平路/丘陵计时", "CLAS_TT_HILL": "丘陵计时", "CLAS_TT_FLATMO": "平路/山地计时",
-    "CLAS_MM": "中丘经典",
-}
-
-WEIGHT_KEYS = [("mo_weight", "mountain", "山地"), ("val_weight", "hill", "丘陵"),
-               ("rec_weight", "medium_mountain", "中丘"), ("itt_weight", "timetrial", "计时"),
-               ("pav_weight", "cobble", "石板"), ("sp_weight", "sprint", "冲刺"),
-               ("pl_weight", "plain", "平路"), ("mm_weight", "medium_mountain", "中丘")]
+def load_cfg() -> dict:
+    cfg = load_json(CFG_FILE, {})
+    out = json.loads(json.dumps(DEFAULT_CFG))
+    out.update({k: cfg.get(k, out[k]) for k in ("scale", "opacity")})
+    out["sections"].update(cfg.get("sections", {}))
+    return out
 
 
 class Career:
@@ -118,10 +137,12 @@ class Career:
         self.race_type = self._race_type()
         self.race_dates = self._race_dates()
         self.team_races = self._team_races()
+        self.race_teams = self._race_teams()
         self.objectives = self._objectives()
         self.player_team = self._player_team()
         self.finance = self._finance()
         self.fitness = self._fitness()
+        self.stage_results = self._stage_results()
 
     def cols(self, table: str) -> dict:
         try:
@@ -209,7 +230,6 @@ class Career:
         return {int(rid): nm for rid, nm in zip(c.get("IDrace", []), c.get("gene_sz_race_name", []))}
 
     def _race_type(self) -> dict:
-        """race_id -> race_type_id"""
         c = self.cols("STA_race")
         return {int(rid): int(rt) for rid, rt in zip(c.get("IDrace", []), c.get("fkIDrace_type", []))}
 
@@ -234,6 +254,21 @@ class Career:
                 out.setdefault(int(tid), set()).add(int(c["fkIDrace"][i]))
             except Exception:
                 pass
+        return out
+
+    def _race_teams(self) -> dict:
+        """race_id -> [(team_id, 车队强度评分, 结果名次)]"""
+        c = self.cols("DYN_team_race")
+        out = {}
+        for i, rid in enumerate(c.get("fkIDrace", [])):
+            try:
+                rid = int(rid)
+                tid = int(c["fkIDteam"][i])
+            except Exception:
+                continue
+            score = f_from_bits(c["gene_f_score"][i]) if "gene_f_score" in c else 0
+            rank = int(c["gene_i_rank"][i]) if "gene_i_rank" in c else 0
+            out.setdefault(rid, []).append((tid, score, rank))
         return out
 
     def _objectives(self) -> dict:
@@ -274,8 +309,7 @@ class Career:
     def _fitness(self) -> dict:
         c = self.cols("DYN_cyclist_fitness")
         out = {}
-        ids = c.get("IDcyclist", [])
-        for i, rid in enumerate(ids):
+        for i, rid in enumerate(c.get("IDcyclist", [])):
             try:
                 out[int(rid)] = {
                     "fit": f_from_bits(c["value_f_FIT"][i]) if "value_f_FIT" in c else 0,
@@ -284,6 +318,20 @@ class Career:
                     "injury": f_from_bits(c["value_f_injury"][i]) if "value_f_injury" in c else 0,
                     "days": int(c["value_i_injury_num_days"][i]) if "value_i_injury_num_days" in c else 0,
                 }
+            except Exception:
+                pass
+        return out
+
+    def _stage_results(self) -> list:
+        """本队赛季成绩 [(stage_id, 名次)]"""
+        c = self.cols("DYN_result_season_team")
+        out = []
+        for i, tid in enumerate(c.get("fkIDteam", [])):
+            try:
+                if int(tid) != self.player_team:
+                    continue
+                out.append((int(c["fkIDstage"][i]) if "fkIDstage" in c else 0,
+                            int(c["gene_i_rank_stage"][i]) if "gene_i_rank_stage" in c else 0))
             except Exception:
                 pass
         return out
@@ -302,17 +350,14 @@ class Career:
         pt = [r["potential"] for r in roster if r["potential"] > 0]
         wages = sum(self.contracts.get(r["id"], {}).get("wage", 0) for r in roster)
         expiring = sum(1 for r in roster if self.contracts.get(r["id"], {}).get("ye", 9999) <= self.year)
-        return {
-            "name": self.teams.get(team_id, {}).get("name", f"Team {team_id}"),
-            "budget": self.teams.get(team_id, {}).get("budget", 0),
-            "division": self.teams.get(team_id, {}).get("division", 0),
-            "count": len(roster),
-            "avg_age": round(sum(ages) / len(ages), 1) if ages else 0,
-            "avg_ability": round(sum(ab) / len(ab), 1) if ab else 0,
-            "avg_potential": round(sum(pt) / len(pt), 2) if pt else 0,
-            "wages": wages,
-            "expiring": expiring,
-        }
+        return {"name": self.teams.get(team_id, {}).get("name", f"Team {team_id}"),
+                "budget": self.teams.get(team_id, {}).get("budget", 0),
+                "division": self.teams.get(team_id, {}).get("division", 0),
+                "count": len(roster),
+                "avg_age": round(sum(ages) / len(ages), 1) if ages else 0,
+                "avg_ability": round(sum(ab) / len(ab), 1) if ab else 0,
+                "avg_potential": round(sum(pt) / len(pt), 2) if pt else 0,
+                "wages": wages, "expiring": expiring}
 
     def next_races(self, team_id: int, n: int = 3) -> list:
         today = getattr(self, "date", self.year * 10000 + 101)
@@ -323,12 +368,10 @@ class Career:
         return (future if future else rows)[-n:]
 
     def race_profile(self, race_id: int) -> dict:
-        """返回比赛地形权重 {attr: weight} 和类型名。"""
         rt = self.race_type.get(race_id, 0)
         c = self.cols("STA_race_type")
         idx = None
-        ids = c.get("IDrace_type", [])
-        for i, v in enumerate(ids):
+        for i, v in enumerate(c.get("IDrace_type", [])):
             try:
                 if int(v) == int(rt):
                     idx = i
@@ -338,7 +381,7 @@ class Career:
         if idx is None:
             return {"name": "", "weights": {}}
         weights = {}
-        for col, attr, label in WEIGHT_KEYS:
+        for col, attr in WEIGHT_KEYS:
             try:
                 w = int(c[col][idx])
             except Exception:
@@ -355,17 +398,13 @@ class Career:
     def rider_score(self, rider: dict, weights: dict) -> float:
         if not weights:
             return rider["ability"]
-        total = 0.0
-        wsum = sum(weights.values())
-        for attr, w in weights.items():
-            total += rider["attrs"].get(attr, 0) * w
-        return round(total / max(1, wsum), 1)
+        total = sum(rider["attrs"].get(a, 0) * w for a, w in weights.items())
+        return round(total / max(1, sum(weights.values())), 1)
 
     def lineup(self, team_id: int, race_id: int, size: int = 8) -> list:
         profile = self.race_profile(race_id)
-        roster = self.roster(team_id)
         scored = []
-        for r in roster:
+        for r in self.roster(team_id):
             score = self.rider_score(r, profile["weights"])
             fit = self.fitness.get(r["id"], {})
             if fit.get("injury", 0) > 0:
@@ -374,29 +413,24 @@ class Career:
                 score -= 5
             scored.append((round(score, 1), r))
         scored.sort(key=lambda x: -x[0])
-        return [(s, r) for s, r in scored[:size]] + [{"profile": profile}]
+        return [(s, r) for s, r in scored[:size]]
 
     def squad_types(self, team_id: int) -> dict:
-        """按主属性给车手归类统计。"""
         groups = {"爬坡": 0, "冲刺": 0, "计时": 0, "石板": 0, "全能": 0}
         for r in self.roster(team_id):
             a = r["attrs"]
-            vals = {
-                "爬坡": a.get("mountain", 0) + a.get("hill", 0) + a.get("medium_mountain", 0),
-                "冲刺": a.get("sprint", 0) + a.get("acceleration", 0),
-                "计时": a.get("timetrial", 0) + a.get("prologue", 0),
-                "石板": a.get("cobble", 0) + a.get("resistance", 0),
-                "全能": a.get("plain", 0) + a.get("endurance", 0),
-            }
+            vals = {"爬坡": a.get("mountain", 0) + a.get("hill", 0) + a.get("medium_mountain", 0),
+                    "冲刺": a.get("sprint", 0) + a.get("acceleration", 0),
+                    "计时": a.get("timetrial", 0) + a.get("prologue", 0),
+                    "石板": a.get("cobble", 0) + a.get("resistance", 0),
+                    "全能": a.get("plain", 0) + a.get("endurance", 0)}
             groups[max(vals, key=vals.get)] += 1
         return groups
 
     def squad_gaps(self, team_id: int, races_ahead: int = 8) -> list:
-        """未来赛事需求 vs 现有阵容，返回缺口列表 [(类型, 需求场次, 现有人数, 建议)]"""
         needs = {}
         for d, nm, rid in self.next_races(team_id, races_ahead):
-            prof = self.race_profile(rid)
-            w = prof["weights"]
+            w = self.race_profile(rid)["weights"]
             if not w:
                 continue
             main = max(w, key=w.get)
@@ -413,6 +447,89 @@ class Career:
             elif h < 2:
                 out.append((need, cnt, h, "偏少"))
         return out
+
+    def radar(self, team_id: int) -> dict:
+        roster = sorted(self.roster(team_id), key=lambda r: -r["ability"])[:8]
+        out = {}
+        for label, attrs in RADAR_KEYS:
+            vals = [sum(r["attrs"].get(a, 0) for a in attrs) / len(attrs) for r in roster]
+            out[label] = round(sum(vals) / len(vals), 1) if vals else 0
+        return out
+
+    def opponents(self, race_id: int, my_team: int, n: int = 4) -> list:
+        rows = []
+        for tid, score, rank in self.race_teams.get(race_id, []):
+            if tid == my_team:
+                continue
+            name = self.teams.get(tid, {}).get("name", str(tid))
+            roster = self.roster(tid)
+            top = max(roster, key=lambda r: r["ability"]) if roster else None
+            rows.append((score, name, top["first"] + " " + top["last"] if top else "-", len(roster)))
+        rows.sort(key=lambda x: -x[0])
+        return rows[:n]
+
+    def tactics(self, race_id: int, my_team: int) -> dict:
+        profile = self.race_profile(race_id)
+        w = profile["weights"]
+        if not w:
+            return {"plan": "正常发挥", "roles": "", "note": "无地形数据"}
+        main = max(w, key=w.get)
+        my = next((s for tid, s, _ in self.race_teams.get(race_id, []) if tid == my_team), 0)
+        field = [s for tid, s, _ in self.race_teams.get(race_id, []) if tid != my_team]
+        my_rank = 1 + sum(1 for s in field if s > my) if field else 1
+        n_teams = len(field) + 1
+        lineup = self.lineup(my_team, race_id, 3)
+        stars = "、".join(f"{r['first']} {r['last']}" for _, r in lineup)
+        if main in ("mountain", "hill", "medium_mountain"):
+            plan = "控场保黄衫" if my_rank <= 2 else ("主将进攻抢单站" if my_rank <= 5 else "突围争取曝光")
+            role = "主将：" + stars
+        elif main == "sprint":
+            plan = "冲刺火车争胜" if my_rank <= 3 else "跟冲刺手抢位/突围攻单站"
+            role = "冲刺手：" + stars
+        elif main in ("timetrial", "prologue"):
+            plan = "计时赛拼个人发挥"
+            role = "计时主将：" + stars
+        elif main == "cobble":
+            plan = "石板路卡位保主将" if my_rank <= 3 else "积极突围/抢位"
+            role = "石板主将：" + stars
+        else:
+            plan = "平路控场" if my_rank <= 3 else "跟车保存体力"
+            role = "主将：" + stars
+        return {"plan": plan, "roles": role, "note": f"车队实力排第 {my_rank}/{n_teams}"}
+
+    def key_races(self, team_id: int, n: int = 8) -> list:
+        """未来赛程中标记目标赛事：[(日期, 赛事, 是否目标, 地形)]"""
+        obj_races = set()
+        for r in self.roster(team_id):
+            obj_races.update(self.objectives.get(r["id"], []))
+        rows = []
+        for d, nm, rid in self.next_races(team_id, n):
+            prof = self.race_profile(rid)
+            rows.append((d, nm, rid in obj_races, prof["name"]))
+        return rows
+
+    def wins(self) -> int:
+        return sum(1 for stage, rank in self.stage_results if rank == 1)
+
+    def challenges(self, team_id: int) -> list:
+        ov = self.team_overview(team_id)
+        fit = [self.fitness.get(r["id"], {}) for r in self.roster(team_id)]
+        injured = sum(1 for f in fit if f.get("injury", 0) > 0 or f.get("days", 0) > 0)
+        expiring = ov["expiring"]
+        high_pot = sum(1 for r in self.roster(team_id)
+                       if r["potential"] >= 6.0 and self.age(r["birth"]) <= 23)
+        key = self.key_races(team_id, 20)
+        key_count = sum(1 for _, _, flag, _ in key if flag)
+        return [
+            ("预算不超支", ov["wages"] <= ov["budget"] if ov["budget"] else False,
+             f"{ov['wages']:,}/{ov['budget']:,} €/月"),
+            ("阵容平均能力 ≥85", ov["avg_ability"] >= 85, f"当前 {ov['avg_ability']}"),
+            ("全队无伤病", injured == 0, f"伤病 {injured} 人"),
+            ("本赛季合同到期 ≤3", expiring <= 3, f"到期 {expiring} 人"),
+            ("拥有潜力≥6.0 新星", high_pot >= 1, f"符合 {high_pot} 人"),
+            ("目标赛事在赛程 ≥3", key_count >= 3, f"目标 {key_count} 场"),
+            ("本赛季胜场 ≥5", self.wins() >= 5, f"胜场 {self.wins()}"),
+        ]
 
     def expiring(self, team_id: int) -> list:
         out = []
@@ -442,10 +559,8 @@ class Career:
         return out[:limit]
 
     def transfer_value(self, rider: dict) -> int:
-        """身价估值：优先用存档 value_f_capital（没值时按能力/潜力/年龄估算）。"""
         if rider.get("capital", 0) > 0:
             v = int(rider["capital"])
-            # 存档里 capital 通常是 k€ 单位
             return v * 1000 if v < 100000 else v
         age = self.age(rider["birth"]) or 25
         base = rider["ability"] ** 2 * 200 + rider["potential"] * 40000
@@ -479,13 +594,14 @@ class ManagerOverlay:
         self._last_mtime = 0.0
         self.cfg = load_cfg()
         self.scale = float(self.cfg.get("scale", 1.0)) or 1.0
+        self.completed = load_json(CHAL_FILE, {})
 
         self.root = tk.Tk()
         self.root.title("派蒙 · 经理助手")
         self.root.configure(bg=BG)
         self.root.attributes("-topmost", True)
         self.root.attributes("-alpha", float(self.cfg.get("opacity", 1.0)) or 1.0)
-        self.root.geometry(f"{int(390 * self.scale)}x{int(680 * self.scale)}+20+110")
+        self.root.geometry(f"{int(400 * self.scale)}x{int(760 * self.scale)}+20+100")
         try:
             ico = ROOT / "tools" / "assets" / "paimon.ico"
             if ico.exists():
@@ -505,17 +621,17 @@ class ManagerOverlay:
     def _build(self) -> None:
         for w in self.root.winfo_children():
             w.destroy()
-        head = tk.Frame(self.root, bg=BG, padx=10, pady=5)
+        head = tk.Frame(self.root, bg=BG, padx=10, pady=4)
         head.pack(fill="x")
         tk.Label(head, text="✦ 派蒙 · 经理助手", fg=PINK, bg=BG, font=self.F(11, True)).pack(side="left")
-        tk.Label(head, text="F10 隐藏", fg=DIM, bg=BG, font=self.F(7)).pack(side="right")
         tk.Button(head, text="⚙", command=self.open_settings, bg=CARD, fg=DIM, relief="flat",
-                  font=self.F(8)).pack(side="right", padx=4)
+                  font=self.F(8)).pack(side="right")
+        tk.Label(head, text="F10", fg=DIM, bg=BG, font=self.F(7)).pack(side="right", padx=4)
 
         bar = tk.Frame(self.root, bg=BG, padx=8)
         bar.pack(fill="x")
         self.team_var = tk.StringVar()
-        self.team_box = ttk.Combobox(bar, textvariable=self.team_var, width=int(24 * self.scale), state="readonly")
+        self.team_box = ttk.Combobox(bar, textvariable=self.team_var, width=int(22 * self.scale), state="readonly")
         self.team_box.pack(side="left")
         self.team_box.bind("<<ComboboxSelected>>", lambda e: self.refresh())
         tk.Button(bar, text="刷新", command=lambda: self.reload(force=True), bg=CARD, fg=TEXT,
@@ -523,19 +639,28 @@ class ManagerOverlay:
         tk.Button(bar, text="详细", command=self.open_detail, bg="#2d5a7a", fg="white",
                   relief="flat", font=self.F(7, True)).pack(side="left")
 
-        self.body = tk.Frame(self.root, bg=BG, padx=8, pady=3)
-        self.body.pack(fill="both", expand=True)
+        wrap = tk.Frame(self.root, bg=BG)
+        wrap.pack(fill="both", expand=True)
+        self.canvas = tk.Canvas(wrap, bg=BG, highlightthickness=0)
+        vsb = ttk.Scrollbar(wrap, orient="vertical", command=self.canvas.yview)
+        self.body = tk.Frame(self.canvas, bg=BG, padx=8, pady=2)
+        self._body_id = self.canvas.create_window((0, 0), window=self.body, anchor="nw")
+        self.canvas.configure(yscrollcommand=vsb.set)
+        self.canvas.pack(side="left", fill="both", expand=True)
+        vsb.pack(side="right", fill="y")
+        self.body.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._body_id, width=e.width))
+        self.canvas.bind_all("<MouseWheel>", lambda e: self.canvas.yview_scroll(int(-1 * (e.delta / 120)), "units"))
         self.labels: dict[str, tk.Label] = {}
-        sec = self.cfg.get("sections", {})
         for key, title in SECTIONS:
-            if not sec.get(key, True):
+            if not self.cfg.get("sections", {}).get(key, True):
                 continue
             card = tk.Frame(self.body, bg=CARD, highlightbackground=EDGE, highlightthickness=1)
             card.pack(fill="x", pady=2)
             tk.Label(card, text=title, fg=BLUE, bg=CARD, font=self.F(8, True), anchor="w").pack(
-                fill="x", padx=7, pady=(3, 0))
+                fill="x", padx=7, pady=(2, 0))
             lbl = tk.Label(card, text="", bg=CARD, fg=TEXT, justify="left", anchor="w", font=self.F(8))
-            lbl.pack(fill="x", padx=7, pady=3)
+            lbl.pack(fill="x", padx=7, pady=2)
             self.labels[key] = lbl
 
         foot = tk.Frame(self.root, bg=BG, padx=8, pady=3)
@@ -554,16 +679,16 @@ class ManagerOverlay:
         win.title("悬浮窗设置")
         win.configure(bg=BG)
         win.attributes("-topmost", True)
-        win.geometry("300x420+480+160")
+        win.geometry("300x520+480+120")
         tk.Label(win, text="缩放", fg=TEXT, bg=BG, font=self.F(9, True)).pack(anchor="w", padx=10, pady=(8, 0))
         scale_var = tk.StringVar(value=str(self.cfg.get("scale", 1.0)))
         ttk.Combobox(win, textvariable=scale_var, values=["0.85", "1.0", "1.15", "1.3"],
                      state="readonly", width=10).pack(anchor="w", padx=10)
-        tk.Label(win, text="透明度", fg=TEXT, bg=BG, font=self.F(9, True)).pack(anchor="w", padx=10, pady=(8, 0))
+        tk.Label(win, text="透明度", fg=TEXT, bg=BG, font=self.F(9, True)).pack(anchor="w", padx=10, pady=(6, 0))
         op_var = tk.DoubleVar(value=float(self.cfg.get("opacity", 1.0)))
         tk.Scale(win, variable=op_var, from_=0.5, to=1.0, resolution=0.05, orient="horizontal",
                  bg=BG, fg=TEXT, highlightthickness=0, length=200).pack(anchor="w", padx=10)
-        tk.Label(win, text="显示的板块", fg=TEXT, bg=BG, font=self.F(9, True)).pack(anchor="w", padx=10, pady=(8, 0))
+        tk.Label(win, text="显示的板块", fg=TEXT, bg=BG, font=self.F(9, True)).pack(anchor="w", padx=10, pady=(6, 0))
         sec_vars = {}
         for key, title in SECTIONS:
             v = tk.BooleanVar(value=self.cfg.get("sections", {}).get(key, True))
@@ -575,17 +700,17 @@ class ManagerOverlay:
             self.cfg["scale"] = float(scale_var.get())
             self.cfg["opacity"] = float(op_var.get())
             self.cfg["sections"] = {k: bool(v.get()) for k, v in sec_vars.items()}
-            save_cfg(self.cfg)
+            save_json(CFG_FILE, self.cfg)
             win.destroy()
             self._restart_ui()
 
         tk.Button(win, text="应用", command=apply_cfg, bg=GREEN, fg="#123", relief="flat",
-                  font=self.F(9, True)).pack(pady=12)
+                  font=self.F(9, True)).pack(pady=10)
 
     def _restart_ui(self) -> None:
         self.scale = float(self.cfg.get("scale", 1.0)) or 1.0
         self.root.attributes("-alpha", float(self.cfg.get("opacity", 1.0)) or 1.0)
-        self.root.geometry(f"{int(390 * self.scale)}x{int(680 * self.scale)}")
+        self.root.geometry(f"{int(400 * self.scale)}x{int(760 * self.scale)}")
         self._build()
         self.refresh()
 
@@ -594,7 +719,7 @@ class ManagerOverlay:
         try:
             if POS_FILE.exists():
                 p = json.loads(POS_FILE.read_text(encoding="utf-8"))
-                self.root.geometry(f"+{int(p.get('x', 20))}+{int(p.get('y', 110))}")
+                self.root.geometry(f"+{int(p.get('x', 20))}+{int(p.get('y', 100))}")
         except Exception:
             pass
 
@@ -659,71 +784,88 @@ class ManagerOverlay:
         if not c:
             return
         tid = self.team_id()
-        ov = c.team_overview(tid)
         races = c.next_races(tid, 3)
 
-        # 首发推荐（下一场）
-        if "lineup" in self.labels and races:
+        # 战术建议 + 对手分析 + 首发（基于下一场）
+        if races:
             d, nm, rid = races[0]
-            profile = c.race_profile(rid)
-            scorer = c.lineup(tid, rid, 8)
-            rows = scorer[:-1]
-            profile = scorer[-1].get("profile", profile)
-            lines = [f"下一场：{nm}（{profile['name'] or '未知类型'}）"]
-            for score, r in rows[:8]:
-                fit = c.fitness.get(r["id"], {})
-                flag = "!" if fit.get("fit", 100) < 70 else " "
-                lines.append(f"{flag}{r['first']} {r['last']:<14} {score:5.1f}  能力{r['ability']:.0f}")
-            self.set_text("lineup", "\n".join(lines), YELLOW)
-        elif "lineup" in self.labels:
-            self.set_text("lineup", "暂无赛程数据")
+            tac = c.tactics(rid, tid)
+            if "tactics" in self.labels:
+                self.set_text("tactics", f"{tac['plan']}\n{tac['roles']}\n{tac['note']}", YELLOW)
+            if "opponents" in self.labels:
+                ops = c.opponents(rid, tid, 4)
+                lines = []
+                for score, oname, star, cnt in ops:
+                    lines.append(f"{oname[:18]:<18} 强度{score:5.1f}  主将 {star}")
+                self.set_text("opponents", "\n".join(lines) if lines else "无对手数据", PINK)
+            if "lineup" in self.labels:
+                rowsu = c.lineup(tid, rid, 8)
+                prof = c.race_profile(rid)
+                lines = [f"{nm}（{prof['name']}）"]
+                for score, r in rowsu:
+                    fit = c.fitness.get(r["id"], {})
+                    flag = "!" if fit.get("fit", 100) < 70 else " "
+                    lines.append(f"{flag}{r['first']} {r['last']:<13} {score:5.1f}")
+                self.set_text("lineup", "\n".join(lines), YELLOW)
 
-        # 状态预警
         if "warnings" in self.labels:
             ws = c.warnings(tid)
-            if ws:
-                self.set_text("warnings", "\n".join(t for _, t in ws), WARN)
-            else:
-                self.set_text("warnings", "全队状态良好 ✓", GREEN)
+            self.set_text("warnings", "\n".join(t for _, t in ws) if ws else "全队状态良好 ✓",
+                          WARN if ws else GREEN)
 
-        # 阵容缺口
         if "gaps" in self.labels:
             gaps = c.squad_gaps(tid)
             if gaps:
-                self.set_text("gaps", "\n".join(f"{need}: 未来 {cnt} 场 · 现有 {h} 人 · {adv}"
-                                                for need, cnt, h, adv in gaps), PINK)
+                txt = "\n".join(f"{g[0]}: 未来{g[1]}场 · 现有{g[2]}人 · {g[3]}" for g in gaps)
+                self.set_text("gaps", txt, PINK)
             else:
                 self.set_text("gaps", "阵容结构合理 ✓", GREEN)
 
-        # 下一场比赛
+        if "keyraces" in self.labels:
+            rows = c.key_races(tid, 6)
+            lines = []
+            for d, nm2, is_obj, terrain in rows:
+                mark = "★目标" if is_obj else "  "
+                lines.append(f"{mark} {d // 10000}-{d // 100 % 100:02d}-{d % 100:02d} {nm2[:16]}（{terrain}）")
+            self.set_text("keyraces", "\n".join(lines) if lines else "暂无赛程", BLUE)
+
+        if "challenges" in self.labels:
+            chs = c.challenges(tid)
+            done = 0
+            lines = []
+            for name, ok, detail in chs:
+                mark = "✓" if ok else "·"
+                if ok:
+                    done += 1
+                lines.append(f"{mark} {name}（{detail}）")
+            lines.append(f"完成 {done}/{len(chs)}")
+            self.set_text("challenges", "\n".join(lines), GREEN if done == len(chs) else DIM)
+
         if "races" in self.labels:
             lines = []
             for d, nm2, rid2 in races:
                 prof = c.race_profile(rid2)
-                lines.append(f"{d // 10000}-{d // 100 % 100:02d}-{d % 100:02d}  {nm2}（{prof['name'] or '?'}）")
+                lines.append(f"{d // 10000}-{d // 100 % 100:02d}-{d % 100:02d} {nm2}（{prof['name'] or '?'}）")
             self.set_text("races", "\n".join(lines) if lines else "暂无赛程数据")
 
-        # 合同到期
         if "contracts" in self.labels:
             lines = []
             for left, name, wage, ab, pt in c.expiring(tid)[:5]:
                 mark = "⚠" if left <= 0 else ("!" if left == 1 else " ")
-                lines.append(f"{mark} {name:<16} {left}年 {wage:,}€ {ab:.1f}")
+                lines.append(f"{mark} {name:<15} {left}年 {wage:,}€ {ab:.1f}")
             self.set_text("contracts", "\n".join(lines) if lines else "没有即将到期合同")
 
-        # 潜力目标
         if "talents" in self.labels:
             lines = []
             for r in c.talents(5):
                 val = c.transfer_value(r)
-                lines.append(f"{r['first']} {r['last']:<12} {c.age(r['birth'])}岁 "
+                lines.append(f"{r['first']} {r['last']:<11} {c.age(r['birth'])}岁 "
                              f"{r['ability']:.1f}/{r['potential']:.2f} ~{val / 1e6:.2f}M")
             self.set_text("talents", "\n".join(lines) if lines else "暂无合适目标", GREEN)
 
-        # 财务
         if "finance" in self.labels:
             fin = sorted(c.finance, key=lambda x: x["date"], reverse=True)[:3]
-            self.set_text("finance", "\n".join(f"{f['date']}  {f['value']:+,}  {f['arg'][:12]}" for f in fin)
+            self.set_text("finance", "\n".join(f"{f['date']} {f['value']:+,} {f['arg'][:10]}" for f in fin)
                           if fin else "暂无财务记录", DIM)
 
     # ---------------------------------------------------------------- 详细窗口
@@ -762,19 +904,33 @@ class ManagerOverlay:
             ("薪资总额(月)", f"{ov['wages']:,}"), ("阵容人数", ov["count"]),
             ("平均年龄", ov["avg_age"]), ("平均能力", ov["avg_ability"]),
             ("平均潜力", ov["avg_potential"]), ("本赛季到期", ov["expiring"]),
+            ("本赛季胜场", c.wins()),
         ])
 
         if races:
             d, nm, rid = races[0]
-            prof = c.race_profile(rid)
-            rows = [(sc, f"{r['first']} {r['last']}", c.age(r["birth"]), r["ability"],
-                     r["potential"]) for sc, r in c.lineup(tid, rid, 10)[:-1]]
-            tree_tab(f"首发推荐({nm[:10]})", (("s", "适合度", 80), ("n", "车手", 200),
+            tac = c.tactics(rid, tid)
+            rows = [(sc, f"{r['first']} {r['last']}", c.age(r["birth"]), r["ability"], r["potential"])
+                    for sc, r in c.lineup(tid, rid, 10)]
+            tree_tab(f"战术/首发（{nm[:8]}）", (("s", "适合度", 80), ("n", "车手", 200),
                                             ("a", "年龄", 60), ("ab", "能力", 70), ("pt", "潜力", 70)),
                      [(r[0], r[1], r[2], f"{r[3]:.1f}", f"{r[4]:.2f}") for r in rows])
+            nb.nametowidget(nb.tabs()[-1]).pack_propagate(True)
 
-        tree_tab("阵容", (("n", "车手", 200), ("a", "年龄", 60), ("ab", "能力", 70),
-                          ("pt", "潜力", 70), ("w", "月薪", 100), ("y", "合同", 110)),
+        if races:
+            d, nm, rid = races[0]
+            tree_tab("对手分析", (("t", "车队", 220), ("s", "强度", 80), ("star", "主将", 180), ("n", "人数", 60)),
+                     [(name, f"{score:.1f}", star, cnt) for score, name, star, cnt in c.opponents(rid, tid, 15)])
+
+        tree_tab("赛程与目标", (("d", "日期", 100), ("n", "赛事", 300), ("t", "地形", 160), ("o", "目标", 80)),
+                 [(f"{d // 10000}-{d // 100 % 100:02d}-{d % 100:02d}", nm, terrain, "★" if is_obj else "")
+                  for d, nm, is_obj, terrain in c.key_races(tid, 15)])
+
+        tree_tab("派蒙挑战", (("n", "挑战", 220), ("s", "状态", 80), ("d", "进度", 260)),
+                 [(name, "✓ 完成" if ok else "未完成", detail) for name, ok, detail in c.challenges(tid)])
+
+        tree_tab("阵容", (("n", "车手", 200), ("a", "年龄", 60), ("ab", "能力", 70), ("pt", "潜力", 70),
+                          ("w", "月薪", 100), ("y", "合同", 110)),
                  [(f"{r['first']} {r['last']}", c.age(r["birth"]), f"{r['ability']:.1f}",
                    f"{r['potential']:.2f}", f"{c.contracts.get(r['id'], {}).get('wage', 0):,}",
                    f"{c.contracts.get(r['id'], {}).get('yb', 0)}-{c.contracts.get(r['id'], {}).get('ye', 0)}")
@@ -790,18 +946,48 @@ class ManagerOverlay:
                  [(f"{r['first']} {r['last']}", c.age(r["birth"]), f"{r['ability']:.1f}",
                    f"{r['potential']:.2f}", f"{c.transfer_value(r):,}",
                    f"{(r['ability'] + r['potential'] * 5) / max(1, c.transfer_value(r) / 1e6):.1f}",
-                   c.teams.get(r["team"], {}).get("name", ""))
-                  for r in c.talents(60)])
+                   c.teams.get(r["team"], {}).get("name", "")) for r in c.talents(60)])
 
-        tree_tab("目标赛事", (("r", "车手", 180), ("race", "目标赛事", 420)),
-                 [(f"{next((x for x in c.riders if x['id'] == rid2), {}).get('first', '')} "
-                   f"{next((x for x in c.riders if x['id'] == rid2), {}).get('last', '')}",
-                   c.races.get(race_id, str(race_id)))
-                  for rid2 in c.roster(tid) for race_id in c.objectives.get(rid2["id"], [])])
+        # 雷达图 canvas
+        tab = tk.Frame(nb, bg="#ffffff")
+        nb.add(tab, text="车队雷达图")
+        cv = tk.Canvas(tab, bg="#ffffff", highlightthickness=0)
+        cv.pack(fill="both", expand=True, padx=10, pady=10)
+        tab.bind("<Configure>", lambda e: self._draw_radar(cv, c.radar(tid)))
 
         tree_tab("财务", (("d", "日期", 100), ("v", "金额", 140), ("a", "备注", 420)),
                  [(str(f["date"]), f"{f['value']:,}", f["arg"][:60])
                   for f in sorted(c.finance, key=lambda x: x["date"], reverse=True)[:200]])
+
+    def _draw_radar(self, cv: tk.Canvas, data: dict) -> None:
+        cv.delete("all")
+        labels = list(data.keys())
+        vals = [data[k] for k in labels]
+        if not labels:
+            return
+        w = max(200, cv.winfo_width())
+        h = max(200, cv.winfo_height())
+        cx, cy = w // 2, h // 2
+        r = min(w, h) // 2 - 60
+        n = len(labels)
+        import math
+        for ring in (0.25, 0.5, 0.75, 1.0):
+            pts = []
+            for i in range(n):
+                ang = -math.pi / 2 + 2 * math.pi * i / n
+                pts.extend([cx + r * ring * math.cos(ang), cy + r * ring * math.sin(ang)])
+            cv.create_polygon(*pts, outline="#c9d6e4", fill="")
+        maxv = max(vals) if max(vals) > 0 else 1
+        pts = []
+        for i in range(n):
+            ang = -math.pi / 2 + 2 * math.pi * i / n
+            rr = r * (vals[i] / maxv)
+            pts.extend([cx + rr * math.cos(ang), cy + rr * math.sin(ang)])
+            lx = cx + (r + 26) * math.cos(ang)
+            ly = cy + (r + 26) * math.sin(ang)
+            cv.create_text(lx, ly, text=f"{labels[i]} {vals[i]:.0f}", fill="#33475b",
+                           font=("Microsoft YaHei", 10))
+        cv.create_polygon(*pts, fill="#7fb6e8", outline="#2d5a7a", width=2, stipple="gray25")
 
     # ---------------------------------------------------------------- 热键
     def _hotkey_loop(self) -> None:
