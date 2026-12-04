@@ -152,6 +152,9 @@ class Panel:
         self.info = tk.Label(self.root, text="等待比赛…", fg=DIM, bg=BG, anchor="w",
                              font=("Microsoft YaHei", 8), justify="left")
         self.info.pack(fill="x", padx=8)
+        self.sub = tk.Label(self.root, text="", fg=BLUE, bg=BG, anchor="w",
+                            font=("Microsoft YaHei", 8), justify="left")
+        self.sub.pack(fill="x", padx=8)
         self.rows = tk.Frame(self.root, bg=BG)
         self.rows.pack(fill="both", expand=True, padx=6, pady=4)
         self.labels = []
@@ -303,12 +306,40 @@ class Panel:
         remaining = (total - leader[2]) if total and total > leader[2] else None
         mine = [r for r in field if r[1] in self.roster]
         mine.sort(key=lambda x: -x[2])
+        # 集团划分（间距 > 15m 视为新集团）
+        groups = []
+        for r in field:
+            if not groups or groups[-1][-1][2] - r[2] > 15:
+                groups.append([r])
+            else:
+                groups[-1].append(r)
+        leader_team = ""
+        if self.career:
+            r0 = self.career.riders_by_id.get(leader[1]) if hasattr(self.career, "riders_by_id") else None
+            if r0:
+                leader_team = self.career.teams.get(r0["team"], {}).get("name", "")
+        my_group_idx = None
+        for gi, g in enumerate(groups):
+            if any(r[1] in self.roster for r in g):
+                my_group_idx = gi
+                break
         info = f"{self.team_name} · 全场 {n} 人"
         if terrain:
             info += f" · {terrain}"
         if remaining is not None:
             info += f" · 剩 {remaining/1000:.1f}km"
         self.info.config(text=info)
+        if self.career:
+            lr = next((r for r in self.career.riders if r["id"] == leader[1]), None)
+            lname = f"{lr['first']} {lr['last']}" if lr else "?"
+            lteam = self.career.teams.get(lr["team"], {}).get("name", "") if lr else ""
+        else:
+            lname, lteam = "?", ""
+        gtxt = f"集团 {len(groups)} 个"
+        if my_group_idx is not None:
+            g = groups[my_group_idx]
+            gtxt += f" · 我方在 {my_group_idx + 1} 集团（{len(g)} 人）"
+        self.sub.config(text=f"领先：{lname}（{lteam}） · {gtxt}")
         now = time.time()
         for i, (ptr, rid, dist, sp, pw, en) in enumerate(mine[:8]):
             gap = leader[2] - dist
@@ -337,6 +368,19 @@ class Panel:
         is_mountain = w.get("mountain", 0) > 0 and w.get("mountain", 0) >= max(w.values(), default=0)
         advice = []
         best = mine[0] if mine else None
+        # 集团差距判断
+        if my_group_idx is not None and my_group_idx > 0:
+            lead_dist = leader[2]
+            mg = groups[my_group_idx]
+            gap_m = lead_dist - mg[0][2]
+            if gap_m > 500:
+                advice.append(f"🚴 我方在 {my_group_idx + 1} 集团，落后 {gap_m:.0f}m —— 需要组织追赶！")
+            elif gap_m > 200:
+                advice.append(f"🚴 我方在 {my_group_idx + 1} 集团，落后 {gap_m:.0f}m，可以接上")
+        elif my_group_idx == 0:
+            near = leader[2] - best[2] if best else 0
+            if near < 15:
+                advice.append("🎯 我方在领先集团！保存体力等冲刺/进攻时机")
         if best:
             gap = leader[2] - best[2]
             lspeed = leader[3] or 10.0
