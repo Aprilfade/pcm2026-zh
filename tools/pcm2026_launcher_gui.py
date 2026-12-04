@@ -514,11 +514,11 @@ class Launcher:
             self.paimon_says("状态拉满！出发吧～")
 
     def open_auto_ds(self) -> None:
-        script = str(ROOT / "tools" / "pcm2026_auto_ds.py")
+        script = str(ROOT / "tools" / "pcm2026_ai_driver.py")
         try:
             subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "python.exe"), script],
                              cwd=str(ROOT), creationflags=0x00000010)
-            self.say("已启动 AI 驾驶：比赛里每 0.2 秒自动下发战术指令（关闭请关掉那个控制台窗口）")
+            self.say("已启动 AI 驾驶（按键版）：比赛中自动下发战术指令，控制台窗口=开关")
         except Exception as e:
             self.say(f"启动失败：{e}")
 
