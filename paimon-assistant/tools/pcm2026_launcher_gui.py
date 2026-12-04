@@ -269,6 +269,9 @@ class Launcher:
         self.btn_manager = RoundButton(row3, "经理助手", self.open_manager, w=110, h=40,
                                        bg="#b8e0c8", hover="#96cfa8")
         self.btn_manager.pack(side="left", padx=(8, 0))
+        self.btn_rt = RoundButton(row3, "实时战术", self.open_rt_tactics, w=110, h=40,
+                                  bg="#f5c6a8", hover="#e8a884")
+        self.btn_rt.pack(side="left", padx=(8, 0))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -506,6 +509,14 @@ class Launcher:
         self.say(("✅ " if ok else "⚠ ") + msg)
         if ok:
             self.paimon_says("状态拉满！出发吧～")
+
+    def open_rt_tactics(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_manager_race.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开实时战术面板（比赛中用，F11 隐藏）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
 
     def open_manager(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_manager_assist.py")
