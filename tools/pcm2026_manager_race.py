@@ -46,6 +46,7 @@ PINK = "#f5a9b8"
 
 GLOBAL_RACE = 0xDF3858
 GLOBAL_SPLINE = 0xDF3890
+GLOBAL_SERVER = 0xDF51D0
 RACE_LIST_OFF = 0xD0
 RACE_ID_OFF = 0xB18
 SPLINE_LENGTH_OFF = 0x3C
@@ -55,6 +56,11 @@ MINFO = None
 def f32(mem, addr):
     r = mem.rd(addr, 4)
     return struct.unpack("<f", r)[0] if len(r) == 4 else None
+
+
+def u16(mem, addr):
+    r = mem.rd(addr, 2)
+    return struct.unpack("<H", r)[0] if len(r) == 2 else 0
 
 
 def u32(mem, addr):
@@ -192,35 +198,78 @@ class Panel:
             pass
 
     # ---------------------------------------------------------------- 数据
-    def snapshot(self):
-        """返回 (车手列表, 总长米, 比赛ID)。"""
+    def _server_field(self):
+        """从服务端比赛对象读取全场车手。返回 [(ptr, id, dist, speed, power, energy)]"""
         p = self.proc
-        if not p.refresh():
-            return [], None, None
-        race = u64(p, p.base + GLOBAL_RACE)
+        race = u64(p, p.base + GLOBAL_SERVER)
         if not (0x10000 < race < 0x7FFFFFFFFFFF):
             return [], None, None
+        id_set = set(self.roster.keys()) if self.roster else set()
+        # 动态找全场数组：连续指针，其目标对象 +0x3E8 是合法车手ID
+        best = None
+        for off in range(0, 0x40000, 0x1000):
+            raw = p.rd(race + off, 0x1000)
+            if len(raw) != 0x1000:
+                continue
+            i = 0
+            while i < 0x1000 - 8:
+                q = struct.unpack_from("<Q", raw, i)[0]
+                if not (0x10000 < q < 0x7FFFFFFFFFFF):
+                    i += 8
+                    continue
+                rid = u16(p, q + 0x3E8)
+                if not (1 <= rid <= 60000):
+                    i += 8
+                    continue
+                start_i = i
+                cnt = 0
+                while i < 0x1000 - 8:
+                    q2 = struct.unpack_from("<Q", raw, i)[0]
+                    if not (0x10000 < q2 < 0x7FFFFFFFFFFF):
+                        break
+                    rid2 = u16(p, q2 + 0x3E8)
+                    if not (1 <= rid2 <= 60000):
+                        break
+                    cnt += 1
+                    i += 8
+                if cnt >= 20 and (best is None or cnt > best[1]):
+                    best = (off + start_i, cnt)
+                i = max(i, start_i + 8)
+        if not best:
+            return [], None, None
+        arr_off = best[0]
         spline = u64(p, p.base + GLOBAL_SPLINE)
         total = f32(p, spline + SPLINE_LENGTH_OFF) if 0x10000 < spline < 0x7FFFFFFFFFFF else None
         race_id = u32(p, race + RACE_ID_OFF) or None
         out = []
-        for i in range(40):
-            ptr = u64(p, race + RACE_LIST_OFF + i * 8)
+        for i in range(best[1] + 10):
+            ptr = u64(p, race + arr_off + i * 8)
             if not (0x10000 < ptr < 0x7FFFFFFFFFFF):
-                continue
-            rid = u32(p, ptr + 0x28C)
-            if rid not in self.roster:
-                continue
-            dist = f32(p, ptr + 0x14)
-            energy = f32(p, ptr + 0xDC)
-            power = f32(p, ptr + 0x1A8)
-            speed = f32(p, ptr + 0x1C)
+                break
+            rid = u16(p, ptr + 0x3E8)
+            if not (1 <= rid <= 60000):
+                break
+            dist = f32(p, ptr + 0x2C0)
+            sp = f32(p, ptr + 0x2BC)
+            pw = f32(p, ptr + 0x4B4)
+            en = None
+            ph = u64(p, ptr + 0x490)
+            if 0x10000 < ph < 0x7FFFFFFFFFFF:
+                cur = f32(p, ph + 0x4C)
+                mx = f32(p, ph + 0x5C)
+                if cur is not None and mx:
+                    en = max(0.0, min(100.0, cur / mx * 100))
             if dist is None or not (-10 <= dist <= 300000):
                 continue
-            out.append({"id": rid, "name": f"{self.roster[rid]['first']} {self.roster[rid]['last']}",
-                        "dist": dist, "energy": energy, "power": power, "speed": speed,
-                        "ability": self.roster[rid]["ability"]})
+            out.append((ptr, rid, dist, sp, pw, en))
         return out, total, race_id
+
+    def snapshot(self):
+        """返回 (全场车手列表, 总长, 比赛ID)。"""
+        p = self.proc
+        if not p.refresh():
+            return [], None, None
+        return self._server_field()
 
     def _update(self):
         try:
@@ -232,8 +281,8 @@ class Panel:
     def tick(self):
         if not self.career:
             self._load_career()
-        rows, total, race_id = self.snapshot()
-        if not rows:
+        field, total, race_id = self.snapshot()
+        if not field:
             self.info.config(text="等待进入比赛…（需要 3D 比赛画面）")
             for lbl in self.labels:
                 lbl.config(text="", fg=TEXT, bg=CARD)
@@ -244,66 +293,68 @@ class Panel:
             prof = self.career.race_profile(race_id)
             terrain = prof.get("name", "")
             self._terrain_weights = prof.get("weights", {})
-        rows.sort(key=lambda r: -r["dist"])
-        leader_ab = max(rows, key=lambda r: r["ability"])
-        best_dist = rows[0]["dist"]
-        remaining = (total - best_dist) if total and total > best_dist else None
-        info = f"{self.team_name} · {len(rows)} 人"
+        # 全场排序
+        field.sort(key=lambda x: -x[2])
+        n = len(field)
+        ranks = {}
+        for i, (ptr, rid, dist, sp, pw, en) in enumerate(field):
+            ranks[rid] = i + 1
+        leader = field[0]
+        remaining = (total - leader[2]) if total and total > leader[2] else None
+        mine = [r for r in field if r[1] in self.roster]
+        mine.sort(key=lambda x: -x[2])
+        info = f"{self.team_name} · 全场 {n} 人"
         if terrain:
             info += f" · {terrain}"
         if remaining is not None:
-            info += f" · 剩余 {remaining/1000:.1f} km"
+            info += f" · 剩 {remaining/1000:.1f}km"
         self.info.config(text=info)
         now = time.time()
-        for i, r in enumerate(rows[:8]):
-            gap = best_dist - r["dist"]
+        for i, (ptr, rid, dist, sp, pw, en) in enumerate(mine[:8]):
+            gap = leader[2] - dist
             st = ""
-            prev = self._prev.get(r["id"])
+            prev = self._prev.get(rid)
             if prev is not None and now - prev[0] < 3:
-                st = "↑" if r["dist"] - prev[1] > 0.5 else "↓"
-            self._prev[r["id"]] = (now, r["dist"])
-            en = r["energy"]
+                st = "↑" if dist - prev[1] > 0.5 else "↓"
+            self._prev[rid] = (now, dist)
             en_txt = f"{en:3.0f}%" if en is not None else "--"
             color = TEXT
             if en is not None and en < 25:
                 color = WARN
             elif en is not None and en < 45:
                 color = YELLOW
-            star = "★" if r["id"] == leader_ab["id"] else " "
+            star = "★" if rid == max(self.roster, key=lambda k: self.roster[k]["ability"]) else " "
             self.labels[i].config(
-                text=f"{star}{r['name'][:18]:<18} {r['power'] or 0:4.0f}W {en_txt:>5}"
-                     f" 差{gap:5.0f}m {st}",
+                text=f"{star}#{ranks.get(rid, 0):3d} {self.roster[rid]['first'][:9]:<9}"
+                     f" {pw or 0:4.0f}W {en_txt:>5} 差{gap:6.0f}m{st}",
                 fg=color, bg=(CARD if i else "#22304a"))
-        for i in range(len(rows), 8):
+        for i in range(len(mine), 8):
             self.labels[i].config(text="", fg=TEXT, bg=CARD)
 
         # 战术提示
         w = getattr(self, "_terrain_weights", {}) or {}
-        is_sprint = w.get("sprint", 0) >= max(w.values(), default=0) and w.get("sprint", 0) > 0
-        is_mountain = w.get("mountain", 0) >= max(w.values(), default=0) and w.get("mountain", 0) > 0
+        is_sprint = w.get("sprint", 0) > 0 and w.get("sprint", 0) >= max(w.values(), default=0)
+        is_mountain = w.get("mountain", 0) > 0 and w.get("mountain", 0) >= max(w.values(), default=0)
         advice = []
+        best = mine[0] if mine else None
+        if best:
+            gap = leader[2] - best[2]
+            lspeed = leader[3] or 10.0
+            secs = gap / max(1.0, lspeed)
+            advice.append(f"我们最好第 {ranks.get(best[1], 0)} 名，落后领先 {gap:.0f}m（≈{secs:.0f}s）")
+        low = [r for r in mine if r[5] is not None and r[5] < 30]
+        if low:
+            advice.append(f"⚠ 体力剩 {low[0][5]:.0f}%，快收着骑！")
         if remaining is not None and remaining < 1000:
             advice.append("⚡ 最后 1km，全力冲刺！")
         elif remaining is not None and remaining < 3000:
             advice.append("⚡ 最后 3km，冲刺手卡位准备！" if is_sprint else "⚡ 最后 3km，卡位/找机会！")
-        if is_mountain and remaining is not None and remaining < 8000 and (leader_ab["energy"] or 100) > 60:
-            if (leader_ab["power"] or 0) > 250:
-                advice.append("⛰ 主将正在进攻，跟住！")
-            else:
-                advice.append("⛰ 山地赛段，主将可以找机会进攻")
-        low = [r for r in rows if r["energy"] is not None and r["energy"] < 30]
-        if low:
-            advice.append(f"⚠ {low[0]['name']} 体力剩 {low[0]['energy']:.0f}%，快收着骑！")
-        lgap = best_dist - leader_ab["dist"]
-        if lgap > 30:
-            advice.append(f"⚠ 主将落后队内最前 {lgap:.0f}m，快上去保护！")
-        attackers = [r for r in rows if (r["power"] or 0) > 350]
+        elif is_mountain and remaining is not None and remaining < 8000:
+            advice.append("⛰ 山地赛段，主将找机会进攻")
+        attackers = [r for r in mine if (r[4] or 0) > 350]
         if attackers:
-            advice.append(f"⚡ {attackers[0]['name']} 功率 {attackers[0]['power']:.0f}W —— 进攻/领骑中")
-        if not advice:
-            avg_en = sum(r["energy"] for r in rows if r["energy"] is not None) / max(1, len(rows))
-            advice.append(f"派蒙：阵型稳定，平均体力 {avg_en:.0f}%。保持节奏～")
-        self.advice.config(text="\n".join(advice[:3]))
+            advice.append(f"⚡ {self.roster[attackers[0][1]]['last']} 功率 {attackers[0][4]:.0f}W —— 进攻/领骑中")
+        self.advice.config(text="\n".join(advice[:4]))
 
     # ---------------------------------------------------------------- 热键
     def _hotkey_loop(self):
