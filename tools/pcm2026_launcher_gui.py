@@ -263,9 +263,12 @@ class Launcher:
         self.btn_riders.pack(side="left", padx=(8, 0))
         row3 = tk.Frame(right, bg=BG)
         row3.pack(pady=(0, 8))
-        self.btn_content = RoundButton(row3, "内容增强（奖金/赞助/报价）", self.open_content, w=240, h=40,
+        self.btn_content = RoundButton(row3, "内容增强（奖金/赞助/报价）", self.open_content, w=220, h=40,
                                        bg="#f7c6d9", hover="#e8a8c2")
         self.btn_content.pack(side="left")
+        self.btn_manager = RoundButton(row3, "经理助手", self.open_manager, w=110, h=40,
+                                       bg="#b8e0c8", hover="#96cfa8")
+        self.btn_manager.pack(side="left", padx=(8, 0))
 
         self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
@@ -503,6 +506,14 @@ class Launcher:
         self.say(("✅ " if ok else "⚠ ") + msg)
         if ok:
             self.paimon_says("状态拉满！出发吧～")
+
+    def open_manager(self) -> None:
+        script = str(ROOT / "tools" / "pcm2026_manager_assist.py")
+        try:
+            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            self.say("已打开经理模式助手（车队总览/阵容/合同到期/潜力榜/目标赛事/财务）")
+        except Exception as e:
+            self.say(f"打开失败：{e}")
 
     def open_content(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_content_boost.py")
