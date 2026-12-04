@@ -85,6 +85,16 @@ def tap(vk: int) -> None:
     time.sleep(0.08)
 
 
+def adjust_effort(up: int = 0, down: int = 0) -> None:
+    """小键盘 8 提高发力 / 5 降低发力。"""
+    for _ in range(max(0, up)):
+        tap(VK["NUM8"])
+        time.sleep(0.08)
+    for _ in range(max(0, down)):
+        tap(VK["NUM5"])
+        time.sleep(0.08)
+
+
 def select_team() -> None:
     """Ctrl+小键盘1~8 选中全队。"""
     key(VK["CTRL"], False)
@@ -180,15 +190,17 @@ class AIDriver:
         self.last_action[action] = now
         return True
 
-    def act(self, action: str, keys: list) -> None:
+    def act(self, action: str, keys: list, effort_up: int = 0, effort_down: int = 0) -> None:
         if not focus_game():
             return
         select_team()
         for k in keys:
             tap(VK[k])
-        if action in ("R", "Q", "W"):
-            pass
-        print(f"[{time.strftime('%H:%M:%S')}] 指令: {'+'.join(keys)}", flush=True)
+        if effort_up or effort_down:
+            adjust_effort(up=effort_up, down=effort_down)
+        print(f"[{time.strftime('%H:%M:%S')}] 指令: {'+'.join(keys)}"
+              f"{f' 发力+{effort_up}' if effort_up else ''}"
+              f"{f' 发力-{effort_down}' if effort_down else ''}", flush=True)
 
     # ------------------------------------------------------------ 主循环
     def tick(self):
@@ -214,19 +226,19 @@ class AIDriver:
         now = time.time()
         # 到点取消短促指令 → 自动模式
         if self.cancel_at and now >= self.cancel_at:
-            self.act("U", ["U"])
-            action = "U(取消追击)"
+            self.act("U", ["U"], effort_down=3)
+            action = "U(取消追击+降发力)"
             self.cancel_at = None
         elif min_en < 28 and self.can("W", 30):
-            self.act("W", ["W"])
-            action = "W(保存)"
+            self.act("W", ["W"], effort_down=5)
+            action = "W(保存+降发力)"
         elif remaining is not None and remaining < 3000 and best_gap < 25 and min_en > 40 and self.can("Q", 20):
-            self.act("Q", ["Q"])
-            action = "Q(最后进攻)"
-        elif best_gap > 120 and remaining is not None and remaining > 6000 and min_en > 65 and self.can("R", 40):
-            self.act("R", ["R"])
-            action = "R(短促追击8秒)"
-            self.cancel_at = now + 8
+            self.act("Q", ["Q"], effort_up=5)
+            action = "Q(最后进攻+满发力)"
+        elif best_gap > 100 and remaining is not None and remaining > 5000 and min_en > 60 and self.can("R", 35):
+            self.act("R", ["R"], effort_up=5)
+            action = "R(领骑追击+加发力)"
+            self.cancel_at = now + 12
         elif min_en < 60 and self.can("I", 30):
             self.act("I", ["I"])
             action = "I(能量胶)"
