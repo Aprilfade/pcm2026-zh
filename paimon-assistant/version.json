@@ -1,8 +1,8 @@
 {
   "app": "paimon-assistant",
-  "version": "2.4",
+  "version": "2.5",
   "date": "2026-12-06",
   "channel": "stable",
-  "notes": "删除个人模式 HUD 的「名次」显示（游戏内本来就没有实时名次，冲线才看得到），保留其他 v2.3 体验优化",
-  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.4"
+  "notes": "新增「环境自检」（存档/游戏目录/汉化补丁/运行时/日志一键体检）与汉化补丁版本更新检查",
+  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.5"
 }

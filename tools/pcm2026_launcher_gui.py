@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 import tkinter as tk
 from pathlib import Path
@@ -37,7 +38,7 @@ else:
     ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-APP_VERSION = "2.4"
+APP_VERSION = "2.5"
 VERSION_URL = ("https://raw.githubusercontent.com/Aprilfade/pcm2026-zh/"
                "main/paimon-assistant/version.json")
 RELEASES_URL = "https://github.com/Aprilfade/pcm2026-zh/releases"
@@ -209,7 +210,8 @@ class Launcher:
                                     fg=ACCENT_DARK, bg=BG, cursor="hand2")
         self.update_link.pack(side="right", padx=(0, 10), pady=(10, 0))
         self.update_link.bind("<Button-1>", lambda e: self._start_update_check(manual=True))
-        for text, cmd in (("结算", self._manual_settle),
+        for text, cmd in (("自检", self.run_diagnostics),
+                          ("结算", self._manual_settle),
                           ("打开日志", self.open_error_log),
                           ("关于", self.show_about)):
             lb = tk.Label(header, text=text, font=("Microsoft YaHei UI", 9),
@@ -346,6 +348,7 @@ class Launcher:
     # ------------------------------------------------------------------ 更新检查
     def _start_update_check(self, manual: bool = False) -> None:
         threading.Thread(target=self._check_update, args=(manual,), daemon=True).start()
+        threading.Thread(target=self._check_zh_update, args=(manual,), daemon=True).start()
 
     @staticmethod
     def _version_tuple(v: str) -> tuple:
@@ -401,6 +404,257 @@ class Launcher:
             btn.place(relx=0.995, rely=0.012, anchor="ne")
         except Exception:
             pass
+
+    # ------------------------------------------------------- 汉化补丁版本检查
+    @staticmethod
+    def _detect_zh_version() -> str | None:
+        """从仓库 README 里读汉化版本（v0.8.6-preview 这种）。"""
+        for cand in (ROOT / "README.md", ROOT.parent / "README.md"):
+            try:
+                if cand.is_file():
+                    m = re.search(r"v\d+\.\d+\.\d+[-\w]*", cand.read_text(encoding="utf-8"))
+                    if m:
+                        return m.group(0)
+            except OSError:
+                pass
+        return None
+
+    def _zh_release_latest(self) -> dict | None:
+        """查汉化补丁的最新 Release（排除助手自己的 release）；带 6 小时缓存。"""
+        import json as _json
+        import time as _time
+        import urllib.request as _ur
+        cache_path = ROOT / "build" / "zh_release_cache.json"
+        try:
+            if cache_path.is_file():
+                cache = _json.loads(cache_path.read_text(encoding="utf-8"))
+                if _time.time() - cache.get("ts", 0) < 6 * 3600 and cache.get("tag"):
+                    return cache
+        except Exception:
+            pass
+        try:
+            req = _ur.Request("https://api.github.com/repos/Aprilfade/pcm2026-zh/releases",
+                              headers={"User-Agent": "PCM26-Paimon",
+                                       "Accept": "application/vnd.github+json"})
+            with _ur.urlopen(req, timeout=8) as resp:
+                releases = _json.loads(resp.read().decode("utf-8", "replace"))
+        except Exception as e:
+            if cache_path.is_file():
+                try:
+                    return _json.loads(cache_path.read_text(encoding="utf-8"))
+                except Exception:
+                    pass
+            return None
+        for rel in releases:
+            tag = str(rel.get("tag_name") or "")
+            if tag.startswith("paimon-assistant"):
+                continue
+            info = {"ts": _time.time(), "tag": tag, "name": rel.get("name", tag),
+                    "html_url": rel.get("html_url", RELEASES_URL)}
+            try:
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                cache_path.write_text(_json.dumps(info, ensure_ascii=False), encoding="utf-8")
+            except OSError:
+                pass
+            return info
+        return None
+
+    def _check_zh_update(self, manual: bool = False) -> None:
+        local = self._detect_zh_version()
+        rel = self._zh_release_latest()
+        if not rel:
+            if manual:
+                self.root.after(0, self.say, "汉化补丁检查失败（网络不可用）")
+            return
+        tag = rel.get("tag", "")
+        if local and tag and tag.replace("v", "") == local.replace("v", ""):
+            self.root.after(0, self.say, f"汉化补丁：已是最新（{tag}）")
+            return
+        if local:
+            self.root.after(0, self.say, f"🔔 汉化补丁有新版本：{tag}（当前 {local}）")
+        else:
+            self.root.after(0, self.say, f"汉化补丁最新版本：{tag}（本地未检测到汉化版本信息）")
+
+        def _btn():
+            try:
+                btn = tk.Button(self.root, text=f"汉化 {tag}", bg="#b8e0c8", fg="#2f5540",
+                                relief="flat", font=("Microsoft YaHei UI", 9, "bold"),
+                                command=lambda: webbrowser.open(rel.get("html_url") or RELEASES_URL))
+                btn.place(relx=0.995, rely=0.075, anchor="ne")
+            except Exception:
+                pass
+        self.root.after(0, _btn)
+
+    # --------------------------------------------------------------- 环境自检
+    def _find_game_dir(self) -> Path | None:
+        """通过 Steam 库目录找 PCM26 游戏根目录。"""
+        import re as _re
+        libraries = []
+        try:
+            import winreg as _wr
+            for hive, key in ((_wr.HKEY_CURRENT_USER, r"Software\Valve\Steam"),
+                              (_wr.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam")):
+                try:
+                    with _wr.OpenKey(hive, key) as k:
+                        val, _ = _wr.QueryValueEx(k, "SteamPath")
+                        libraries.append(Path(val))
+                except OSError:
+                    pass
+        except Exception:
+            pass
+        for lib in list(libraries):
+            try:
+                vdf = lib / "steamapps" / "libraryfolders.vdf"
+                if vdf.is_file():
+                    text = vdf.read_text(encoding="utf-8", errors="ignore")
+                    for m in _re.finditer(r'"path"\s+"([^"]+)"', text):
+                        libraries.append(Path(m.group(1)))
+            except OSError:
+                pass
+        for lib in libraries:
+            game = lib / "steamapps" / "common" / "Pro Cycling Manager 2026"
+            if (game / "PCM" / "Binaries" / "Win64" / "GameCyclingDLL_Master.dll").is_file():
+                return game
+        return None
+
+    def run_diagnostics(self) -> None:
+        threading.Thread(target=self._diagnostics_worker, daemon=True).start()
+        self.say("—— 环境自检开始 ——")
+
+    def _diagnostics_worker(self) -> None:
+        from pathlib import Path as _P
+        lines: list[tuple[str, str, str]] = []  # (status OK/WARN/FAIL, 项目, 详情)
+
+        def add(status: str, item: str, detail: str) -> None:
+            lines.append((status, item, detail))
+
+        # 1) 助手版本 + 运行环境
+        add("OK", "助手版本", f"v{APP_VERSION}")
+        try:
+            if PYW.is_file():
+                add("OK", "Python 运行时", str(PYW))
+                try:
+                    out = subprocess.run([str(PY), "-c", "import sys;print(sys.version.split()[0])"],
+                                         capture_output=True, text=True, timeout=10,
+                                         creationflags=0x08000000)
+                    add("OK", "Python 版本", (out.stdout or "").strip() or "未知")
+                except Exception as e:
+                    add("WARN", "Python 版本", f"检测失败：{e}")
+            else:
+                add("FAIL", "Python 运行时", f"未找到：{PYW}")
+        except Exception as e:
+            add("FAIL", "Python 运行时", str(e))
+
+        # 2) 存档
+        try:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "tools"))
+            import pcm26_paths as _paths
+            cloud = _paths.cloud_dir()
+            latest = _paths.latest_career()
+            if cloud.is_dir():
+                careers = sorted(cloud.glob("Career_*.cdb"), key=lambda x: x.stat().st_mtime, reverse=True)
+                add("OK", "存档目录", f"{cloud}（{len(careers)} 个 Career）")
+            else:
+                add("FAIL", "存档目录", f"不存在：{cloud}")
+            if latest.is_file():
+                mt = time.strftime("%Y-%m-%d %H:%M", time.localtime(latest.stat().st_mtime))
+                add("OK", "最新存档", f"{latest.name}（{mt}）")
+                try:
+                    from cdb import read_cdb
+                    data = read_cdb(str(latest))
+                    n = data.count(b"\x00")  # 粗略
+                    add("OK", "存档读取", f"可读取（{latest.stat().st_size/1024/1024:.1f} MB）")
+                except Exception as e:
+                    add("WARN", "存档读取", f"读取失败：{e}")
+            else:
+                add("WARN", "最新存档", f"未找到：{latest}")
+        except Exception as e:
+            add("FAIL", "存档检测", str(e))
+
+        # 3) 游戏目录
+        try:
+            game = self._find_game_dir()
+            if game:
+                add("OK", "游戏目录", str(game))
+                backups = list(game.glob("PCM26-ZH-Backup-*"))
+                if backups:
+                    add("OK", "汉化补丁", f"已安装（备份目录 {backups[0].name}）")
+                else:
+                    add("WARN", "汉化补丁", "未检测到汉化备份目录（可能未安装汉化）")
+            else:
+                add("WARN", "游戏目录", "未在 Steam 库中找到游戏（游戏可能装在其他位置）")
+        except Exception as e:
+            add("WARN", "游戏目录", str(e))
+
+        # 4) 汉化版本
+        try:
+            local = self._detect_zh_version()
+            add("OK" if local else "WARN", "汉化版本",
+                local or "未检测到（不是从汉化仓库目录运行）")
+        except Exception as e:
+            add("WARN", "汉化版本", str(e))
+
+        # 5) 日志 / 运行状态
+        log_path = ROOT / "build" / "gui_error.log"
+        if log_path.is_file():
+            add("OK", "错误日志", f"{log_path}（{log_path.stat().st_size/1024:.1f} KB）")
+        else:
+            add("OK", "错误日志", "暂无（没有报错）")
+        add("OK" if not game_running() else "WARN", "游戏进程",
+            "未运行" if not game_running() else "正在运行（写存档功能会受限）")
+
+        # 6) 保存报告
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        report = ROOT / "build" / f"diagnostics_{stamp}.txt"
+        try:
+            report.parent.mkdir(parents=True, exist_ok=True)
+            text = "\n".join(f"[{st}] {item}: {detail}" for st, item, detail in lines)
+            report.write_text(text + "\n", encoding="utf-8")
+        except OSError:
+            report = None
+
+        self.root.after(0, self.say, f"自检完成：{sum(1 for x in lines if x[0] == 'FAIL')} 项失败，"
+                                     f"{sum(1 for x in lines if x[0] == 'WARN')} 项警告")
+        self.root.after(0, self._show_diagnostics, lines, report)
+
+    def _show_diagnostics(self, lines, report) -> None:
+        win = tk.Toplevel(self.root)
+        win.title("环境自检 · 派蒙助手")
+        win.configure(bg=BG)
+        win.geometry("640x460")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        tk.Label(win, text="✦ 环境自检 ✦", bg=BG, fg=TITLE,
+                 font=("Microsoft YaHei UI", 14, "bold")).pack(anchor="w", padx=16, pady=(10, 4))
+        box = tk.Text(win, bg=CARD, fg=TEXT, relief="flat", font=("Microsoft YaHei UI", 10),
+                      wrap="word", highlightthickness=0, padx=10, pady=8)
+        box.pack(fill="both", expand=True, padx=16, pady=6)
+        colors = {"OK": "#6fbf8f", "WARN": "#d9a63c", "FAIL": "#d96a4a"}
+        for st, item, detail in lines:
+            box.insert("end", f"[{st}] ", ("tag_" + st,))
+            box.insert("end", f"{item}：{detail}\n")
+        for st, color in colors.items():
+            box.tag_config("tag_" + st, foreground=color)
+        box.config(state="disabled")
+        btns = tk.Frame(win, bg=BG)
+        btns.pack(fill="x", padx=16, pady=(0, 10))
+
+        def save_report():
+            if report:
+                os.startfile(str(report))
+            else:
+                self.say("报告保存失败")
+
+        tk.Button(btns, text="打开报告", command=save_report, bg=CARD, fg=TEXT, relief="flat",
+                  font=("Microsoft YaHei UI", 10), padx=12, pady=4).pack(side="left", padx=4)
+        tk.Button(btns, text="关闭", command=win.destroy, bg=CARD, fg=TEXT, relief="flat",
+                  font=("Microsoft YaHei UI", 10), padx=12, pady=4).pack(side="left", padx=4)
+        if report:
+            tk.Label(btns, text=f"报告：{report.name}", bg=BG, fg="#8aa0b8",
+                     font=("Microsoft YaHei UI", 9)).pack(side="right")
 
     # ------------------------------------------------------------------ 工具
     def say(self, text: str) -> None:
