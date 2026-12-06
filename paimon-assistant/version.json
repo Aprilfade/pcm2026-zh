@@ -1,8 +1,8 @@
 {
   "app": "paimon-assistant",
-  "version": "2.6",
+  "version": "2.7",
   "date": "2026-12-07",
   "channel": "stable",
-  "notes": "个人模式 HUD：暂停/退出自动隐藏、坡度估算、实时功率曲线（近 120 秒）",
-  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.6"
+  "notes": "个人模式 HUD 坡度改为 OCR 读取游戏显示的真实坡度（内存字段暂未定位），估算保留兜底；无比赛时自动暂停 OCR",
+  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.7"
 }

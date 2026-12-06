@@ -6,7 +6,8 @@ param(
     [int]$Y = 700,
     [int]$W = 340,
     [int]$H = 220,
-    [int]$IntervalMs = 800
+    [int]$IntervalMs = 800,
+    [switch]$Once
 )
 
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -67,6 +68,7 @@ while ($true) {
         $tmp = "$outFull.tmp"
         [System.IO.File]::WriteAllText($tmp, $json, [System.Text.Encoding]::UTF8)
         Move-Item -Force $tmp $outFull
+        if ($Once) { break }
     } catch {
         try {
             $err = [ordered]@{ ts = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); text = ""; error = "$_" }

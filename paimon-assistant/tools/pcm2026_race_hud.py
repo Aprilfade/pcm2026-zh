@@ -13,6 +13,7 @@ import ctypes
 import ctypes.wintypes as wt
 import json
 import random
+import re
 import struct
 import subprocess
 import sys
@@ -55,6 +56,7 @@ DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20
                   "chal_avg_power": 100.0, "chal_max_power": 300.0, "chal_hr_ratio": 0.9,
                   "lock_hr": None, "lock_energy": None, "energy_comp": 0.0,
                   "show_chart": 1, "chart_seconds": 120, "climb_hint": 1,
+                  "slope_ocr": 1, "ocr_interval": 700,
                   "auto_hide": 1, "climb_cda": 0.35, "climb_crr": 0.004}
 
 
@@ -183,6 +185,12 @@ class HUD:
         self.last_say = 0.0
         self._cfg_reload = time.time()
         self.start_hide_hotkey()
+        self._ocr_proc = None
+        self._ocr_slope = None
+        self._ocr_ts = 0.0
+        self._ocr_last_try = 0.0
+        if int(self.cfg.get("slope_ocr", 1)):
+            self._start_ocr_worker()
         self.reset_race()
 
     # ---------------------------------------------------------------- 比赛统计
@@ -568,10 +576,27 @@ class HUD:
 
     # ------------------------------------------------------------ 坡度/曲线
     def update_grade(self, speed, power, now):
-        """用功率/速度估算坡度（拿不到路线数据，只能估算并平滑）。"""
+        """优先 OCR 读游戏显示的坡度；失败时用功率/速度估算。"""
         if not int(self.cfg.get("climb_hint", 1)):
             self.lbl_grade.config(text="")
             return
+        if int(self.cfg.get("slope_ocr", 1)):
+            ocr = self._read_ocr_slope()
+            if ocr is not None:
+                self._ocr_slope = ocr
+                self._ocr_ts = now
+                if ocr >= 1.0:
+                    self.lbl_grade.config(text=f"坡度 {ocr:+.1f}%（爬坡）", fg=WARN)
+                elif ocr <= -1.0:
+                    self.lbl_grade.config(text=f"坡度 {ocr:+.1f}%（下坡）", fg=ACCENT)
+                else:
+                    self.lbl_grade.config(text=f"坡度 {ocr:+.1f}%（平路）", fg=FG)
+                # OCR 进程挂了则重启
+                if self._ocr_proc is not None and self._ocr_proc.poll() is not None:
+                    if now - self._ocr_last_try > 10:
+                        self._ocr_last_try = now
+                        self._start_ocr_worker()
+                return
         try:
             if speed is None or power is None or speed < 2.0 or power < 20:
                 self.lbl_grade.config(text="坡度估算 --（速度/功率过低）", fg=BLUE)
@@ -728,6 +753,11 @@ class HUD:
                             pass
                     now = time.time()
                     self._idle_since = None
+                    if (int(self.cfg.get("slope_ocr", 1))
+                            and self._ocr_proc is None
+                            and now - self._ocr_last_try > 5):
+                        self._ocr_last_try = now
+                        self._start_ocr_worker()
                     if self._idle_hidden:
                         self.root.deiconify()
                         self.root.attributes("-topmost", True)
@@ -817,7 +847,7 @@ class HUD:
                     (self.lbl_eta, "体力预测 --"),
                     (self.lbl_rec, "恢复 --"),
                     (self.lbl_chal, "挑战 --"),
-                    (self.lbl_grade, "坡度估算 --"),
+                    (self.lbl_grade, "坡度 --"),
                 ):
                     try:
                         lb.config(text=txt)
@@ -832,11 +862,107 @@ class HUD:
                           and not self._idle_hidden):
                         self.root.withdraw()
                         self._idle_hidden = True
+                    if self._ocr_proc is not None and time.time() - self._idle_since > 10:
+                        self.stop_ocr_worker()
                 except Exception:
                     pass
         except Exception:
             pass
         self.root.after(200, self.tick)
+
+    # ------------------------------------------------------------ 坡度 OCR
+    def _game_client_rect(self):
+        """返回游戏窗口客户区屏幕坐标 (x, y, w, h)；找不到返回 None。"""
+        try:
+            import ctypes.wintypes as _wt
+            u = ctypes.WinDLL("user32", use_last_error=True)
+            p = self.pid
+            if not p:
+                info = game_info()
+                if not info:
+                    return None
+                p, _ = info
+            found = []
+
+            def cb(hwnd, lparam):
+                pid = _wt.DWORD()
+                u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                if pid.value == p and u.IsWindowVisible(hwnd):
+                    r = _wt.RECT()
+                    u.GetClientRect(hwnd, ctypes.byref(r))
+                    area = (r.right - r.left) * (r.bottom - r.top)
+                    if area > 0:
+                        found.append((area, hwnd, r))
+                return True
+
+            u.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p,
+                                             ctypes.c_void_p)(cb), 0)
+            if not found:
+                return None
+            found.sort(reverse=True)
+            _, hwnd, r = found[0]
+            pt = _wt.POINT(0, 0)
+            u.ClientToScreen(hwnd, ctypes.byref(pt))
+            return (pt.x, pt.y, r.right - r.left, r.bottom - r.top)
+        except Exception:
+            return None
+
+    def _start_ocr_worker(self) -> None:
+        rect = self._game_client_rect()
+        if not rect:
+            return
+        x, y, w, h = rect
+        # 游戏左下角车手面板：坡度在面板第二行（按 1920x1080 实测坐标换算比例）
+        rx, ry = x, y + int(h * 0.745)
+        rw, rh = int(w * 0.19), int(h * 0.082)
+        script = ROOT / "tools" / "pcm2026_ocr.ps1"
+        if not script.is_file():
+            return
+        try:
+            self._ocr_proc = subprocess.Popen(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                 "-File", str(script), "-X", str(rx), "-Y", str(ry),
+                 "-W", str(rw), "-H", str(rh),
+                 "-IntervalMs", str(int(self.cfg.get("ocr_interval", 700)))],
+                creationflags=0x08000000,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            self._ocr_proc = None
+
+    def _read_ocr_slope(self):
+        """读 build/hud_ocr.json，解析坡度数字。"""
+        path = ROOT / "build" / "hud_ocr.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+        except Exception:
+            return None
+        ts = float(data.get("ts", 0)) / 1000.0
+        if time.time() - ts > 3.0:
+            return None
+        text = str(data.get("text", ""))
+        # 优先：km/h 后面的数字（坡度所在位置）
+        m = re.search(r"km\s*/\s*h\s*(-?\d+(?:[.,]\d+)?)", text, re.I)
+        if m:
+            try:
+                return float(m.group(1).replace(",", "."))
+            except ValueError:
+                pass
+        # 兜底：1~2 位小数的数字（排除速度/心率等大数）
+        nums = re.findall(r"-?\d{1,2}[.,]\d", text)
+        for n in nums:
+            v = float(n.replace(",", "."))
+            if abs(v) <= 25:
+                return v
+        return None
+
+    def stop_ocr_worker(self) -> None:
+        proc = getattr(self, "_ocr_proc", None)
+        if proc and proc.poll() is None:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
+        self._ocr_proc = None
 
     def start_hide_hotkey(self) -> None:
         threading.Thread(target=self._hide_hotkey_loop, daemon=True).start()
@@ -884,8 +1010,11 @@ class HUD:
             pass
 
     def run(self) -> None:
-        self.tick()
-        self.root.mainloop()
+        try:
+            self.tick()
+            self.root.mainloop()
+        finally:
+            self.stop_ocr_worker()
 
 
 def acquire_single_instance() -> bool:
