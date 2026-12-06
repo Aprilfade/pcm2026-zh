@@ -37,7 +37,7 @@ else:
     ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-APP_VERSION = "2.1"
+APP_VERSION = "2.2"
 VERSION_URL = ("https://raw.githubusercontent.com/Aprilfade/pcm2026-zh/"
                "main/paimon-assistant/version.json")
 RELEASES_URL = "https://github.com/Aprilfade/pcm2026-zh/releases"
@@ -59,6 +59,17 @@ PY = _first_existing([_VENV / "python.exe", _RUNTIME / "python.exe"]) or Path("p
 PYW = _first_existing([_VENV / "pythonw.exe", _RUNTIME / "pythonw.exe",
                        _RUNTIME / "python.exe"]) or PY
 TOOLBOX_EXE = ROOT / "PCM26_Paimon_Toolbox.exe"
+
+
+def _find_asset(name: str) -> Path | None:
+    """在 tools/assets 或 assets 里找素材（打包后两种目录结构都兼容）。"""
+    for base in (ROOT / "tools" / "assets", ROOT / "assets"):
+        try:
+            if base.is_dir() and (base / name).is_file():
+                return base / name
+        except OSError:
+            pass
+    return None
 GAME_URI = "steam://rungameid/3936530"
 WALLET_STATE = ROOT / "build" / "procyclist_wallet.json"
 
@@ -209,8 +220,8 @@ class Launcher:
         self.paimon_photo = None
         try:
             from PIL import Image, ImageTk
-            official = ROOT / "tools" / "assets" / "paimon_en.png"
-            if official.exists():
+            official = _find_asset("paimon_en.png")
+            if official:
                 im = Image.open(official).convert("RGBA")
                 ratio = 300 / im.height
                 im = im.resize((max(1, int(im.width * ratio)), 300), Image.LANCZOS)
@@ -227,8 +238,8 @@ class Launcher:
             except Exception:
                 pass
             try:  # 任务栏图标：使用派蒙 ico + AppUserModelID
-                ico = ROOT / "tools" / "assets" / "paimon.ico"
-                if ico.exists():
+                ico = _find_asset("paimon.ico")
+                if ico:
                     root.iconbitmap(str(ico))
             except Exception:
                 pass
