@@ -353,19 +353,43 @@ class Launcher:
         return tuple(int(x) for x in nums[:3]) if nums else (0,)
 
     def _check_update(self, manual: bool = False) -> None:
+        import base64
         import json
         import urllib.request
-        try:
-            req = urllib.request.Request(VERSION_URL, headers={"User-Agent": "PCM26-Paimon"})
+
+        def _load_info(url: str, api: bool = False):
+            headers = {"User-Agent": "PCM26-Paimon"}
+            if api:
+                headers["Accept"] = "application/vnd.github+json"
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=8) as resp:
-                info = json.loads(resp.read().decode("utf-8", "replace"))
-            remote = str(info.get("version", "")).strip().lstrip("v")
-            url = info.get("download") or RELEASES_URL
-            newer = self._version_tuple(remote) > self._version_tuple(APP_VERSION)
-        except Exception as e:  # 网络失败静默（手动检查才提示）
+                data = json.loads(resp.read().decode("utf-8", "replace"))
+            if api:
+                return json.loads(base64.b64decode(data["content"]).decode("utf-8", "replace"))
+            return data
+
+        api_url = ("https://api.github.com/repos/Aprilfade/pcm2026-zh/"
+                   "contents/paimon-assistant/version.json")
+        info = None
+        err = None
+        for url, api in ((api_url, True), (VERSION_URL, False)):
+            try:
+                info = _load_info(url, api)
+                break
+            except Exception as e:  # 依次尝试 API、raw
+                err = e
+        if info is None:
             if manual:
-                self.root.after(0, self.say, f"检查更新失败：{e}")
+                self.root.after(0, self.say, f"检查更新失败：{err}")
             return
+        remote = str(info.get("version", "")).strip().lstrip("v")
+        url = info.get("download") or RELEASES_URL
+        if not self._version_tuple(remote) > self._version_tuple(APP_VERSION):
+            if manual:
+                self.root.after(0, self.say, f"已是最新版本 v{APP_VERSION}")
+            return
+        self.root.after(0, self._show_update, remote, url)
+
         if newer:
             self.root.after(0, self._show_update, remote, url)
         elif manual:
