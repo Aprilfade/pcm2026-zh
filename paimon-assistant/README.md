@@ -3,7 +3,9 @@
 > Pro Cycling Manager 2026 个人/经理模式辅助工具集 —— **不是汉化，是助手/工具**。
 > 与汉化项目（`pcm2026-zh`）分开维护，本目录是独立功能包。
 
-当前版本：**v2.0（2026-12-04）**
+当前版本：**v2.1（2026-12-06）**
+
+> v2.1 新增：存档路径自动检测（不再写死用户名）、启动器更新检查、GUI 异常日志、**内嵌 Python 运行时（免安装 Python）**。
 
 ## 功能一览
 
@@ -20,16 +22,27 @@
 | **属性直接写入** | 直接改玩家车手属性（带备份/恢复） |
 | **AI 驾驶（实验）** | 比赛内模拟按键下指令（`Ctrl+小键盘1-9` 选人、`Q` 进攻 / `W` 保持 / `T` 持续领骑 / `R` 轮换领骑、`小键盘 8/5` 调发力、`P` 暂停）；闭环原型见 `tools/pcm2026_ai_driver.py`、`pcm2026_ai_follow.py`、`pcm2026_ai_rt.py`。**不稳定，不保证成绩** |
 
+## v2.1 新增（2026-12-06）
+
+| 改进 | 说明 |
+| --- | --- |
+| **自动检测存档路径** | 所有工具统一走 `tools/pcm26_paths.py`：扫描 `%APPDATA%\Pro Cycling Manager 2026\Cloud\*`，自动选「有最新 Career 存档」的账号目录；换电脑/换 Steam 账号不再失效。也支持环境变量 `PCM26_CLOUD_DIR` / `PCM26_SAVE` 覆盖 |
+| **启动器更新检查** | 启动 1 秒后后台读取 GitHub 上的 `paimon-assistant/version.json`，发现新版本在右上角显示下载按钮；右上角「检查更新」可手动检查 |
+| **GUI 错误日志** | 所有 GUI 工具的异常（含 Tk 回调、线程）写入 `build/gui_error.log`（1MB 轮转），不再被静默吞掉 |
+| **内嵌 Python 运行时** | `runtime/` 自带 Python 3.12 + Pillow + openpyxl，**玩家不用装 Python**；启动器优先用 `.venv`，没有就用 `runtime/` |
+| **工具全量同步** | `tools/` 现在包含全部 69 个工具脚本（此前只有部分） |
+
 ## 安装 / 使用
 
 1. 把整个 `paimon-assistant` 目录放到任意位置（路径不要有中文也行，但建议固定）。
 2. 双击 `PCM26PaimonLauncher.exe`（派蒙图标）→ 点「▶启动」启动游戏。
 3. 比赛时悬浮窗自动出现；快捷键：`F9` 赛事助手、`F10` 经理助手、`F11` 实时战术面板。
-4. 编辑器等按钮需要本机有 Python 3.10+ 环境：
-   - 推荐在 `paimon-assistant` 同级目录建 `.venv` 虚拟环境（安装 `pillow`、`openpyxl`）
-   - 或直接 `python tools\pcm2026_dbedit.py` 等启动
+4. **不需要安装 Python**：包内 `runtime/` 已带运行时（约 56MB），启动器会自动使用。
+   - 如果你有开发者环境，放一个 `.venv/` 会优先使用它
+   - 也可以直接用 `runtime\python.exe tools\pcm2026_dbedit.py` 启动单个工具
 
 配置文件：`config/hud_config.json`（体重、最大心率、挑战阈值、体力补偿等，改完 5 秒热加载）。
+出错排查：`build\gui_error.log`（所有工具共用）。
 
 ## 已知限制（重要）
 
@@ -46,9 +59,12 @@
 ```
 paimon-assistant/
 ├─ PCM26PaimonLauncher.exe      # 启动器（含派蒙图标）
+├─ runtime/                     # 内嵌 Python 3.12 运行时（Pillow + openpyxl）
 ├─ assets/                      # 图标/立绘
 ├─ config/hud_config.json       # 悬浮窗配置
-├─ tools/                       # 稳定工具（悬浮窗、启动器、编辑器、调校、内容增强、实时面板等）
+├─ version.json                 # 版本清单（启动器更新检查用）
+├─ 使用说明.txt                  # 给普通玩家的快速上手
+├─ tools/                       # 全部工具脚本（悬浮窗、启动器、编辑器、调校、实时面板等）
 └─ experimental/                # 实验性 DLL 补丁工具（默认关闭）
 ```
 
@@ -62,3 +78,4 @@ paimon-assistant/
 | v1.7 | 2026-12-04 | 全场 117 人实时排名（服务端车手数组） |
 | v1.8 | 2026-12-04 | 集团识别、领先者身份、集团差距建议 |
 | v2.0 | 2026-12-04 | 启动器新增「实时战术」「AI驾驶」；按键通道验证与闭环原型 |
+| v2.1 | 2026-12-06 | 存档路径自动检测、更新检查、GUI 错误日志、内嵌 Python 运行时（免 Python） |

@@ -10,6 +10,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
 ROOT = Path(r"D:\Desktop\work\pcm2026-汉化")
 sys.path.insert(0, str(ROOT / "tools"))
 import importlib.util
@@ -21,7 +25,7 @@ spec.loader.exec_module(rw)
 from cdb import read_cdb, write_cdb
 from extract import table_columns
 
-SAVE = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160\Career_2.cdb")
+SAVE = _pcm_latest_career()
 TEAM = 265
 BUFF_CONTRACT_END = 2099
 BIRTH = 20130101

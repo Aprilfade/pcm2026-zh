@@ -7,13 +7,27 @@
 | 项目 | 当前状态 |
 | --- | --- |
 | 汉化版本 | **v0.8.6-preview** |
-| 派蒙助手发布包 | **v2.0**（2026-12-04，见 Releases；本地 `dist/` 为构建归档，不进仓库） |
+| 派蒙助手发布包 | **v2.1**（2026-12-06，见 Releases；本地 `dist/` 为构建归档，不进仓库） |
 | 适配游戏 | Steam Build **26869579**（Windows x64） |
 | 译文 | 5435 / 5563（97.7%），125 条刻意保留原样 |
 | 字体 | 四档图集（sma / nor / big / 4k），1673 个汉字、25095 个字形 |
 | 安装器 | `Install.cmd` / `Check.cmd` / `Repair.cmd` / `Recover.cmd` / `Uninstall.cmd` |
 | 运行验证 | 1080p 主菜单、模组、设置、经理模式主页、赛前简报、比赛 HUD 与比赛菜单；经理模式 3D 比赛内实测 |
 | 发布包 | [Releases](https://github.com/Aprilfade/pcm2026-zh/releases)（预发布） |
+
+---
+
+## 最新更新（2026-12-06 v2.1）
+
+这一版主要解决「换电脑能不能用」和「出问题能不能查」：
+
+| 改进 | 内容 | 状态 |
+| --- | --- | --- |
+| **存档路径自动检测** | 所有工具统一走 `tools/pcm26_paths.py`：扫描 `%APPDATA%\Pro Cycling Manager 2026\Cloud\*`，自动选「最新 Career 存档」所在账号目录；换电脑/换 Steam 账号不再失效，也支持 `PCM26_CLOUD_DIR` / `PCM26_SAVE` 环境变量覆盖 | 稳定 |
+| **启动器更新检查** | 启动 1 秒后后台读取 GitHub 上的 `paimon-assistant/version.json`，发现新版本在右上角显示下载按钮；右上角「检查更新」可手动检查，断网不打扰 | 稳定 |
+| **GUI 错误日志** | 所有工具（启动器/悬浮窗/编辑器/助手）的异常统一写入 `build/gui_error.log`（1MB 轮转），线程与 Tk 回调异常也会记录 | 稳定 |
+| **内嵌 Python 运行时** | 助手包内置 `runtime/`（Python 3.12 + Pillow + openpyxl，约 56MB），玩家**不用再装 Python**；启动器优先用 `.venv`，没有就用 `runtime/` | 稳定 |
+| **工具全量同步** | `paimon-assistant/tools/` 补齐全部 69 个工具脚本，与仓库 `tools/` 一致 | 已同步 |
 
 ---
 
@@ -71,6 +85,8 @@
 ## 派蒙助手（可选，非汉化必需）
 
 `paimon-assistant/` 是独立功能包，不参与汉化安装。双击 `PCM26PaimonLauncher.exe`（派蒙图标）使用。
+
+> 助手包已内置 Python 运行时（`runtime/`），**不需要自己安装 Python**；存档路径自动检测；出错看 `build/gui_error.log`。
 
 ### 模块一览
 
@@ -165,8 +181,8 @@ New-Release.ps1                 生成发布 zip
 resources.json                  游戏版本、文件哈希、补丁资源清单
 translations/zh-CN.json         译文（5435 条，按英文原文 SHA256 校验）
 tools/                          CDB 工具、pak 构建、字体图集、DLL 补丁、发布校验、派蒙助手
-paimon-assistant/               派蒙助手独立功能包（exe + tools + config + experimental）
-dist/                           本地构建的派蒙助手发布包 v1.0 ~ v2.0（gitignore，走 Releases）
+paimon-assistant/               派蒙助手独立功能包（exe + runtime + tools + config + experimental）
+dist/                           本地构建的派蒙助手发布包 v1.0 ~ v2.1（gitignore，走 Releases）
 tests/                          安装/卸载/回滚/恢复测试
 docs/                           安装、构建、适配、发布、国家队与游戏性研究
 ```

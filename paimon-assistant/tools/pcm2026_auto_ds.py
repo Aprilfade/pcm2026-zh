@@ -5,13 +5,14 @@
 原理（已逆向验证）：
 - 服务端比赛对象 → 车手数组 → 车手对象
 - 车手对象 +0x3E8 = 车手 ID，+0x2C0 = 距离，+0x2BC = 速度，+0x4B4 = 功率，+0x490→physio 体力
-- 车手对象 +0x3A8 = 战术指令（实测 1 = 进攻，2 = 跟车/等待）
+- 车手对象 +0x3A8 = 战术指令（实测 0 = 正常/自由，1 = 进攻，2 = 跟车/等待）
 
 本工具每 0.2 秒读取全场状态，自动给我方车手下达指令：
-- 默认全队跟车（2）
+- 默认全队正常（0）
+- 落后领先集团 >80m 时，派能力最强的 3 人追击（进攻指令）
 - 主将处于领先集团、剩余 <3km、体力充足 → 主将进攻（1）
 - 最后 1km → 体力充足的车手全部进攻（1）
-- 体力 <25% 的车手休息（2）
+- 体力 <25% 的车手跟车/休息（2）
 
 用法：比赛进行中运行（可配合实时战术面板一起开）
 按 Ctrl+C 结束。日志写到 build/auto_ds_log.csv
@@ -32,7 +33,8 @@ import pcm2026_manager_race as MR                            # noqa: E402
 
 LOG = ROOT / "build" / "auto_ds_log.csv"
 ORDER_OFF = 0x3A8
-ATTACK, FOLLOW = 1, 2
+# 实测：0 = 正常/自由，1 = 进攻，2 = 跟车/等待（会坐起来掉位置）
+ATTACK, NORMAL, SAVE = 1, 0, 2
 
 
 class AutoDS:
@@ -132,14 +134,22 @@ class AutoDS:
         mine.sort(key=lambda r: -r["dist"])
         best_row = next((r for r in mine if r["id"] == self.best), mine[0])
         best_gap = leader_dist - best_row["dist"]
+        # 追赶：落后领先 >80m 时，派能力最强的 3 人追击
+        chasers = set()
+        if best_gap > 80:
+            strong = sorted([r for r in mine if (r["energy"] or 100) > 40],
+                            key=lambda r: -self.roster[r["id"]]["ability"])
+            chasers = {r["id"] for r in strong[:3]}
         t = round(time.time(), 1)
         rows = []
         for r in mine:
             en = r["energy"]
-            order = FOLLOW
+            order = NORMAL
             if en is not None and en < 25:
-                order = FOLLOW
+                order = SAVE
             elif remaining is not None and remaining < 1000 and (en or 100) > 20:
+                order = ATTACK
+            elif r["id"] in chasers:
                 order = ATTACK
             elif r["id"] == self.best and remaining is not None and remaining < 3000 \
                     and best_gap < 30 and (en or 100) > 40:

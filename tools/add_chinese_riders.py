@@ -12,12 +12,15 @@ import sys
 import shutil
 from pathlib import Path
 
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
 ROOT = Path(r"D:\Desktop\work\pcm2026-汉化")
 sys.path.insert(0, str(ROOT / "tools"))
 from cdb import read_cdb, write_cdb, parse_block, walk
 
-SAVE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
-    r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160\Career_2.cdb")
+SAVE = Path(sys.argv[1]) if len(sys.argv) > 1 else _pcm_latest_career()
 TABLE = "DYN_cyclist"
 TEAMS = [219, 381, 446]
 COUNT = 30

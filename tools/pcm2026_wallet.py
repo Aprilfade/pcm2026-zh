@@ -24,6 +24,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from pcm26_log import install_error_log
+
+install_error_log("wallet")
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 

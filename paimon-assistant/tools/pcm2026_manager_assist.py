@@ -22,6 +22,14 @@ import tkinter as tk
 import ctypes
 import ctypes.wintypes as wt
 from pathlib import Path
+
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
+from pcm26_log import install_error_log
+
+install_error_log("manager_assist")
 from tkinter import ttk
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +38,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from cdb import read_cdb                                        # noqa: E402
 from extract import table_columns                               # noqa: E402
 
-SAVE_DIR = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+SAVE_DIR = _pcm_cloud_dir()
 POS_FILE = ROOT / "build" / "manager_overlay_position.json"
 CFG_FILE = ROOT / "build" / "manager_overlay_config.json"
 CHAL_FILE = ROOT / "build" / "manager_challenges.json"

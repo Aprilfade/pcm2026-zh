@@ -26,6 +26,10 @@ import time
 import tkinter as tk
 from pathlib import Path
 
+from pcm26_log import install_error_log
+
+install_error_log("manager_race")
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 

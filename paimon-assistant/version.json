@@ -1,0 +1,8 @@
+{
+  "app": "paimon-assistant",
+  "version": "2.1",
+  "date": "2026-12-06",
+  "channel": "stable",
+  "notes": "自动检测存档路径、启动器更新检查、GUI 错误日志、内嵌 Python 运行时（免安装 Python）",
+  "download": "https://github.com/Aprilfade/pcm2026-zh/releases"
+}

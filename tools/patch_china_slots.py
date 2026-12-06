@@ -35,6 +35,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from basedb import Table
@@ -47,8 +51,8 @@ CHINA = {"gene_i_num_cyclist_WC": 8, "gene_i_num_cyclist_WC_ITT": 2,
 
 TARGETS = [
     ("workshop", Path(r"D:\Steam\steamapps\workshop\content\3936530\3749668860\OfficialRelease.cdb")),
-    ("default", Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Mod\Default\OfficialRelease.cdb")),
-    ("chinant", Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Mod\ChinaNT\OfficialRelease.cdb")),
+    ("default", _pcm_appdata_game() / "Mod" / "Default" / "OfficialRelease.cdb"),
+    ("chinant", _pcm_appdata_game() / "Mod" / "ChinaNT" / "OfficialRelease.cdb"),
 ]
 
 

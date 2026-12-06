@@ -16,8 +16,17 @@ import random
 import subprocess
 import sys
 import threading
+import webbrowser
 import tkinter as tk
 from pathlib import Path
+
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
+from pcm26_log import install_error_log
+
+install_error_log("launcher")
 from tkinter import messagebox, scrolledtext
 
 import sys as _sys
@@ -27,7 +36,28 @@ else:
     ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-PY = ROOT / ".venv" / "Scripts" / "python.exe"
+APP_VERSION = "2.1"
+VERSION_URL = ("https://raw.githubusercontent.com/Aprilfade/pcm2026-zh/"
+               "main/paimon-assistant/version.json")
+RELEASES_URL = "https://github.com/Aprilfade/pcm2026-zh/releases"
+
+
+def _first_existing(paths: list[Path]) -> Path | None:
+    for p in paths:
+        try:
+            if p.is_file():
+                return p
+        except OSError:
+            pass
+    return None
+
+
+_VENV = ROOT / ".venv" / "Scripts"
+_RUNTIME = ROOT / "runtime"
+PY = _first_existing([_VENV / "python.exe", _RUNTIME / "python.exe"]) or Path("python")
+PYW = _first_existing([_VENV / "pythonw.exe", _RUNTIME / "pythonw.exe",
+                       _RUNTIME / "python.exe"]) or PY
+TOOLBOX_EXE = ROOT / "PCM26_Paimon_Toolbox.exe"
 GAME_URI = "steam://rungameid/3936530"
 WALLET_STATE = ROOT / "build" / "procyclist_wallet.json"
 
@@ -148,7 +178,7 @@ class RoundButton(tk.Canvas):
 class Launcher:
     def __init__(self, root: tk.Tk):
         self.root = root
-        root.title("PCM26 中文版 · 派蒙启动器")
+        root.title(f"PCM26 中文版 · 派蒙启动器 v{APP_VERSION}")
         root.geometry("880x730")
         root.configure(bg=BG)
         root.resizable(False, False)
@@ -160,6 +190,13 @@ class Launcher:
                  fg=TITLE, bg=BG).pack(side="left")
         tk.Label(header, text="派蒙启动器", font=("Microsoft YaHei UI", 11),
                  fg=ACCENT_DARK, bg=BG).pack(side="left", padx=10, pady=(8, 0))
+        self.version_lbl = tk.Label(header, text=f"v{APP_VERSION}", font=("Microsoft YaHei UI", 9),
+                                    fg="#8aa0b8", bg=BG)
+        self.version_lbl.pack(side="right", pady=(10, 0))
+        self.update_link = tk.Label(header, text="检查更新", font=("Microsoft YaHei UI", 9),
+                                    fg=ACCENT_DARK, bg=BG, cursor="hand2")
+        self.update_link.pack(side="right", padx=(0, 10), pady=(10, 0))
+        self.update_link.bind("<Button-1>", lambda e: self._start_update_check(manual=True))
 
         body = tk.Frame(root, bg=BG)
         body.pack(fill="both", expand=True, padx=18, pady=6)
@@ -283,6 +320,46 @@ class Launcher:
 
         self.say("派蒙正在帮你结算…")
         threading.Thread(target=self.settle, daemon=True).start()
+        self.root.after(1200, self._start_update_check)
+
+    # ------------------------------------------------------------------ 更新检查
+    def _start_update_check(self, manual: bool = False) -> None:
+        threading.Thread(target=self._check_update, args=(manual,), daemon=True).start()
+
+    @staticmethod
+    def _version_tuple(v: str) -> tuple:
+        nums = re.findall(r"\d+", v or "")
+        return tuple(int(x) for x in nums[:3]) if nums else (0,)
+
+    def _check_update(self, manual: bool = False) -> None:
+        import json
+        import urllib.request
+        try:
+            req = urllib.request.Request(VERSION_URL, headers={"User-Agent": "PCM26-Paimon"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                info = json.loads(resp.read().decode("utf-8", "replace"))
+            remote = str(info.get("version", "")).strip().lstrip("v")
+            url = info.get("download") or RELEASES_URL
+            newer = self._version_tuple(remote) > self._version_tuple(APP_VERSION)
+        except Exception as e:  # 网络失败静默（手动检查才提示）
+            if manual:
+                self.root.after(0, self.say, f"检查更新失败：{e}")
+            return
+        if newer:
+            self.root.after(0, self._show_update, remote, url)
+        elif manual:
+            self.root.after(0, self.say, f"已是最新版本 v{APP_VERSION}")
+
+    def _show_update(self, version: str, url: str) -> None:
+        self.say(f"🔔 发现新版本 v{version}（当前 v{APP_VERSION}）")
+        self.paimon_says("旅行者，有新版本可以更新啦！")
+        try:
+            btn = tk.Button(self.root, text=f"下载 v{version}", bg=GOLD, fg="#5a4a28",
+                            relief="flat", font=("Microsoft YaHei UI", 9, "bold"),
+                            command=lambda: webbrowser.open(url))
+            btn.place(relx=0.995, rely=0.012, anchor="ne")
+        except Exception:
+            pass
 
     # ------------------------------------------------------------------ 工具
     def say(self, text: str) -> None:
@@ -426,7 +503,7 @@ class Launcher:
         """打开派蒙赛事助手悬浮窗（比赛中显示速度/功率/心率/体力）。"""
         script = str(ROOT / "tools" / "pcm2026_race_hud.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script],
+            subprocess.Popen([str(PYW), script],
                              cwd=str(ROOT))
             self.say("赛事助手已打开：比赛中会显示速度/功率/心率/体力～")
             self.paimon_says("派蒙把数据板搬过来啦！")
@@ -465,7 +542,7 @@ class Launcher:
             from cdb import read_cdb, write_cdb, parse_block, walk
             from extract import table_columns
             import struct as _struct, shutil as _shutil, datetime as _dt
-            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            save_dir = _pcm_cloud_dir()
             cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
             if not cand:
                 return False, "找不到个人模式存档"
@@ -516,7 +593,7 @@ class Launcher:
     def open_auto_ds(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_ai_driver.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "python.exe"), script],
+            subprocess.Popen([str(PY), script],
                              cwd=str(ROOT), creationflags=0x00000010)
             self.say("已启动 AI 驾驶（按键版）：比赛中自动下发战术指令，控制台窗口=开关")
         except Exception as e:
@@ -525,7 +602,7 @@ class Launcher:
     def open_rt_tactics(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_manager_race.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            subprocess.Popen([str(PYW), script], cwd=str(ROOT))
             self.say("已打开实时战术面板（比赛中用，F11 隐藏）")
         except Exception as e:
             self.say(f"打开失败：{e}")
@@ -533,7 +610,7 @@ class Launcher:
     def open_manager(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_manager_assist.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            subprocess.Popen([str(PYW), script], cwd=str(ROOT))
             self.say("已打开经理模式助手（车队总览/阵容/合同到期/潜力榜/目标赛事/财务）")
         except Exception as e:
             self.say(f"打开失败：{e}")
@@ -541,7 +618,7 @@ class Launcher:
     def open_content(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_content_boost.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            subprocess.Popen([str(PYW), script], cwd=str(ROOT))
             self.say("已打开内容增强（比赛奖金/赞助预算/赛事声望/合同报价有效期）")
         except Exception as e:
             self.say(f"打开失败：{e}")
@@ -549,7 +626,7 @@ class Launcher:
     def open_tuning(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_procyclist_tuning.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            subprocess.Popen([str(PYW), script], cwd=str(ROOT))
             self.say("已打开个人模式调校（成长速度/属性成长/疲劳/难度/XP）")
         except Exception as e:
             self.say(f"打开失败：{e}")
@@ -557,7 +634,7 @@ class Launcher:
     def open_dbedit(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_dbedit.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            subprocess.Popen([str(PYW), script], cwd=str(ROOT))
             self.say("已打开数据表编辑器（通用 CDB 表浏览/编辑）")
         except Exception as e:
             self.say(f"打开失败：{e}")
@@ -565,7 +642,7 @@ class Launcher:
     def open_rider_editor(self) -> None:
         script = str(ROOT / "tools" / "pcm2026_editor.py")
         try:
-            subprocess.Popen([str(ROOT / ".venv" / "Scripts" / "pythonw.exe"), script], cwd=str(ROOT))
+            subprocess.Popen([str(PYW), script], cwd=str(ROOT))
             self.say("已打开车手编辑器（属性/潜力/合同批量编辑）")
         except Exception as e:
             self.say(f"打开失败：{e}")
@@ -579,7 +656,7 @@ class Launcher:
             _sys.path.insert(0, str(ROOT / "tools"))
             from cdb import read_cdb, parse_block, walk
             from extract import table_columns
-            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            save_dir = _pcm_cloud_dir()
             cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
             if not cand:
                 return info
@@ -823,7 +900,7 @@ class Launcher:
             _sys.path.insert(0, str(ROOT / "tools"))
             from cdb import read_cdb, parse_block, walk
             from extract import table_columns
-            save_dir = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+            save_dir = _pcm_cloud_dir()
             cand = sorted(save_dir.glob("ProCyclist_*.cdb"))
             if not cand:
                 return []

@@ -22,6 +22,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -29,9 +33,7 @@ from cdb import read_cdb, write_cdb          # noqa: E402
 from extract import table_columns            # noqa: E402
 from rewrite_riders import set_int, fbits    # noqa: E402
 
-SAVE_DIR = Path(
-    r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160"
-)
+SAVE_DIR = _pcm_cloud_dir()
 STATE = ROOT / "build" / "youth_boost_state.json"
 CAP = 90
 

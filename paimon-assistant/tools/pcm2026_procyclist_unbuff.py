@@ -16,11 +16,15 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cdb import read_cdb, write_cdb, parse_block, walk     # noqa: E402
 from extract import table_columns                          # noqa: E402
 
-SAVE_DIR = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+SAVE_DIR = _pcm_cloud_dir()
 CUR = SAVE_DIR / "ProCyclist_2.cdb"
 BAK = SAVE_DIR / "ProCyclist_2.cdb.bak-pcbuff-20261202-173900"
 

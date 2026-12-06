@@ -23,6 +23,14 @@ import sys
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
+
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
+from pcm26_log import install_error_log
+
+install_error_log("rider_editor")
 from tkinter import filedialog, messagebox, ttk
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +42,7 @@ from rewrite_riders import (                                    # noqa: E402
     fbits, table_parts, set_int, read_ints, read_strings, rebuild_string_column,
 )
 
-SAVE_DIR = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+SAVE_DIR = _pcm_cloud_dir()
 EXPORT_XLSX = ROOT / "build" / "PCM26_车手导出.xlsx"
 
 ATTRS = ["plain", "mountain", "medium_mountain", "downhilling", "cobble",

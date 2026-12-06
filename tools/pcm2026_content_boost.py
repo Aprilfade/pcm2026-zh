@@ -20,6 +20,14 @@ import sys
 import tkinter as tk
 from datetime import datetime, timedelta
 from pathlib import Path
+
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
+from pcm26_log import install_error_log
+
+install_error_log("content_boost")
 from tkinter import messagebox
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +37,7 @@ from cdb import read_cdb, write_cdb, parse_block, walk          # noqa: E402
 from extract import table_columns                               # noqa: E402
 from rewrite_riders import table_parts                         # noqa: E402
 
-SAVE_DIR = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+SAVE_DIR = _pcm_cloud_dir()
 ORIG_FILE = ROOT / "build" / "content_boost_original.json"
 
 BG = "#eaf5ff"

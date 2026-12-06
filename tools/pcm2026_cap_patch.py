@@ -18,11 +18,15 @@ import struct
 import sys
 from pathlib import Path
 
+from pcm26_paths import (cloud_dir as _pcm_cloud_dir,
+                         latest_career as _pcm_latest_career,
+                         appdata_game as _pcm_appdata_game)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 DEFAULT_DLL = Path(r"D:\Steam\steamapps\common\Pro Cycling Manager 2026\PCM\Binaries\Win64\GameCyclingDLL_Master.dll")
-DEFAULT_CLOUD = Path(r"C:\Users\ice\AppData\Roaming\Pro Cycling Manager 2026\Cloud\76561198399095160")
+DEFAULT_CLOUD = _pcm_cloud_dir()
 
 # (rva, old bytes, description) - PCM26 layout, reverse-engineered from the same
 # clamp idiom used in PCM25 (mov/cmp reg,0x55 followed by cmovg against 0x32).

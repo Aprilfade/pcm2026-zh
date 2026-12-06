@@ -19,3 +19,6 @@ PCM26PaimonLauncher.exe
 paimon-assistant/PCM26PaimonLauncher.exe
 dist/
 *.zip
+
+# embedded python runtime (shipped in release zip, not git)
+/paimon-assistant/runtime/

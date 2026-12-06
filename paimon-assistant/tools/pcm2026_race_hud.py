@@ -22,6 +22,10 @@ import tkinter as tk
 from collections import deque
 from pathlib import Path
 
+from pcm26_log import install_error_log
+
+install_error_log("race_hud")
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEED_STATE = ROOT / "build" / "race_speed2_state.json"
 POWER_STATE = ROOT / "build" / "race_power2_state.json"
