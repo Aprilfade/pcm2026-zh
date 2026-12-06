@@ -22,3 +22,6 @@ dist/
 
 # embedded python runtime (shipped in release zip, not git)
 /paimon-assistant/runtime/
+
+# assistant runtime state/logs
+/paimon-assistant/build/
