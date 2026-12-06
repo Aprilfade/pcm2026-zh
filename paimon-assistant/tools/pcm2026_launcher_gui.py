@@ -390,10 +390,6 @@ class Launcher:
             return
         self.root.after(0, self._show_update, remote, url)
 
-        if newer:
-            self.root.after(0, self._show_update, remote, url)
-        elif manual:
-            self.root.after(0, self.say, f"已是最新版本 v{APP_VERSION}")
 
     def _show_update(self, version: str, url: str) -> None:
         self.say(f"🔔 发现新版本 v{version}（当前 v{APP_VERSION}）")
