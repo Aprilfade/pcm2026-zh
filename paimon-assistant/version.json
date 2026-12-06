@@ -1,8 +1,8 @@
-﻿{
-    "app":  "paimon-assistant",
-    "version":  "2.3",
-    "date":  "2026-12-06",
-    "channel":  "stable",
-    "notes":  "启动器非阻塞结算、钱包秒读、结算/打开日志/关于入口；个人模式赛事助手新增实时名次/距前/距领",
-    "download":  "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.3"
+{
+  "app": "paimon-assistant",
+  "version": "2.4",
+  "date": "2026-12-06",
+  "channel": "stable",
+  "notes": "删除个人模式 HUD 的「名次」显示（游戏内本来就没有实时名次，冲线才看得到），保留其他 v2.3 体验优化",
+  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.4"
 }

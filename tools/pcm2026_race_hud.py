@@ -53,8 +53,7 @@ WEIGHT_OFF = 0x574  # 车手体重（float, kg），实测玩家=70.0
 
 DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20000,
                   "chal_avg_power": 100.0, "chal_max_power": 300.0, "chal_hr_ratio": 0.9,
-                  "lock_hr": None, "lock_energy": None, "energy_comp": 0.0,
-                  "show_relative": 1}
+                  "lock_hr": None, "lock_energy": None, "energy_comp": 0.0}
 
 
 def load_config() -> dict:
@@ -142,9 +141,6 @@ class HUD:
         self.lbl_speed = tk.Label(pad, text="速度 --", fg=ACCENT, bg=BG,
                                   font=("Microsoft YaHei", 18, "bold"))
         self.lbl_speed.pack(anchor="w", pady=(6, 0))
-        self.lbl_place = tk.Label(pad, text="名次 --", fg=BLUE, bg=BG,
-                                  font=("Microsoft YaHei", 11, "bold"))
-        self.lbl_place.pack(anchor="w", pady=(2, 0))
         self.lbl_power = tk.Label(pad, text="功率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_power.pack(anchor="w")
         self.lbl_wkg = tk.Label(pad, text="W/kg --   强度 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
@@ -201,7 +197,6 @@ class HUD:
         except Exception:
             pass
         self.report_done = False
-        self._rel_cache = None
 
     def power_profile(self) -> dict:
         """整场最佳平均 W/kg：5s/30s/1min/5min/20min/40min。"""
@@ -419,133 +414,6 @@ class HUD:
             self._lost_since = time.time()
         elif time.time() - self._lost_since > 8 and self.stats["power_n"] > 30:
             self.finish_race()
-
-    def _server_field(self):
-        """读取服务端比赛车手数组（个人模式同样可用；失败返回 None）。"""
-        m = self.mem
-        if not m:
-            return None
-        raw = m.rd(self.base + 0xDF51D0, 8)
-        if len(raw) != 8:
-            return None
-        race = struct.unpack("<Q", raw)[0]
-        if not (0x10000 < race < 0x7FFFFFFFFFFF):
-            return None
-        best = None
-        for off in range(0, 0x40000, 0x1000):
-            chunk = m.rd(race + off, 0x1000)
-            if len(chunk) != 0x1000:
-                continue
-            i = 0
-            while i < 0x1000 - 8:
-                q = struct.unpack_from("<Q", chunk, i)[0]
-                if not (0x10000 < q < 0x7FFFFFFFFFFF):
-                    i += 8
-                    continue
-                rid_raw = m.rd(q + 0x3E8, 2)
-                rid = struct.unpack("<H", rid_raw)[0] if len(rid_raw) == 2 else 0
-                if not (1 <= rid <= 60000):
-                    i += 8
-                    continue
-                start = i
-                cnt = 0
-                while i < 0x1000 - 8:
-                    q2 = struct.unpack_from("<Q", chunk, i)[0]
-                    r2_raw = (m.rd(q2 + 0x3E8, 2)
-                              if 0x10000 < q2 < 0x7FFFFFFFFFFF else b"")
-                    r2 = struct.unpack("<H", r2_raw)[0] if len(r2_raw) == 2 else 0
-                    if not (1 <= r2 <= 60000):
-                        break
-                    cnt += 1
-                    i += 8
-                if cnt >= 20 and (best is None or cnt > best[1]):
-                    best = (off + start, cnt)
-                i = max(i, start + 8)
-            if best:
-                break
-        if not best:
-            return None
-        field = []
-        for i in range(best[1] + 10):
-            p_raw = m.rd(race + best[0] + i * 8, 8)
-            if len(p_raw) != 8:
-                break
-            p = struct.unpack("<Q", p_raw)[0]
-            if not (0x10000 < p < 0x7FFFFFFFFFFF):
-                break
-            rid_raw = m.rd(p + 0x3E8, 2)
-            if len(rid_raw) != 2:
-                break
-            rid = struct.unpack("<H", rid_raw)[0]
-            if not (1 <= rid <= 60000):
-                break
-            d_raw = m.rd(p + 0x2C0, 4)
-            if len(d_raw) != 4:
-                continue
-            dist = struct.unpack("<f", d_raw)[0]
-            if not (-10 <= dist <= 300000):
-                continue
-            s_raw = m.rd(p + 0x2BC, 4)
-            speed_ = struct.unpack("<f", s_raw)[0] if len(s_raw) == 4 else 0.0
-            field.append({"ptr": p, "id": rid, "dist": dist, "speed": speed_})
-        if not field:
-            return None
-        total = None
-        sp_raw = m.rd(self.base + 0xDF3890, 8)
-        if len(sp_raw) == 8:
-            spline = struct.unpack("<Q", sp_raw)[0]
-            if 0x10000 < spline < 0x7FFFFFFFFFFF:
-                t_raw = m.rd(spline + 0x3C, 4)
-                if len(t_raw) == 4:
-                    total = struct.unpack("<f", t_raw)[0]
-        return field, total
-
-    def _update_place(self, now: float) -> None:
-        if not int(self.cfg.get("show_relative", 1)):
-            try:
-                self.lbl_place.config(text="")
-            except Exception:
-                pass
-            return
-        cache = getattr(self, "_rel_cache", None)
-        if not cache or now - cache.get("t", 0) > 1.0 or not cache.get("field"):
-            cache = {"t": now, "field": [], "total": None}
-            try:
-                res = self._server_field()
-                if res:
-                    cache["field"], cache["total"] = res
-            except Exception:
-                pass
-            self._rel_cache = cache
-        field = cache["field"]
-        if not field or not self.ptr:
-            self.lbl_place.config(text="名次 --（实时排名不可用）", fg=BLUE)
-            return
-        field.sort(key=lambda r: -r["dist"])
-        n = len(field)
-        my = next((r for r in field if r["ptr"] == self.ptr), None)
-        if my is None:
-            # 指针不同对象时，用距离匹配兜底
-            d_raw = self.mem.rd(self.ptr + 0x2C0, 4) if self.mem else b""
-            if len(d_raw) == 4:
-                mydist = struct.unpack("<f", d_raw)[0]
-                my = next((r for r in field if abs(r["dist"] - mydist) <= 3.0), None)
-        if my is None:
-            self.lbl_place.config(text="名次 --（未在车手列表）", fg=BLUE)
-            return
-        idx = field.index(my)
-        leader = field[0]
-        gap_lead = leader["dist"] - my["dist"]
-        if idx == 0:
-            back = (my["dist"] - field[1]["dist"]) if n > 1 else 0.0
-            txt = f"名次 1/{n} · 领先后车 {back:.0f}m"
-        else:
-            ahead = field[idx - 1]
-            gap_front = ahead["dist"] - my["dist"]
-            secs = gap_front / max(1.0, ahead["speed"] or 10.0)
-            txt = f"名次 {idx + 1}/{n} · 距前 {gap_front:.0f}m（{secs:.1f}s） · 距领 {gap_lead:.0f}m"
-        color = GREEN if idx < max(3, n // 10) else FG
-        self.lbl_place.config(text=txt, fg=color)
 
     def read(self):
         if not (self.mem and self.ptr):
@@ -775,10 +643,6 @@ class HUD:
                         self.lbl_speed.config(text=f"速度 {speed * 3.6:5.1f} km/h")
                     if power is not None:
                         self.lbl_power.config(text=f"功率 {power:5.0f} W")
-                    try:
-                        self._update_place(now)
-                    except Exception:
-                        pass
                     zone = self.zone(hr)
                     wkg = None
                     wt_kg = float(self.cfg["weight_kg"])
@@ -818,7 +682,6 @@ class HUD:
                 self._prev_e = None
                 for lb, txt in (
                     (self.lbl_speed, "派蒙：等待比赛开始…"),
-                    (self.lbl_place, "名次 --"),
                     (self.lbl_power, "功率 --"),
                     (self.lbl_wkg, "W/kg --   强度 --"),
                     (self.lbl_hr, "心率 --"),

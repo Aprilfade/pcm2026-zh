@@ -37,7 +37,7 @@ else:
     ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-APP_VERSION = "2.3"
+APP_VERSION = "2.4"
 VERSION_URL = ("https://raw.githubusercontent.com/Aprilfade/pcm2026-zh/"
                "main/paimon-assistant/version.json")
 RELEASES_URL = "https://github.com/Aprilfade/pcm2026-zh/releases"
