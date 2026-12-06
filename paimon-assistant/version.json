@@ -1,8 +1,8 @@
 {
   "app": "paimon-assistant",
-  "version": "2.5",
-  "date": "2026-12-06",
+  "version": "2.6",
+  "date": "2026-12-07",
   "channel": "stable",
-  "notes": "新增「环境自检」（存档/游戏目录/汉化补丁/运行时/日志一键体检）与汉化补丁版本更新检查",
-  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.5"
+  "notes": "个人模式 HUD：暂停/退出自动隐藏、坡度估算、实时功率曲线（近 120 秒）",
+  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.6"
 }

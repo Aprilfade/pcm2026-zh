@@ -53,7 +53,9 @@ WEIGHT_OFF = 0x574  # 车手体重（float, kg），实测玩家=70.0
 
 DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20000,
                   "chal_avg_power": 100.0, "chal_max_power": 300.0, "chal_hr_ratio": 0.9,
-                  "lock_hr": None, "lock_energy": None, "energy_comp": 0.0}
+                  "lock_hr": None, "lock_energy": None, "energy_comp": 0.0,
+                  "show_chart": 1, "chart_seconds": 120, "climb_hint": 1,
+                  "auto_hide": 1, "climb_cda": 0.35, "climb_crr": 0.004}
 
 
 def load_config() -> dict:
@@ -145,6 +147,9 @@ class HUD:
         self.lbl_power.pack(anchor="w")
         self.lbl_wkg = tk.Label(pad, text="W/kg --   强度 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_wkg.pack(anchor="w")
+        self.lbl_grade = tk.Label(pad, text="坡度估算 --", fg=BLUE, bg=BG,
+                                  font=("Microsoft YaHei", 11))
+        self.lbl_grade.pack(anchor="w")
         self.lbl_hr = tk.Label(pad, text="心率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_hr.pack(anchor="w")
         self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG, font=("Microsoft YaHei", 12))
@@ -156,6 +161,9 @@ class HUD:
         self.lbl_chal = tk.Label(pad, text="挑战 --", fg="#cfe8ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_chal.pack(anchor="w", pady=(4, 0))
+        self.chart = tk.Canvas(pad, width=250, height=74, bg="#0b1220",
+                               highlightthickness=0)
+        self.chart.pack(anchor="w", pady=(4, 0))
         self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～（F9 隐藏/显示）", fg=PINK, bg=BG,
                                 font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_say.pack(anchor="w", pady=(6, 0))
@@ -197,6 +205,16 @@ class HUD:
         except Exception:
             pass
         self.report_done = False
+        secs = int(self.cfg.get("chart_seconds", 120) or 120)
+        self.curve = deque(maxlen=max(60, secs * 5))
+        self._grade_ema = None
+        self._freeze_sig = None
+        self._freeze_t = None
+        self._pause_hidden = False
+        self._pause_hold = False
+        self._idle_since = None
+        self._idle_hidden = False
+        self._chart_last = 0.0
 
     def power_profile(self) -> dict:
         """整场最佳平均 W/kg：5s/30s/1min/5min/20min/40min。"""
@@ -548,6 +566,79 @@ class HUD:
         parts.append(f"峰值 {self.wkg_max:.2f}W/kg")
         return "挑战：" + "  ".join(parts)
 
+    # ------------------------------------------------------------ 坡度/曲线
+    def update_grade(self, speed, power, now):
+        """用功率/速度估算坡度（拿不到路线数据，只能估算并平滑）。"""
+        if not int(self.cfg.get("climb_hint", 1)):
+            self.lbl_grade.config(text="")
+            return
+        try:
+            if speed is None or power is None or speed < 2.0 or power < 20:
+                self.lbl_grade.config(text="坡度估算 --（速度/功率过低）", fg=BLUE)
+                self._grade_ema = None
+                return
+            m = float(self.cfg.get("weight_kg", 69) or 69)
+            cda = float(self.cfg.get("climb_cda", 0.35) or 0.35)
+            crr = float(self.cfg.get("climb_crr", 0.004) or 0.004)
+            v = speed
+            p_drive = max(0.0, power) * 0.97
+            p_aero = 0.5 * 1.225 * cda * v ** 3
+            p_rr = crr * m * 9.81 * v
+            est = (p_drive - p_aero - p_rr) / (m * 9.81 * v) * 100.0
+            est = max(-25.0, min(25.0, est))
+            self._grade_ema = est if self._grade_ema is None else self._grade_ema * 0.8 + est * 0.2
+            g = self._grade_ema
+            if g >= 2.0:
+                self.lbl_grade.config(text=f"坡度估算 ≈ +{g:.1f}%（爬坡）", fg=WARN)
+            elif g <= -2.0:
+                self.lbl_grade.config(text=f"坡度估算 ≈ {g:.1f}%（下坡）", fg=ACCENT)
+            else:
+                self.lbl_grade.config(text=f"坡度估算 ≈ {g:+.1f}%（平路）", fg=FG)
+        except Exception:
+            pass
+
+    def update_chart(self, power, now):
+        if not int(self.cfg.get("show_chart", 1)):
+            return
+        if power is not None and power >= 0:
+            self.curve.append((now, power))
+        if now - self._chart_last < 0.6:
+            return
+        self._chart_last = now
+        c = self.chart
+        try:
+            c.delete("all")
+            w, h = 250, 74
+            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="")
+            if not self.curve:
+                c.create_text(w / 2, h / 2, text="功率曲线（比赛开始后显示）",
+                              fill="#4a6070", font=("Microsoft YaHei", 9))
+                return
+            peak = max(pl for _, pl in self.curve)
+            maxp = max(300.0, min(1200.0, peak * 1.1))
+            for watts in (0, int(maxp / 2), int(maxp)):
+                y = h - 5 - (watts / maxp) * (h - 14)
+                c.create_line(66, y, w - 3, y, fill="#1c2a3a")
+                c.create_text(3, y, text=f"{watts}", anchor="w", fill="#4a6070",
+                              font=("Consolas", 7))
+            t0 = self.curve[0][0]
+            span = max(1.0, now - t0)
+            pts = []
+            for t, pl in self.curve:
+                x = 66 + (t - t0) / span * (w - 69)
+                y = h - 5 - (min(pl, maxp) / maxp) * (h - 14)
+                pts.extend([x, y])
+            if len(pts) >= 4:
+                c.create_line(*pts, fill=ACCENT, width=2, smooth=True)
+            recent = [pl for t, pl in self.curve if now - t <= 30]
+            avg30 = sum(recent) / len(recent) if recent else 0
+            c.create_text(w - 3, 6, text=f"30s {avg30:.0f}W", anchor="ne",
+                          fill=WARN, font=("Consolas", 8))
+            c.create_text(69, 6, text=f"{int(span)}s", anchor="nw",
+                          fill="#4a6070", font=("Consolas", 8))
+        except Exception:
+            pass
+
     # ---------------------------------------------------------------- 解说
     def say(self, now, speed, power, hr, pct):
         prev = getattr(self, "_prev", None)
@@ -636,6 +727,12 @@ class HUD:
                         except Exception:
                             pass
                     now = time.time()
+                    self._idle_since = None
+                    if self._idle_hidden:
+                        self.root.deiconify()
+                        self.root.attributes("-topmost", True)
+                        self._idle_hidden = False
+                    self._pause_hold = False
                     pct = None
                     if e is not None and em:
                         pct = max(0.0, min(100.0, e / em * 100.0))
@@ -677,6 +774,37 @@ class HUD:
                     self.update_stats(power, hr, pct, now)
                     self.lbl_chal.config(text=self.challenge_line())
                     self.say(now, speed, power, hr, pct)
+                    try:
+                        self.update_grade(speed, power, now)
+                    except Exception:
+                        pass
+                    try:
+                        self.update_chart(power, now)
+                    except Exception:
+                        pass
+                    # 暂停检测：数据完全冻结 6 秒 → 自动隐藏；恢复变化 → 重新显示
+                    try:
+                        if int(self.cfg.get("auto_hide", 1)):
+                            sig = (round(speed or 0, 2), round(power or 0, 1),
+                                   round(hr or 0, 0),
+                                   round(pct, 1) if pct is not None else None)
+                            if sig == self._freeze_sig:
+                                if self._freeze_t is None:
+                                    self._freeze_t = now
+                                elif (now - self._freeze_t > 6
+                                      and not self._pause_hold
+                                      and not self._pause_hidden):
+                                    self.root.withdraw()
+                                    self._pause_hidden = True
+                            else:
+                                self._freeze_sig = sig
+                                self._freeze_t = None
+                                if self._pause_hidden:
+                                    self.root.deiconify()
+                                    self.root.attributes("-topmost", True)
+                                    self._pause_hidden = False
+                    except Exception:
+                        pass
             else:
                 self._idle = True
                 self._prev_e = None
@@ -689,12 +817,23 @@ class HUD:
                     (self.lbl_eta, "体力预测 --"),
                     (self.lbl_rec, "恢复 --"),
                     (self.lbl_chal, "挑战 --"),
+                    (self.lbl_grade, "坡度估算 --"),
                 ):
                     try:
                         lb.config(text=txt)
                     except Exception:
                         pass
                 self._mark_lost()
+                try:
+                    if self._idle_since is None:
+                        self._idle_since = time.time()
+                    elif (int(self.cfg.get("auto_hide", 1))
+                          and time.time() - self._idle_since > 3
+                          and not self._idle_hidden):
+                        self.root.withdraw()
+                        self._idle_hidden = True
+                except Exception:
+                    pass
         except Exception:
             pass
         self.root.after(200, self.tick)
@@ -720,6 +859,9 @@ class HUD:
             if self.root.state() == "withdrawn":
                 self.root.deiconify()
                 self.root.attributes("-topmost", True)
+                self._pause_hidden = False
+                self._pause_hold = True
+                self._idle_hidden = False
             else:
                 self.root.withdraw()
         except Exception:
