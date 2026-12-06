@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import threading
@@ -36,7 +37,7 @@ else:
     ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-APP_VERSION = "2.1"
+APP_VERSION = "2.3"
 VERSION_URL = ("https://raw.githubusercontent.com/Aprilfade/pcm2026-zh/"
                "main/paimon-assistant/version.json")
 RELEASES_URL = "https://github.com/Aprilfade/pcm2026-zh/releases"
@@ -58,6 +59,17 @@ PY = _first_existing([_VENV / "python.exe", _RUNTIME / "python.exe"]) or Path("p
 PYW = _first_existing([_VENV / "pythonw.exe", _RUNTIME / "pythonw.exe",
                        _RUNTIME / "python.exe"]) or PY
 TOOLBOX_EXE = ROOT / "PCM26_Paimon_Toolbox.exe"
+
+
+def _find_asset(name: str) -> Path | None:
+    """在 tools/assets 或 assets 里找素材（打包后两种目录结构都兼容）。"""
+    for base in (ROOT / "tools" / "assets", ROOT / "assets"):
+        try:
+            if base.is_dir() and (base / name).is_file():
+                return base / name
+        except OSError:
+            pass
+    return None
 GAME_URI = "steam://rungameid/3936530"
 WALLET_STATE = ROOT / "build" / "procyclist_wallet.json"
 
@@ -197,6 +209,13 @@ class Launcher:
                                     fg=ACCENT_DARK, bg=BG, cursor="hand2")
         self.update_link.pack(side="right", padx=(0, 10), pady=(10, 0))
         self.update_link.bind("<Button-1>", lambda e: self._start_update_check(manual=True))
+        for text, cmd in (("结算", self._manual_settle),
+                          ("打开日志", self.open_error_log),
+                          ("关于", self.show_about)):
+            lb = tk.Label(header, text=text, font=("Microsoft YaHei UI", 9),
+                          fg=ACCENT_DARK, bg=BG, cursor="hand2")
+            lb.pack(side="right", padx=(0, 10), pady=(10, 0))
+            lb.bind("<Button-1>", lambda e, c=cmd: c())
 
         body = tk.Frame(root, bg=BG)
         body.pack(fill="both", expand=True, padx=18, pady=6)
@@ -208,8 +227,8 @@ class Launcher:
         self.paimon_photo = None
         try:
             from PIL import Image, ImageTk
-            official = ROOT / "tools" / "assets" / "paimon_en.png"
-            if official.exists():
+            official = _find_asset("paimon_en.png")
+            if official:
                 im = Image.open(official).convert("RGBA")
                 ratio = 300 / im.height
                 im = im.resize((max(1, int(im.width * ratio)), 300), Image.LANCZOS)
@@ -226,8 +245,8 @@ class Launcher:
             except Exception:
                 pass
             try:  # 任务栏图标：使用派蒙 ico + AppUserModelID
-                ico = ROOT / "tools" / "assets" / "paimon.ico"
-                if ico.exists():
+                ico = _find_asset("paimon.ico")
+                if ico:
                     root.iconbitmap(str(ico))
             except Exception:
                 pass
@@ -318,6 +337,8 @@ class Launcher:
                                              highlightbackground=CARD_EDGE, highlightthickness=2)
         self.log.pack(fill="both", expand=True)
 
+        self.refresh_balance()
+        self.refresh_boost()
         self.say("派蒙正在帮你结算…")
         threading.Thread(target=self.settle, daemon=True).start()
         self.root.after(1200, self._start_update_check)
@@ -383,17 +404,16 @@ class Launcher:
             return f"执行失败: {e}"
 
     # ------------------------------------------------------------------ 流程
-    def settle(self) -> None:
+    def settle(self, force: bool = False) -> None:
         running = game_running()
-        force = False
-        if running:
-            force = bool(messagebox.askyesno(
-                "派蒙提醒",
-                "检测到游戏正在运行。\n\n如果现在正停在【主菜单】（没有载入存档/比赛），\n"
-                "派蒙可以照常结算成长与防衰退，写入会在下次读档时生效。\n\n现在结算吗？",
-            ))
-            if not force:
-                self.root.after(0, self.say, "已跳过成长/防衰退结算（游戏运行中）。")
+        if running and not force:
+            self.root.after(0, self.say,
+                            "检测到游戏正在运行，已跳过自动结算（退出游戏后重新打开启动器即可结算）。")
+            self.root.after(0, self.paimon_says, "游戏还开着，先不结算啦～ 退出后再来找我！")
+            self.root.after(0, self.refresh_balance)
+            self.root.after(0, self.refresh_boost)
+            self.root.after(0, self.show_last_race_report)
+            return
         tasks = [
             ("青训/经理模式", ["tools/youth_manager.py", "apply"] + (["--force"] if force else [])),
             ("个人模式", ["tools/pcm2026_procyclist.py", "auto"] + (["--force"] if force else [])),
@@ -454,6 +474,87 @@ class Launcher:
         self.root.after(0, self.say, text)
         self.root.after(0, self.refresh_balance)
         self.root.after(0, self.paimon_says, random.choice(PAIMON_LINES))
+
+    def _manual_settle(self) -> None:
+        """手动结算：游戏运行中会弹确认，只写数据不碰代码。"""
+        if game_running():
+            ok = messagebox.askyesno(
+                "派蒙提醒",
+                "检测到游戏正在运行。\n\n请先把游戏退到【主菜单】（不要停在已载入的存档/比赛），\n"
+                "确认后派蒙会手动结算，写入会在下次读档时生效。\n\n现在结算吗？",
+            )
+            if not ok:
+                return
+            threading.Thread(target=self.settle, kwargs={"force": True}, daemon=True).start()
+        else:
+            threading.Thread(target=self.settle, daemon=True).start()
+        self.say("手动结算开始…")
+
+    def open_error_log(self) -> None:
+        path = ROOT / "build" / "gui_error.log"
+        if not path.exists():
+            self.say(f"暂无错误日志（{path}）")
+            return
+        try:
+            os.startfile(str(path))  # noqa: S606
+        except Exception as e:
+            self.say(f"打开日志失败：{e}")
+
+    def show_about(self) -> None:
+        import re as _re
+        win = tk.Toplevel(self.root)
+        win.title("关于 · 派蒙助手")
+        win.configure(bg=BG)
+        win.geometry("520x360")
+        win.resizable(False, False)
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+
+        def line(text: str, bold: bool = False, color=TEXT):
+            tk.Label(win, text=text, bg=BG, fg=color, anchor="w", justify="left",
+                     font=("Microsoft YaHei UI", 11 if bold else 10, "bold" if bold else "normal"),
+                     wraplength=480).pack(fill="x", padx=18, pady=2)
+
+        # 汉化补丁版本：在仓库根目录时读 README/resources
+        zh_version = "未检测到（当前目录不是汉化根目录）"
+        for cand in (ROOT / "README.md", ROOT.parent / "README.md"):
+            try:
+                if cand.is_file():
+                    m = _re.search(r"v\d+\.\d+\.\d+[-\w]*", cand.read_text(encoding="utf-8"))
+                    if m:
+                        zh_version = m.group(0)
+                        break
+            except OSError:
+                pass
+        # 内嵌 Python 版本
+        py_version = "未找到运行时"
+        try:
+            import subprocess as _sp
+            out = _sp.run([str(PY), "-c", "import sys;print(sys.version.split()[0])"],
+                          capture_output=True, text=True, timeout=10,
+                          creationflags=0x08000000)
+            if out.returncode == 0 and out.stdout.strip():
+                py_version = out.stdout.strip()
+        except Exception:
+            pass
+
+        line("✦ PCM26 派蒙助手 ✦", bold=True, color=TITLE)
+        line(f"助手版本：v{APP_VERSION}")
+        line(f"运行环境：{py_version}（{PY}）")
+        line(f"汉化补丁：{zh_version}")
+        line(f"错误日志：{ROOT / 'build' / 'gui_error.log'}")
+        line("")
+        line("GitHub：https://github.com/Aprilfade/pcm2026-zh", color=ACCENT_DARK)
+
+        btns = tk.Frame(win, bg=BG)
+        btns.pack(fill="x", padx=18, pady=12)
+        for text, cmd in (("打开日志", self.open_error_log),
+                          ("打开发布页", lambda: webbrowser.open(RELEASES_URL)),
+                          ("关闭", win.destroy)):
+            tk.Button(btns, text=text, command=cmd, bg=CARD, fg=TEXT, relief="flat",
+                      font=("Microsoft YaHei UI", 10), padx=12, pady=4).pack(side="left", padx=4)
 
     def _confirm_running(self) -> bool:
         if not game_running():

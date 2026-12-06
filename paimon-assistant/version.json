@@ -1,8 +1,8 @@
 {
   "app": "paimon-assistant",
-  "version": "2.2",
+  "version": "2.3",
   "date": "2026-12-06",
   "channel": "stable",
-  "notes": "修复启动器立绘/图标查找路径（tools/assets 与 assets 都兼容），不再回退到备用画风",
+  "notes": "启动器非阻塞结算、钱包秒读、结算/打开日志/关于入口；个人模式赛事助手新增实时名次/距前/距领",
   "download": "https://github.com/Aprilfade/pcm2026-zh/releases"
 }
