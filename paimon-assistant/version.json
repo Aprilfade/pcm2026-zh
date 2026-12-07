@@ -1,8 +1,8 @@
 {
-  "app": "paimon-assistant",
-  "version": "2.7",
-  "date": "2026-12-07",
-  "channel": "stable",
-  "notes": "个人模式 HUD 坡度改为 OCR 读取游戏显示的真实坡度（内存字段暂未定位），估算保留兜底；无比赛时自动暂停 OCR",
-  "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v2.7"
+ "app": "paimon-assistant",
+ "version": "3.0",
+ "date": "2026-12-07",
+ "channel": "stable",
+ "notes": "个人模式深度版：车队战术卡+积分、车队角色指令、经纪人/赞助、装备商店、宿敌系统、赛后复盘、爬坡预告、竞技状态内存锁、车手名 ASCII 修复、静默看守；AI 干预为实验性功能",
+ "download": "https://github.com/Aprilfade/pcm2026-zh/releases/tag/paimon-assistant-v3.0"
 }

@@ -52,16 +52,37 @@ def fval(bits: int) -> float:
 
 
 def game_running() -> bool:
-    import subprocess
-    try:
-        out = subprocess.check_output(
-            ["powershell", "-NoProfile", "-Command",
-             "(Get-Process PCM-Win64-Shipping -ErrorAction SilentlyContinue | Measure-Object).Count"],
-            timeout=10,
-        ).decode().strip()
-        return out not in ("0", "")
-    except Exception:
+    """静默检测游戏进程（Toolhelp 快照，不弹命令行窗口）。"""
+    import ctypes
+    import ctypes.wintypes as wt
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    TH32CS_SNAPPROCESS = 0x00000002
+
+    class PE32(ctypes.Structure):
+        _fields_ = [("dwSize", wt.DWORD), ("cntUsage", wt.DWORD), ("th32ProcessID", wt.DWORD),
+                    ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wt.DWORD),
+                    ("cntThreads", wt.DWORD), ("th32ParentProcessID", wt.DWORD),
+                    ("pcPriClassBase", wt.LONG), ("dwFlags", wt.DWORD),
+                    ("szExeFile", wt.WCHAR * 260)]
+
+    k32.CreateToolhelp32Snapshot.restype = wt.HANDLE
+    k32.CreateToolhelp32Snapshot.argtypes = [wt.DWORD, wt.DWORD]
+    k32.Process32FirstW.argtypes = [wt.HANDLE, ctypes.POINTER(PE32)]
+    k32.Process32NextW.argtypes = [wt.HANDLE, ctypes.POINTER(PE32)]
+    snap = k32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+    if not snap:
         return False
+    pe = PE32()
+    pe.dwSize = ctypes.sizeof(PE32)
+    try:
+        ok = k32.Process32FirstW(snap, ctypes.byref(pe))
+        while ok:
+            if (pe.szExeFile or "").lower() == "pcm-win64-shipping.exe":
+                return True
+            ok = k32.Process32NextW(snap, ctypes.byref(pe))
+        return False
+    finally:
+        k32.CloseHandle(snap)
 
 
 def latest_procyclist_save() -> Path:

@@ -7,6 +7,7 @@ param(
     [int]$W = 340,
     [int]$H = 220,
     [int]$IntervalMs = 800,
+    [int]$Scale = 1,
     [switch]$Once
 )
 
@@ -37,10 +38,20 @@ $outFull = [System.IO.Path]::GetFullPath($outPath)
 
 while ($true) {
     try {
-        $bmp = New-Object System.Drawing.Bitmap($W, $H)
-        $g = [System.Drawing.Graphics]::FromImage($bmp)
-        $g.CopyFromScreen($X, $Y, 0, 0, (New-Object System.Drawing.Size($W, $H)))
-        $g.Dispose()
+        $src = New-Object System.Drawing.Bitmap($W, $H)
+        $sg = [System.Drawing.Graphics]::FromImage($src)
+        $sg.CopyFromScreen($X, $Y, 0, 0, (New-Object System.Drawing.Size($W, $H)))
+        $sg.Dispose()
+        if ($Scale -gt 1) {
+            $bmp = New-Object System.Drawing.Bitmap(($W * $Scale), ($H * $Scale))
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $g.DrawImage($src, 0, 0, ($W * $Scale), ($H * $Scale))
+            $g.Dispose()
+            $src.Dispose()
+        } else {
+            $bmp = $src
+        }
         $ms = New-Object System.IO.MemoryStream
         $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
         $bmp.Dispose()
