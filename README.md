@@ -6,18 +6,22 @@
 
 | 项目 | 当前状态 |
 | --- | --- |
-| 汉化版本 | **v0.8.6-preview** |
+| 汉化版本 | **v0.8.7-preview** |
 | 派蒙助手发布包 | **v2.11**（2026-12-07，见 Releases；本地 `dist/` 为构建归档，不进仓库） |
-| 适配游戏 | Steam Build **26869579**（Windows x64） |
-| 译文 | 5435 / 5563（97.7%），125 条刻意保留原样 |
-| 字体 | 四档图集（sma / nor / big / 4k），1673 个汉字、25095 个字形 |
+| 适配游戏 | Steam Build **27476508**（Windows x64） |
+| 译文 | 5435 / 5560（97.8%），125 条刻意保留原样 |
+| 字体 | 四档图集（sma / nor / big / 4k），1671 个汉字 |
 | 安装器 | `Install.cmd` / `Check.cmd` / `Repair.cmd` / `Recover.cmd` / `Uninstall.cmd` |
-| 运行验证 | 1080p 主菜单、模组、设置、经理模式主页、赛前简报、比赛 HUD 与比赛菜单；经理模式 3D 比赛内实测 |
+| 旧版运行验证（新 Build 仅离线验证） | 1080p 主菜单、模组、设置、经理模式主页、赛前简报、比赛 HUD 与比赛菜单；经理模式 3D 比赛内实测 |
 | 发布包 | [Releases](https://github.com/Aprilfade/pcm2026-zh/releases)（预发布） |
 
 ---
 
-## 最新更新（2026-12-06 v2.1）
+## 汉化 v0.8.7-preview
+
+Steam 更新后中文变成问号，请退出游戏，完整解压新版安装包并运行 `Repair.cmd`。首次安装请运行 `Install.cmd`。在游戏中选择 Dansk。详见[发布说明](docs/RELEASE_NOTES.md)。
+
+## 派蒙助手 v2.1 更新（2026-12-06）
 
 这一版主要解决「换电脑能不能用」和「出问题能不能查」：
 
@@ -62,14 +66,14 @@
 - **界面与新闻全中文**：菜单、设置、车队/车手信息、比赛 HUD、新闻、教程、锦标赛名称。
 - **保留必须原样的文本**：格式模板（`\ \`）、赛事等级代码（`CWT GT`、`2.2U23`）、键位（`Ctrl + PgUp`）、单位（`Mb`、`ms`）等 125 条保持英文，避免游戏逻辑解析出错。
 - **字体覆盖**：DLL 字形映射补丁 + 覆盖式 pak，不修改原版 pak。
-- **安全安装**：自动备份原版 DLL 到 `PCM26-ZH-Backup-26869579`，安装前校验游戏版本与文件哈希，版本不匹配会拒绝执行。
+- **安全安装**：自动备份原版 DLL 到 `PCM26-ZH-Backup-27476508`，安装前校验游戏版本与文件哈希，版本不匹配会拒绝执行。
 - **可回滚**：卸载/恢复/中断恢复都有独立入口，不触碰存档。
 
 ---
 
 ## 玩家安装（汉化）
 
-1. 从 [Releases](https://github.com/Aprilfade/pcm2026-zh/releases) 下载 `PCM26-ZH-v0.8.6-preview.zip`（**不要**下载 Source code ZIP），完整解压到独立目录。
+1. 从 [Releases](https://github.com/Aprilfade/pcm2026-zh/releases) 下载 `PCM26-ZH-v0.8.7-preview.zip`（**不要**下载 Source code ZIP），完整解压到独立目录。
 2. **完全退出游戏**（Steam 可以开着）。
 3. 双击 **`Install.cmd`**：自动发现 Steam 游戏目录时确认；否则手动选到游戏根目录（含 `PCM` 的那一层）。
 4. 启动游戏 → 设置 → 游戏玩法 → 语言 → 选择 **Dansk（丹麦语）**。
@@ -217,10 +221,10 @@ docs/                           安装、构建、适配、发布、国家队与
 
 # 2) 打包（含安装器、卸载器、使用说明）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\New-Release.ps1 `
-    -Version v0.8.6-preview -PayloadPath build\payload
+    -Version v0.8.7-preview -PayloadPath build\payload
 ```
 
-产物：`build/releases/PCM26-ZH-v0.8.6-preview.zip` 与 `.sha256`。
+产物：`build/releases/PCM26-ZH-v0.8.7-preview.zip` 与 `.sha256`。
 
 ### 构建派蒙助手 exe
 
@@ -241,7 +245,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\New-Release.ps1 `
 
 # 发布包校验（zip 结构、脚本一致、pak 内容、非目标语言列、真实安装/卸载）
 .\.venv\Scripts\python.exe tools\verify_release.py `
-    build\releases\PCM26-ZH-v0.8.6-preview.zip `
+    build\releases\PCM26-ZH-v0.8.7-preview.zip `
     --original-dll <原版DLL路径> --assets <PCM/Content路径>
 ```
 
@@ -259,7 +263,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 
 ## 已知限制
 
-- 汉化仅适配 **Build 26869579**；游戏更新后需要重新适配，不承诺自动兼容。
+- 汉化仅适配 **Build 27476508**；游戏更新后需要重新适配，不承诺自动兼容。
 - 1440p / 4K 字体图集只做了离线字形校验，未在对应分辨率实际运行验证。
 - 少量专有名词、品牌与代码保留英文。
 - 游戏性修改（存档/DLL）属于实验性质，更新游戏会失效，且未覆盖所有存档场景。

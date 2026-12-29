@@ -58,6 +58,11 @@ BUILDS={
 }
 
 
+# All three font/Unicode function bodies match 26869579 byte for byte.
+BUILDS['7321bceff3d1e78481312765a1b764552f616e2ce7c8b88ef7ad2398779935d8'] = dict(
+    BUILDS['da0188c3eaeb6d7321b80de380fd2bf518ee185dbf0eef1840eb1efbe0a5370f'], build='27476508')
+
+
 def build_dll(mapping,diagnostic=False):
     data=bytearray((OUT/'GameCyclingDLL_Master.original.dll').read_bytes())
     assert sha(data) in BUILDS,'Unsupported game DLL'
