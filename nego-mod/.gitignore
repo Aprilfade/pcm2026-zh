@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+dist/
+install_state.json
+backup/
+*.pak
+*.bin
+PCM.cxe
