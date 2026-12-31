@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 import tkinter as tk
+from tkinter import ttk
 from collections import deque
 from pathlib import Path
 
@@ -44,6 +45,46 @@ try:
     import pcm26_cards
 except Exception:
     pcm26_cards = None
+
+try:
+    import pcm26_training
+except Exception:
+    pcm26_training = None
+
+try:
+    import pcm26_media
+except Exception:
+    pcm26_media = None
+
+try:
+    import pcm26_story_voice
+except Exception:
+    pcm26_story_voice = None
+
+try:
+    import pcm26_commentary_voice
+except Exception:
+    pcm26_commentary_voice = None
+
+try:
+    import pcm26_growth
+except Exception:
+    pcm26_growth = None
+
+try:
+    import pcm26_second_screen
+except Exception:
+    pcm26_second_screen = None
+
+try:
+    import pcm26_tts
+except Exception:
+    pcm26_tts = None
+
+try:
+    import pcm26_radar
+except Exception:
+    pcm26_radar = None
 
 try:
     import pcm26_career
@@ -82,10 +123,10 @@ DEFAULT_CONFIG = {"weight_kg": 69.0, "max_hr": 190.0, "reward_per_challenge": 20
                   "lock_hr": None, "lock_energy": None, "energy_comp": 0.0,
                   "show_chart": 1, "chart_seconds": 120, "climb_hint": 1,
                   "slope_ocr": 0, "ocr_interval": 700, "slope_source": "profile",
-                  "energy_forecast": 1, "story_delay_s": 10, "story_events": 0, "lock_form": 100, "slope_estimate": 0,
+                  "energy_forecast": 1, "story_delay_s": 10, "story_events": 1, "lock_form": 100, "slope_estimate": 0,
                   "compact": 0, "alert_sound": 1, "auto_screenshot": 1,
                   "alert_energy": 25,
-                  "auto_hide": 1, "climb_cda": 0.35, "climb_crr": 0.004}
+                  "auto_hide": 1, "pause_auto_hide": 1, "second_screen": 1, "tts": 1, "paimon_voice": 1, "tts_xtts": 1, "tts_sovits": 1, "commentary_voice": 1, "vram_guard": 1, "vram_idle_min": 5, "auto_voice_start": 1, "danmaku_room": 23121424, "climb_cda": 0.35, "climb_crr": 0.004}
 
 
 def load_config() -> dict:
@@ -106,24 +147,67 @@ def load_config() -> dict:
 
 
 def game_info():
+    """纯 ctypes 查游戏 PID / GameCyclingDLL 基址，不启动任何子进程（避免 PowerShell 弹窗）。"""
     try:
-        out = subprocess.check_output(
-            ["powershell", "-NoProfile", "-Command",
-             "$p=Get-Process PCM-Win64-Shipping -ErrorAction SilentlyContinue|Select-Object -First 1;"
-             "if($p){$m=$p.Modules|Where-Object{$_.ModuleName -like 'GameCyclingDLL*'}|Select-Object -First 1;"
-             "Write-Output \"$($p.Id) $($m.BaseAddress.ToString('x'))\"}else{Write-Output ''}"],
-            timeout=15, stderr=subprocess.DEVNULL,
-            creationflags=0x08000000,
-        ).decode().strip()
+        import ctypes.wintypes as wt
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        psapi = ctypes.WinDLL("psapi", use_last_error=True)
+        k32.OpenProcess.restype = wt.HANDLE
+        k32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
+        psapi.EnumProcessModulesEx.argtypes = [wt.HANDLE, ctypes.POINTER(wt.HMODULE), wt.DWORD, ctypes.POINTER(wt.DWORD), wt.DWORD]
+        psapi.GetModuleBaseNameW.argtypes = [wt.HANDLE, wt.HMODULE, wt.LPWSTR, wt.DWORD]
+        psapi.GetModuleBaseNameW.restype = wt.DWORD
+        PROCESS_QUERY_INFORMATION = 0x0400
+        PROCESS_VM_READ = 0x0010
+        arr = (wt.DWORD * 8192)()
+        need = wt.DWORD()
+        if not psapi.EnumProcesses(ctypes.byref(arr), ctypes.sizeof(arr), ctypes.byref(need)):
+            return None
+        n = need.value // 4
+        for i in range(n):
+            pid = int(arr[i])
+            if not pid:
+                continue
+            h = k32.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, False, pid)
+            if not h:
+                continue
+            try:
+                mods = (wt.HMODULE * 2048)()
+                got = wt.DWORD()
+                if not psapi.EnumProcessModulesEx(h, mods, ctypes.sizeof(mods),
+                                                  ctypes.byref(got), 0x03):
+                    continue
+                cnt = got.value // ctypes.sizeof(wt.HMODULE)
+                if cnt <= 0:
+                    continue
+                nm = ctypes.create_unicode_buffer(260)
+                psapi.GetModuleBaseNameW(h, mods[0], nm, 260)
+                if nm.value.lower() != "pcm-win64-shipping.exe":
+                    continue
+                base = int(mods[0])
+                for j in range(cnt):
+                    nm2 = ctypes.create_unicode_buffer(260)
+                    psapi.GetModuleBaseNameW(h, mods[j], nm2, 260)
+                    if nm2.value.lower().startswith("gamecyclingdll"):
+                        return pid, int(mods[j])
+                return pid, base
+            finally:
+                k32.CloseHandle(h)
     except Exception:
         return None
-    if not out:
-        return None
-    try:
-        pid, base = out.split()
-        return int(pid), int(base, 16)
-    except Exception:
-        return None
+    return None
+
+
+_GAME_INFO_CACHE = {"t": 0.0, "v": None}
+
+
+def game_info_cached():
+    """缓存 1 秒的 game_info()，避免每帧枚举模块。"""
+    now = time.time()
+    if now - _GAME_INFO_CACHE["t"] > 1.0 or _GAME_INFO_CACHE["v"] is None:
+        _GAME_INFO_CACHE["v"] = game_info()
+        _GAME_INFO_CACHE["t"] = now
+    return _GAME_INFO_CACHE["v"]
 
 
 class Mem:
@@ -152,6 +236,10 @@ class HUD:
         self.cfg = load_config()
         self.root = tk.Tk()
         self.root.title("派蒙赛事助手")
+        try:
+            self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        except Exception:
+            pass
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
         self.root.attributes("-alpha", 0.87)
@@ -163,10 +251,54 @@ class HUD:
                 px, py = int(pos.get("x", px)), int(pos.get("y", py))
         except Exception:
             pass
+        self._pos = [px, py]
         self.root.geometry(f"+{px}+{py}")
+        try:
+            self.root.update_idletasks()
+            if int(self.cfg.get("glass", 0)):
+                self._apply_backdrop()
+            pass
+        except Exception:
+            pass
 
-        pad = tk.Frame(self.root, bg=BG, padx=14, pady=10)
-        pad.pack(fill="both", expand=True)
+        self._ss_srv = None
+        self._live = {}
+        self._live_ts = 0.0
+        self._ss_last = 0.0
+        self.tts = None
+        try:
+            if int(self.cfg.get("second_screen", 1)) and pcm26_second_screen is not None:
+                self._ss_srv = pcm26_second_screen.start()
+                self._ss_srv_tls = pcm26_second_screen.start_https()
+                room = int(self.cfg.get("danmaku_room", 0) or 0)
+                if room:
+                    pcm26_second_screen.start_chat(room)
+                pcm26_second_screen.set_action_handler(self._phone_action)
+            if int(self.cfg.get("tts", 1)) and pcm26_tts is not None:
+                sapi = pcm26_tts.TTS(paimon=bool(int(self.cfg.get('paimon_voice', 1))))
+                sapi.start()
+                xtts_on = bool(int(self.cfg.get("tts_xtts", 1)))
+                try:
+                    import pcm26_voice
+                    self.tts = pcm26_voice.Voice(sapi=sapi, xtts=xtts_on, sovits=bool(int(self.cfg.get("tts_sovits", 1))))
+                    if xtts_on:
+                        import threading as _th
+                        _th.Thread(target=pcm26_voice.start_server, daemon=True).start()
+                except Exception:
+                    self.tts = sapi
+                self.tts.start()
+                try:
+                    with open("D:/Desktop/work/pcm2026-汉化/build/tts_debug.log", "a", encoding="utf-8") as _f:
+                        _f.write("TTS_TYPE " + type(self.tts).__name__ + "\n")
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+        outer = tk.Frame(self.root, bg="#2a3f57")
+        outer.pack(fill="both", expand=True)
+        pad = tk.Frame(outer, bg=BG, padx=13, pady=9)
+        pad.pack(fill="both", expand=True, padx=1, pady=1)
         head = tk.Frame(pad, bg=BG)
         head.pack(fill="x")
         tk.Label(head, text="✦ 派蒙赛事助手 ✦", fg=PINK, bg=BG,
@@ -176,13 +308,26 @@ class HUD:
         self.gear.pack(side="right")
         self.gear.bind("<Button-1>", lambda e: self.open_settings())
 
+        def section(title):
+            f = tk.Frame(pad, bg=BG)
+            f.pack(fill="x", pady=(6, 0))
+            tk.Frame(f, bg="#23344a", height=1).pack(fill="x", pady=(0, 3))
+            tk.Label(f, text=title, fg="#6f8fb0", bg=BG,
+                     font=("Microsoft YaHei", 8)).pack(anchor="w")
+            return f
+
+        sec_real = section("实时数据")
         self.lbl_speed = tk.Label(pad, text="速度 --", fg=ACCENT, bg=BG,
-                                  font=("Microsoft YaHei", 18, "bold"))
-        self.lbl_speed.pack(anchor="w", pady=(6, 0))
+                                  font=("Microsoft YaHei", 20, "bold"))
+        self.lbl_speed.pack(anchor="w", pady=(4, 0))
         self.lbl_power = tk.Label(pad, text="功率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_power.pack(anchor="w")
         self.lbl_wkg = tk.Label(pad, text="W/kg --   强度 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_wkg.pack(anchor="w")
+        self.lbl_hr = tk.Label(pad, text="心率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
+        self.lbl_hr.pack(anchor="w")
+
+        sec_race = section("赛况")
         self.lbl_grade = tk.Label(pad, text="坡度估算 --", fg=BLUE, bg=BG,
                                   font=("Microsoft YaHei", 11))
         self.lbl_grade.pack(anchor="w")
@@ -192,29 +337,47 @@ class HUD:
         self.lbl_role = tk.Label(pad, text="", fg="#9fd0ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_role.pack(anchor="w")
-        self.lbl_hr = tk.Label(pad, text="心率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
-        self.lbl_hr.pack(anchor="w")
+
+        sec_energy = section("体力")
         self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_energy.pack(anchor="w")
         self.lbl_eta = tk.Label(pad, text="体力预测 --", fg=BLUE, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_eta.pack(anchor="w")
         self.lbl_rec = tk.Label(pad, text="恢复 --", fg=BLUE, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_rec.pack(anchor="w")
+
+        sec_career = section("生涯")
         self.lbl_chal = tk.Label(pad, text="挑战 --", fg="#cfe8ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
-        self.lbl_chal.pack(anchor="w", pady=(4, 0))
+        self.lbl_chal.pack(anchor="w", pady=(2, 0))
         self.chart = tk.Canvas(pad, width=250, height=74, bg="#0b1220",
                                highlightthickness=0)
         self.chart.pack(anchor="w", pady=(4, 0))
-        self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～（F9 隐藏/显示，Ctrl+Alt+D 菜单）", fg=PINK, bg=BG,
+        self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～（Alt+Shift+R 隐藏/显示，Ctrl+Alt+D 菜单）", fg=PINK, bg=BG,
                                 font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_say.pack(anchor="w", pady=(6, 0))
+        try:
+            if self._ss_srv is not None and pcm26_second_screen is not None:
+                self._ss_url = pcm26_second_screen.url()
+                https_url = pcm26_second_screen.url_https()
+                self.lbl_say.config(text=f"派蒙：手机第二屏 {self._ss_url} / 常亮版 {https_url}")
+        except Exception:
+            pass
+
+        self._hud_order = [sec_real, self.lbl_speed, self.lbl_power, self.lbl_wkg, self.lbl_hr,
+                           sec_race, self.lbl_grade, self.lbl_climb, self.lbl_role,
+                           sec_energy, self.lbl_energy, self.lbl_eta, self.lbl_rec,
+                           sec_career, self.lbl_chal, self.chart, self.lbl_say]
+        self._hud_pady = {self.lbl_speed: (4, 0), self.lbl_chal: (2, 0),
+                          self.chart: (4, 0), self.lbl_say: (6, 0)}
 
         for w in (self.root, pad):
             w.bind("<Button-1>", self._start)
             w.bind("<B1-Motion>", self._drag)
         self.root.bind("<ButtonRelease-1>", lambda e: self._save_pos())
         self.root.bind("<Button-3>", lambda e: (self._save_pos(), self.root.destroy()))
+        self.root.after(120, self._fit_window)
+        self.root.after(200, self._live_tick)
 
         self.pid = 0
         self.base = 0
@@ -225,6 +388,10 @@ class HUD:
         self.last_say = 0.0
         self._cfg_reload = time.time()
         self.start_hide_hotkey()
+        try:
+            self._audit("hud_start", "")
+        except Exception:
+            pass
         self._ocr_proc = None
         self._ocr_slope = None
         self._ocr_ts = 0.0
@@ -235,7 +402,72 @@ class HUD:
         self.apply_compact()
 
     # ---------------------------------------------------------------- 比赛统计
+    def _story_audio(self, text: str) -> bool:
+        text = (text or "").strip()
+        if not text:
+            return False
+        try:
+            if pcm26_story_voice is not None and pcm26_story_voice.play(text):
+                return True
+        except Exception:
+            pass
+        try:
+            self._voice_say(text, 0, "story", 1.0)
+        except Exception:
+            pass
+        return False
+
+    def _voice_say(self, text: str, speaker: int = 0, key: str = "", cd: float = 0.0) -> None:
+        self._last_voice = time.time()
+        if self.tts is None:
+            return
+        try:
+            self.tts.say(text, key, cd, speaker=speaker)
+        except TypeError:
+            try:
+                self.tts.say(text, key, cd)
+            except Exception:
+                pass
+
+    def _audit(self, action, detail=""):
+        try:
+            import pcm26_audit as _a
+            _a.log(action, detail)
+        except Exception:
+            pass
+
+    def _watch_names(self):
+        try:
+            p = ROOT / "build" / "rival_watch.json"
+            if not p.exists():
+                return []
+            d = json.loads(p.read_text(encoding="utf-8"))
+            return [str(x) for x in (d.get("names") or []) if str(x).strip()][:3]
+        except Exception:
+            return []
+
     def reset_race(self) -> None:
+        self._race_session = getattr(self, "_race_session", 0) + 1
+        self.report_done = False
+        self._interview_done = False
+        self._finished_key = None
+        self._tts_low = False
+        self._tts_climb_key = None
+        try:
+            self._voice_say("出发吧，跟紧我", 1, "start", 20)
+        except Exception:
+            pass
+        try:
+            _watch = self._watch_names()
+            if _watch:
+                self._voice_say("重点盯防：" + "、".join(_watch), 1, "watch", 45)
+        except Exception:
+            pass
+        try:
+            if int(self.cfg.get("auto_voice_start", 1)):
+                threading.Thread(target=self._ensure_voice_server, daemon=True).start()
+        except Exception:
+            pass
         self.wkg_all = []
         self.wkg_max = 0.0
         self.stats = {
@@ -305,17 +537,23 @@ class HUD:
     def finish_race(self) -> None:
         if self.report_done:
             return
+        session = getattr(self, "_race_session", 0)
+        if getattr(self, "_finished_session", None) == session:
+            return
         key = self._race_key()
         if key and getattr(self, "_finished_key", None) == key:
             return  # 同一场比赛，数据抖动已结算过
         if key:
             self._finished_key = key
         self.report_done = True
+        self._finished_session = session
         st = self.stats
-        if not st["t_start"] or st["power_n"] <= 0:
+        if not st["t_start"]:
             return
         duration = int((st["t_last"] or st["t_start"]) - st["t_start"])
-        avg_p = st["power_sum"] / st["power_n"]
+        if duration < 30 and st["power_n"] < 10:
+            return
+        avg_p = (st["power_sum"] / st["power_n"]) if st["power_n"] else 0.0
         avg_hr = st["hr_sum"] / st["hr_n"] if st["hr_n"] else 0.0
         avg_wkg = avg_p / max(1.0, float(self.cfg["weight_kg"]))
         c_avg = float(self.cfg.get("chal_avg_power", 100))
@@ -375,6 +613,11 @@ class HUD:
                 WALLET_PATH.write_text(json.dumps(wallet, ensure_ascii=False, indent=1), encoding="utf-8")
             except Exception:
                 pass
+        try:
+            _dur = int((self.stats.get('t_last') or 0) - (self.stats.get('t_start') or 0))
+            self._audit("race_finish", f"rank={getattr(self, '_last_rank', None)} duration={_dur}s")
+        except Exception:
+            pass
         if profile:
             self.lbl_say.config(text="派蒙：整场 W/kg 最佳——" + "  ".join(
                 f"{k}s:{v}" for k, v in profile.items()))
@@ -467,6 +710,17 @@ class HUD:
                 if pcm26_cards is not None and rank_info:
                     gained = pcm26_cards.award(rank_info[0], True)
                     lines.append(f"车队积分 +{gained}（当前 {pcm26_cards.points()}）")
+                if pcm26_career is not None:
+                    sal = pcm26_career.settle_race(self._wage())
+                    lines.append(f"月薪结算：收入 {sal['income']:,} 支出 {sal['costs']:,} 净 {sal['net']:+,}")
+                if pcm26_media is not None:
+                    md = pcm26_media.on_race(rank_info[0] if rank_info else None)
+                    lines.append("媒体：" + md.get("msg", ""))
+                if pcm26_training is not None:
+                    tr = pcm26_training.on_race(rank_info[0] if rank_info else None)
+                    msg = tr.get("history", [{}])[-1].get("msg") if tr.get("history") else ""
+                    if msg:
+                        lines.append("训练：" + msg)
                 if role_msg:
                     lines.append("车队：" + role_msg)
                 if rival_msg:
@@ -552,19 +806,111 @@ class HUD:
                f"平均 {report['avg_power']:.0f}W（{report['avg_wkg']:.2f}W/kg），"
                f"最高 {report['max_power']:.0f}W，挑战 {report['passed']}/3，奖励 {report['reward']:,}")
         self.lbl_say.config(text="派蒙：" + msg[:120])
+        try:
+            dur = int(report.get("duration_s") or 0)
+            speech = (f"比赛结束！用时 {dur // 60} 分 {dur % 60} 秒，"
+                      f"平均功率 {report.get('avg_power', 0):.0f} 瓦，"
+                      f"最高功率 {report.get('max_power', 0):.0f} 瓦，"
+                      f"挑战完成 {report.get('passed', 0)} 个，"
+                      f"奖励 {report.get('reward', 0)} 元。")
+            self._voice_say(speech, 0, "report", 6)
+        except Exception:
+            pass
+        try:
+            if pcm26_growth is not None:
+                import pcm26_training as _tr
+                plan = (_tr.state() or {}).get("plan")
+                r = pcm26_growth.add_race(report.get("rank"), int(report.get("passed") or 0), plan)
+                if r.get("levels"):
+                    self.lbl_say.config(
+                        text=f"派蒙：升级到 Lv.{r['level']}！获得 {r['levels']} 技能点，去手机页加点吧～")
+                elif r.get("alien_up"):
+                    self.lbl_say.config(
+                        text=f"派蒙：外星人觉醒！外星人等级提升到 {r['alien_level']} 级！体能全面强化！")
+                elif r.get("attr_pending"):
+                    self.lbl_say.config(text="派蒙：训练有成果，可以加属性点了！")
+                elif r.get("gain"):
+                    self.lbl_say.config(text=f"派蒙：本场成长 +{r['gain']} XP（Lv.{r['level']}）")
+        except Exception:
+            pass
 
     # ---------------------------------------------------------------- 数据读取
+    def _rider_id_at(self, ptr: int) -> int:
+        try:
+            raw = self.mem.rd(ptr + 0x3E8, 2)
+            return struct.unpack("<H", raw)[0] if len(raw) == 2 else 0
+        except Exception:
+            return 0
+
+    def _save_player_id(self, ptr: int) -> None:
+        try:
+            rid = self._rider_id_at(ptr)
+            if not rid:
+                return
+            path = ROOT / "build" / "player_id.json"
+            old = {}
+            if path.exists():
+                try:
+                    old = json.loads(path.read_text(encoding="utf-8"))
+                except Exception:
+                    old = {}
+            if old.get("id") != rid:
+                path.write_text(json.dumps({"id": rid}, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
+
+    def _relocate_player(self) -> int:
+        """车手对象换新后按 rider id 从赛事结构里重新找玩家指针。"""
+        try:
+            path = ROOT / "build" / "player_id.json"
+            if not path.exists():
+                return 0
+            rid = int(json.loads(path.read_text(encoding="utf-8")).get("id") or 0)
+            if not rid:
+                return 0
+            race = self._u64(self.base + 0xDF51D0)
+            if not (0x10000 < race < 0x7FFFFFFFFFFF):
+                return 0
+            for off in range(0, 0x60000, 0x1000):
+                raw = self.mem.rd(race + off, 0x1000)
+                if len(raw) < 0x100:
+                    continue
+                for i in range(0, len(raw) - 8, 8):
+                    q = struct.unpack_from("<Q", raw, i)[0]
+                    if not (0x10000 < q < 0x7FFFFFFFFFFF):
+                        continue
+                    if self._rider_id_at(q) != rid:
+                        continue
+                    sp = self._f32(q + SPEED_OFF)
+                    pw = self._f32(q + POWER_OFF)
+                    w = self._f32(q + WEIGHT_OFF)
+                    if (
+                        sp is not None and sp == sp and 0.0 <= sp <= 40.0
+                        and pw is not None and pw == pw and 0.0 <= pw <= 2000.0
+                        and w is not None and 40.0 <= w <= 120.0
+                    ):
+                        return q
+        except Exception:
+            pass
+        return 0
+
     def connect(self) -> bool:
         now = time.time()
         if self.mem and self.ptr:
             raw = self.mem.rd(self.ptr + SPEED_OFF, 4)
             if len(raw) == 4:
-                self._lost_since = None
-                return True
+                v = struct.unpack("<f", raw)[0]
+                if v == v and 0.0 <= v <= 40.0:
+                    self._lost_since = None
+                    self._save_player_id(self.ptr)
+                    return True
+                # 指针失效（换赛段/换车手/内存被复用）：丢弃并重新探测
+                self.ptr = 0
+                self._mark_lost()
         if now - self._last_probe < 2.0:
             return False
         self._last_probe = now
-        info = game_info()
+        info = game_info_cached()
         if not info:
             self.mem = None
             self._mark_lost()
@@ -573,6 +919,24 @@ class HUD:
         if pid != self.pid:
             self.pid, self.base = pid, base
             self.mem = Mem(pid)
+            try:
+                if not int(self.cfg.get("mem_write", 1)):
+                    self.mem.wr = lambda addr, data: len(data)
+                elif int(self.cfg.get("lock_only_write", 0)):
+                    _orig = self.mem.wr
+                    _allowed = {0xAB4}
+
+                    def _wr(addr, data, _o=_orig, _a=_allowed):
+                        try:
+                            if self.ptr and (addr - self.ptr) in _a:
+                                return _o(addr, data)
+                        except Exception:
+                            pass
+                        return len(data)
+
+                    self.mem.wr = _wr
+            except Exception:
+                pass
             self.ptr = 0
             self.reset_race()
         def _valid(addr: int) -> bool:
@@ -609,12 +973,27 @@ class HUD:
                         self.ptr = cand
             except Exception:
                 pass
+        # 3) 最后：按 rider id 从赛事结构里重新定位（换赛段后 slot 会过期）
+        if not self.ptr:
+            cand = self._relocate_player()
+            if cand:
+                self.ptr = cand
         if self.ptr:
+            self._save_player_id(self.ptr)
             self._start_profile_worker()
         return bool(self.ptr)
 
     # ------------------------------------------------------------ 剖面坡度
     def _spline_len(self):
+        try:
+            if self.ptr:
+                raw = self.mem.rd(self.ptr + 0x12A4, 4)
+                if len(raw) == 4:
+                    v = struct.unpack("<f", raw)[0]
+                    if 5.0 < v < 400.0:
+                        return v * 1000.0
+        except Exception:
+            pass
         try:
             raw = self.mem.rd(self.base + 0xDF3890, 8)
             if len(raw) != 8:
@@ -1115,7 +1494,12 @@ class HUD:
                     cache = {}
                 from pcm26_stage_profile import find_cds_by_length, CdsProfileFinder
                 key = f"{self.pid}:{self.base}:{spline}"
-                if cache.get("key") == key:
+                try:
+                    _cl = float(cache.get("length") or 0)
+                except Exception:
+                    _cl = 0.0
+                _ok_len = bool(spline) and abs(_cl - float(spline)) <= max(50.0, float(spline) * 0.01)
+                if cache.get("key") == key and _ok_len:
                     try:
                         caddr = str(cache.get("addr") or "")
                         if caddr.startswith("cds:"):
@@ -1216,7 +1600,25 @@ class HUD:
         dist = self._read_dist()
         if dist is None:
             return
-        climbs = self._climb_table()
+        climbs = []
+        try:
+            _pf = getattr(self, "profile_finder", None)
+            if _pf is not None:
+                _nc = _pf.next_climb(dist)
+                if _nc:
+                    _st, _en, _gain, _avg = _nc
+                    climbs = [(_st, _en, _en - _st, _gain, _avg)]
+        except Exception:
+            climbs = []
+        if not climbs:
+            climbs = self._climb_table()
+            try:
+                _pf = getattr(self, "profile_finder", None)
+                _ln = getattr(_pf, "length", 0) or 0
+                if _ln and climbs and min(c[0] for c in climbs) > _ln * 1.2:
+                    climbs = []
+            except Exception:
+                pass
         if not climbs:
             self.lbl_climb.config(text="")
             return
@@ -1258,7 +1660,7 @@ class HUD:
         except Exception:
             return
         offs = []
-        for off in (0x820, 0x13D8, 0x1F90):
+        for off in (0xAB4,):
             raw = self.mem.rd(self.ptr + off, 4)
             if len(raw) != 4:
                 return
@@ -1274,6 +1676,22 @@ class HUD:
         except Exception:
             pass
 
+    def _apply_camp(self):
+        if getattr(self, "_camp_done", False) or pcm26_career is None:
+            return
+        if not (self.mem and getattr(self, "_physio", 0)):
+            return
+        self._camp_done = True
+        try:
+            if not pcm26_career.consume_camp():
+                return
+            mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
+            if len(mx_raw) == 4:
+                mx = struct.unpack("<f", mx_raw)[0]
+                self.mem.wr(self._physio + BLUE_MAX, struct.pack("<f", mx * 1.03))
+        except Exception:
+            pass
+
     def _apply_equipment(self):
         if getattr(self, "_equip_done", False) or pcm26_career is None:
             return
@@ -1282,6 +1700,16 @@ class HUD:
         self._equip_done = True
         try:
             b = pcm26_career.total_bonus()
+            if pcm26_training is not None:
+                tb = pcm26_training.bonus()
+                try:
+                    if pcm26_growth is not None:
+                        for _k, _v in pcm26_growth.bonus().items():
+                            tb[_k] = tb.get(_k, 0.0) + float(_v)
+                except Exception:
+                    pass
+                for k in list(b):
+                    b[k] = b.get(k, 0.0) + tb.get(k, 0.0)
             cur_raw = self.mem.rd(self._physio + BLUE_CUR, 4)
             mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
             if len(cur_raw) != 4 or len(mx_raw) != 4:
@@ -1316,7 +1744,7 @@ class HUD:
     def _mark_lost(self) -> None:
         if self._lost_since is None:
             self._lost_since = time.time()
-        elif time.time() - self._lost_since > 8 and self.stats["power_n"] > 30:
+        elif time.time() - self._lost_since > 8 and self.stats["power_n"] > 3:
             self.finish_race()
 
     def read(self):
@@ -1569,7 +1997,7 @@ class HUD:
         st = self.stats
         if st["power_n"] <= 0:
             return "挑战：均功180W / 最高600W / 心率≤90%"
-        avg_p = st["power_sum"] / st["power_n"]
+        avg_p = (st["power_sum"] / st["power_n"]) if st["power_n"] else 0.0
         c_avg = float(self.cfg.get("chal_avg_power", 100))
         c_max = float(self.cfg.get("chal_max_power", 300))
         lim = float(self.cfg["max_hr"]) * float(self.cfg.get("chal_hr_ratio", 0.9))
@@ -1662,14 +2090,14 @@ class HUD:
             return
         if power is not None and power >= 0:
             self.curve.append((now, power))
-        if now - self._chart_last < 0.6:
+        if now - self._chart_last < 2.0:
             return
         self._chart_last = now
         c = self.chart
         try:
             c.delete("all")
             w, h = 250, 74
-            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="")
+            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="", width=0)
             if not self.curve:
                 c.create_text(w / 2, h / 2, text="功率曲线（比赛开始后显示）",
                               fill="#4a6070", font=("Microsoft YaHei", 9))
@@ -1689,6 +2117,10 @@ class HUD:
                 y = h - 5 - (min(pl, maxp) / maxp) * (h - 14)
                 pts.extend([x, y])
             if len(pts) >= 4:
+                # 面积填充（阶梯半透明感）+ 发光主线
+                area = list(pts) + [pts[-2], h - 5, pts[0], h - 5]
+                c.create_polygon(*area, fill="#0f2436", outline="")
+                c.create_line(*pts, fill="#1b4f72", width=5, smooth=True)
                 c.create_line(*pts, fill=ACCENT, width=2, smooth=True)
             recent = [pl for t, pl in self.curve if now - t <= 30]
             avg30 = sum(recent) / len(recent) if recent else 0
@@ -1701,6 +2133,18 @@ class HUD:
 
     # ---------------------------------------------------------------- 解说
     def say(self, now, speed, power, hr, pct):
+        if speed is None or (abs(speed) < 0.5 and (power or 0) < 5):
+            return
+        try:
+            dist = self._read_dist()
+            if dist is not None:
+                if getattr(self, "_last_dist_seen", None) != dist:
+                    self._last_dist_seen = dist
+                    self._last_dist_ts = now
+                elif now - getattr(self, "_last_dist_ts", now) > 12:
+                    return
+        except Exception:
+            pass
         prev = getattr(self, "_prev", None)
         lines = []
         if prev:
@@ -1708,46 +2152,151 @@ class HUD:
             dpower = (power or 0) - prev[1]
             if dspeed >= 1.5:
                 lines.append("派蒙：加速了！有人在带节奏？")
+                lines.append("派蒙：有人在提速，跟住！")
             elif dspeed <= -1.5:
                 lines.append("派蒙：速度掉了，是不是被卡位了？")
+                lines.append("派蒙：速度掉了，别慌")
             if dpower >= 120:
-                lines.append("派蒙：功率猛拉！稳住呼吸～")
+                lines.append("派蒙：功率猛拉，稳住呼吸")
+                lines.append("派蒙：功率拉满，顶住！")
             elif dpower <= -120 and (power or 0) < 100:
                 lines.append("派蒙：收着踩了，留体力等关键时刻～")
+                lines.append("派蒙：收着点，省体力")
         self._prev = (speed or 0, power or 0)
         if speed is not None:
             if speed * 3.6 >= 55:
                 lines.append("派蒙：这速度飞起来了！稳住别飘～")
+                lines.append("派蒙：这速度，稳住别飘")
             elif speed * 3.6 <= 20:
                 lines.append("派蒙：怎么慢下来了？前面有人摔车吗？")
+                lines.append("派蒙：前面出什么事了？")
         if power is not None:
             if power >= 320:
                 lines.append("派蒙：功率爆表，冲就完事了！")
+                lines.append("派蒙：冲！别犹豫")
             elif power <= 60:
                 lines.append("派蒙：现在很悠闲嘛，跟车省点力气。")
+                lines.append("派蒙：跟车省力，别领骑")
         if hr is not None:
             if hr >= 175:
-                lines.append("派蒙：心率快爆了！深呼吸，稳住节奏！")
+                lines.append("派蒙：心率快爆了，深呼吸")
+                lines.append("派蒙：心率爆表，深呼吸")
             elif hr >= 160:
                 lines.append("派蒙：心率很高了，注意别拉爆自己！")
+                lines.append("派蒙：心率上来了，稳住")
             elif hr <= 105:
                 lines.append("派蒙：心率很稳，状态不错～")
+                lines.append("派蒙：状态很稳，保持")
         if pct is not None and pct <= 25:
-            lines.append("派蒙：体力快见底了！快找地方跟车、吃能量胶！")
+            lines.append("派蒙：体力快见底了，快跟车")
+            lines.append("派蒙：体力告急，快补给")
         if not lines or now - self.last_say < 6:
             return
         self.last_say = now
-        self.lbl_say.config(text=random.choice(lines))
+        line = random.choice(lines)
+        self.lbl_say.config(text=line)
+        try:
+            if int(self.cfg.get("commentary_voice", 1)) and now - getattr(self, "_commentary_last", 0) >= 30:
+                self._commentary_last = now
+                text = line.replace("派蒙：", "").strip()
+                if 6 <= len(text) <= 16:
+                    self._voice_say(text, 0, "commentary", 5)
+        except Exception:
+            pass
 
     # ---------------------------------------------------------------- 主循环
+    def _keep_topmost(self) -> None:
+        try:
+            self.root.attributes("-topmost", True)
+            self.root.lift()
+        except Exception:
+            pass
+
+    def _ensure_voice_server(self) -> None:
+        try:
+            import pcm26_gptsovits as _gs
+            if not _gs.server_up():
+                _gs.start_server()
+        except Exception:
+            pass
+
+    def _on_close(self) -> None:
+        try:
+            import pcm26_gptsovits as _gs
+            if _gs.server_up():
+                _gs.stop_server()
+        except Exception:
+            pass
+        try:
+            import pcm26_voice as _v
+            _v.stop_server()
+        except Exception:
+            pass
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+
+    def _dist_watchdog(self, speed) -> None:
+        """检测距离倒退：疑似外部写内存时自动切只读。"""
+        d = self._read_dist()
+        if d is None:
+            return
+        prev = getattr(self, "_wd_dist", None)
+        self._wd_dist = d
+        if prev is None or speed is None or speed < 2.0:
+            return
+        if d < prev - 10.0:
+            try:
+                import time as _t
+                with open(r"D:/Desktop/work/pcm2026-汉化/build/hud_glitch.log", "a", encoding="utf-8") as f:
+                    f.write(f"{_t.strftime('%H:%M:%S')} BACKWARDS prev={prev:.1f} now={d:.1f} speed={speed:.1f} lock_form={self.cfg.get('lock_form')}\n")
+            except Exception:
+                pass
+            if int(self.cfg.get("auto_safe_on_glitch", 1)):
+                self.cfg["mem_write"] = 0
+                try:
+                    self.mem.wr = lambda addr, data: len(data)
+                except Exception:
+                    pass
+                try:
+                    self.lbl_say.config(text="派蒙：检测到数据异常，已自动切到只读模式（不再写游戏内存）")
+                except Exception:
+                    pass
+
+    def _vram_guard(self) -> None:
+        if not int(self.cfg.get("vram_guard", 1)):
+            return
+        idle = float(self.cfg.get("vram_idle_min", 5)) * 60.0
+        now = time.time()
+        if now - getattr(self, "_last_voice", 0) < idle:
+            return
+        if now - getattr(self, "_last_race", 0) < idle:
+            return
+        try:
+            import pcm26_gptsovits as _gs
+            if _gs.server_up():
+                _gs.stop_server()
+        except Exception:
+            pass
+        try:
+            import pcm26_voice as _v
+            _v.stop_server()
+        except Exception:
+            pass
+
     def tick(self) -> None:
         if time.time() - getattr(self, "_cfg_reload", 0) > 5:
             self._cfg_reload = time.time()
             self.cfg = load_config()
+        if time.time() - getattr(self, "_vram_checked", 0) > 60:
+            self._vram_checked = time.time()
+            self._vram_guard()
         try:
             if self.connect():
                 data = self.read()
                 if data:
+                    self._last_race = time.time()
                     if getattr(self, "_idle", False):
                         self._idle = False
                         self.reset_race()
@@ -1755,10 +2304,18 @@ class HUD:
                     key_now = self._race_key()
                     if (key_now and getattr(self, "_race_key_cached", None)
                             and key_now != self._race_key_cached):
+                        try:
+                            self.finish_race()
+                        except Exception:
+                            pass
                         self._finished_key = None
                         self.reset_race()
                     self._race_key_cached = key_now
                     speed, power, hr, e, em, weight = data
+                    try:
+                        self._dist_watchdog(speed)
+                    except Exception:
+                        pass
                     if power is not None and power < 0:
                         power = 0.0
                     # ---- 数据锁定（只写数据，不碰代码）----
@@ -1803,6 +2360,7 @@ class HUD:
                     if self._idle_hidden:
                         self.root.deiconify()
                         self.root.attributes("-topmost", True)
+                        self._fit_window()
                         self._idle_hidden = False
                     self._pause_hold = False
                     pct = None
@@ -1873,13 +2431,21 @@ class HUD:
                         self._rank_ts = now
                         self._last_rank = self._server_field_rank()
                     self._apply_equipment()
+                    self._apply_camp()
                     self._init_form_lock()
-                    self._lock_form()
                     self._apply_pending_buff()
                     self._apply_regen()
                     self._low_energy_alert(pct)
                     self.update_stats(power, hr, pct, now)
                     self.lbl_chal.config(text=self.challenge_line())
+                    try:
+                        self._update_second_screen(speed, power, hr, pct)
+                    except Exception:
+                        pass
+                    try:
+                        self._tts_events(pct, speed)
+                    except Exception:
+                        pass
                     self.say(now, speed, power, hr, pct)
                     try:
                         self.update_grade(speed, power, now)
@@ -1891,7 +2457,12 @@ class HUD:
                         pass
                     # 暂停检测：数据完全冻结 6 秒 → 自动隐藏；恢复变化 → 重新显示
                     try:
-                        if int(self.cfg.get("auto_hide", 1)):
+                        if not int(self.cfg.get("pause_auto_hide", 1)) and self._pause_hidden:
+                            self.root.deiconify()
+                            self.root.attributes("-topmost", True)
+                            self._fit_window()
+                            self._pause_hidden = False
+                        if int(self.cfg.get("pause_auto_hide", 1)):
                             sig = (round(speed or 0, 2), round(power or 0, 1),
                                    round(hr or 0, 0),
                                    round(pct, 1) if pct is not None else None)
@@ -1909,6 +2480,7 @@ class HUD:
                                 if self._pause_hidden:
                                     self.root.deiconify()
                                     self.root.attributes("-topmost", True)
+                                    self._fit_window()
                                     self._pause_hidden = False
                     except Exception:
                         pass
@@ -1945,7 +2517,11 @@ class HUD:
                     pass
         except Exception:
             pass
-        self.root.after(200, self.tick)
+        try:
+            busy = bool(getattr(self, "mem", None) and getattr(self, "ptr", 0)) and not getattr(self, "_idle", False)
+        except Exception:
+            busy = False
+        self.root.after(200 if busy else 1500, self.tick)
 
     # ------------------------------------------------------------ 坡度 OCR
     def _game_client_rect(self):
@@ -1955,7 +2531,7 @@ class HUD:
             u = ctypes.WinDLL("user32", use_last_error=True)
             p = self.pid
             if not p:
-                info = game_info()
+                info = game_info_cached()
                 if not info:
                     return None
                 p, _ = info
@@ -2054,32 +2630,34 @@ class HUD:
 
     # ---------------------------------------------------------------- 设置/紧凑
     def apply_compact(self) -> None:
-        """简洁模式：只留速度/功率/心率/体力，隐藏次要信息。"""
-        hide = [self.lbl_wkg, self.lbl_grade, self.lbl_climb, self.lbl_role, self.lbl_eta, self.lbl_rec,
-                self.lbl_chal, self.chart, self.lbl_say]
+        """简洁模式：只留速度/功率/心率/体力。"""
+        order = getattr(self, "_hud_order", None)
+        if order is None:
+            return
+        for w in order:
+            try:
+                w.pack_forget()
+            except Exception:
+                pass
         if int(self.cfg.get("compact", 0)):
-            for w in hide:
-                try:
-                    w.pack_forget()
-                except Exception:
-                    pass
+            keep = (self.lbl_speed, self.lbl_power, self.lbl_hr, self.lbl_energy)
         else:
-            order = [
-                (self.lbl_wkg, self.lbl_power, {}),
-                (self.lbl_grade, self.lbl_wkg, {}),
-                (self.lbl_climb, self.lbl_grade, {}),
-                (self.lbl_role, self.lbl_climb, {}),
-                (self.lbl_eta, self.lbl_energy, {}),
-                (self.lbl_rec, self.lbl_eta, {}),
-                (self.lbl_chal, self.lbl_rec, {"pady": (4, 0)}),
-                (self.chart, self.lbl_chal, {"pady": (4, 0)}),
-                (self.lbl_say, self.chart, {"pady": (6, 0)}),
-            ]
-            for w, after, kw in order:
-                try:
-                    w.pack(anchor="w", after=after, **kw)
-                except Exception:
-                    pass
+            keep = tuple(order)
+        for w in keep:
+            pady = self._hud_pady.get(w, (0, 0))
+            w.pack(anchor="w", pady=pady)
+        try:
+            self._fit_window()
+        except Exception:
+            pass
+
+    def _plugin_installed(self) -> bool:
+        try:
+            dll = Path(r"D:\Steam\steamapps\common\Pro Cycling Manager 2026\PCM\Binaries\Win64\GameCyclingDLL_Master.dll")
+            data = dll.read_bytes()
+            return b".aidrv" in data
+        except Exception:
+            return False
 
     def open_settings(self) -> None:
         if self._settings_win is not None and self._settings_win.winfo_exists():
@@ -2088,70 +2666,93 @@ class HUD:
         win = tk.Toplevel(self.root)
         win.title("赛事助手设置（Ctrl+Alt+D）")
         win.configure(bg=BG)
-        win.geometry("540x720")
+        win.geometry("520x420")
         win.resizable(False, False)
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
         self._settings_win = win
 
-        def row(text):
-            f = tk.Frame(win, bg=BG)
-            f.pack(fill="x", padx=16, pady=3)
-            tk.Label(f, text=text, fg=FG, bg=BG, width=14, anchor="w",
+        style = ttk.Style(win)
+        try:
+            style.theme_use("default")
+        except Exception:
+            pass
+        style.configure("TNotebook", background=BG, borderwidth=0)
+        style.configure("TNotebook.Tab", background="#1b2635", foreground="#cfe8ff",
+                        padding=(16, 6), font=("Microsoft YaHei", 9))
+        style.map("TNotebook.Tab",
+                  background=[("selected", "#31527a")],
+                  foreground=[("selected", "#ffffff")])
+
+        nb = ttk.Notebook(win)
+        nb.pack(fill="both", expand=True, padx=10, pady=(10, 4))
+        tabs = {}
+        for name in ("常规", "显示", "生涯"):
+            f = tk.Frame(nb, bg=BG)
+            nb.add(f, text=name)
+            tabs[name] = f
+
+        vars_ = {}
+
+        def row(parent, text):
+            f = tk.Frame(parent, bg=BG)
+            f.pack(fill="x", padx=12, pady=4)
+            tk.Label(f, text=text, fg=FG, bg=BG, width=15, anchor="w",
                      font=("Microsoft YaHei", 10)).pack(side="left")
             return f
 
-        vars_ = {}
         for key, label, default in (
             ("weight_kg", "体重(kg)", 69.0),
             ("max_hr", "最大心率", 190.0),
             ("alert_energy", "体力告警(%)", 25),
             ("story_delay_s", "采访延迟(秒)", 10),
         ):
-            f = row(label)
+            f = row(tabs["常规"], label)
             var = tk.StringVar(value=str(self.cfg.get(key, default)))
-            tk.Entry(f, textvariable=var, width=10).pack(side="left")
+            tk.Entry(f, textvariable=var, width=10, bg="#0f1724", fg=FG,
+                     insertbackground=FG, relief="flat").pack(side="left", ipady=2)
             vars_[key] = var
-        for key, label in (
-            ("show_chart", "显示功率曲线"),
-            ("climb_hint", "显示坡度"),
+
+        disp = tk.Frame(tabs["显示"], bg=BG)
+        disp.pack(fill="x", padx=8, pady=6)
+        for c in range(2):
+            disp.columnconfigure(c, weight=1)
+        display_items = [
             ("slope_ocr", "坡度用 OCR 读游戏"),
-            ("auto_hide", "暂停/退出自动隐藏"),
+            ("auto_hide", "无比赛/退出自动隐藏"),
+            ("pause_auto_hide", "暂停时自动隐藏"),
+            ("show_chart", "显示功率曲线"),
+            ("climb_hint", "显示坡度/爬坡"),
             ("compact", "简洁模式"),
             ("alert_sound", "体力低告警音"),
             ("auto_screenshot", "冲线自动截图"),
             ("energy_forecast", "体力-坡度预测"),
             ("story_events", "赛后剧情/采访"),
-        ):
-            f = row(label)
+            ("second_screen", "手机第二屏"),
+            ("tts", "语音播报"),
+            ("paimon_voice", "派蒙音色（提高音调）"),
+            ("tts_xtts", "AI 克隆语音（派蒙/旅行者）"),
+            ("tts_sovits", "GPT-SoVITS 实时语音（训练版）"),
+            ("commentary_voice", "比赛解说语音"),
+            ("vram_guard", "空闲自动释放显存"),
+            ("auto_voice_start", "比赛自动启动语音"),
+        ]
+        for i, (key, label) in enumerate(display_items):
             var = tk.IntVar(value=1 if int(self.cfg.get(key, 1)) else 0)
-            tk.Checkbutton(f, variable=var, bg=BG, activebackground=BG, fg=FG,
-                                    selectcolor="#1b2635", activeforeground=FG
-                                    ).pack(side="left")
+            cb = tk.Checkbutton(disp, text=label, variable=var, bg=BG, activebackground=BG,
+                                fg=FG, selectcolor="#1b2635", activeforeground=FG,
+                                anchor="w", font=("Microsoft YaHei", 9))
+            cb.grid(row=i // 2, column=i % 2, sticky="w", padx=6, pady=3)
             vars_[key] = var
 
-        def save():
-            try:
-                self.cfg["weight_kg"] = max(40.0, min(120.0, float(vars_["weight_kg"].get())))
-                self.cfg["max_hr"] = max(120.0, min(230.0, float(vars_["max_hr"].get())))
-                self.cfg["alert_energy"] = max(5.0, min(80.0, float(vars_["alert_energy"].get())))
-                self.cfg["story_delay_s"] = max(0.0, min(120.0, float(vars_["story_delay_s"].get())))
-                for key in ("show_chart", "climb_hint", "slope_ocr", "auto_hide",
-                            "compact", "alert_sound", "auto_screenshot", "energy_forecast",
-                            "story_events"):
-                    self.cfg[key] = int(vars_[key].get())
-                CONFIG_PATH.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=1),
-                                       encoding="utf-8")
-                self.apply_compact()
-                self.lbl_say.config(text="派蒙：设置已保存（下次启动仍生效）")
-            except Exception as e:
-                self.lbl_say.config(text=f"保存失败：{e}")
-            win.destroy()
-
         role_var = tk.StringVar(value=(pcm26_story.load_state().get("role") if pcm26_story else "主将") or "主将")
-        role_row = tk.Frame(win, bg=BG)
-        role_row.pack(fill="x", padx=16, pady=(6, 2))
-        tk.Label(role_row, text="车队角色", fg=FG, bg=BG, width=14, anchor="w",
+        role_f = tk.Frame(tabs["生涯"], bg=BG)
+        role_f.pack(fill="x", padx=12, pady=(8, 2))
+        tk.Label(role_f, text="车队角色", fg=FG, bg=BG, width=15, anchor="w",
                  font=("Microsoft YaHei", 10)).pack(side="left")
-        om = tk.OptionMenu(role_row, role_var, "主将", "副将", "自由人")
+        om = tk.OptionMenu(role_f, role_var, "主将", "副将", "自由人")
         om.configure(bg="#1b2635", fg=FG, activebackground="#2a3a4f", highlightthickness=0)
         om.pack(side="left")
 
@@ -2164,17 +2765,19 @@ class HUD:
                 pass
         role_var.trace_add("write", _role_changed)
 
-        btns = tk.Frame(win, bg=BG)
-        btns.pack(fill="x", padx=16, pady=12)
-        tk.Button(btns, text="保存", command=save, bg="#7fb8e8", fg="white",
-                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4).pack(side="left")
-        tk.Button(btns, text="取消", command=win.destroy, bg="#c9e6b8", fg="#2f5540",
-                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4
-                  ).pack(side="left", padx=8)
-        menu = tk.Frame(win, bg=BG)
-        menu.pack(fill="x", padx=14, pady=(8, 2))
+        try:
+            room_f = tk.Frame(tabs["生涯"], bg=BG)
+            room_f.pack(fill="x", padx=12, pady=(8, 0))
+            tk.Label(room_f, text="弹幕房间号", fg=FG, bg=BG, width=15, anchor="w",
+                     font=("Microsoft YaHei", 10)).pack(side="left")
+            room_var = tk.StringVar(value=str(self.cfg.get("danmaku_room", "") or ""))
+            tk.Entry(room_f, textvariable=room_var, width=14, bg="#0f1724", fg=FG,
+                     insertbackground=FG, relief="flat").pack(side="left", ipady=2)
+        except Exception:
+            room_var = None
+
         entries = [("战术卡", self.open_cards_window)]
-        if (ROOT / "build" / "aidrv_info.json").exists():
+        if self._plugin_installed():
             entries.append(("AI干预（实验）", self.open_intervene_window))
         if int(self.cfg.get("experimental_teamkeys", 0)):
             entries += [("队友：领骑", lambda: self._send_team_keys("pace")),
@@ -2182,17 +2785,61 @@ class HUD:
                         ("队友：保持", lambda: self._send_team_keys("hold"))]
         entries += [("转会期", self.open_transfer_window),
                     ("经纪人", self.open_agent_window),
-                    ("装备商店", self.open_shop_window)]
+                    ("装备商店", self.open_shop_window),
+                    ("训练", self.open_training_window),
+                    ("媒体", self.open_media_window),
+                    ("雷达", self.open_radar_window),
+                    ("财务", self.open_finance_window)]
+
+        menu = tk.Frame(tabs["生涯"], bg=BG)
+        menu.pack(fill="x", padx=10, pady=(8, 2))
         for c in range(3):
             menu.columnconfigure(c, weight=1)
         for i, (txt2, cmd) in enumerate(entries):
             tk.Button(menu, text=txt2, command=cmd, bg="#7fb8e8", fg="white",
-                      relief="flat", font=("Microsoft YaHei", 9), padx=6, pady=4
+                      relief="flat", font=("Microsoft YaHei", 9), padx=6, pady=6
                       ).grid(row=i // 3, column=i % 3, sticky="ew", padx=2, pady=2)
-        tk.Label(win, text="提示：Ctrl+Alt+D 打开这个菜单，F9 隐藏/显示", fg=BLUE, bg=BG,
-                 font=("Microsoft YaHei", 9)).pack(anchor="w", padx=16)
+        tk.Label(tabs["生涯"], text="车队角色影响赛后评估；战术卡/训练/财务都在这里进。",
+                 fg=BLUE, bg=BG, font=("Microsoft YaHei", 8)).pack(anchor="w", padx=12, pady=(6, 0))
 
-    # ---------------------------------------------------------------- 转会窗口
+        def save():
+            try:
+                self.cfg["weight_kg"] = max(40.0, min(120.0, float(vars_["weight_kg"].get())))
+                self.cfg["max_hr"] = max(120.0, min(230.0, float(vars_["max_hr"].get())))
+                self.cfg["alert_energy"] = max(5.0, min(80.0, float(vars_["alert_energy"].get())))
+                self.cfg["story_delay_s"] = max(0.0, min(120.0, float(vars_["story_delay_s"].get())))
+                for key in ("slope_ocr", "auto_hide", "pause_auto_hide", "show_chart", "climb_hint",
+                            "compact", "alert_sound", "auto_screenshot", "energy_forecast",
+                            "story_events", "second_screen", "tts", "paimon_voice", "tts_xtts", "tts_sovits", "commentary_voice", "vram_guard", "auto_voice_start"):
+                    self.cfg[key] = int(vars_[key].get())
+                if room_var is not None:
+                    try:
+                        self.cfg["danmaku_room"] = int(room_var.get().strip() or 0)
+                    except Exception:
+                        pass
+                CONFIG_PATH.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=1),
+                                       encoding="utf-8")
+                self.apply_compact()
+                self.lbl_say.config(text="派蒙：设置已保存")
+            except Exception as e:
+                self.lbl_say.config(text=f"保存失败：{e}")
+            win.destroy()
+
+        btns = tk.Frame(win, bg=BG)
+        btns.pack(side="bottom", fill="x", padx=16, pady=(2, 8))
+        tk.Button(btns, text="保存", command=save, bg="#7fb8e8", fg="white",
+                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4).pack(side="left")
+        tk.Button(btns, text="取消", command=win.destroy, bg="#c9e6b8", fg="#2f5540",
+                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4
+                  ).pack(side="left", padx=8)
+        tk.Label(win, text="Alt+Shift+R 隐藏/显示 · Ctrl+Alt+D 打开本菜单", fg=BLUE, bg=BG,
+                 font=("Microsoft YaHei", 8)).pack(anchor="w", padx=16, pady=(0, 6))
+        try:
+            win.update_idletasks()
+            win.geometry(f"{max(470, win.winfo_reqwidth())}x{win.winfo_reqheight()}")
+        except Exception:
+            pass
+
     def open_transfer_window(self) -> None:
         if pcm26_transfer is None:
             return
@@ -2312,6 +2959,254 @@ class HUD:
         tk.Label(win, text="赞助/表演赛收入进入钱包，可用于买装备。",
                  fg=BLUE, bg=BG, font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14)
 
+    def _wage(self) -> int:
+        if getattr(self, "_wage_cache", None) is not None:
+            return self._wage_cache
+        try:
+            import sys as _s
+            _s.path.insert(0, str(ROOT / "tools"))
+            import pcm26_transfer
+            self._wage_cache = int(pcm26_transfer.read_player().get("wage") or 0)
+        except Exception:
+            self._wage_cache = 0
+        return self._wage_cache
+
+    def open_radar_window(self) -> None:
+        if pcm26_radar is None:
+            return
+        import math
+        win = tk.Toplevel(self.root)
+        win.title("能力雷达")
+        win.configure(bg=BG)
+        win.geometry("440x520")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        try:
+            import sys as _s
+            _s.path.insert(0, str(ROOT / "tools"))
+            import pcm2026_procyclist as _P
+            from cdb import read_cdb as _read_cdb
+            _data = _read_cdb(str(_P.latest_procyclist_save()))
+            _dp, _cyc, _idx, rid = _P.procyclist_info(_data)
+        except Exception:
+            rid = 0
+        rival = {}
+        try:
+            if pcm26_story is not None:
+                rival = pcm26_story.load_state().get("rival") or {}
+        except Exception:
+            rival = {}
+        data = pcm26_radar.gather(rid, rival.get("id"))
+        cv = tk.Canvas(win, width=400, height=400, bg="#0b1220", highlightthickness=0)
+        cv.pack(pady=(10, 4))
+        cx, cy, R = 200, 200, 145
+        n = len(pcm26_radar.AXES)
+
+        def pt(i, frac):
+            ang = -math.pi / 2 + i * 2 * math.pi / n
+            return cx + R * frac * math.cos(ang), cy + R * frac * math.sin(ang)
+
+        for r in (0.25, 0.5, 0.75, 1.0):
+            pts = []
+            for i in range(n):
+                pts.extend(pt(i, r))
+            cv.create_polygon(*pts, outline="#22344a", fill="")
+        for i in range(n):
+            x, y = pt(i, 1.0)
+            cv.create_line(cx, cy, x, y, fill="#22344a")
+            lx, ly = pt(i, 1.13)
+            cv.create_text(lx, ly, text=pcm26_radar.AXES[i][0], fill="#8fa3bf",
+                           font=("Microsoft YaHei", 9))
+
+        def poly(vals, color, fill="", width=2, dash=None):
+            pts = []
+            for i, v in enumerate(vals):
+                pts.extend(pt(i, max(0.02, min(1.0, v / 99.0))))
+            kw = {"outline": color, "fill": fill, "width": width}
+            cv.create_polygon(*pts, **kw)
+
+        if data.get("prev"):
+            poly(data["prev"], "#34d399", "")
+        if data.get("rival"):
+            poly(data["rival"], "#ff9b6a", "")
+        poly(data["player"], "#7fd3ff", "")
+        cv.create_text(10, 10, anchor="nw", text="蓝=你  橙=宿敌  绿=上赛季",
+                       fill="#8fa3bf", font=("Microsoft YaHei", 8))
+        legend = tk.Frame(win, bg=BG)
+        legend.pack(fill="x", padx=16)
+        names = "  ".join(f"{a[0]} {v}" for a, v in zip(pcm26_radar.AXES, data["player"]))
+        tk.Label(legend, text="你的属性：" + names, fg=FG, bg=BG, wraplength=400,
+                 justify="left", font=("Microsoft YaHei", 8)).pack(anchor="w")
+        if data.get("rival_name") or rival.get("name"):
+            tk.Label(legend, text="宿敌：" + (data.get("rival_name") or rival.get("name") or ""),
+                     fg=WARN, bg=BG, font=("Microsoft YaHei", 8)).pack(anchor="w")
+        def snap():
+            pcm26_radar.save_snapshot(data["player_raw"])
+            self.lbl_say.config(text="派蒙：已保存本赛季能力快照")
+            win.destroy()
+        tk.Button(legend, text="存为本赛季快照", command=snap, bg="#c9e6b8", fg="#2f5540",
+                  relief="flat", font=("Microsoft YaHei", 9), padx=10, pady=3).pack(anchor="w", pady=(6, 0))
+
+    def open_media_window(self) -> None:
+        if pcm26_media is None:
+            return
+        win = tk.Toplevel(self.root)
+        win.title("媒体 / 粉丝")
+        win.configure(bg=BG)
+        win.geometry("430x420")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        st = pcm26_media.status()
+        tk.Label(win, text="媒体 / 粉丝", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 13, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
+        tk.Label(win, text=f"粉丝 {st['fans']:,}   热度 {st['hype']}   商业加成 ×{st['multiplier']}",
+                 fg=BLUE, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
+        tk.Label(win, text="粉丝越高，赞助报价和表演赛出场费越高。",
+                 fg=FG, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14, pady=(6, 2))
+        body = tk.Frame(win, bg=BG)
+        body.pack(fill="both", expand=True, padx=14, pady=(4, 0))
+        for e in reversed(st.get("events", [])):
+            delta = int(e.get("delta", 0))
+            tk.Label(body, text=f"{e.get('time','')}  {e.get('reason','')}  {delta:+d}",
+                     fg=(GREEN if delta >= 0 else WARN), bg=BG, anchor="w",
+                     font=("Microsoft YaHei", 8), wraplength=390, justify="left").pack(anchor="w", pady=1)
+        if not st.get("events"):
+            tk.Label(body, text="还没有媒体事件", fg=BLUE, bg=BG,
+                     font=("Microsoft YaHei", 9)).pack(anchor="w")
+
+    def open_training_window(self) -> None:
+        if pcm26_training is None:
+            return
+        win = tk.Toplevel(self.root)
+        win.title("训练")
+        win.configure(bg=BG)
+        win.geometry("440x430")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        st = pcm26_training.status()
+        tk.Label(win, text="训练计划", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 13, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
+        tk.Label(win, text=f"当前：{st['plan_name']} · 进度 {st['sessions']}/{st['need']}"
+                           + ("（教练 +50%）" if st["coach"] else ""),
+                 fg=BLUE, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
+        b = st.get("buff") or {}
+        if b:
+            tk.Label(win, text=f"训练成果：{b.get('name')}（剩 {b.get('races_left')} 场）",
+                     fg=GREEN, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
+        try:
+            import pcm26_attributes as AT
+            info = AT.read_attributes()
+            txt = "  ".join(f"{AT.LABELS.get(k, k)} {v}" for k, v in info["attrs"].items())
+            tk.Label(win, text="当前属性：" + txt, fg=FG, bg=BG, wraplength=400,
+                     justify="left", font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14, pady=(4, 0))
+            pend = pcm26_training.pending()
+            if pend:
+                ptxt = "  ".join(f"{AT.LABELS.get(k, k)} +{v}" for k, v in pend.items())
+                tk.Label(win, text="待写入成长：" + ptxt + "（游戏退出后自动写入）",
+                         fg=WARN, bg=BG, wraplength=400, justify="left",
+                         font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14)
+        except Exception:
+            pass
+        body = tk.Frame(win, bg=BG)
+        body.pack(fill="x", padx=14, pady=(10, 0))
+        for key, p in pcm26_training.PLANS.items():
+            txt = f"{p['name']}：{p['desc']}"
+
+            def pick(k=key, w=win):
+                pcm26_training.choose(k)
+                self.lbl_say.config(text=f"派蒙：训练计划改为「{pcm26_training.PLANS[k]['name']}」")
+                w.destroy()
+
+            tk.Button(body, text=txt, command=pick, bg="#7fb8e8", fg="white",
+                      relief="flat", anchor="w", justify="left", wraplength=400,
+                      font=("Microsoft YaHei", 9), padx=8, pady=4).pack(fill="x", pady=2)
+        tk.Label(win, text="每场比赛算 1 次训练课，4 次结算一次训练成果，生效 5 场。",
+                 fg=BLUE, bg=BG, font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14, pady=(8, 0))
+
+    def open_finance_window(self) -> None:
+        if pcm26_career is None:
+            return
+        win = tk.Toplevel(self.root)
+        win.title("财务")
+        win.configure(bg=BG)
+        win.geometry("460x460")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        w = pcm26_career.wallet()
+        fin = pcm26_career.finance()
+        wage = self._wage()
+        income = wage // 4
+        costs = 12500 + 5000 + int(income * 0.15) + (75000 if fin.get("coach") else 0)
+        tk.Label(win, text="财务", fg=PINK, bg=BG, font=("Microsoft YaHei", 13, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
+        tk.Label(win, text=f"余额 {int(w.get('balance', 0)):,} €   月薪 {wage:,} €", fg=BLUE, bg=BG,
+                 font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
+        tk.Label(win, text=f"每场结算：收入 {income:,}  支出 {costs:,}  净 {income-costs:+,}",
+                 fg=FG, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14, pady=(4, 0))
+
+        def line(text, cmd, color="#7fb8e8", fg="white"):
+            tk.Button(win, text=text, command=cmd, bg=color, fg=fg, relief="flat",
+                      anchor="w", justify="left", font=("Microsoft YaHei", 9),
+                      padx=8, pady=4).pack(fill="x", padx=14, pady=2)
+
+        def toggle_coach():
+            pcm26_career.set_coach(not fin.get("coach"))
+            self.lbl_say.config(text="派蒙：私人教练已" + ("订阅" if not fin.get("coach") else "取消") + "（每场 75,000 €）")
+            win.destroy()
+
+        def buy_camp():
+            if pcm26_career.wallet().get("balance", 0) < 800000:
+                self.lbl_say.config(text="派蒙：钱不够（需要 800,000）")
+                return
+            pcm26_career.wallet_add(-800000, "高原训练营")
+            pcm26_career.buy_camp()
+            self.lbl_say.config(text="派蒙：高原训练营已安排，下一场体力上限 +3%")
+            win.destroy()
+
+        def donate():
+            if pcm26_career.wallet().get("balance", 0) < 500000:
+                self.lbl_say.config(text="派蒙：钱不够")
+                return
+            pcm26_career.wallet_add(-500000, "慈善捐赠")
+            if pcm26_story is not None:
+                st = pcm26_story.load_state()
+                st["popularity"] = int(st.get("popularity", 0)) + 5
+                st["team_relation"] = int(st.get("team_relation", 0)) + 1
+                pcm26_story.save_state(st)
+            self.lbl_say.config(text="派蒙：捐赠完成，人气 +5、车队关系 +1")
+            win.destroy()
+
+        def luxury():
+            if pcm26_career.wallet().get("balance", 0) < 1500000:
+                self.lbl_say.config(text="派蒙：钱不够")
+                return
+            pcm26_career.wallet_add(-1500000, "豪车/房产")
+            if pcm26_story is not None:
+                st = pcm26_story.load_state()
+                st["popularity"] = int(st.get("popularity", 0)) + 3
+                pcm26_story.save_state(st)
+            self.lbl_say.config(text="派蒙：买了豪车，人气 +3")
+            win.destroy()
+
+        line(("私人教练：已订阅（每场 75,000 €）" if fin.get("coach") else "订阅私人教练（每场 75,000 €）"), toggle_coach)
+        line("高原训练营 800,000 € → 下一场体力上限 +3%", buy_camp)
+        line("慈善捐赠 500,000 € → 人气 +5 / 车队 +1", donate, "#c9e6b8", "#2f5540")
+        line("豪车/房产 1,500,000 € → 人气 +3", luxury, "#c9e6b8", "#2f5540")
+        line("立即结算一场月薪（1/4 月）", lambda: (self._settle_salary(), win.destroy()), "#3d5a75")
+
+    def _settle_salary(self) -> None:
+        if pcm26_career is None:
+            return
+        r = pcm26_career.settle_race(self._wage())
+        self.lbl_say.config(text=f"派蒙：月薪结算 收入 {r['income']:,} 支出 {r['costs']:,} 净 {r['net']:+,}")
+
     def open_shop_window(self) -> None:
         if pcm26_career is None:
             return
@@ -2367,6 +3262,14 @@ class HUD:
             team = int(state.get("team_relation", 0))
         except Exception:
             return
+        if int(self.cfg.get("interview_defer", 0)):
+            try:
+                pcm26_story.save_recon_card(state, card)
+                self._audit("interview_defer", str(card.get("id", "")))
+                self.lbl_say.config(text="派蒙：采访已发到 Recon，去桌面回答吧～")
+            except Exception:
+                pass
+            return
         title = "赛后采访" if card.get("kind") == "interview" else "车队/剧情"
         try:
             win = tk.Toplevel(self.root)
@@ -2389,11 +3292,19 @@ class HUD:
                      font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
             tk.Label(win, text=card["q"], fg=FG, bg=BG, wraplength=360, justify="left",
                      font=("Microsoft YaHei", 10)).pack(anchor="w", padx=14, pady=(10, 8))
+            self._story_audio(card["q"])
 
             def choose(opt):
                 try:
+                    before_pop = int(pcm26_story.load_state().get("popularity", 0)) if pcm26_story else 0
                     pcm26_story.apply_choice(state, card, opt)
                     st2 = pcm26_story.load_state()
+                    if pcm26_media is not None:
+                        try:
+                            pcm26_media.on_choice(int(st2.get("popularity", 0)) - before_pop > 0)
+                        except Exception:
+                            pass
+                    self._story_audio(opt.get("text", ""))
                     self.lbl_say.config(
                         text=f"派蒙：记录好了（人气 {st2.get('popularity',0):+d}，"
                              f"车队 {st2.get('team_relation',0):+d}），{opt.get('note','')}")
@@ -2523,8 +3434,16 @@ class HUD:
         try:
             user32 = ctypes.WinDLL("user32", use_last_error=True)
             user32.RegisterHotKey.restype = wt.BOOL
-            user32.RegisterHotKey(None, 9, 0x4000, 0x78)   # F9
-            user32.RegisterHotKey(None, 10, 0x0003, 0x44)  # Ctrl+Alt+D
+            _r2 = user32.RegisterHotKey(None, 10, 0x0003, 0x44)  # Ctrl+Alt+D
+            import threading as _th
+            _th.Thread(target=self._alt_r_loop, daemon=True).start()
+            _e2 = ctypes.get_last_error()
+            try:
+                import time as _t
+                with open(r"D:/Desktop/work/pcm2026-汉化/build/hotkey.log", "a", encoding="utf-8") as _f:
+                    _f.write(f"{_t.strftime('%H:%M:%S')} ctrlAltD={_r2} err={_e2} altShiftR=polling\n")
+            except Exception:
+                pass
             msg = wt.MSG()
             while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
                 if msg.message == 0x0312:
@@ -2536,16 +3455,447 @@ class HUD:
         except Exception:
             pass
 
+    def _alt_r_loop(self) -> None:
+        try:
+            u = ctypes.WinDLL("user32")
+            prev = False
+            while True:
+                cur = (bool(u.GetAsyncKeyState(0x52) & 0x8000) and bool(u.GetAsyncKeyState(0x12) & 0x8000)
+                       and bool(u.GetAsyncKeyState(0x10) & 0x8000))
+                if cur and not prev:
+                    try:
+                        self.root.after(0, self._toggle_visible)
+                    except Exception:
+                        pass
+                prev = cur
+                time.sleep(0.05)
+        except Exception:
+            pass
+
     def _toggle_visible(self) -> None:
         try:
             if self.root.state() == "withdrawn":
                 self.root.deiconify()
                 self.root.attributes("-topmost", True)
+                self._fit_window()
                 self._pause_hidden = False
                 self._pause_hold = True
                 self._idle_hidden = False
             else:
                 self.root.withdraw()
+        except Exception:
+            pass
+
+    def _fit_window(self) -> None:
+        try:
+            self.root.update_idletasks()
+            w = self.root.winfo_reqwidth()
+            h = self.root.winfo_reqheight() + 26
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            x, y = getattr(self, "_pos", [40, 120])
+            x = max(0, min(int(x), sw - w - 8))
+            y = max(0, min(int(y), sh - h - 48))
+            self._pos = [x, y]
+            self.root.geometry(f"{w}x{h}+{x}+{y}")
+        except Exception:
+            pass
+
+    def _live_tick(self) -> None:
+        try:
+            if self._ss_srv is not None and pcm26_second_screen is not None:
+                fresh = (time.time() - getattr(self, "_live_ts", 0)) < 3.0
+                pcm26_second_screen.write_state(getattr(self, "_live", {}) if fresh else {})
+        except Exception:
+            pass
+        try:
+            self.root.after(200, self._live_tick)
+        except Exception:
+            pass
+
+    def _phone_action(self, payload: dict) -> dict:
+        act = str(payload.get("action", ""))
+        ident = str(payload.get("id", ""))
+
+        def later(fn):
+            try:
+                self.root.after(0, fn)
+            except Exception:
+                pass
+
+        try:
+            if act == "card" and pcm26_cards is not None:
+                later(lambda: self._use_card(ident))
+                return {"ok": True, "msg": "战术卡已下发"}
+            if act == "training" and pcm26_training is not None:
+                pcm26_training.choose(ident)
+                name = pcm26_training.PLANS.get(ident, {}).get("name", ident)
+                later(lambda: self.lbl_say.config(text=f"派蒙：训练计划改为「{name}」"))
+                return {"ok": True, "msg": "训练计划：" + name}
+            if act == "coach" and pcm26_career is not None:
+                def tog():
+                    fin = pcm26_career.finance()
+                    pcm26_career.set_coach(not fin.get("coach"))
+                    self.lbl_say.config(text="派蒙：私人教练已" + ("订阅" if not fin.get("coach") else "取消"))
+                later(tog)
+                return {"ok": True, "msg": "教练状态已切换"}
+            if act == "camp" and pcm26_career is not None:
+                def buy():
+                    if pcm26_career.wallet().get("balance", 0) < 800000:
+                        self.lbl_say.config(text="派蒙：钱不够（需要 800,000）")
+                        return
+                    pcm26_career.wallet_add(-800000, "高原训练营")
+                    pcm26_career.buy_camp()
+                    self.lbl_say.config(text="派蒙：高原训练营已安排，下一场体力上限 +3%")
+                later(buy)
+                return {"ok": True, "msg": "已购买训练营"}
+            if act == "settle":
+                later(self._settle_salary)
+                return {"ok": True, "msg": "已结算本月"}
+            if act == "tts_test":
+                who = 1 if ident == "traveler" else 0
+                try:
+                    import pcm26_gptsovits as _g
+                    if not _g.server_up():
+                        import threading as _th
+                        _th.Thread(target=_g.start_server, daemon=True).start()
+                        return {"ok": True, "msg": "GPT-SoVITS 服务启动中（约30秒），稍后再点一次"}
+                except Exception:
+                    try:
+                        import pcm26_voice as _v
+                        if not _v.status().get("server"):
+                            _v.start_server()
+                            return {"ok": True, "msg": "语音服务启动中（约30秒），稍后再点一次"}
+                    except Exception:
+                        pass
+                def say():
+                    if self.tts is None:
+                        self.lbl_say.config(text="派蒙：语音未启用（设置里打开）")
+                        return
+                    text = "语音测试，前方三百米开始爬坡"
+                    try:
+                        self.tts.say(text, "test", 0, speaker=who)
+                    except TypeError:
+                        self.tts.say(text, "test", 0)
+                    self.lbl_say.config(text="派蒙：语音测试已发送")
+                later(say)
+                return {"ok": True, "msg": "语音测试"}
+            if act == "voice_stop":
+                try:
+                    import pcm26_gptsovits as _gs
+                    _gs.stop_server()
+                    try:
+                        import pcm26_voice as _v
+                        _v._state and None
+                    except Exception:
+                        pass
+                    return {"ok": True, "msg": "已停止 GPT-SoVITS 服务（释放显存）"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "voice_start":
+                try:
+                    import pcm26_voice as _v
+                    _v.start_server()
+                    return {"ok": True, "msg": "正在启动语音服务"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "replay_report":
+                try:
+                    r = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+                    dur = int(r.get("duration_s") or 0)
+                    speech = (f"比赛结束！用时 {dur // 60} 分 {dur % 60} 秒，"
+                              f"平均功率 {r.get('avg_power', 0):.0f} 瓦，"
+                              f"最高功率 {r.get('max_power', 0):.0f} 瓦，"
+                              f"挑战完成 {r.get('passed', 0)} 个，"
+                              f"奖励 {r.get('reward', 0)} 元。")
+                    later(lambda: self._voice_say(speech, 0, "report", 6))
+                    return {"ok": True, "msg": "重播战报"}
+                except Exception as e:
+                    return {"ok": False, "msg": f"暂无战报：{e}"}
+            if act == "dialogue":
+                try:
+                    import winsound
+                    p = ROOT / "build" / "dialogue" / "dialogue.wav"
+                    if p.exists():
+                        winsound.PlaySound(str(p), winsound.SND_FILENAME | winsound.SND_ASYNC)
+                        return {"ok": True, "msg": "播放派蒙与旅行者对话"}
+                    return {"ok": False, "msg": "对话文件不存在"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "calib_snapshot":
+                try:
+                    import struct as _st
+                    import time as _tm
+                    if not self.ptr:
+                        return {"ok": False, "msg": "还没连上车手数据，进比赛再试"}
+                    lo = self.ptr - 0x100
+                    raw = self.mem.rd(lo, 0x4200)
+                    vals = []
+                    for off in range(0, len(raw) - 3, 4):
+                        v = _st.unpack_from("<f", raw, off)[0]
+                        if -1e6 < v < 1e6:
+                            vals.append([off - 0x100, round(v, 4)])
+                    data = {"t": _tm.strftime("%H:%M:%S"), "ptr": hex(self.ptr),
+                            "speed": self.lbl_speed.cget("text"), "power": self.lbl_power.cget("text"),
+                            "hr": self.lbl_hr.cget("text"), "energy": self.lbl_energy.cget("text"),
+                            "climb": self.lbl_climb.cget("text"),
+                            "vals": vals}
+                    (ROOT / "build" / "calib.json").write_text(
+                        __import__("json").dumps(data, ensure_ascii=False), encoding="utf-8")
+                    return {"ok": True, "msg": "已保存校准快照 %d 个值" % len(vals)}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "voice_preview":
+                try:
+                    import pcm26_commentary_voice as _cv
+                    ok = _cv.play("现在很悠闲嘛，跟车省点力气。")
+                    return {"ok": bool(ok), "msg": "试听解说" if ok else "语音包缺失"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "buy_skill" and pcm26_growth is not None:
+                r = pcm26_growth.buy(ident)
+                return r
+            if act == "apply_growth" and pcm26_growth is not None:
+                r = pcm26_growth.apply_attr_points()
+                return r
+            if act == "growth_status" and pcm26_growth is not None:
+                st = pcm26_growth.status()
+                b = pcm26_growth.bonus()
+                msg = (f"Lv.{st['level']} XP {st['xp']}/{st['xp_next']} 技能点 {st['sp']} "
+                       f"待加属性 {st['attr_pending']} | 外星人 {st['alien_level']}/{st['alien_max']}"
+                       + (f"（{st['alien_xp']}/{st['alien_next']}）" if st['alien_unlocked']
+                          else f"（{st['alien_level_req']} 级 + 技能各 {st['alien_skill_req']} 级解锁）")
+                       + f" | 当前加成 体力+{b['energy_pct']:.1f}% 上限+{b['energy_max_pct']:.1f}% 恢复+{b['regen_pct']:.1f}%")
+                return {"ok": True, "msg": msg}
+            if act == "alien_status" and pcm26_growth is not None:
+                st = pcm26_growth.status()
+                if not st["alien_unlocked"]:
+                    return {"ok": True, "msg": (
+                        f"外星人需 Lv.{st['alien_level_req']} 且五项技能各 {st['alien_skill_req']} 级"
+                        f"（当前 Lv.{st['level']}，技能{'已达标' if st['alien_skill_ok'] else '未达标'}）")}
+                return {"ok": True, "msg": f"外星人 Lv.{st['alien_level']}/{st['alien_max']}，进度 {st['alien_xp']}/{st['alien_next']} XP"}
+            if act == "snapshot" and pcm26_radar is not None:
+                def snap():
+                    try:
+                        import pcm26_attributes as _AT
+                        info = _AT.read_attributes()
+                        pcm26_radar.save_snapshot(pcm26_radar.values(info["attrs"]))
+                        self.lbl_say.config(text="派蒙：已保存本赛季能力快照")
+                    except Exception:
+                        pass
+                later(snap)
+                return {"ok": True, "msg": "已保存能力快照"}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)}
+        return {"ok": False, "msg": "未知操作"}
+
+    def _update_second_screen(self, speed, power, hr, pct) -> None:
+        if pcm26_second_screen is None:
+            return
+        try:
+            weight = float(self.cfg.get("weight_kg", 69.0)) or 69.0
+            wkg = (power / weight) if power else None
+            payload = {
+                "time": time.strftime("%H:%M:%S"),
+                "ts": round(time.time(), 2),
+                "speed": round(speed * 3.6, 1) if speed is not None else None,
+                "power": round(power) if power is not None else None,
+                "wkg": round(wkg, 2) if wkg is not None else None,
+                "hr": round(hr) if hr is not None else None,
+                "grade": round(float(getattr(self, "_grade_val", None) or getattr(self, "_grade_ema", None) or 0.0), 1),
+                "energy": round(pct, 1) if pct is not None else None,
+                "climb": self.lbl_climb.cget("text"),
+                "role": self.lbl_role.cget("text"),
+                "say": self.lbl_say.cget("text"),
+            }
+            try:
+                st = self.stats or {}
+                payload["avg_power"] = round(st["power_sum"] / st["power_n"]) if st.get("power_n") else None
+                payload["max_power"] = round(st.get("power_max") or 0) or None
+                payload["avg_hr"] = round(st["hr_sum"] / st["hr_n"]) if st.get("hr_n") else None
+                payload["max_hr"] = round(st.get("hr_max") or 0) or None
+                _rank = getattr(self, "_last_rank", None)
+                if isinstance(_rank, (list, tuple)):
+                    _rank = _rank[0] if _rank else None
+                payload["rank"] = _rank
+                payload["dist_km"] = round((self._read_dist() or 0) / 1000.0, 1)
+                try:
+                    if pcm26_growth is not None:
+                        g = pcm26_growth.status()
+                        payload["level"] = g.get("level")
+                        payload["xp"] = g.get("xp")
+                        payload["xp_next"] = g.get("xp_next")
+                        payload["alien"] = g.get("alien_level")
+                except Exception:
+                    pass
+                try:
+                    if pcm26_story is not None:
+                        sst = pcm26_story.load_state()
+                        payload["pop"] = sst.get("popularity", 0)
+                        payload["team"] = sst.get("team_relation", 0)
+                except Exception:
+                    pass
+                try:
+                    if pcm26_training is not None:
+                        _ts = pcm26_training.state() or {}
+                        payload["plan"] = _ts.get("plan")
+                        payload["sessions"] = round(float(_ts.get("sessions") or 0), 1)
+                        _bf = _ts.get("buff") or {}
+                        payload["buff_name"] = _bf.get("name")
+                        payload["buff_left"] = _bf.get("races_left")
+                        payload["need"] = 4
+                except Exception:
+                    pass
+                try:
+                    if pcm26_growth is not None:
+                        _gb = pcm26_growth.bonus()
+                        payload["bonus_energy"] = round(_gb.get("energy_pct", 0.0), 1)
+                        payload["bonus_max"] = round(_gb.get("energy_max_pct", 0.0), 1)
+                        payload["bonus_regen"] = round(_gb.get("regen_pct", 0.0), 1)
+                except Exception:
+                    pass
+            except Exception:
+                pass
+            self._live = payload
+            self._live_ts = time.time()
+        except Exception:
+            pass
+
+    def _tts_events(self, pct, speed) -> None:
+        if self.tts is None:
+            return
+        if speed is None or abs(speed) < 0.5:
+            return
+        try:
+            grade = getattr(self, "_grade_val", None)
+            if grade is None:
+                grade = getattr(self, "_grade_ema", None)
+            if grade is not None:
+                if grade >= 2.0 and not getattr(self, "_tts_in_climb", False):
+                    self._tts_in_climb = True
+                    self.tts.say(random.choice([
+                        "开始爬坡了，稳住节奏",
+                        "进坡了，注意配速",
+                        "爬坡开始，控制呼吸",
+                    ]), "climb", 30)
+                elif grade < 0.5 and getattr(self, "_tts_in_climb", False):
+                    self._tts_in_climb = False
+                    self.tts.say(random.choice([
+                        "下坡了，抓紧恢复体力",
+                        "下坡了，趁机喘口气",
+                        "下坡路段，抓紧恢复",
+                    ]) if grade < -1.0 else random.choice([
+                        "到坡顶了，准备下坡",
+                        "坡顶到了，放松一下",
+                        "坡顶了，准备下坡",
+                    ]), "climb", 30)
+        except Exception:
+            pass
+        try:
+            alert = float(self.cfg.get("alert_energy", 25))
+            if pct is not None and pct < alert:
+                if not getattr(self, "_tts_low", False):
+                    self._tts_low = True
+                    self.tts.say(random.choice([
+                        "体力偏低，注意补给",
+                        "体力不多了，记得补能量胶",
+                        "体力偏低，找机会吃胶",
+                    ]), "low", 20)
+            elif pct is not None and pct > alert + 8:
+                self._tts_low = False
+            dist = self._read_dist()
+            climbs = []
+            try:
+                _pf = getattr(self, "profile_finder", None)
+                if _pf is not None and dist is not None:
+                    _nc = _pf.next_climb(dist)
+                    if _nc:
+                        _st, _en, _gain, _avg = _nc
+                        climbs = [(_st, _en, _en - _st, _gain, _avg)]
+            except Exception:
+                climbs = []
+            if not climbs:
+                climbs = self._climb_table()
+                try:
+                    _pf = getattr(self, "profile_finder", None)
+                    _ln = getattr(_pf, "length", 0) or 0
+                    if _ln and climbs and min(c[0] for c in climbs) > _ln * 1.2:
+                        climbs = []
+                except Exception:
+                    pass
+            try:
+                import time as _t
+                if _t.time() - getattr(self, "_tts_dbg_ts", 0) > 3:
+                    self._tts_dbg_ts = _t.time()
+                    with open(r"D:\Desktop\work\pcm2026-汉化/build/tts_debug.log", "a", encoding="utf-8") as _f:
+                        _f.write(f"{_t.strftime('%H:%M:%S')} dist={dist} climbs={len(climbs) if climbs else 0} key={getattr(self,'_tts_climb_key',None)}\n")
+            except Exception:
+                pass
+            if dist is not None and climbs and grade is None:
+                inside = False
+                for st, en, ln, gain, avg in climbs:
+                    if st <= dist <= en:
+                        inside = True
+                        key = ("in", round(st))
+                        if getattr(self, "_tts_climb_key", None) != key:
+                            self._tts_climb_key = key
+                            self.tts.say(random.choice([
+                        "开始爬坡了，稳住节奏",
+                        "进坡了，注意配速",
+                        "爬坡开始，控制呼吸",
+                    ]), "climb", 30)
+                        break
+                if not inside:
+                    nxt = min((c for c in climbs if c[0] > dist), key=lambda c: c[0], default=None)
+                    if nxt:
+                        ahead = nxt[0] - dist
+                        level, msg = 0, None
+                        if ahead <= 300:
+                            level, msg = 3, "前方三百米开始爬坡"
+                        elif ahead <= 1000:
+                            level, msg = 2, "前方一公里开始爬坡"
+                        elif ahead <= 5000:
+                            level, msg = 1, "前方五公里有爬坡，注意保存体力"
+                        key = (round(nxt[0]), level)
+                        prev = getattr(self, "_tts_climb_key", None)
+                        if msg and prev != key:
+                            if not (isinstance(prev, tuple) and prev[0] == key[0] and prev[1] > level):
+                                self._tts_climb_key = key
+                                try:
+                                    with open(r"D:\Desktop\work\pcm2026-汉化/build/tts_debug.log", "a", encoding="utf-8") as _f:
+                                        _f.write(f"SAY {msg}\n")
+                                except Exception:
+                                    pass
+                                try:
+                                    with open("D:/Desktop/work/pcm2026-汉化/build/tts_debug.log", "a", encoding="utf-8") as _f:
+                                        _f.write("SAY " + msg + "\n")
+                                except Exception:
+                                    pass
+                                self.tts.say(msg, "climb", 30)
+        except Exception:
+            pass
+
+    def _apply_backdrop(self) -> None:
+        """Win11 亚克力(毛玻璃) + 圆角，走 DWM 合成器，几乎不耗 CPU。"""
+        try:
+            u = ctypes.windll.user32
+            dwm = ctypes.windll.dwmapi
+            hwnd = u.GetParent(self.root.winfo_id()) or self.root.winfo_id()
+            corner = ctypes.c_int(2)  # DWMWCP_ROUND
+            dwm.DwmSetWindowAttribute(ctypes.c_void_p(hwnd), 33, ctypes.byref(corner), 4)
+
+            class ACCENT(ctypes.Structure):
+                _fields_ = [("AccentState", ctypes.c_int), ("AccentFlags", ctypes.c_int),
+                            ("GradientColor", ctypes.c_uint), ("AnimationId", ctypes.c_int)]
+
+            class DATA(ctypes.Structure):
+                _fields_ = [("Attribute", ctypes.c_int), ("Data", ctypes.c_void_p),
+                            ("SizeOfData", ctypes.c_size_t)]
+
+            accent = ACCENT(4, 2, 0xCC0B1220, 0)  # ACCENT_ENABLE_ACRYLICBLURBEHIND
+            data = DATA(19, ctypes.cast(ctypes.pointer(accent), ctypes.c_void_p),
+                        ctypes.sizeof(accent))
+            u.SetWindowCompositionAttribute(ctypes.c_void_p(hwnd), ctypes.byref(data))
         except Exception:
             pass
 
@@ -2556,21 +3906,28 @@ class HUD:
         dx, dy = e.x_root - self._x, e.y_root - self._y
         self._x, self._y = e.x_root, e.y_root
         gx, gy = self.root.winfo_x() + dx, self.root.winfo_y() + dy
+        self._pos = [gx, gy]
         self.root.geometry(f"+{gx}+{gy}")
 
     def _save_pos(self) -> None:
         try:
-            POS_PATH.write_text(json.dumps({"x": self.root.winfo_x(), "y": self.root.winfo_y()}),
-                                encoding="utf-8")
+            x, y = getattr(self, "_pos", [self.root.winfo_x(), self.root.winfo_y()])
+            POS_PATH.write_text(json.dumps({"x": int(x), "y": int(y)}), encoding="utf-8")
         except Exception:
             pass
 
     def run(self) -> None:
+        self._keep_topmost()
         try:
             self.tick()
             self.root.mainloop()
         finally:
             self.stop_ocr_worker()
+            try:
+                if self.tts is not None:
+                    self.tts.stop()
+            except Exception:
+                pass
 
 
 def acquire_single_instance() -> bool:
@@ -2586,9 +3943,17 @@ def acquire_single_instance() -> bool:
 
 
 if __name__ == "__main__":
-    if not acquire_single_instance():
-        sys.exit(0)
-    HUD().run()
+    try:
+        if not acquire_single_instance():
+            sys.exit(0)
+        HUD().run()
+    except Exception:
+        import traceback
+        try:
+            (ROOT / "build" / "hud_crash.log").write_text(traceback.format_exc(), encoding="utf-8")
+        except Exception:
+            pass
+        raise
     def _start_profile_worker(self) -> None:
         if getattr(self, "_profile_thread", None):
             return
@@ -2608,7 +3973,12 @@ if __name__ == "__main__":
                     cache = {}
                 from pcm26_stage_profile import find_cds_by_length, CdsProfileFinder
                 key = f"{self.pid}:{self.base}:{spline}"
-                if cache.get("key") == key:
+                try:
+                    _cl = float(cache.get("length") or 0)
+                except Exception:
+                    _cl = 0.0
+                _ok_len = bool(spline) and abs(_cl - float(spline)) <= max(50.0, float(spline) * 0.01)
+                if cache.get("key") == key and _ok_len:
                     try:
                         caddr = str(cache.get("addr") or "")
                         if caddr.startswith("cds:"):
@@ -2709,7 +4079,25 @@ if __name__ == "__main__":
         dist = self._read_dist()
         if dist is None:
             return
-        climbs = self._climb_table()
+        climbs = []
+        try:
+            _pf = getattr(self, "profile_finder", None)
+            if _pf is not None:
+                _nc = _pf.next_climb(dist)
+                if _nc:
+                    _st, _en, _gain, _avg = _nc
+                    climbs = [(_st, _en, _en - _st, _gain, _avg)]
+        except Exception:
+            climbs = []
+        if not climbs:
+            climbs = self._climb_table()
+            try:
+                _pf = getattr(self, "profile_finder", None)
+                _ln = getattr(_pf, "length", 0) or 0
+                if _ln and climbs and min(c[0] for c in climbs) > _ln * 1.2:
+                    climbs = []
+            except Exception:
+                pass
         if not climbs:
             self.lbl_climb.config(text="")
             return
@@ -2751,7 +4139,7 @@ if __name__ == "__main__":
         except Exception:
             return
         offs = []
-        for off in (0x820, 0x13D8, 0x1F90):
+        for off in (0xAB4,):
             raw = self.mem.rd(self.ptr + off, 4)
             if len(raw) != 4:
                 return
@@ -2767,6 +4155,22 @@ if __name__ == "__main__":
         except Exception:
             pass
 
+    def _apply_camp(self):
+        if getattr(self, "_camp_done", False) or pcm26_career is None:
+            return
+        if not (self.mem and getattr(self, "_physio", 0)):
+            return
+        self._camp_done = True
+        try:
+            if not pcm26_career.consume_camp():
+                return
+            mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
+            if len(mx_raw) == 4:
+                mx = struct.unpack("<f", mx_raw)[0]
+                self.mem.wr(self._physio + BLUE_MAX, struct.pack("<f", mx * 1.03))
+        except Exception:
+            pass
+
     def _apply_equipment(self):
         if getattr(self, "_equip_done", False) or pcm26_career is None:
             return
@@ -2775,6 +4179,16 @@ if __name__ == "__main__":
         self._equip_done = True
         try:
             b = pcm26_career.total_bonus()
+            if pcm26_training is not None:
+                tb = pcm26_training.bonus()
+                try:
+                    if pcm26_growth is not None:
+                        for _k, _v in pcm26_growth.bonus().items():
+                            tb[_k] = tb.get(_k, 0.0) + float(_v)
+                except Exception:
+                    pass
+                for k in list(b):
+                    b[k] = b.get(k, 0.0) + tb.get(k, 0.0)
             cur_raw = self.mem.rd(self._physio + BLUE_CUR, 4)
             mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
             if len(cur_raw) != 4 or len(mx_raw) != 4:
@@ -2809,7 +4223,7 @@ if __name__ == "__main__":
     def _mark_lost(self) -> None:
         if self._lost_since is None:
             self._lost_since = time.time()
-        elif time.time() - self._lost_since > 8 and self.stats["power_n"] > 30:
+        elif time.time() - self._lost_since > 8 and self.stats["power_n"] > 3:
             self.finish_race()
 
     def read(self):
@@ -3062,7 +4476,7 @@ if __name__ == "__main__":
         st = self.stats
         if st["power_n"] <= 0:
             return "挑战：均功180W / 最高600W / 心率≤90%"
-        avg_p = st["power_sum"] / st["power_n"]
+        avg_p = (st["power_sum"] / st["power_n"]) if st["power_n"] else 0.0
         c_avg = float(self.cfg.get("chal_avg_power", 100))
         c_max = float(self.cfg.get("chal_max_power", 300))
         lim = float(self.cfg["max_hr"]) * float(self.cfg.get("chal_hr_ratio", 0.9))
@@ -3155,14 +4569,14 @@ if __name__ == "__main__":
             return
         if power is not None and power >= 0:
             self.curve.append((now, power))
-        if now - self._chart_last < 0.6:
+        if now - self._chart_last < 2.0:
             return
         self._chart_last = now
         c = self.chart
         try:
             c.delete("all")
             w, h = 250, 74
-            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="")
+            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="", width=0)
             if not self.curve:
                 c.create_text(w / 2, h / 2, text="功率曲线（比赛开始后显示）",
                               fill="#4a6070", font=("Microsoft YaHei", 9))
@@ -3182,6 +4596,10 @@ if __name__ == "__main__":
                 y = h - 5 - (min(pl, maxp) / maxp) * (h - 14)
                 pts.extend([x, y])
             if len(pts) >= 4:
+                # 面积填充（阶梯半透明感）+ 发光主线
+                area = list(pts) + [pts[-2], h - 5, pts[0], h - 5]
+                c.create_polygon(*area, fill="#0f2436", outline="")
+                c.create_line(*pts, fill="#1b4f72", width=5, smooth=True)
                 c.create_line(*pts, fill=ACCENT, width=2, smooth=True)
             recent = [pl for t, pl in self.curve if now - t <= 30]
             avg30 = sum(recent) / len(recent) if recent else 0
@@ -3194,6 +4612,18 @@ if __name__ == "__main__":
 
     # ---------------------------------------------------------------- 解说
     def say(self, now, speed, power, hr, pct):
+        if speed is None or (abs(speed) < 0.5 and (power or 0) < 5):
+            return
+        try:
+            dist = self._read_dist()
+            if dist is not None:
+                if getattr(self, "_last_dist_seen", None) != dist:
+                    self._last_dist_seen = dist
+                    self._last_dist_ts = now
+                elif now - getattr(self, "_last_dist_ts", now) > 12:
+                    return
+        except Exception:
+            pass
         prev = getattr(self, "_prev", None)
         lines = []
         if prev:
@@ -3201,46 +4631,124 @@ if __name__ == "__main__":
             dpower = (power or 0) - prev[1]
             if dspeed >= 1.5:
                 lines.append("派蒙：加速了！有人在带节奏？")
+                lines.append("派蒙：有人在提速，跟住！")
             elif dspeed <= -1.5:
                 lines.append("派蒙：速度掉了，是不是被卡位了？")
+                lines.append("派蒙：速度掉了，别慌")
             if dpower >= 120:
-                lines.append("派蒙：功率猛拉！稳住呼吸～")
+                lines.append("派蒙：功率猛拉，稳住呼吸")
+                lines.append("派蒙：功率拉满，顶住！")
             elif dpower <= -120 and (power or 0) < 100:
                 lines.append("派蒙：收着踩了，留体力等关键时刻～")
+                lines.append("派蒙：收着点，省体力")
         self._prev = (speed or 0, power or 0)
         if speed is not None:
             if speed * 3.6 >= 55:
                 lines.append("派蒙：这速度飞起来了！稳住别飘～")
+                lines.append("派蒙：这速度，稳住别飘")
             elif speed * 3.6 <= 20:
                 lines.append("派蒙：怎么慢下来了？前面有人摔车吗？")
+                lines.append("派蒙：前面出什么事了？")
         if power is not None:
             if power >= 320:
                 lines.append("派蒙：功率爆表，冲就完事了！")
+                lines.append("派蒙：冲！别犹豫")
             elif power <= 60:
                 lines.append("派蒙：现在很悠闲嘛，跟车省点力气。")
+                lines.append("派蒙：跟车省力，别领骑")
         if hr is not None:
             if hr >= 175:
-                lines.append("派蒙：心率快爆了！深呼吸，稳住节奏！")
+                lines.append("派蒙：心率快爆了，深呼吸")
+                lines.append("派蒙：心率爆表，深呼吸")
             elif hr >= 160:
                 lines.append("派蒙：心率很高了，注意别拉爆自己！")
+                lines.append("派蒙：心率上来了，稳住")
             elif hr <= 105:
                 lines.append("派蒙：心率很稳，状态不错～")
+                lines.append("派蒙：状态很稳，保持")
         if pct is not None and pct <= 25:
-            lines.append("派蒙：体力快见底了！快找地方跟车、吃能量胶！")
+            lines.append("派蒙：体力快见底了，快跟车")
+            lines.append("派蒙：体力告急，快补给")
         if not lines or now - self.last_say < 6:
             return
         self.last_say = now
-        self.lbl_say.config(text=random.choice(lines))
+        line = random.choice(lines)
+        self.lbl_say.config(text=line)
+        try:
+            if int(self.cfg.get("commentary_voice", 1)) and now - getattr(self, "_commentary_last", 0) >= 30:
+                self._commentary_last = now
+                text = line.replace("派蒙：", "").strip()
+                if 6 <= len(text) <= 16:
+                    self._voice_say(text, 0, "commentary", 5)
+        except Exception:
+            pass
 
     # ---------------------------------------------------------------- 主循环
+    def _keep_topmost(self) -> None:
+        try:
+            self.root.attributes("-topmost", True)
+            self.root.lift()
+        except Exception:
+            pass
+
+    def _ensure_voice_server(self) -> None:
+        try:
+            import pcm26_gptsovits as _gs
+            if not _gs.server_up():
+                _gs.start_server()
+        except Exception:
+            pass
+
+    def _on_close(self) -> None:
+        try:
+            import pcm26_gptsovits as _gs
+            if _gs.server_up():
+                _gs.stop_server()
+        except Exception:
+            pass
+        try:
+            import pcm26_voice as _v
+            _v.stop_server()
+        except Exception:
+            pass
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+
+    def _vram_guard(self) -> None:
+        if not int(self.cfg.get("vram_guard", 1)):
+            return
+        idle = float(self.cfg.get("vram_idle_min", 5)) * 60.0
+        now = time.time()
+        if now - getattr(self, "_last_voice", 0) < idle:
+            return
+        if now - getattr(self, "_last_race", 0) < idle:
+            return
+        try:
+            import pcm26_gptsovits as _gs
+            if _gs.server_up():
+                _gs.stop_server()
+        except Exception:
+            pass
+        try:
+            import pcm26_voice as _v
+            _v.stop_server()
+        except Exception:
+            pass
+
     def tick(self) -> None:
         if time.time() - getattr(self, "_cfg_reload", 0) > 5:
             self._cfg_reload = time.time()
             self.cfg = load_config()
+        if time.time() - getattr(self, "_vram_checked", 0) > 60:
+            self._vram_checked = time.time()
+            self._vram_guard()
         try:
             if self.connect():
                 data = self.read()
                 if data:
+                    self._last_race = time.time()
                     if getattr(self, "_idle", False):
                         self._idle = False
                         self.reset_race()
@@ -3248,10 +4756,18 @@ if __name__ == "__main__":
                     key_now = self._race_key()
                     if (key_now and getattr(self, "_race_key_cached", None)
                             and key_now != self._race_key_cached):
+                        try:
+                            self.finish_race()
+                        except Exception:
+                            pass
                         self._finished_key = None
                         self.reset_race()
                     self._race_key_cached = key_now
                     speed, power, hr, e, em, weight = data
+                    try:
+                        self._dist_watchdog(speed)
+                    except Exception:
+                        pass
                     if power is not None and power < 0:
                         power = 0.0
                     # ---- 数据锁定（只写数据，不碰代码）----
@@ -3296,6 +4812,7 @@ if __name__ == "__main__":
                     if self._idle_hidden:
                         self.root.deiconify()
                         self.root.attributes("-topmost", True)
+                        self._fit_window()
                         self._idle_hidden = False
                     self._pause_hold = False
                     pct = None
@@ -3366,13 +4883,21 @@ if __name__ == "__main__":
                         self._rank_ts = now
                         self._last_rank = self._server_field_rank()
                     self._apply_equipment()
+                    self._apply_camp()
                     self._init_form_lock()
-                    self._lock_form()
                     self._apply_pending_buff()
                     self._apply_regen()
                     self._low_energy_alert(pct)
                     self.update_stats(power, hr, pct, now)
                     self.lbl_chal.config(text=self.challenge_line())
+                    try:
+                        self._update_second_screen(speed, power, hr, pct)
+                    except Exception:
+                        pass
+                    try:
+                        self._tts_events(pct, speed)
+                    except Exception:
+                        pass
                     self.say(now, speed, power, hr, pct)
                     try:
                         self.update_grade(speed, power, now)
@@ -3384,7 +4909,12 @@ if __name__ == "__main__":
                         pass
                     # 暂停检测：数据完全冻结 6 秒 → 自动隐藏；恢复变化 → 重新显示
                     try:
-                        if int(self.cfg.get("auto_hide", 1)):
+                        if not int(self.cfg.get("pause_auto_hide", 1)) and self._pause_hidden:
+                            self.root.deiconify()
+                            self.root.attributes("-topmost", True)
+                            self._fit_window()
+                            self._pause_hidden = False
+                        if int(self.cfg.get("pause_auto_hide", 1)):
                             sig = (round(speed or 0, 2), round(power or 0, 1),
                                    round(hr or 0, 0),
                                    round(pct, 1) if pct is not None else None)
@@ -3402,6 +4932,7 @@ if __name__ == "__main__":
                                 if self._pause_hidden:
                                     self.root.deiconify()
                                     self.root.attributes("-topmost", True)
+                                    self._fit_window()
                                     self._pause_hidden = False
                     except Exception:
                         pass
@@ -3438,7 +4969,11 @@ if __name__ == "__main__":
                     pass
         except Exception:
             pass
-        self.root.after(200, self.tick)
+        try:
+            busy = bool(getattr(self, "mem", None) and getattr(self, "ptr", 0)) and not getattr(self, "_idle", False)
+        except Exception:
+            busy = False
+        self.root.after(200 if busy else 1500, self.tick)
 
     # ------------------------------------------------------------ 坡度 OCR
     def _game_client_rect(self):
@@ -3448,7 +4983,7 @@ if __name__ == "__main__":
             u = ctypes.WinDLL("user32", use_last_error=True)
             p = self.pid
             if not p:
-                info = game_info()
+                info = game_info_cached()
                 if not info:
                     return None
                 p, _ = info
@@ -3546,33 +5081,13 @@ if __name__ == "__main__":
         self._ocr_proc = None
 
     # ---------------------------------------------------------------- 设置/紧凑
-    def apply_compact(self) -> None:
-        """简洁模式：只留速度/功率/心率/体力，隐藏次要信息。"""
-        hide = [self.lbl_wkg, self.lbl_grade, self.lbl_climb, self.lbl_role, self.lbl_eta, self.lbl_rec,
-                self.lbl_chal, self.chart, self.lbl_say]
-        if int(self.cfg.get("compact", 0)):
-            for w in hide:
-                try:
-                    w.pack_forget()
-                except Exception:
-                    pass
-        else:
-            order = [
-                (self.lbl_wkg, self.lbl_power, {}),
-                (self.lbl_grade, self.lbl_wkg, {}),
-                (self.lbl_climb, self.lbl_grade, {}),
-                (self.lbl_role, self.lbl_climb, {}),
-                (self.lbl_eta, self.lbl_energy, {}),
-                (self.lbl_rec, self.lbl_eta, {}),
-                (self.lbl_chal, self.lbl_rec, {"pady": (4, 0)}),
-                (self.chart, self.lbl_chal, {"pady": (4, 0)}),
-                (self.lbl_say, self.chart, {"pady": (6, 0)}),
-            ]
-            for w, after, kw in order:
-                try:
-                    w.pack(anchor="w", after=after, **kw)
-                except Exception:
-                    pass
+    def _plugin_installed(self) -> bool:
+        try:
+            dll = Path(r"D:\Steam\steamapps\common\Pro Cycling Manager 2026\PCM\Binaries\Win64\GameCyclingDLL_Master.dll")
+            data = dll.read_bytes()
+            return b".aidrv" in data
+        except Exception:
+            return False
 
     def open_settings(self) -> None:
         if self._settings_win is not None and self._settings_win.winfo_exists():
@@ -3601,13 +5116,15 @@ if __name__ == "__main__":
         ):
             f = row(label)
             var = tk.StringVar(value=str(self.cfg.get(key, default)))
-            tk.Entry(f, textvariable=var, width=10).pack(side="left")
+            tk.Entry(f, textvariable=var, width=10, bg="#0f1724", fg=FG,
+                     insertbackground=FG, relief="flat").pack(side="left", ipady=2)
             vars_[key] = var
         for key, label in (
             ("show_chart", "显示功率曲线"),
             ("climb_hint", "显示坡度"),
             ("slope_ocr", "坡度用 OCR 读游戏"),
-            ("auto_hide", "暂停/退出自动隐藏"),
+            ("auto_hide", "无比赛/退出自动隐藏"),
+            ("pause_auto_hide", "暂停时自动隐藏"),
             ("compact", "简洁模式"),
             ("alert_sound", "体力低告警音"),
             ("auto_screenshot", "冲线自动截图"),
@@ -3631,6 +5148,11 @@ if __name__ == "__main__":
                             "compact", "alert_sound", "auto_screenshot", "energy_forecast",
                             "story_events"):
                     self.cfg[key] = int(vars_[key].get())
+                if room_var is not None:
+                    try:
+                        self.cfg["danmaku_room"] = int(room_var.get().strip() or 0)
+                    except Exception:
+                        pass
                 CONFIG_PATH.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=1),
                                        encoding="utf-8")
                 self.apply_compact()
@@ -3661,7 +5183,7 @@ if __name__ == "__main__":
             tk.Button(menu, text=txt2, command=cmd, bg="#7fb8e8", fg="white",
                       relief="flat", font=("Microsoft YaHei", 9), padx=6, pady=4
                       ).grid(row=i // 3, column=i % 3, sticky="ew", padx=2, pady=2)
-        tk.Label(win, text="提示：Ctrl+Alt+D 打开这个菜单，F9 隐藏/显示", fg=BLUE, bg=BG,
+        tk.Label(win, text="提示：Ctrl+Alt+D 打开这个菜单，Alt+Shift+R 隐藏/显示", fg=BLUE, bg=BG,
                  font=("Microsoft YaHei", 9)).pack(anchor="w", padx=16)
 
     # ---------------------------------------------------------------- 转会窗口
@@ -3756,6 +5278,14 @@ if __name__ == "__main__":
             team = int(state.get("team_relation", 0))
         except Exception:
             return
+        if int(self.cfg.get("interview_defer", 0)):
+            try:
+                pcm26_story.save_recon_card(state, card)
+                self._audit("interview_defer", str(card.get("id", "")))
+                self.lbl_say.config(text="派蒙：采访已发到 Recon，去桌面回答吧～")
+            except Exception:
+                pass
+            return
         title = "赛后采访" if card.get("kind") == "interview" else "车队/剧情"
         try:
             win = tk.Toplevel(self.root)
@@ -3778,11 +5308,19 @@ if __name__ == "__main__":
                      font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
             tk.Label(win, text=card["q"], fg=FG, bg=BG, wraplength=360, justify="left",
                      font=("Microsoft YaHei", 10)).pack(anchor="w", padx=14, pady=(10, 8))
+            self._story_audio(card["q"])
 
             def choose(opt):
                 try:
+                    before_pop = int(pcm26_story.load_state().get("popularity", 0)) if pcm26_story else 0
                     pcm26_story.apply_choice(state, card, opt)
                     st2 = pcm26_story.load_state()
+                    if pcm26_media is not None:
+                        try:
+                            pcm26_media.on_choice(int(st2.get("popularity", 0)) - before_pop > 0)
+                        except Exception:
+                            pass
+                    self._story_audio(opt.get("text", ""))
                     self.lbl_say.config(
                         text=f"派蒙：记录好了（人气 {st2.get('popularity',0):+d}，"
                              f"车队 {st2.get('team_relation',0):+d}），{opt.get('note','')}")
@@ -3912,8 +5450,16 @@ if __name__ == "__main__":
         try:
             user32 = ctypes.WinDLL("user32", use_last_error=True)
             user32.RegisterHotKey.restype = wt.BOOL
-            user32.RegisterHotKey(None, 9, 0x4000, 0x78)   # F9
-            user32.RegisterHotKey(None, 10, 0x0003, 0x44)  # Ctrl+Alt+D
+            _r2 = user32.RegisterHotKey(None, 10, 0x0003, 0x44)  # Ctrl+Alt+D
+            import threading as _th
+            _th.Thread(target=self._alt_r_loop, daemon=True).start()
+            _e2 = ctypes.get_last_error()
+            try:
+                import time as _t
+                with open(r"D:/Desktop/work/pcm2026-汉化/build/hotkey.log", "a", encoding="utf-8") as _f:
+                    _f.write(f"{_t.strftime('%H:%M:%S')} ctrlAltD={_r2} err={_e2} altShiftR=polling\n")
+            except Exception:
+                pass
             msg = wt.MSG()
             while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
                 if msg.message == 0x0312:
@@ -3925,16 +5471,424 @@ if __name__ == "__main__":
         except Exception:
             pass
 
+    def _alt_r_loop(self) -> None:
+        try:
+            u = ctypes.WinDLL("user32")
+            prev = False
+            while True:
+                cur = (bool(u.GetAsyncKeyState(0x52) & 0x8000) and bool(u.GetAsyncKeyState(0x12) & 0x8000)
+                       and bool(u.GetAsyncKeyState(0x10) & 0x8000))
+                if cur and not prev:
+                    try:
+                        self.root.after(0, self._toggle_visible)
+                    except Exception:
+                        pass
+                prev = cur
+                time.sleep(0.05)
+        except Exception:
+            pass
+
     def _toggle_visible(self) -> None:
         try:
             if self.root.state() == "withdrawn":
                 self.root.deiconify()
                 self.root.attributes("-topmost", True)
+                self._fit_window()
                 self._pause_hidden = False
                 self._pause_hold = True
                 self._idle_hidden = False
             else:
                 self.root.withdraw()
+        except Exception:
+            pass
+
+    def _fit_window(self) -> None:
+        try:
+            self.root.update_idletasks()
+            w = self.root.winfo_reqwidth()
+            h = self.root.winfo_reqheight() + 26
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            x, y = getattr(self, "_pos", [40, 120])
+            x = max(0, min(int(x), sw - w - 8))
+            y = max(0, min(int(y), sh - h - 48))
+            self._pos = [x, y]
+            self.root.geometry(f"{w}x{h}+{x}+{y}")
+        except Exception:
+            pass
+
+    def _live_tick(self) -> None:
+        try:
+            if self._ss_srv is not None and pcm26_second_screen is not None:
+                fresh = (time.time() - getattr(self, "_live_ts", 0)) < 3.0
+                pcm26_second_screen.write_state(getattr(self, "_live", {}) if fresh else {})
+        except Exception:
+            pass
+        try:
+            self.root.after(200, self._live_tick)
+        except Exception:
+            pass
+
+    def _phone_action(self, payload: dict) -> dict:
+        act = str(payload.get("action", ""))
+        ident = str(payload.get("id", ""))
+
+        def later(fn):
+            try:
+                self.root.after(0, fn)
+            except Exception:
+                pass
+
+        try:
+            if act == "card" and pcm26_cards is not None:
+                later(lambda: self._use_card(ident))
+                return {"ok": True, "msg": "战术卡已下发"}
+            if act == "training" and pcm26_training is not None:
+                pcm26_training.choose(ident)
+                name = pcm26_training.PLANS.get(ident, {}).get("name", ident)
+                later(lambda: self.lbl_say.config(text=f"派蒙：训练计划改为「{name}」"))
+                return {"ok": True, "msg": "训练计划：" + name}
+            if act == "coach" and pcm26_career is not None:
+                def tog():
+                    fin = pcm26_career.finance()
+                    pcm26_career.set_coach(not fin.get("coach"))
+                    self.lbl_say.config(text="派蒙：私人教练已" + ("订阅" if not fin.get("coach") else "取消"))
+                later(tog)
+                return {"ok": True, "msg": "教练状态已切换"}
+            if act == "camp" and pcm26_career is not None:
+                def buy():
+                    if pcm26_career.wallet().get("balance", 0) < 800000:
+                        self.lbl_say.config(text="派蒙：钱不够（需要 800,000）")
+                        return
+                    pcm26_career.wallet_add(-800000, "高原训练营")
+                    pcm26_career.buy_camp()
+                    self.lbl_say.config(text="派蒙：高原训练营已安排，下一场体力上限 +3%")
+                later(buy)
+                return {"ok": True, "msg": "已购买训练营"}
+            if act == "settle":
+                later(self._settle_salary)
+                return {"ok": True, "msg": "已结算本月"}
+            if act == "tts_test":
+                who = 1 if ident == "traveler" else 0
+                try:
+                    import pcm26_gptsovits as _g
+                    if not _g.server_up():
+                        import threading as _th
+                        _th.Thread(target=_g.start_server, daemon=True).start()
+                        return {"ok": True, "msg": "GPT-SoVITS 服务启动中（约30秒），稍后再点一次"}
+                except Exception:
+                    try:
+                        import pcm26_voice as _v
+                        if not _v.status().get("server"):
+                            _v.start_server()
+                            return {"ok": True, "msg": "语音服务启动中（约30秒），稍后再点一次"}
+                    except Exception:
+                        pass
+                def say():
+                    if self.tts is None:
+                        self.lbl_say.config(text="派蒙：语音未启用（设置里打开）")
+                        return
+                    text = "语音测试，前方三百米开始爬坡"
+                    try:
+                        self.tts.say(text, "test", 0, speaker=who)
+                    except TypeError:
+                        self.tts.say(text, "test", 0)
+                    self.lbl_say.config(text="派蒙：语音测试已发送")
+                later(say)
+                return {"ok": True, "msg": "语音测试"}
+            if act == "voice_stop":
+                try:
+                    import pcm26_gptsovits as _gs
+                    _gs.stop_server()
+                    try:
+                        import pcm26_voice as _v
+                        _v._state and None
+                    except Exception:
+                        pass
+                    return {"ok": True, "msg": "已停止 GPT-SoVITS 服务（释放显存）"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "voice_start":
+                try:
+                    import pcm26_voice as _v
+                    _v.start_server()
+                    return {"ok": True, "msg": "正在启动语音服务"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "replay_report":
+                try:
+                    r = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+                    dur = int(r.get("duration_s") or 0)
+                    speech = (f"比赛结束！用时 {dur // 60} 分 {dur % 60} 秒，"
+                              f"平均功率 {r.get('avg_power', 0):.0f} 瓦，"
+                              f"最高功率 {r.get('max_power', 0):.0f} 瓦，"
+                              f"挑战完成 {r.get('passed', 0)} 个，"
+                              f"奖励 {r.get('reward', 0)} 元。")
+                    later(lambda: self._voice_say(speech, 0, "report", 6))
+                    return {"ok": True, "msg": "重播战报"}
+                except Exception as e:
+                    return {"ok": False, "msg": f"暂无战报：{e}"}
+            if act == "dialogue":
+                try:
+                    import winsound
+                    p = ROOT / "build" / "dialogue" / "dialogue.wav"
+                    if p.exists():
+                        winsound.PlaySound(str(p), winsound.SND_FILENAME | winsound.SND_ASYNC)
+                        return {"ok": True, "msg": "播放派蒙与旅行者对话"}
+                    return {"ok": False, "msg": "对话文件不存在"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "voice_preview":
+                try:
+                    import pcm26_commentary_voice as _cv
+                    ok = _cv.play("现在很悠闲嘛，跟车省点力气。")
+                    return {"ok": bool(ok), "msg": "试听解说" if ok else "语音包缺失"}
+                except Exception as e:
+                    return {"ok": False, "msg": str(e)}
+            if act == "buy_skill" and pcm26_growth is not None:
+                r = pcm26_growth.buy(ident)
+                return r
+            if act == "apply_growth" and pcm26_growth is not None:
+                r = pcm26_growth.apply_attr_points()
+                return r
+            if act == "growth_status" and pcm26_growth is not None:
+                st = pcm26_growth.status()
+                b = pcm26_growth.bonus()
+                msg = (f"Lv.{st['level']} XP {st['xp']}/{st['xp_next']} 技能点 {st['sp']} "
+                       f"待加属性 {st['attr_pending']} | 外星人 {st['alien_level']}/{st['alien_max']}"
+                       + (f"（{st['alien_xp']}/{st['alien_next']}）" if st['alien_unlocked']
+                          else f"（{st['alien_level_req']} 级 + 技能各 {st['alien_skill_req']} 级解锁）")
+                       + f" | 当前加成 体力+{b['energy_pct']:.1f}% 上限+{b['energy_max_pct']:.1f}% 恢复+{b['regen_pct']:.1f}%")
+                return {"ok": True, "msg": msg}
+            if act == "alien_status" and pcm26_growth is not None:
+                st = pcm26_growth.status()
+                if not st["alien_unlocked"]:
+                    return {"ok": True, "msg": (
+                        f"外星人需 Lv.{st['alien_level_req']} 且五项技能各 {st['alien_skill_req']} 级"
+                        f"（当前 Lv.{st['level']}，技能{'已达标' if st['alien_skill_ok'] else '未达标'}）")}
+                return {"ok": True, "msg": f"外星人 Lv.{st['alien_level']}/{st['alien_max']}，进度 {st['alien_xp']}/{st['alien_next']} XP"}
+            if act == "snapshot" and pcm26_radar is not None:
+                def snap():
+                    try:
+                        import pcm26_attributes as _AT
+                        info = _AT.read_attributes()
+                        pcm26_radar.save_snapshot(pcm26_radar.values(info["attrs"]))
+                        self.lbl_say.config(text="派蒙：已保存本赛季能力快照")
+                    except Exception:
+                        pass
+                later(snap)
+                return {"ok": True, "msg": "已保存能力快照"}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)}
+        return {"ok": False, "msg": "未知操作"}
+
+    def _update_second_screen(self, speed, power, hr, pct) -> None:
+        if pcm26_second_screen is None:
+            return
+        try:
+            weight = float(self.cfg.get("weight_kg", 69.0)) or 69.0
+            wkg = (power / weight) if power else None
+            payload = {
+                "time": time.strftime("%H:%M:%S"),
+                "ts": round(time.time(), 2),
+                "speed": round(speed * 3.6, 1) if speed is not None else None,
+                "power": round(power) if power is not None else None,
+                "wkg": round(wkg, 2) if wkg is not None else None,
+                "hr": round(hr) if hr is not None else None,
+                "grade": round(float(getattr(self, "_grade_val", None) or getattr(self, "_grade_ema", None) or 0.0), 1),
+                "energy": round(pct, 1) if pct is not None else None,
+                "climb": self.lbl_climb.cget("text"),
+                "role": self.lbl_role.cget("text"),
+                "say": self.lbl_say.cget("text"),
+            }
+            try:
+                st = self.stats or {}
+                payload["avg_power"] = round(st["power_sum"] / st["power_n"]) if st.get("power_n") else None
+                payload["max_power"] = round(st.get("power_max") or 0) or None
+                payload["avg_hr"] = round(st["hr_sum"] / st["hr_n"]) if st.get("hr_n") else None
+                payload["max_hr"] = round(st.get("hr_max") or 0) or None
+                _rank = getattr(self, "_last_rank", None)
+                if isinstance(_rank, (list, tuple)):
+                    _rank = _rank[0] if _rank else None
+                payload["rank"] = _rank
+                payload["dist_km"] = round((self._read_dist() or 0) / 1000.0, 1)
+                try:
+                    if pcm26_growth is not None:
+                        g = pcm26_growth.status()
+                        payload["level"] = g.get("level")
+                        payload["xp"] = g.get("xp")
+                        payload["xp_next"] = g.get("xp_next")
+                        payload["alien"] = g.get("alien_level")
+                except Exception:
+                    pass
+                try:
+                    if pcm26_story is not None:
+                        sst = pcm26_story.load_state()
+                        payload["pop"] = sst.get("popularity", 0)
+                        payload["team"] = sst.get("team_relation", 0)
+                except Exception:
+                    pass
+                try:
+                    if pcm26_training is not None:
+                        _ts = pcm26_training.state() or {}
+                        payload["plan"] = _ts.get("plan")
+                        payload["sessions"] = round(float(_ts.get("sessions") or 0), 1)
+                        _bf = _ts.get("buff") or {}
+                        payload["buff_name"] = _bf.get("name")
+                        payload["buff_left"] = _bf.get("races_left")
+                        payload["need"] = 4
+                except Exception:
+                    pass
+                try:
+                    if pcm26_growth is not None:
+                        _gb = pcm26_growth.bonus()
+                        payload["bonus_energy"] = round(_gb.get("energy_pct", 0.0), 1)
+                        payload["bonus_max"] = round(_gb.get("energy_max_pct", 0.0), 1)
+                        payload["bonus_regen"] = round(_gb.get("regen_pct", 0.0), 1)
+                except Exception:
+                    pass
+            except Exception:
+                pass
+            self._live = payload
+            self._live_ts = time.time()
+        except Exception:
+            pass
+
+    def _tts_events(self, pct, speed) -> None:
+        if self.tts is None:
+            return
+        if speed is None or abs(speed) < 0.5:
+            return
+        try:
+            grade = getattr(self, "_grade_val", None)
+            if grade is None:
+                grade = getattr(self, "_grade_ema", None)
+            if grade is not None:
+                if grade >= 2.0 and not getattr(self, "_tts_in_climb", False):
+                    self._tts_in_climb = True
+                    self.tts.say(random.choice([
+                        "开始爬坡了，稳住节奏",
+                        "进坡了，注意配速",
+                        "爬坡开始，控制呼吸",
+                    ]), "climb", 30)
+                elif grade < 0.5 and getattr(self, "_tts_in_climb", False):
+                    self._tts_in_climb = False
+                    self.tts.say(random.choice([
+                        "下坡了，抓紧恢复体力",
+                        "下坡了，趁机喘口气",
+                        "下坡路段，抓紧恢复",
+                    ]) if grade < -1.0 else random.choice([
+                        "到坡顶了，准备下坡",
+                        "坡顶到了，放松一下",
+                        "坡顶了，准备下坡",
+                    ]), "climb", 30)
+        except Exception:
+            pass
+        try:
+            alert = float(self.cfg.get("alert_energy", 25))
+            if pct is not None and pct < alert:
+                if not getattr(self, "_tts_low", False):
+                    self._tts_low = True
+                    self.tts.say(random.choice([
+                        "体力偏低，注意补给",
+                        "体力不多了，记得补能量胶",
+                        "体力偏低，找机会吃胶",
+                    ]), "low", 20)
+            elif pct is not None and pct > alert + 8:
+                self._tts_low = False
+            dist = self._read_dist()
+            climbs = []
+            try:
+                _pf = getattr(self, "profile_finder", None)
+                if _pf is not None and dist is not None:
+                    _nc = _pf.next_climb(dist)
+                    if _nc:
+                        _st, _en, _gain, _avg = _nc
+                        climbs = [(_st, _en, _en - _st, _gain, _avg)]
+            except Exception:
+                climbs = []
+            if not climbs:
+                climbs = self._climb_table()
+                try:
+                    _pf = getattr(self, "profile_finder", None)
+                    _ln = getattr(_pf, "length", 0) or 0
+                    if _ln and climbs and min(c[0] for c in climbs) > _ln * 1.2:
+                        climbs = []
+                except Exception:
+                    pass
+            try:
+                import time as _t
+                if _t.time() - getattr(self, "_tts_dbg_ts", 0) > 3:
+                    self._tts_dbg_ts = _t.time()
+                    with open(r"D:\Desktop\work\pcm2026-汉化/build/tts_debug.log", "a", encoding="utf-8") as _f:
+                        _f.write(f"{_t.strftime('%H:%M:%S')} dist={dist} climbs={len(climbs) if climbs else 0} key={getattr(self,'_tts_climb_key',None)}\n")
+            except Exception:
+                pass
+            if dist is not None and climbs and grade is None:
+                inside = False
+                for st, en, ln, gain, avg in climbs:
+                    if st <= dist <= en:
+                        inside = True
+                        key = ("in", round(st))
+                        if getattr(self, "_tts_climb_key", None) != key:
+                            self._tts_climb_key = key
+                            self.tts.say(random.choice([
+                        "开始爬坡了，稳住节奏",
+                        "进坡了，注意配速",
+                        "爬坡开始，控制呼吸",
+                    ]), "climb", 30)
+                        break
+                if not inside:
+                    nxt = min((c for c in climbs if c[0] > dist), key=lambda c: c[0], default=None)
+                    if nxt:
+                        ahead = nxt[0] - dist
+                        level, msg = 0, None
+                        if ahead <= 300:
+                            level, msg = 3, "前方三百米开始爬坡"
+                        elif ahead <= 1000:
+                            level, msg = 2, "前方一公里开始爬坡"
+                        elif ahead <= 5000:
+                            level, msg = 1, "前方五公里有爬坡，注意保存体力"
+                        key = (round(nxt[0]), level)
+                        prev = getattr(self, "_tts_climb_key", None)
+                        if msg and prev != key:
+                            if not (isinstance(prev, tuple) and prev[0] == key[0] and prev[1] > level):
+                                self._tts_climb_key = key
+                                try:
+                                    with open(r"D:\Desktop\work\pcm2026-汉化/build/tts_debug.log", "a", encoding="utf-8") as _f:
+                                        _f.write(f"SAY {msg}\n")
+                                except Exception:
+                                    pass
+                                try:
+                                    with open("D:/Desktop/work/pcm2026-汉化/build/tts_debug.log", "a", encoding="utf-8") as _f:
+                                        _f.write("SAY " + msg + "\n")
+                                except Exception:
+                                    pass
+                                self.tts.say(msg, "climb", 30)
+        except Exception:
+            pass
+
+    def _apply_backdrop(self) -> None:
+        """Win11 亚克力(毛玻璃) + 圆角，走 DWM 合成器，几乎不耗 CPU。"""
+        try:
+            u = ctypes.windll.user32
+            dwm = ctypes.windll.dwmapi
+            hwnd = u.GetParent(self.root.winfo_id()) or self.root.winfo_id()
+            corner = ctypes.c_int(2)  # DWMWCP_ROUND
+            dwm.DwmSetWindowAttribute(ctypes.c_void_p(hwnd), 33, ctypes.byref(corner), 4)
+
+            class ACCENT(ctypes.Structure):
+                _fields_ = [("AccentState", ctypes.c_int), ("AccentFlags", ctypes.c_int),
+                            ("GradientColor", ctypes.c_uint), ("AnimationId", ctypes.c_int)]
+
+            class DATA(ctypes.Structure):
+                _fields_ = [("Attribute", ctypes.c_int), ("Data", ctypes.c_void_p),
+                            ("SizeOfData", ctypes.c_size_t)]
+
+            accent = ACCENT(4, 2, 0xCC0B1220, 0)  # ACCENT_ENABLE_ACRYLICBLURBEHIND
+            data = DATA(19, ctypes.cast(ctypes.pointer(accent), ctypes.c_void_p),
+                        ctypes.sizeof(accent))
+            u.SetWindowCompositionAttribute(ctypes.c_void_p(hwnd), ctypes.byref(data))
         except Exception:
             pass
 
@@ -3945,21 +5899,28 @@ if __name__ == "__main__":
         dx, dy = e.x_root - self._x, e.y_root - self._y
         self._x, self._y = e.x_root, e.y_root
         gx, gy = self.root.winfo_x() + dx, self.root.winfo_y() + dy
+        self._pos = [gx, gy]
         self.root.geometry(f"+{gx}+{gy}")
 
     def _save_pos(self) -> None:
         try:
-            POS_PATH.write_text(json.dumps({"x": self.root.winfo_x(), "y": self.root.winfo_y()}),
-                                encoding="utf-8")
+            x, y = getattr(self, "_pos", [self.root.winfo_x(), self.root.winfo_y()])
+            POS_PATH.write_text(json.dumps({"x": int(x), "y": int(y)}), encoding="utf-8")
         except Exception:
             pass
 
     def run(self) -> None:
+        self._keep_topmost()
         try:
             self.tick()
             self.root.mainloop()
         finally:
             self.stop_ocr_worker()
+            try:
+                if self.tts is not None:
+                    self.tts.stop()
+            except Exception:
+                pass
 
 
 def acquire_single_instance() -> bool:
@@ -3975,6 +5936,14 @@ def acquire_single_instance() -> bool:
 
 
 if __name__ == "__main__":
-    if not acquire_single_instance():
-        sys.exit(0)
-    HUD().run()
+    try:
+        if not acquire_single_instance():
+            sys.exit(0)
+        HUD().run()
+    except Exception:
+        import traceback
+        try:
+            (ROOT / "build" / "hud_crash.log").write_text(traceback.format_exc(), encoding="utf-8")
+        except Exception:
+            pass
+        raise

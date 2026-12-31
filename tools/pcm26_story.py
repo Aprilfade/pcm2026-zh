@@ -28,6 +28,72 @@ DEFAULT = {
 }
 
 # 采访模板：when(metrics, state) 决定是否适用；priority 越大越优先
+CHARACTERS = {
+    "reporter": {"name": "林岚", "role": "记者", "start": 0},
+    "agent": {"name": "老陈", "role": "经纪人", "start": 0},
+    "teammate": {"name": "阿凯", "role": "队友", "start": 0},
+}
+
+ARCS = {
+    "rookie": {
+        "name": "新秀崛起",
+        "stages": [
+            {
+                "id": "r1",
+                "when": lambda m, st: True,
+                "q": "记者林岚：听说你是从青训营临时提上来的，这个赛季想证明什么？",
+                "options": [
+                    {"text": "是，我要证明自己配得上这个位置", "pop": 2, "team": 0,
+                     "char": {"reporter": 1}, "note": "气势",
+                     "schedule": [{"after": 2, "card": {
+                         "kind": "consequence", "id": "media_pressure",
+                         "q": "林岚：你上次说“配得上”，队里有人觉得你太张扬，你怎么回应？",
+                         "options": [
+                             {"text": "我道歉，先做好团队的事", "pop": -1, "team": 2, "char": {"reporter": -1}},
+                             {"text": "我说的是事实，成绩会证明", "pop": 2, "team": -1, "char": {"reporter": 2}},
+                         ],
+                     }}]},
+                    {"text": "先做好副将，跟住车队节奏", "pop": 0, "team": 2,
+                     "char": {"teammate": 1, "reporter": -1}},
+                ],
+            },
+            {
+                "id": "r2",
+                "when": lambda m, st: st.get("race_seq", 0) >= 3 or (m.get("rank") or 99) <= 10,
+                "q": "教练：这场给你自由开火权，你想怎么跑？",
+                "options": [
+                    {"text": "我自己争成绩", "pop": 1, "team": -1, "buff": {"energy_pct": 3},
+                     "char": {"teammate": -1}, "note": "自由开火"},
+                    {"text": "按车队安排，先保主将", "team": 2, "buff": {"energy_pct": 2},
+                     "char": {"teammate": 1}, "note": "团队优先"},
+                ],
+            },
+            {
+                "id": "r3",
+                "when": lambda m, st: (m.get("rank") == 1) or st.get("race_seq", 0) >= 6,
+                "q": "队报：据说车队在考虑让你当主将，你自己怎么想？",
+                "options": [
+                    {"text": "我准备好了", "pop": 2, "team": 1, "char": {"reporter": 1},
+                     "buff": {"energy_pct": 3}, "note": "主将宣言"},
+                    {"text": "再等等，我还需要成长", "pop": 0, "team": 2,
+                     "char": {"teammate": 1, "agent": -1}},
+                ],
+            },
+            {
+                "id": "r4",
+                "when": lambda m, st: int(st.get("popularity", 0)) >= 5 or st.get("race_seq", 0) >= 9,
+                "q": "经纪人老陈：有车队开出报价，年薪翻倍，你想听吗？",
+                "options": [
+                    {"text": "留下，这里是我起步的地方", "team": 3, "pop": 1,
+                     "char": {"teammate": 2, "agent": -1}},
+                    {"text": "听听报价，但别急着答复", "pop": 2, "team": -1,
+                     "char": {"agent": 2}},
+                ],
+            },
+        ],
+    },
+}
+
 TEMPLATES = [
     {
         "id": "win",
@@ -175,6 +241,254 @@ TEMPLATES = [
             {"text": "不回应", "pop": 0, "team": 0, "buff": {}, "note": ""},
         ],
     },
+    {
+        "id": "dominate",
+        "priority": 95,
+        "when": lambda m, s: m.get("rank") == 1 and m.get("passed", 0) >= 3,
+        "q": "记者：今天几乎一路领先，是不是太轻松了？",
+        "options": [
+            {"text": "今天腿感特别好", "pop": 2, "team": 0,
+             "buff": {"energy_pct": 4}, "note": "状态火热"},
+            {"text": "队友控场控得好", "pop": 1, "team": 3,
+             "buff": {"energy_pct": 2}, "note": "团队默契"},
+            {"text": "对手没发挥出来", "pop": 1, "team": 0,
+             "buff": {"energy_pct": 3}, "note": "谦虚"},
+        ],
+    },
+    {
+        "id": "comeback",
+        "priority": 85,
+        "when": lambda m, s: m.get("rank") is not None and m["rank"] <= 5
+        and m.get("passed", 0) >= 2 and (m.get("energy_min") or 100) <= 25,
+        "q": "记者：从后面一路追上来，最后那段怎么撑住的？",
+        "options": [
+            {"text": "不想放弃，就一直追", "pop": 3, "team": 1,
+             "buff": {"energy_pct": 5}, "note": "斗志拉满"},
+            {"text": "队友帮我挡住了风", "pop": 1, "team": 2,
+             "buff": {"energy_pct": 3}, "note": "感谢队友"},
+            {"text": "其实腿已经到极限了", "pop": 0, "team": 0,
+             "buff": {"regen_pct": 3}, "note": "需要恢复"},
+        ],
+    },
+    {
+        "id": "sprint_loss",
+        "priority": 75,
+        "when": lambda m, s: m.get("rank") is not None and 2 <= m["rank"] <= 5
+        and m.get("passed", 0) == 0,
+        "q": "记者：冲刺差了一点，问题出在哪？",
+        "options": [
+            {"text": "启动晚了半拍", "pop": 0, "team": 0,
+             "buff": {"energy_pct": 3}, "note": "总结教训"},
+            {"text": "队友带得有点早", "pop": -1, "team": -1,
+             "buff": {"energy_pct": 2}, "note": "有点抱怨"},
+            {"text": "下次我会更早卡位", "pop": 2, "team": 1,
+             "buff": {"energy_pct": 4}, "note": "下次更强"},
+        ],
+    },
+    {
+        "id": "climb_king",
+        "priority": 70,
+        "when": lambda m, s: m.get("rank") is not None and m["rank"] <= 10
+        and m.get("passed", 0) >= 1 and (m.get("energy_min") or 100) <= 30,
+        "q": "记者：今天爬坡表现很抢眼，是特意准备的吗？",
+        "options": [
+            {"text": "赛前专门练了爬坡", "pop": 2, "team": 1,
+             "buff": {"energy_pct": 4}, "note": "训练见效"},
+            {"text": "只是跟着节奏走", "pop": 0, "team": 0,
+             "buff": {"energy_pct": 2}, "note": "低调"},
+            {"text": "坡上还有提升空间", "pop": 1, "team": 0,
+             "buff": {"energy_pct": 3}, "note": "继续打磨"},
+        ],
+    },
+    {
+        "id": "injury_scare",
+        "priority": 60,
+        "when": lambda m, s: (m.get("energy_min") is not None and m["energy_min"] <= 8),
+        "q": "队医：最后那下差点摔车，身体没事吧？",
+        "options": [
+            {"text": "没事，擦破点皮", "pop": 0, "team": 1,
+             "buff": {"regen_pct": 5}, "note": "轻微擦伤"},
+            {"text": "有点疼，但能坚持", "pop": 1, "team": 0,
+             "buff": {"energy_pct": 2}, "note": "硬撑"},
+            {"text": "需要休息两天", "pop": -1, "team": -1,
+             "buff": {"regen_pct": 8}, "note": "休整"},
+        ],
+    },
+    {
+        "id": "contract_talk",
+        "priority": 55,
+        "when": lambda m, s: s.get("popularity", 0) >= 5,
+        "q": "经纪人：有支车队开出高薪，你怎么想？",
+        "options": [
+            {"text": "现在只想专注比赛", "pop": 1, "team": 2,
+             "buff": {"energy_pct": 3}, "note": "专注"},
+            {"text": "听听条件也不错", "pop": 2, "team": -2,
+             "buff": {"energy_pct": 2}, "note": "心动了"},
+            {"text": "我不会离开这支车队", "pop": 1, "team": 3,
+             "buff": {"energy_pct": 2}, "note": "忠诚"},
+        ],
+    },
+    {
+        "id": "young_mentor",
+        "priority": 45,
+        "when": lambda m, s: s.get("team_relation", 0) >= 4,
+        "q": "年轻队友：哥，能教我怎么在集团里跟车吗？",
+        "options": [
+            {"text": "跟住我，我带你", "pop": 1, "team": 2,
+             "buff": {"energy_pct": 2}, "note": "提携新人"},
+            {"text": "多看多学，别急", "pop": 0, "team": 1,
+             "buff": {"energy_pct": 1}, "note": "耐心指导"},
+            {"text": "现在没空，比赛要紧", "pop": -1, "team": -1,
+             "buff": {"energy_pct": 3}, "note": "专注自己"},
+        ],
+    },
+    {
+        "id": "rest_day",
+        "priority": 20,
+        "when": lambda m, s: s.get("popularity", 0) >= 3,
+        "q": "派蒙：难得休息一天，要不要出去逛逛？",
+        "options": [
+            {"text": "去吃点好的", "pop": 1, "team": 0,
+             "buff": {"regen_pct": 6}, "note": "好好放松"},
+            {"text": "还是在家躺着", "pop": 0, "team": 0,
+             "buff": {"regen_pct": 8}, "note": "彻底休息"},
+            {"text": "去车队看看队友", "pop": 0, "team": 2,
+             "buff": {"energy_pct": 2}, "note": "维护关系"},
+        ],
+    },
+    {
+        "id": "team_conflict",
+        "priority": 65,
+        "when": lambda m, s: s.get("team_relation", 0) <= -2,
+        "q": "队友：你今天为什么不给我带风？",
+        "options": [
+            {"text": "我当时也没体力了", "pop": 0, "team": 1,
+             "buff": {"energy_pct": 2}, "note": "解释清楚"},
+            {"text": "战术安排就是这样", "pop": 1, "team": -2,
+             "buff": {"energy_pct": 3}, "note": "坚持战术"},
+            {"text": "对不起，下次我来带", "pop": -1, "team": 3,
+             "buff": {"energy_pct": 1}, "note": "缓和关系"},
+        ],
+    },
+    {
+        "id": "injury",
+        "priority": 88,
+        "when": lambda m, s: (m.get("energy_min") is not None and m["energy_min"] <= 3),
+        "q": "队医：检查结果出来了，膝盖有积液，下一场要不要休战？",
+        "options": [
+            {"text": "休战，先把伤养好", "pop": -1, "team": 0,
+             "buff": {"regen_pct": 10}, "note": "彻底恢复"},
+            {"text": "带伤上，我能坚持", "pop": 2, "team": 1,
+             "buff": {"energy_pct": 2}, "note": "硬汉形象"},
+            {"text": "打封闭，继续比", "pop": 1, "team": 2,
+             "buff": {"energy_pct": 5}, "note": "风险很高"},
+        ],
+    },
+    {
+        "id": "transfer_window",
+        "priority": 50,
+        "when": lambda m, s: s.get("popularity", 0) >= 7,
+        "q": "经纪人：转会窗快关了，有两支车队在等你答复。",
+        "options": [
+            {"text": "留队，我在这里很好", "pop": 1, "team": 3,
+             "buff": {"energy_pct": 2}, "note": "忠诚"},
+            {"text": "听听他们的报价", "pop": 2, "team": -1,
+             "buff": {"energy_pct": 3}, "note": "待价而沽"},
+            {"text": "我想去更大的车队", "pop": 3, "team": -3,
+             "buff": {"energy_pct": 4}, "note": "野心勃勃"},
+        ],
+    },
+    {
+        "id": "giro_week3",
+        "priority": 40,
+        "when": lambda m, s: (m.get("field") or 0) >= 140
+        and (m.get("energy_min") is not None and m["energy_min"] <= 25),
+        "q": "记者：大环赛第三周了，身体还扛得住吗？",
+        "options": [
+            {"text": "还能撑，就差最后一周", "pop": 2, "team": 1,
+             "buff": {"energy_pct": 4}, "note": "意志坚定"},
+            {"text": "每天都是硬撑", "pop": 1, "team": 0,
+             "buff": {"regen_pct": 4}, "note": "实话实说"},
+            {"text": "我已经看到终点了", "pop": 2, "team": 0,
+             "buff": {"energy_pct": 3}, "note": "信心十足"},
+        ],
+    },
+    {
+        "id": "vuelta_wind",
+        "priority": 35,
+        "when": lambda m, s: (m.get("field") or 0) >= 120
+        and m.get("passed", 0) >= 2,
+        "q": "记者：今天横风把集团撕裂了，你是怎么顶住的？",
+        "options": [
+            {"text": "提前抢到好位置", "pop": 2, "team": 1,
+             "buff": {"energy_pct": 3}, "note": "经验老到"},
+            {"text": "队友一直护着我", "pop": 1, "team": 2,
+             "buff": {"energy_pct": 2}, "note": "团队功劳"},
+            {"text": "其实差点被甩掉", "pop": 0, "team": 0,
+             "buff": {"energy_pct": 2}, "note": "惊险过关"},
+        ],
+    },
+    {
+        "id": "transfer_rumor",
+        "priority": 48,
+        "when": lambda m, s: s.get("popularity", 0) >= 2
+        and not any(h.get("id") in ("transfer_rumor", "transfer_offer", "transfer_decide")
+                    for h in (s.get("history") or [])[-8:]),
+        "q": "记者：听说有车队在打听你的合同，是真的吗？",
+        "options": [
+            {"text": "现在只专注比赛", "pop": 1, "team": 2,
+             "buff": {"energy_pct": 2}, "note": "表态忠诚"},
+            {"text": "只是传闻而已", "pop": 0, "team": 0,
+             "buff": {"energy_pct": 1}, "note": "低调"},
+            {"text": "确实有接触", "pop": 2, "team": -1,
+             "buff": {"energy_pct": 3}, "note": "话题升温"},
+        ],
+    },
+    {
+        "id": "transfer_offer",
+        "priority": 52,
+        "when": lambda m, s: any(h.get("id") == "transfer_rumor" for h in (s.get("history") or [])[-6:])
+        and not any(h.get("id") in ("transfer_offer", "transfer_decide")
+                    for h in (s.get("history") or [])[-6:]),
+        "q": "经纪人：对方正式报价了，年薪翻倍，你怎么考虑？",
+        "options": [
+            {"text": "拒绝，我留下", "pop": 1, "team": 3,
+             "buff": {"energy_pct": 3}, "note": "忠诚加分"},
+            {"text": "再谈谈条件", "pop": 2, "team": -1,
+             "buff": {"energy_pct": 2}, "note": "待价而沽"},
+            {"text": "我接受", "pop": 3, "team": -3,
+             "buff": {"energy_pct": 4}, "note": "震动车队"},
+        ],
+    },
+    {
+        "id": "transfer_decide",
+        "priority": 54,
+        "when": lambda m, s: any(h.get("id") == "transfer_offer" for h in (s.get("history") or [])[-6:])
+        and not any(h.get("id") == "transfer_decide" for h in (s.get("history") or [])[-6:]),
+        "q": "车队老板：决定了吗？要走我们不会拦你。",
+        "options": [
+            {"text": "我留下，一起拿冠军", "pop": 2, "team": 4,
+             "buff": {"energy_pct": 4}, "note": "全队振奋"},
+            {"text": "好聚好散", "pop": 1, "team": 0,
+             "buff": {"energy_pct": 2}, "note": "体面离开"},
+            {"text": "我要新的挑战", "pop": 3, "team": -2,
+             "buff": {"energy_pct": 3}, "note": "新的开始"},
+        ],
+    },
+    {
+        "id": "retire",
+        "priority": 6,
+        "when": lambda m, s: m.get("rank") is None,
+        "q": "记者：怎么退赛了？是身体原因还是战术安排？",
+        "options": [
+            {"text": "身体不舒服，先保重", "pop": 0, "team": 1,
+             "buff": {"regen_pct": 6}, "note": "休整"},
+            {"text": "战术放弃，保存体力", "pop": 1, "team": 0,
+             "buff": {"energy_pct": 3}, "note": "留力下一场"},
+            {"text": "机械故障，没办法", "pop": 0, "team": 0,
+             "buff": {"regen_pct": 3}, "note": "运气不好"},
+        ],
+    },
 ]
 
 # 阈值后续剧情（采访后可能触发）
@@ -297,6 +611,41 @@ def pick_card(state: dict, metrics: dict) -> dict | None:
         card = queued.pop(0)
         save_state(state)
         return card
+    # 剧情弧里「之后才发生」的后果
+    scheduled = state.get("scheduled") or []
+    if scheduled:
+        seq = int(state.get("race_seq", 0))
+        due = [x for x in scheduled if int(x.get("due", 0)) <= seq]
+        if due:
+            due.sort(key=lambda x: int(x.get("due", 0)))
+            item = due[0]
+            scheduled.remove(item)
+            state["scheduled"] = scheduled
+            save_state(state)
+            card = dict(item.get("card") or {})
+            card["kind"] = card.get("kind") or "consequence"
+            card["id"] = card.get("id") or "consequence"
+            card["arc"] = item.get("arc", "")
+            card["stage"] = item.get("stage", -1)
+            return card
+
+    # 剧情弧：按阶段推进
+    arcs_state = state.setdefault("arcs", {})
+    for arc_id, arc in ARCS.items():
+        stage = int(arcs_state.get(arc_id, 0))
+        if stage >= len(arc["stages"]):
+            continue
+        st = arc["stages"][stage]
+        try:
+            if not st["when"](metrics, state):
+                continue
+        except Exception:
+            continue
+        return {
+            "kind": "arc", "id": st["id"], "arc": arc_id, "stage": stage,
+            "arc_name": arc["name"], "q": st["q"], "options": st["options"],
+        }
+
     recent = _recent_ids(state, 3)
     for ev in FOLLOWUPS:
         if ev["id"] in recent:
@@ -323,6 +672,27 @@ def pick_card(state: dict, metrics: dict) -> dict | None:
 
 
 def apply_choice(state: dict, card: dict, option: dict) -> dict:
+    # 角色好感
+    chars = state.setdefault("characters", {})
+    for who, delta in (option.get("char") or {}).items():
+        chars[who] = int(chars.get(who, 0)) + int(delta)
+    # 延迟后果
+    if option.get("schedule"):
+        seq = int(state.get("race_seq", 0))
+        scheduled = state.setdefault("scheduled", [])
+        for item in option["schedule"]:
+            scheduled.append({
+                "due": seq + int(item.get("after", 1)),
+                "card": item.get("card") or {},
+                "arc": card.get("arc", ""),
+                "stage": card.get("stage", -1),
+            })
+    # 剧情弧推进
+    if card.get("kind") == "arc" and card.get("arc"):
+        arcs_state = state.setdefault("arcs", {})
+        cur = int(arcs_state.get(card["arc"], 0))
+        arcs_state[card["arc"]] = max(cur, int(card.get("stage", cur)) + 1)
+    state["race_seq"] = int(state.get("race_seq", 0)) + 1
     state["popularity"] = int(state.get("popularity", 0)) + int(option.get("pop", 0))
     state["team_relation"] = int(state.get("team_relation", 0)) + int(option.get("team", 0))
     buff = option.get("buff") or {}
@@ -346,6 +716,20 @@ def apply_choice(state: dict, card: dict, option: dict) -> dict:
     state["history"] = state["history"][-100:]
     save_state(state)
     return state
+
+
+def save_recon_card(state: dict, card: dict) -> None:
+    """把采访卡留给 Recon 回答，而不是在游戏里弹窗。"""
+    state["recon_card"] = {
+        "card": card,
+        "time": time.strftime("%Y-%m-%d %H:%M"),
+    }
+    save_state(state)
+
+
+def clear_recon_card(state: dict) -> None:
+    state.pop("recon_card", None)
+    save_state(state)
 
 
 def take_pending() -> dict | None:

@@ -185,6 +185,16 @@ class TestFullBuilderOffline(unittest.TestCase):
             rows = decode_linear(code)
             row_map = dict(rows)
             self.assertEqual(len(rows), len(row_map))
+
+            # v1.1: read-only EXT wiring (difficulty argc=0, date diff argc=3)
+            ext_calls = [(struct.unpack_from("<I", b, 1)[0], struct.unpack_from("<H", b, 5)[0])
+                         for off, b in rows if b[0] == 0x0F and off >= CODE_LEN]
+            self.assertIn((918, 0), ext_calls, "difficulty EXT 918 must be called with argc=0")
+            self.assertIn((1251, 3), ext_calls, "DiffInDay EXT 1251 must be called with argc=3")
+            # v1.2: native negotiation anchors (wage demand argc=1, patience count argc=1)
+            self.assertIn((990, 1), ext_calls, "wage demand EXT 990 must be called with argc=1")
+            self.assertIn((802, 1), ext_calls, "patience count EXT 802 must be called with argc=1")
+            self.assertIn((908, 1), ext_calls, "native SignContract EXT 908 must be called with offerRowId")
             for off, b in rows:
                 if b[0] in (0x14, 0x15, 0x16):
                     self.assertIn(struct.unpack_from("<I", b, 1)[0], row_map)

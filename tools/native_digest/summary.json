@@ -1,0 +1,4158 @@
+{
+ "M01": {
+  "files": 89,
+  "stats": {
+   "直接": 235,
+   "强推断": 80,
+   "假设": 3,
+   "未解决": 97
+  },
+  "exts": {
+   "742": [
+    "CyclistIsMarlouAndHasTypeToShow",
+    "1",
+    9
+   ],
+   "753": [
+    "CyclistIsAttackingAndHasRoleToShow",
+    "1",
+    16
+   ],
+   "757": [
+    "DebugAIForceWatchedCyclistAttack",
+    "1",
+    16
+   ],
+   "1494": [
+    "IRC_GetCyclistCanAttack",
+    "1",
+    43
+   ],
+   "1526": [
+    "IRC_IsAttackingCyclist",
+    "1",
+    27
+   ],
+   "1575": [
+    "IRC_GetAIActionType",
+    "1",
+    4
+   ],
+   "1448": [
+    "IRC_GetIsMountainSprint",
+    "1",
+    3
+   ],
+   "1499": [
+    "IRC_GetCyclistAttackEffort",
+    "1",
+    20
+   ],
+   "1528": [
+    "IRC_GetCollaborationExplanation",
+    "2",
+    9
+   ],
+   "1434": [
+    "IRC_IsFavoriteGroup",
+    "1",
+    3
+   ],
+   "726": [
+    "IRS_GetCyclistEffort",
+    "2",
+    1
+   ],
+   "792": [
+    "IRS_GetAiPlus_CyclistPowerSnapshot",
+    "2",
+    6
+   ],
+   "1498": [
+    "IRC_GetCyclistEffort",
+    "1",
+    1
+   ],
+   "1515": [
+    "IRC_GetCyclistSpeedValue",
+    "1",
+    2
+   ],
+   "1533": [
+    "IRC_IsCyclistAtMaxPowerWanted",
+    "1",
+    6
+   ],
+   "1590": [
+    "IRC_SetCyclistEffort",
+    "2",
+    1
+   ],
+   "797": [
+    "GetRiderLeaderTypeBitField",
+    "1",
+    4
+   ],
+   "1433": [
+    "IRC_IsBreakaway",
+    "1",
+    4
+   ],
+   "743": [
+    "CyclistIsElectronAndHasTypeToShow",
+    "1",
+    1
+   ],
+   "1429": [
+    "IRC_GetGroupTimeTotalDelay",
+    "1",
+    4
+   ],
+   "1453": [
+    "IRC_GetSprintDeltaTimeFromCyclist",
+    "2",
+    1
+   ],
+   "744": [
+    "CyclistIsSprinterAndHasTypeToShow",
+    "1",
+    1
+   ],
+   "1379": [
+    "IRC_SelectCyclistInWindow",
+    "5",
+    1
+   ],
+   "1493": [
+    "IRC_GetCyclistCanFollowSprinter",
+    "1",
+    6
+   ],
+   "1744": [
+    "Server_SendRaceProgress",
+    "2",
+    1
+   ],
+   "794": [
+    "GetNumLeaderTypes",
+    "0",
+    1
+   ],
+   "795": [
+    "GetLeaderTypeName",
+    "1",
+    1
+   ],
+   "796": [
+    "GetRiderLeaderType",
+    "1",
+    1
+   ],
+   "1547": [
+    "IRC_ReceiveLeaderTypes",
+    "1",
+    3
+   ],
+   "729": [
+    "IRS_GetProCyclistEscapeDistanceInE1",
+    "0",
+    1
+   ],
+   "84": [
+    "fclamp",
+    "3",
+    2
+   ],
+   "90": [
+    "getratio",
+    "3",
+    2
+   ],
+   "91": [
+    "getbetween",
+    "3",
+    2
+   ],
+   "1484": [
+    "IRC_IsStunnedByProCyclistStealthSkill",
+    "1",
+    3
+   ],
+   "718": [
+    "IRS_GetCyclistSplineLine",
+    "1",
+    3
+   ],
+   "1468": [
+    "IRC_GetCyclistSplinePosition",
+    "1",
+    3
+   ],
+   "1460": [
+    "IRC_GetWindSpeed",
+    "1",
+    1
+   ],
+   "1466": [
+    "IRC_GetActiveCyclistSplineAngle",
+    "1",
+    1
+   ],
+   "793": [
+    "IRS_GetAiPlus_CyclistTacticSnapshot",
+    "2",
+    4
+   ],
+   "1157": [
+    "GiveTacticalOrder",
+    "3",
+    3
+   ],
+   "1513": [
+    "IRC_HasPowerLimitedByToxins",
+    "1",
+    2
+   ],
+   "1597": [
+    "IRC_GetCyclistDistanceFormStart",
+    "1",
+    1
+   ],
+   "1529": [
+    "IRC_HasRoleRelayer",
+    "1",
+    1
+   ],
+   "1503": [
+    "IRC_GetRelayDuration",
+    "1",
+    1
+   ],
+   "970": [
+    "GameManager_GetStageDistance",
+    "1",
+    1
+   ],
+   "1458": [
+    "IRC_GetEndOfRace",
+    "0",
+    1
+   ],
+   "1691": [
+    "Journal_GetStageFavoritesLoc",
+    "0",
+    1
+   ]
+  }
+ },
+ "M02": {
+  "files": 68,
+  "stats": {
+   "直接": 134,
+   "强推断": 62,
+   "未解决": 68,
+   "假设": 7
+  },
+  "exts": {
+   "752": [
+    "CyclistIsRelayerAndHasRoleToShow",
+    "1",
+    16
+   ],
+   "1433": [
+    "IRC_IsBreakaway",
+    "1",
+    21
+   ],
+   "1503": [
+    "IRC_GetRelayDuration",
+    "1",
+    30
+   ],
+   "1504": [
+    "IRC_SetRelayDuration",
+    "2",
+    30
+   ],
+   "1528": [
+    "IRC_GetCollaborationExplanation",
+    "2",
+    30
+   ],
+   "1529": [
+    "IRC_HasRoleRelayer",
+    "1",
+    24
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    2
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    2
+   ],
+   "742": [
+    "CyclistIsMarlouAndHasTypeToShow",
+    "1",
+    1
+   ],
+   "1460": [
+    "IRC_GetWindSpeed",
+    "1",
+    8
+   ],
+   "1540": [
+    "IRC_IsStrategicGroupLeader",
+    "1",
+    2
+   ],
+   "1577": [
+    "IRC_SetWeather",
+    "1",
+    6
+   ]
+  }
+ },
+ "M03": {
+  "files": 88,
+  "stats": {
+   "直接": 173,
+   "强推断": 74,
+   "未解决": 108,
+   "假设": 2
+  },
+  "exts": {
+   "1460": [
+    "IRC_GetWindSpeed",
+    "1",
+    6
+   ],
+   "1577": [
+    "IRC_SetWeather",
+    "1",
+    6
+   ],
+   "1588": [
+    "IRC_ToggleWindsock",
+    "0",
+    6
+   ],
+   "1683": [
+    "Map_SendWind",
+    "0",
+    6
+   ]
+  }
+ },
+ "M04": {
+  "files": 97,
+  "stats": {
+   "直接": 244,
+   "强推断": 86,
+   "未解决": 107,
+   "假设": 11
+  },
+  "exts": {
+   "734": [
+    "IndividualOrder",
+    "7",
+    5
+   ],
+   "1368": [
+    "IRC_GetMyProCyclistTrainLeaderIndex",
+    "0",
+    15
+   ],
+   "1493": [
+    "IRC_GetCyclistCanFollowSprinter",
+    "1",
+    28
+   ],
+   "1516": [
+    "IRC_GetCyclistOrder",
+    "1",
+    4
+   ],
+   "1522": [
+    "IRC_GetTargetedRiderIndex",
+    "2",
+    16
+   ],
+   "1446": [
+    "IRC_GetSprintPosition",
+    "1",
+    5
+   ],
+   "1546": [
+    "IRC_GetRiderPositionInGroup",
+    "1",
+    14
+   ],
+   "1448": [
+    "IRC_GetIsMountainSprint",
+    "1",
+    5
+   ],
+   "1494": [
+    "IRC_GetCyclistCanAttack",
+    "1",
+    1
+   ],
+   "1540": [
+    "IRC_IsStrategicGroupLeader",
+    "1",
+    1
+   ],
+   "1478": [
+    "IRC_GetCyclistCanSprint",
+    "1",
+    8
+   ],
+   "1158": [
+    "GiveOrderToTeamMates",
+    "3",
+    1
+   ],
+   "1430": [
+    "IRC_GetNbCyclistsInGroup",
+    "1",
+    4
+   ],
+   "1445": [
+    "IRC_GetNbSprints",
+    "0",
+    1
+   ],
+   "1498": [
+    "IRC_GetCyclistEffort",
+    "1",
+    3
+   ],
+   "1533": [
+    "IRC_IsCyclistAtMaxPowerWanted",
+    "1",
+    3
+   ],
+   "1468": [
+    "IRC_GetCyclistSplinePosition",
+    "1",
+    2
+   ],
+   "84": [
+    "fclamp",
+    "3",
+    3
+   ],
+   "744": [
+    "CyclistIsSprinterAndHasTypeToShow",
+    "1",
+    1
+   ],
+   "726": [
+    "IRS_GetCyclistEffort",
+    "2",
+    1
+   ],
+   "1500": [
+    "IRC_GetCyclistFutureEffort",
+    "1",
+    1
+   ],
+   "1590": [
+    "IRC_SetCyclistEffort",
+    "2",
+    1
+   ],
+   "1591": [
+    "IRC_SetCyclistFutureEffort",
+    "2",
+    1
+   ],
+   "1427": [
+    "IRC_GetActiveGroupIndex",
+    "0",
+    1
+   ],
+   "1053": [
+    "GameManager_GetHumanTeam",
+    "0",
+    1
+   ],
+   "1538": [
+    "IRC_IsGroupControlledByCoopHuman",
+    "2",
+    1
+   ],
+   "1453": [
+    "IRC_GetSprintDeltaTimeFromCyclist",
+    "2",
+    1
+   ],
+   "972": [
+    "GameManager_GetStageType",
+    "1",
+    2
+   ],
+   "1434": [
+    "IRC_IsFavoriteGroup",
+    "1",
+    3
+   ],
+   "1691": [
+    "Journal_GetStageFavoritesLoc",
+    "0",
+    3
+   ],
+   "215": [
+    "DB_IsValidColumnId",
+    "2",
+    4
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    4
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    4
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    3
+   ],
+   "258": [
+    "Join_GetLastTableColumnId",
+    "1",
+    3
+   ],
+   "217": [
+    "Column_GetName",
+    "3",
+    1
+   ],
+   "224": [
+    "Join_GetDesc",
+    "1",
+    1
+   ]
+  }
+ },
+ "M05": {
+  "files": 55,
+  "stats": {
+   "直接": 129,
+   "强推断": 48,
+   "假设": 4,
+   "未解决": 64
+  },
+  "exts": {
+   "792": [
+    "IRS_GetAiPlus_CyclistPowerSnapshot",
+    "2",
+    35
+   ],
+   "1508": [
+    "IRC_GetCyclistEnergy",
+    "1",
+    34
+   ],
+   "1533": [
+    "IRC_IsCyclistAtMaxPowerWanted",
+    "1",
+    14
+   ],
+   "1498": [
+    "IRC_GetCyclistEffort",
+    "1",
+    12
+   ],
+   "1590": [
+    "IRC_SetCyclistEffort",
+    "2",
+    18
+   ],
+   "1147": [
+    "GameManager_GetCyclistFreshness",
+    "1",
+    2
+   ],
+   "1494": [
+    "IRC_GetCyclistCanAttack",
+    "1",
+    1
+   ],
+   "1499": [
+    "IRC_GetCyclistAttackEffort",
+    "1",
+    1
+   ],
+   "1515": [
+    "IRC_GetCyclistSpeedValue",
+    "1",
+    10
+   ],
+   "84": [
+    "fclamp",
+    "3",
+    3
+   ],
+   "85": [
+    "iclamp",
+    "3",
+    1
+   ],
+   "1510": [
+    "IRC_GetCyclistMaxYellow",
+    "1",
+    1
+   ],
+   "1512": [
+    "IRC_GetCyclistRedEnergy",
+    "1",
+    2
+   ],
+   "793": [
+    "IRS_GetAiPlus_CyclistTacticSnapshot",
+    "2",
+    1
+   ],
+   "726": [
+    "IRS_GetCyclistEffort",
+    "2",
+    8
+   ],
+   "1513": [
+    "IRC_HasPowerLimitedByToxins",
+    "1",
+    5
+   ],
+   "1121": [
+    "StressTestFormatString",
+    "0",
+    1
+   ],
+   "1029": [
+    "GameManager_GetCobblestoneDifficulty",
+    "2",
+    2
+   ],
+   "809": [
+    "GameManager_GetCyclistTypeRiderRank",
+    "2",
+    1
+   ],
+   "1540": [
+    "IRC_IsStrategicGroupLeader",
+    "1",
+    1
+   ],
+   "1453": [
+    "IRC_GetSprintDeltaTimeFromCyclist",
+    "2",
+    2
+   ],
+   "1455": [
+    "IRC_GetSprintDeltaTimeFromTTTeam",
+    "2",
+    1
+   ],
+   "1430": [
+    "IRC_GetNbCyclistsInGroup",
+    "1",
+    1
+   ],
+   "970": [
+    "GameManager_GetStageDistance",
+    "1",
+    1
+   ],
+   "1597": [
+    "IRC_GetCyclistDistanceFormStart",
+    "1",
+    1
+   ],
+   "1013": [
+    "GameManager_GetSplineDescriptionType",
+    "3",
+    1
+   ],
+   "1468": [
+    "IRC_GetCyclistSplinePosition",
+    "1",
+    1
+   ],
+   "1495": [
+    "IRC_GetCyclistIsInSupplyZone",
+    "1",
+    1
+   ],
+   "1687": [
+    "GetProgressionSlopeZone",
+    "1",
+    1
+   ]
+  }
+ },
+ "M06": {
+  "files": 79,
+  "stats": {
+   "直接": 177,
+   "强推断": 63,
+   "假设": 2,
+   "未解决": 95
+  },
+  "exts": {
+   "1421": [
+    "IRC_GetNbGroups",
+    "0",
+    19
+   ],
+   "1435": [
+    "IRC_IsMainGroup",
+    "1",
+    4
+   ],
+   "1503": [
+    "IRC_GetRelayDuration",
+    "1",
+    1
+   ],
+   "1504": [
+    "IRC_SetRelayDuration",
+    "2",
+    1
+   ],
+   "1528": [
+    "IRC_GetCollaborationExplanation",
+    "2",
+    5
+   ],
+   "1529": [
+    "IRC_HasRoleRelayer",
+    "1",
+    2
+   ],
+   "1429": [
+    "IRC_GetGroupTimeTotalDelay",
+    "1",
+    5
+   ],
+   "1573": [
+    "IRC_GetInRaceTime",
+    "1",
+    3
+   ],
+   "143": [
+    "XML_DeleteChildren",
+    "1",
+    1
+   ],
+   "1424": [
+    "IRC_GetGroupFromCyclistIndex",
+    "1",
+    20
+   ],
+   "1430": [
+    "IRC_GetNbCyclistsInGroup",
+    "1",
+    13
+   ],
+   "1535": [
+    "IRC_IsInProCyclistStrategicGroup",
+    "1",
+    12
+   ],
+   "1540": [
+    "IRC_IsStrategicGroupLeader",
+    "1",
+    12
+   ],
+   "1663": [
+    "GetGameMode",
+    "0",
+    1
+   ],
+   "1538": [
+    "IRC_IsGroupControlledByCoopHuman",
+    "2",
+    1
+   ],
+   "1498": [
+    "IRC_GetCyclistEffort",
+    "1",
+    3
+   ],
+   "1516": [
+    "IRC_GetCyclistOrder",
+    "1",
+    2
+   ],
+   "1434": [
+    "IRC_IsFavoriteGroup",
+    "1",
+    1
+   ],
+   "1546": [
+    "IRC_GetRiderPositionInGroup",
+    "1",
+    5
+   ],
+   "792": [
+    "IRS_GetAiPlus_CyclistPowerSnapshot",
+    "2",
+    2
+   ],
+   "1515": [
+    "IRC_GetCyclistSpeedValue",
+    "1",
+    2
+   ],
+   "1422": [
+    "IRC_GetGroupName",
+    "1",
+    1
+   ]
+  }
+ },
+ "M07": {
+  "files": 43,
+  "stats": {
+   "直接": 98,
+   "强推断": 31,
+   "未解决": 49,
+   "假设": 10
+  },
+  "exts": {
+   "233": [
+    "Join_GetRow",
+    "4",
+    1
+   ],
+   "236": [
+    "Join_szFind",
+    "3",
+    1
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    1
+   ],
+   "736": [
+    "DebugAIForceFall",
+    "1",
+    1
+   ],
+   "737": [
+    "DebugAIForceFlatTire",
+    "1",
+    1
+   ],
+   "1485": [
+    "IRC_SkillTree_GetFallRisk",
+    "0",
+    1
+   ],
+   "1663": [
+    "GetGameMode",
+    "0",
+    1
+   ]
+  }
+ },
+ "M08": {
+  "files": 95,
+  "stats": {
+   "直接": 185,
+   "强推断": 81,
+   "未解决": 119,
+   "假设": 10
+  },
+  "exts": {
+   "17": [
+    "ScriptConsoleInsert",
+    "1",
+    1
+   ],
+   "1503": [
+    "IRC_GetRelayDuration",
+    "1",
+    17
+   ],
+   "1504": [
+    "IRC_SetRelayDuration",
+    "2",
+    17
+   ],
+   "1523": [
+    "IRC_GetCyclistTTState",
+    "1",
+    20
+   ],
+   "1529": [
+    "IRC_HasRoleRelayer",
+    "1",
+    15
+   ],
+   "792": [
+    "IRS_GetAiPlus_CyclistPowerSnapshot",
+    "2",
+    8
+   ],
+   "1533": [
+    "IRC_IsCyclistAtMaxPowerWanted",
+    "1",
+    7
+   ],
+   "785": [
+    "IRS_RequestRiderTTStart",
+    "1",
+    7
+   ],
+   "786": [
+    "IRS_RequestTeamTTStart",
+    "1",
+    8
+   ],
+   "1375": [
+    "IRC_IsRaceTimeTrial",
+    "0",
+    3
+   ],
+   "783": [
+    "IRS_SendServerDataToClient",
+    "1",
+    3
+   ],
+   "1549": [
+    "IRC_ReceiveInRaceCharacBonus",
+    "1",
+    4
+   ],
+   "1663": [
+    "GetGameMode",
+    "0",
+    2
+   ],
+   "1547": [
+    "IRC_ReceiveLeaderTypes",
+    "1",
+    1
+   ],
+   "1550": [
+    "IRC_GetCyclistInRaceCharacBonus",
+    "2",
+    3
+   ],
+   "1207": [
+    "GetCyclistCarac",
+    "3",
+    1
+   ],
+   "1053": [
+    "GameManager_GetHumanTeam",
+    "0",
+    1
+   ],
+   "752": [
+    "CyclistIsRelayerAndHasRoleToShow",
+    "1",
+    2
+   ],
+   "1387": [
+    "IRC_GetCyclistIDFromIndex",
+    "1",
+    3
+   ],
+   "1388": [
+    "IRC_GetCyclistIndexFromID",
+    "1",
+    3
+   ],
+   "1390": [
+    "IRC_GetTeamNumCyclists",
+    "1",
+    2
+   ],
+   "1393": [
+    "IRC_GetCyclistTeamIndexFromIndex",
+    "1",
+    3
+   ],
+   "1394": [
+    "IRC_GetCyclistIndexInTeam",
+    "1",
+    3
+   ],
+   "1395": [
+    "IRC_GetInTeamSortedCyclistIndexInTeam",
+    "2",
+    1
+   ],
+   "1424": [
+    "IRC_GetGroupFromCyclistIndex",
+    "1",
+    3
+   ],
+   "1430": [
+    "IRC_GetNbCyclistsInGroup",
+    "1",
+    2
+   ],
+   "1525": [
+    "IRC_IsCyclistInTTOrReady",
+    "1",
+    2
+   ]
+  }
+ },
+ "M09": {
+  "files": 59,
+  "stats": {
+   "直接": 152,
+   "未解决": 73,
+   "强推断": 44,
+   "假设": 1
+  },
+  "exts": {
+   "1498": [
+    "IRC_GetCyclistEffort",
+    "1",
+    3
+   ],
+   "1502": [
+    "IRC_SetFutureOrderSelected",
+    "2",
+    2
+   ],
+   "1516": [
+    "IRC_GetCyclistOrder",
+    "1",
+    2
+   ],
+   "1534": [
+    "IRC_GetSliderEffortAdvice",
+    "2",
+    4
+   ],
+   "1590": [
+    "IRC_SetCyclistEffort",
+    "2",
+    16
+   ],
+   "1591": [
+    "IRC_SetCyclistFutureEffort",
+    "2",
+    16
+   ],
+   "734": [
+    "IndividualOrder",
+    "7",
+    6
+   ],
+   "1157": [
+    "GiveTacticalOrder",
+    "3",
+    15
+   ],
+   "1580": [
+    "IRC_InitSimulationStatusAndOrders",
+    "2",
+    3
+   ],
+   "1158": [
+    "GiveOrderToTeamMates",
+    "3",
+    11
+   ],
+   "1160": [
+    "GiveDefaultOrderFromStatus",
+    "4",
+    4
+   ],
+   "726": [
+    "IRS_GetCyclistEffort",
+    "2",
+    2
+   ],
+   "793": [
+    "IRS_GetAiPlus_CyclistTacticSnapshot",
+    "2",
+    4
+   ],
+   "1663": [
+    "GetGameMode",
+    "0",
+    1
+   ],
+   "794": [
+    "GetNumLeaderTypes",
+    "0",
+    2
+   ],
+   "795": [
+    "GetLeaderTypeName",
+    "1",
+    2
+   ],
+   "796": [
+    "GetRiderLeaderType",
+    "1",
+    2
+   ],
+   "797": [
+    "GetRiderLeaderTypeBitField",
+    "1",
+    3
+   ],
+   "1547": [
+    "IRC_ReceiveLeaderTypes",
+    "1",
+    3
+   ],
+   "977": [
+    "GameManager_GetNumSprints",
+    "1",
+    1
+   ],
+   "978": [
+    "GameManager_GetSprintType",
+    "2",
+    2
+   ],
+   "981": [
+    "GameManager_GetSprintPos",
+    "2",
+    2
+   ],
+   "1445": [
+    "IRC_GetNbSprints",
+    "0",
+    2
+   ],
+   "1446": [
+    "IRC_GetSprintPosition",
+    "1",
+    2
+   ],
+   "1448": [
+    "IRC_GetIsMountainSprint",
+    "1",
+    2
+   ],
+   "1597": [
+    "IRC_GetCyclistDistanceFormStart",
+    "1",
+    1
+   ],
+   "1500": [
+    "IRC_GetCyclistFutureEffort",
+    "1",
+    2
+   ],
+   "1504": [
+    "IRC_SetRelayDuration",
+    "2",
+    1
+   ]
+  }
+ },
+ "M10": {
+  "files": 85,
+  "stats": {
+   "直接": 164,
+   "强推断": 60,
+   "未解决": 90,
+   "假设": 3
+  },
+  "exts": {
+   "19": [
+    "SetDetailedSimulation",
+    "1",
+    2
+   ],
+   "1049": [
+    "GameManager_IsDetailedSimulationRace",
+    "1",
+    1
+   ],
+   "1433": [
+    "IRC_IsBreakaway",
+    "1",
+    8
+   ],
+   "1429": [
+    "IRC_GetGroupTimeTotalDelay",
+    "1",
+    6
+   ],
+   "1234": [
+    "DateYMD_GetCurrentDate",
+    "0",
+    3
+   ],
+   "1235": [
+    "DateYMD_GetCurrentYear",
+    "0",
+    1
+   ],
+   "1236": [
+    "DateYMD_GetCurrentMonth",
+    "0",
+    1
+   ],
+   "1237": [
+    "DateYMD_GetCurrentDay",
+    "0",
+    1
+   ],
+   "1421": [
+    "IRC_GetNbGroups",
+    "0",
+    1
+   ],
+   "1424": [
+    "IRC_GetGroupFromCyclistIndex",
+    "1",
+    2
+   ],
+   "997": [
+    "GameManager_GetRiderTypeScore",
+    "2",
+    4
+   ],
+   "989": [
+    "GameManager_SetFavorisForStage",
+    "1",
+    3
+   ],
+   "1434": [
+    "IRC_IsFavoriteGroup",
+    "1",
+    3
+   ],
+   "1691": [
+    "Journal_GetStageFavoritesLoc",
+    "0",
+    3
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    1
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    1
+   ],
+   "249": [
+    "Join_iSetAllRows",
+    "2",
+    1
+   ],
+   "1223": [
+    "GameManager_iGetLastStageFinishOfRace",
+    "1",
+    1
+   ],
+   "1157": [
+    "GiveTacticalOrder",
+    "3",
+    4
+   ],
+   "1158": [
+    "GiveOrderToTeamMates",
+    "3",
+    3
+   ],
+   "1160": [
+    "GiveDefaultOrderFromStatus",
+    "4",
+    6
+   ],
+   "1580": [
+    "IRC_InitSimulationStatusAndOrders",
+    "2",
+    6
+   ],
+   "1516": [
+    "IRC_GetCyclistOrder",
+    "1",
+    2
+   ],
+   "749": [
+    "CyclistIsPuncherAndHasTypeToShow",
+    "1",
+    1
+   ],
+   "914": [
+    "GameManager_PrepareStage",
+    "0",
+    2
+   ],
+   "1556": [
+    "IRC_SetFixedCameraToCheckPoint",
+    "1",
+    1
+   ],
+   "978": [
+    "GameManager_GetSprintType",
+    "2",
+    1
+   ],
+   "979": [
+    "GameManager_GetSprintName",
+    "2",
+    1
+   ],
+   "981": [
+    "GameManager_GetSprintPos",
+    "2",
+    1
+   ],
+   "1454": [
+    "IRC_GetSprintRankFromCyclist",
+    "2",
+    4
+   ],
+   "1451": [
+    "IRC_GetCyclistFromSprintRank",
+    "2",
+    3
+   ],
+   "1452": [
+    "IRC_GetCyclistTimeFromSprintRank",
+    "2",
+    2
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    1
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    1
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    1
+   ]
+  }
+ },
+ "M11": {
+  "files": 79,
+  "stats": {
+   "直接": 141,
+   "强推断": 60,
+   "未解决": 97,
+   "假设": 5
+  },
+  "exts": {
+   "1096": [
+    "GameManager_iGetTeamBudgetAnnual",
+    "2",
+    4
+   ],
+   "1241": [
+    "DateYMD_AddDay",
+    "2",
+    1
+   ],
+   "972": [
+    "GameManager_GetStageType",
+    "1",
+    1
+   ],
+   "1234": [
+    "DateYMD_GetCurrentDate",
+    "0",
+    1
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    6
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    6
+   ],
+   "1663": [
+    "GetGameMode",
+    "0",
+    2
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    2
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    1
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    1
+   ],
+   "236": [
+    "Join_szFind",
+    "3",
+    2
+   ],
+   "1662": [
+    "GetMySeasonTeamU23Id",
+    "0",
+    1
+   ],
+   "1053": [
+    "GameManager_GetHumanTeam",
+    "0",
+    1
+   ],
+   "911": [
+    "GameManager_iGetU23TeamCost",
+    "1",
+    1
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    1
+   ],
+   "298": [
+    "Query_SelectTable",
+    "2",
+    1
+   ]
+  }
+ },
+ "M12": {
+  "files": 81,
+  "stats": {
+   "直接": 177,
+   "强推断": 63,
+   "假设": 4,
+   "未解决": 92
+  },
+  "exts": {
+   "856": [
+    "GetSatisfaction",
+    "1",
+    25
+   ],
+   "1073": [
+    "GameManager_GetObjectiveSuccessRank",
+    "1",
+    13
+   ],
+   "1104": [
+    "GameManager_iGetObjectiveRacePts",
+    "1",
+    9
+   ],
+   "972": [
+    "GameManager_GetStageType",
+    "1",
+    2
+   ],
+   "1141": [
+    "GameManager_NotifyLoadGame",
+    "0",
+    2
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    1
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    1
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    1
+   ],
+   "1184": [
+    "GiveXPBonus",
+    "1",
+    3
+   ],
+   "205": [
+    "DB_AddRow",
+    "3",
+    2
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    3
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    3
+   ],
+   "915": [
+    "GameManager_DayTurn",
+    "1",
+    2
+   ],
+   "1234": [
+    "DateYMD_GetCurrentDate",
+    "0",
+    1
+   ],
+   "1235": [
+    "DateYMD_GetCurrentYear",
+    "0",
+    1
+   ],
+   "1247": [
+    "DateYMD_GetWeekNumber",
+    "1",
+    1
+   ],
+   "1255": [
+    "DateYMD_NextWeek",
+    "1",
+    1
+   ],
+   "973": [
+    "GameManager_IsTimeTrialType",
+    "1",
+    2
+   ],
+   "1148": [
+    "GetWeeklyProgression",
+    "2",
+    2
+   ],
+   "1687": [
+    "GetProgressionSlopeZone",
+    "1",
+    2
+   ],
+   "1398": [
+    "IRC_GetCyclistClassificationRank",
+    "2",
+    3
+   ],
+   "1113": [
+    "GetIsInterSeason",
+    "1",
+    2
+   ],
+   "212": [
+    "DB_IsKey",
+    "3",
+    2
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    2
+   ]
+  }
+ },
+ "M13": {
+  "files": 65,
+  "stats": {
+   "直接": 110,
+   "强推断": 58,
+   "未解决": 77,
+   "假设": 6
+  },
+  "exts": {
+   "1055": [
+    "GameManager_FireStaff",
+    "2",
+    4
+   ],
+   "1056": [
+    "GameManager_HireStaff",
+    "2",
+    17
+   ],
+   "1113": [
+    "GetIsInterSeason",
+    "1",
+    1
+   ],
+   "1185": [
+    "GameManager_AssignScoutToTerritory",
+    "2",
+    1
+   ],
+   "1190": [
+    "GameManager_iGetScoutKnwlLevel",
+    "2",
+    1
+   ],
+   "1189": [
+    "GameManager_DecriptFameScoutWorkload",
+    "2",
+    1
+   ],
+   "205": [
+    "DB_AddRow",
+    "3",
+    1
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    1
+   ],
+   "209": [
+    "DB_DeleteRow",
+    "4",
+    1
+   ],
+   "210": [
+    "DB_DeleteNow",
+    "2",
+    1
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    6
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    8
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    6
+   ],
+   "249": [
+    "Join_iSetAllRows",
+    "2",
+    1
+   ],
+   "1053": [
+    "GameManager_GetHumanTeam",
+    "0",
+    1
+   ],
+   "275": [
+    "Operator_Add_OperatorCondition",
+    "2",
+    1
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    2
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    2
+   ],
+   "290": [
+    "Query_SelectWhereIntEqual",
+    "3",
+    1
+   ],
+   "291": [
+    "Query_SelectWhereIntDifferent",
+    "3",
+    1
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    4
+   ],
+   "236": [
+    "Join_szFind",
+    "3",
+    5
+   ],
+   "241": [
+    "Join_szGet",
+    "3",
+    4
+   ],
+   "288": [
+    "Table_GetRow",
+    "5",
+    1
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    1
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    1
+   ],
+   "301": [
+    "Join_Constructor",
+    "2",
+    1
+   ],
+   "220": [
+    "Join_Destructor",
+    "1",
+    1
+   ],
+   "519": [
+    "SetEnvironmentVariable",
+    "2",
+    3
+   ],
+   "526": [
+    "Localize",
+    "1",
+    1
+   ]
+  }
+ },
+ "M14": {
+  "files": 54,
+  "stats": {
+   "直接": 105,
+   "强推断": 47,
+   "未解决": 67,
+   "假设": 1
+  },
+  "exts": {
+   "239": [
+    "Join_iGet",
+    "3",
+    3
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    7
+   ],
+   "247": [
+    "Join_fSet",
+    "4",
+    6
+   ],
+   "252": [
+    "Join_iAdd",
+    "4",
+    8
+   ],
+   "1060": [
+    "GameManager_SetTrainerAndExercise",
+    "2",
+    8
+   ],
+   "205": [
+    "DB_AddRow",
+    "3",
+    5
+   ],
+   "1234": [
+    "DateYMD_GetCurrentDate",
+    "0",
+    5
+   ],
+   "1306": [
+    "GameManager_ComputeTrainingProgram",
+    "0",
+    2
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    1
+   ],
+   "212": [
+    "DB_IsKey",
+    "3",
+    3
+   ]
+  }
+ },
+ "M15": {
+  "files": 99,
+  "stats": {
+   "直接": 181,
+   "强推断": 88,
+   "未解决": 113,
+   "假设": 6
+  },
+  "exts": {}
+ },
+ "M16": {
+  "files": 110,
+  "stats": {
+   "直接": 187,
+   "强推断": 97,
+   "假设": 18,
+   "未解决": 135
+  },
+  "exts": {
+   "1081": [
+    "GameManager_iGetSponsorBudget",
+    "2",
+    6
+   ],
+   "1083": [
+    "GameManager_iGetSponsorOfferBudget",
+    "2",
+    5
+   ],
+   "1085": [
+    "GameManager_SponsorAcceptContract",
+    "2",
+    1
+   ],
+   "1086": [
+    "GameManager_SponsorNewFakeContract",
+    "5",
+    2
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    4
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    3
+   ],
+   "1096": [
+    "GameManager_iGetTeamBudgetAnnual",
+    "2",
+    5
+   ],
+   "1092": [
+    "GameManager_GetTeamSponsorByYear",
+    "3",
+    2
+   ],
+   "1264": [
+    "Event_GetEvent",
+    "2",
+    1
+   ]
+  }
+ },
+ "M17": {
+  "files": 105,
+  "stats": {
+   "直接": 189,
+   "强推断": 89,
+   "未解决": 144,
+   "假设": 1
+  },
+  "exts": {
+   "1073": [
+    "GameManager_GetObjectiveSuccessRank",
+    "1",
+    7
+   ],
+   "1075": [
+    "GameManager_iGetSponsorConfidence",
+    "2",
+    4
+   ],
+   "1099": [
+    "GameManager_iAddObjective",
+    "3",
+    7
+   ],
+   "1100": [
+    "GameManager_RemoveSponsorObjective",
+    "1",
+    1
+   ],
+   "1101": [
+    "GameManager_SetSponsorObjectiveType",
+    "3",
+    6
+   ],
+   "1104": [
+    "GameManager_iGetObjectiveRacePts",
+    "1",
+    7
+   ],
+   "1092": [
+    "GameManager_GetTeamSponsorByYear",
+    "3",
+    1
+   ],
+   "1268": [
+    "Event_GetEventByRep",
+    "3",
+    1
+   ],
+   "237": [
+    "Join_iListFind",
+    "4",
+    1
+   ]
+  }
+ },
+ "M18": {
+  "files": 79,
+  "stats": {
+   "直接": 171,
+   "强推断": 70,
+   "未解决": 101,
+   "假设": 4
+  },
+  "exts": {
+   "1315": [
+    "GameManager_NewInvestmentCyclist",
+    "2",
+    25
+   ],
+   "1323": [
+    "GameManager_GetTeamInvestmentType",
+    "2",
+    25
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    6
+   ],
+   "288": [
+    "Table_GetRow",
+    "5",
+    1
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    1
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    3
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    1
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    6
+   ],
+   "226": [
+    "Join_GetDataType",
+    "1",
+    1
+   ],
+   "243": [
+    "Join_iListGet",
+    "4",
+    1
+   ],
+   "212": [
+    "DB_IsKey",
+    "3",
+    1
+   ],
+   "241": [
+    "Join_szGet",
+    "3",
+    2
+   ],
+   "205": [
+    "DB_AddRow",
+    "3",
+    3
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    3
+   ],
+   "248": [
+    "Join_szSet",
+    "4",
+    3
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    1
+   ]
+  }
+ },
+ "M19": {
+  "files": 78,
+  "stats": {
+   "直接": 171,
+   "强推断": 62,
+   "未解决": 87,
+   "假设": 1
+  },
+  "exts": {
+   "1306": [
+    "GameManager_ComputeTrainingProgram",
+    "0",
+    22
+   ],
+   "1307": [
+    "GameManager_ClearTrainingProgram",
+    "0",
+    22
+   ],
+   "1141": [
+    "GameManager_NotifyLoadGame",
+    "0",
+    1
+   ],
+   "1247": [
+    "DateYMD_GetWeekNumber",
+    "1",
+    9
+   ],
+   "1310": [
+    "GameManager_iGetRemainingTarget",
+    "1",
+    1
+   ],
+   "242": [
+    "Join_GetListSize",
+    "3",
+    1
+   ],
+   "243": [
+    "Join_iListGet",
+    "4",
+    1
+   ],
+   "254": [
+    "Join_SetListSize",
+    "4",
+    2
+   ],
+   "255": [
+    "Join_iListSet",
+    "5",
+    2
+   ],
+   "248": [
+    "Join_szSet",
+    "4",
+    1
+   ],
+   "1609": [
+    "OptionLibrary_GetIntOption",
+    "1",
+    1
+   ],
+   "869": [
+    "GameManager_GetCyclistTrainingFatigue",
+    "2",
+    1
+   ],
+   "1278": [
+    "GameManager_SkillTree_MentalBonus",
+    "0",
+    1
+   ],
+   "1148": [
+    "GetWeeklyProgression",
+    "2",
+    3
+   ],
+   "1234": [
+    "DateYMD_GetCurrentDate",
+    "0",
+    2
+   ],
+   "1663": [
+    "GetGameMode",
+    "0",
+    4
+   ],
+   "1053": [
+    "GameManager_GetHumanTeam",
+    "0",
+    4
+   ],
+   "1296": [
+    "GameManager_GetProgressionValue",
+    "3",
+    2
+   ],
+   "1687": [
+    "GetProgressionSlopeZone",
+    "1",
+    3
+   ],
+   "1700": [
+    "ComputeProgression",
+    "6",
+    2
+   ],
+   "1235": [
+    "DateYMD_GetCurrentYear",
+    "0",
+    1
+   ],
+   "1236": [
+    "DateYMD_GetCurrentMonth",
+    "0",
+    1
+   ],
+   "1237": [
+    "DateYMD_GetCurrentDay",
+    "0",
+    1
+   ]
+  }
+ },
+ "M20": {
+  "files": 78,
+  "stats": {
+   "直接": 159,
+   "强推断": 67,
+   "未解决": 106,
+   "假设": 2
+  },
+  "exts": {
+   "915": [
+    "GameManager_DayTurn",
+    "1",
+    1
+   ],
+   "1125": [
+    "GameManager_GetTrainingCampCost",
+    "2",
+    16
+   ],
+   "1216": [
+    "SetDebugCaracValue",
+    "3",
+    4
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    9
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    9
+   ],
+   "1130": [
+    "GameManager_SendNewsStageConfirmation",
+    "1",
+    2
+   ],
+   "1207": [
+    "GetCyclistCarac",
+    "3",
+    2
+   ],
+   "1129": [
+    "GameManager_CancelStage",
+    "1",
+    3
+   ],
+   "177": [
+    "Database_SendSynchronization",
+    "1",
+    1
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    2
+   ],
+   "241": [
+    "Join_szGet",
+    "3",
+    2
+   ],
+   "242": [
+    "Join_GetListSize",
+    "3",
+    1
+   ],
+   "1251": [
+    "DateYMD_DiffInDay",
+    "3",
+    4
+   ],
+   "1254": [
+    "DateYMD_GetMaxDayOfMonth",
+    "1",
+    4
+   ],
+   "1241": [
+    "DateYMD_AddDay",
+    "2",
+    1
+   ],
+   "258": [
+    "Join_GetLastTableColumnId",
+    "1",
+    2
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    3
+   ],
+   "263": [
+    "Subset_SelectColumn",
+    "2",
+    1
+   ],
+   "265": [
+    "Subset_SelectAllColumns",
+    "2",
+    1
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    1
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    1
+   ],
+   "283": [
+    "Query_ExecuteKeepCondition",
+    "1",
+    1
+   ],
+   "298": [
+    "Query_SelectTable",
+    "2",
+    1
+   ]
+  }
+ },
+ "M21": {
+  "files": 97,
+  "stats": {
+   "直接": 196,
+   "强推断": 73,
+   "未解决": 122,
+   "假设": 4
+  },
+  "exts": {
+   "915": [
+    "GameManager_DayTurn",
+    "1",
+    1
+   ],
+   "1205": [
+    "GetFitnessPeakValues",
+    "2",
+    8
+   ],
+   "1206": [
+    "GetCyclistAllPeakCoeffs",
+    "2",
+    8
+   ],
+   "1207": [
+    "GetCyclistCarac",
+    "3",
+    4
+   ],
+   "84": [
+    "fclamp",
+    "3",
+    3
+   ],
+   "90": [
+    "getratio",
+    "3",
+    3
+   ],
+   "91": [
+    "getbetween",
+    "3",
+    3
+   ],
+   "81": [
+    "fmax",
+    "2",
+    1
+   ],
+   "80": [
+    "fmin",
+    "2",
+    1
+   ],
+   "1151": [
+    "GameManager_FitnessRebuildRanks",
+    "0",
+    1
+   ]
+  }
+ },
+ "M22": {
+  "files": 40,
+  "stats": {
+   "直接": 87,
+   "强推断": 30,
+   "未解决": 43,
+   "假设": 2
+  },
+  "exts": {}
+ },
+ "M23": {
+  "files": 44,
+  "stats": {
+   "直接": 103,
+   "强推断": 40,
+   "假设": 2,
+   "未解决": 69
+  },
+  "exts": {
+   "869": [
+    "GameManager_GetCyclistTrainingFatigue",
+    "2",
+    7
+   ],
+   "1145": [
+    "GameManager_GetCyclistFatigue",
+    "1",
+    9
+   ],
+   "1147": [
+    "GameManager_GetCyclistFreshness",
+    "1",
+    6
+   ],
+   "1205": [
+    "GetFitnessPeakValues",
+    "2",
+    6
+   ],
+   "972": [
+    "GameManager_GetStageType",
+    "1",
+    1
+   ],
+   "1206": [
+    "GetCyclistAllPeakCoeffs",
+    "2",
+    3
+   ],
+   "1144": [
+    "GameManager_GetFitnessPalier",
+    "1",
+    1
+   ],
+   "205": [
+    "DB_AddRow",
+    "3",
+    2
+   ],
+   "1241": [
+    "DateYMD_AddDay",
+    "2",
+    3
+   ],
+   "1240": [
+    "DateYMD_AddMonth",
+    "2",
+    1
+   ],
+   "1254": [
+    "DateYMD_GetMaxDayOfMonth",
+    "1",
+    1
+   ]
+  }
+ },
+ "M24": {
+  "files": 68,
+  "stats": {
+   "直接": 139,
+   "强推断": 58,
+   "未解决": 87,
+   "假设": 3
+  },
+  "exts": {
+   "239": [
+    "Join_iGet",
+    "3",
+    5
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    4
+   ],
+   "240": [
+    "Join_fGet",
+    "3",
+    2
+   ],
+   "247": [
+    "Join_fSet",
+    "4",
+    2
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    2
+   ],
+   "262": [
+    "Subset_SelectTable2",
+    "2",
+    2
+   ],
+   "263": [
+    "Subset_SelectColumn",
+    "2",
+    1
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    2
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    2
+   ],
+   "298": [
+    "Query_SelectTable",
+    "2",
+    2
+   ],
+   "264": [
+    "Subset_SelectAllRows",
+    "2",
+    1
+   ]
+  }
+ },
+ "M25": {
+  "files": 6,
+  "stats": {
+   "直接": 9,
+   "强推断": 7,
+   "未解决": 7
+  },
+  "exts": {}
+ },
+ "M26": {
+  "files": 28,
+  "stats": {
+   "直接": 58,
+   "强推断": 20,
+   "假设": 3,
+   "未解决": 35
+  },
+  "exts": {}
+ },
+ "M27": {
+  "files": 73,
+  "stats": {
+   "直接": 171,
+   "强推断": 58,
+   "未解决": 105,
+   "假设": 5
+  },
+  "exts": {
+   "1270": [
+    "GameManager_ProCyclistAddPComp",
+    "1",
+    8
+   ],
+   "1271": [
+    "GameManager_GetProCyclistPcomp",
+    "0",
+    8
+   ],
+   "1275": [
+    "GameManager_BuySkill",
+    "1",
+    8
+   ],
+   "1276": [
+    "GameManager_GetSkillLevel",
+    "1",
+    6
+   ],
+   "1277": [
+    "GameManager_GetSkillUse",
+    "1",
+    8
+   ],
+   "1272": [
+    "GameManager_GetKnowledgeTier",
+    "1",
+    1
+   ],
+   "1492": [
+    "IRC_SkillTree_getUseNumber",
+    "1",
+    2
+   ]
+  }
+ },
+ "M28": {
+  "files": 54,
+  "stats": {
+   "直接": 102,
+   "强推断": 42,
+   "未解决": 56,
+   "假设": 3
+  },
+  "exts": {
+   "205": [
+    "DB_AddRow",
+    "3",
+    1
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    1
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    1
+   ],
+   "248": [
+    "Join_szSet",
+    "4",
+    1
+   ]
+  }
+ },
+ "M29": {
+  "files": 102,
+  "stats": {
+   "直接": 215,
+   "强推断": 74,
+   "未解决": 121,
+   "假设": 7
+  },
+  "exts": {
+   "1150": [
+    "GameManager_GetRationalDayFeeling",
+    "1",
+    12
+   ],
+   "1287": [
+    "GameManager_Moral_iGetCyclistMoral",
+    "1",
+    11
+   ],
+   "1409": [
+    "IRC_GetDayFeelingsInfos",
+    "2",
+    9
+   ],
+   "1410": [
+    "IRC_Debug_GetDayFeeling",
+    "1",
+    5
+   ],
+   "1598": [
+    "IRC_GetCyclistMotivationLOC",
+    "1",
+    2
+   ],
+   "210": [
+    "DB_DeleteNow",
+    "2",
+    2
+   ],
+   "209": [
+    "DB_DeleteRow",
+    "4",
+    1
+   ],
+   "212": [
+    "DB_IsKey",
+    "3",
+    2
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    1
+   ],
+   "703": [
+    "GetCurrentStageID",
+    "0",
+    3
+   ],
+   "1247": [
+    "DateYMD_GetWeekNumber",
+    "1",
+    4
+   ],
+   "1605": [
+    "GameOption_RoundRDC_Effect",
+    "1",
+    1
+   ],
+   "1606": [
+    "GameOption_DecodeRDC_Effect",
+    "1",
+    1
+   ],
+   "1607": [
+    "GameOption_EncodeRDC_Effect",
+    "1",
+    1
+   ],
+   "1663": [
+    "GetGameMode",
+    "0",
+    1
+   ],
+   "1145": [
+    "GameManager_GetCyclistFatigue",
+    "1",
+    1
+   ]
+  }
+ },
+ "M30": {
+  "files": 37,
+  "stats": {
+   "直接": 72,
+   "强推断": 38,
+   "未解决": 50,
+   "假设": 1
+  },
+  "exts": {
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    2
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    3
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    2
+   ],
+   "1034": [
+    "GameManager_GetPopularityLocalized",
+    "1",
+    12
+   ],
+   "729": [
+    "IRS_GetProCyclistEscapeDistanceInE1",
+    "0",
+    2
+   ],
+   "972": [
+    "GameManager_GetStageType",
+    "1",
+    2
+   ],
+   "975": [
+    "GameManager_GetStageTypeName",
+    "1",
+    1
+   ],
+   "1433": [
+    "IRC_IsBreakaway",
+    "1",
+    1
+   ],
+   "1073": [
+    "GameManager_GetObjectiveSuccessRank",
+    "1",
+    1
+   ],
+   "1104": [
+    "GameManager_iGetObjectiveRacePts",
+    "1",
+    1
+   ],
+   "1294": [
+    "GameManager_GetNextCyclistObjective",
+    "2",
+    1
+   ],
+   "240": [
+    "Join_fGet",
+    "3",
+    3
+   ],
+   "247": [
+    "Join_fSet",
+    "4",
+    3
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    1
+   ],
+   "119": [
+    "FileExist",
+    "1",
+    2
+   ],
+   "78": [
+    "log",
+    "1",
+    2
+   ],
+   "1121": [
+    "StressTestFormatString",
+    "0",
+    1
+   ]
+  }
+ },
+ "M31": {
+  "files": 50,
+  "stats": {
+   "直接": 107,
+   "强推断": 42,
+   "假设": 5,
+   "未解决": 55
+  },
+  "exts": {
+   "209": [
+    "DB_DeleteRow",
+    "4",
+    1
+   ],
+   "212": [
+    "DB_IsKey",
+    "3",
+    1
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    2
+   ],
+   "1315": [
+    "GameManager_NewInvestmentCyclist",
+    "2",
+    1
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    3
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    2
+   ],
+   "1113": [
+    "GetIsInterSeason",
+    "1",
+    2
+   ],
+   "240": [
+    "Join_fGet",
+    "3",
+    3
+   ],
+   "1130": [
+    "GameManager_SendNewsStageConfirmation",
+    "1",
+    3
+   ],
+   "241": [
+    "Join_szGet",
+    "3",
+    2
+   ],
+   "1241": [
+    "DateYMD_AddDay",
+    "2",
+    1
+   ],
+   "1263": [
+    "Event_GetEventDate",
+    "3",
+    1
+   ],
+   "1264": [
+    "Event_GetEvent",
+    "2",
+    1
+   ],
+   "210": [
+    "DB_DeleteNow",
+    "2",
+    1
+   ],
+   "211": [
+    "DB_DeleteAllRows",
+    "2",
+    1
+   ],
+   "249": [
+    "Join_iSetAllRows",
+    "2",
+    1
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    1
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    1
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    1
+   ],
+   "247": [
+    "Join_fSet",
+    "4",
+    1
+   ],
+   "258": [
+    "Join_GetLastTableColumnId",
+    "1",
+    1
+   ]
+  }
+ },
+ "M32": {
+  "files": 97,
+  "stats": {
+   "直接": 142,
+   "强推断": 79,
+   "未解决": 117,
+   "假设": 11
+  },
+  "exts": {
+   "962": [
+    "GameManager_ChangeInvitationState",
+    "3",
+    10
+   ],
+   "1045": [
+    "GameManager_IsNationalTeamsRaces",
+    "1",
+    2
+   ],
+   "1136": [
+    "GameManager_GetConflictingRaces",
+    "4",
+    8
+   ],
+   "1664": [
+    "GameManager_ReInitAllSeasonProgram",
+    "1",
+    1
+   ],
+   "1665": [
+    "GameManager_GetTeamSeasonProgram",
+    "2",
+    1
+   ],
+   "1673": [
+    "GameManager_ResetSeasonProgram",
+    "0",
+    1
+   ],
+   "915": [
+    "GameManager_DayTurn",
+    "1",
+    1
+   ],
+   "995": [
+    "GameManager_FindBestCalendar",
+    "1",
+    4
+   ],
+   "1137": [
+    "GameManager_GetCalendarPeriodeInfo",
+    "2",
+    8
+   ],
+   "1263": [
+    "Event_GetEventDate",
+    "3",
+    1
+   ],
+   "1050": [
+    "GameManager_NationalTeamRaceSelect",
+    "3",
+    1
+   ],
+   "1051": [
+    "GameManager_NationalTeamRaceValidate",
+    "2",
+    1
+   ],
+   "1662": [
+    "GetMySeasonTeamU23Id",
+    "0",
+    1
+   ],
+   "1034": [
+    "GameManager_GetPopularityLocalized",
+    "1",
+    1
+   ],
+   "910": [
+    "GameManager_CreateU23Team",
+    "3",
+    2
+   ],
+   "1134": [
+    "GameManager_GetMaxTeamForRace",
+    "1",
+    6
+   ],
+   "217": [
+    "Column_GetName",
+    "3",
+    1
+   ],
+   "1234": [
+    "DateYMD_GetCurrentDate",
+    "0",
+    1
+   ],
+   "1241": [
+    "DateYMD_AddDay",
+    "2",
+    1
+   ],
+   "955": [
+    "GameManager_InviteTeams",
+    "3",
+    4
+   ],
+   "1138": [
+    "GameManager_GetMaxAllowedFronts",
+    "1",
+    1
+   ]
+  }
+ },
+ "M33": {
+  "files": 55,
+  "stats": {
+   "直接": 123,
+   "强推断": 48,
+   "未解决": 65
+  },
+  "exts": {
+   "955": [
+    "GameManager_InviteTeams",
+    "3",
+    12
+   ],
+   "962": [
+    "GameManager_ChangeInvitationState",
+    "3",
+    20
+   ],
+   "1134": [
+    "GameManager_GetMaxTeamForRace",
+    "1",
+    6
+   ],
+   "1136": [
+    "GameManager_GetConflictingRaces",
+    "4",
+    1
+   ],
+   "1137": [
+    "GameManager_GetCalendarPeriodeInfo",
+    "2",
+    2
+   ],
+   "1045": [
+    "GameManager_IsNationalTeamsRaces",
+    "1",
+    3
+   ],
+   "1050": [
+    "GameManager_NationalTeamRaceSelect",
+    "3",
+    6
+   ],
+   "1051": [
+    "GameManager_NationalTeamRaceValidate",
+    "2",
+    6
+   ],
+   "915": [
+    "GameManager_DayTurn",
+    "1",
+    7
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    3
+   ],
+   "254": [
+    "Join_SetListSize",
+    "4",
+    4
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    9
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    8
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    6
+   ],
+   "241": [
+    "Join_szGet",
+    "3",
+    1
+   ],
+   "275": [
+    "Operator_Add_OperatorCondition",
+    "2",
+    2
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    4
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    8
+   ],
+   "242": [
+    "Join_GetListSize",
+    "3",
+    2
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    5
+   ],
+   "283": [
+    "Query_ExecuteKeepCondition",
+    "1",
+    5
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    4
+   ],
+   "272": [
+    "Query_SetRootOperator",
+    "2",
+    2
+   ],
+   "273": [
+    "Query_GetRootOperator",
+    "1",
+    2
+   ],
+   "243": [
+    "Join_iListGet",
+    "4",
+    2
+   ],
+   "264": [
+    "Subset_SelectAllRows",
+    "2",
+    1
+   ],
+   "262": [
+    "Subset_SelectTable2",
+    "2",
+    2
+   ],
+   "263": [
+    "Subset_SelectColumn",
+    "2",
+    2
+   ],
+   "298": [
+    "Query_SelectTable",
+    "2",
+    1
+   ],
+   "288": [
+    "Table_GetRow",
+    "5",
+    1
+   ],
+   "255": [
+    "Join_iListSet",
+    "5",
+    2
+   ],
+   "958": [
+    "GameManager_UseFileToCreateRaceRoster",
+    "1",
+    2
+   ],
+   "1225": [
+    "GameManager_MakeAIRoster",
+    "1",
+    2
+   ]
+  }
+ },
+ "M34": {
+  "files": 38,
+  "stats": {
+   "直接": 84,
+   "强推断": 32,
+   "未解决": 44,
+   "假设": 2
+  },
+  "exts": {
+   "914": [
+    "GameManager_PrepareStage",
+    "0",
+    5
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    3
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    2
+   ],
+   "249": [
+    "Join_iSetAllRows",
+    "2",
+    4
+   ],
+   "255": [
+    "Join_iListSet",
+    "5",
+    1
+   ],
+   "264": [
+    "Subset_SelectAllRows",
+    "2",
+    1
+   ],
+   "265": [
+    "Subset_SelectAllColumns",
+    "2",
+    1
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    2
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    3
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    4
+   ],
+   "228": [
+    "Join_Sort",
+    "2",
+    1
+   ],
+   "262": [
+    "Subset_SelectTable2",
+    "2",
+    1
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    1
+   ],
+   "247": [
+    "Join_fSet",
+    "4",
+    2
+   ],
+   "989": [
+    "GameManager_SetFavorisForStage",
+    "1",
+    2
+   ],
+   "205": [
+    "DB_AddRow",
+    "3",
+    9
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    9
+   ],
+   "212": [
+    "DB_IsKey",
+    "3",
+    8
+   ],
+   "365": [
+    "SetData",
+    "2",
+    1
+   ],
+   "958": [
+    "GameManager_UseFileToCreateRaceRoster",
+    "1",
+    7
+   ],
+   "1225": [
+    "GameManager_MakeAIRoster",
+    "1",
+    7
+   ]
+  }
+ },
+ "M35": {
+  "files": 96,
+  "stats": {
+   "直接": 181,
+   "强推断": 77,
+   "未解决": 123,
+   "假设": 14
+  },
+  "exts": {
+   "205": [
+    "DB_AddRow",
+    "3",
+    6
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    2
+   ],
+   "212": [
+    "DB_IsKey",
+    "3",
+    2
+   ],
+   "211": [
+    "DB_DeleteAllRows",
+    "2",
+    4
+   ],
+   "259": [
+    "DatabaseSubset_Clear",
+    "1",
+    1
+   ],
+   "262": [
+    "Subset_SelectTable2",
+    "2",
+    2
+   ],
+   "265": [
+    "Subset_SelectAllColumns",
+    "2",
+    2
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    3
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    3
+   ],
+   "209": [
+    "DB_DeleteRow",
+    "4",
+    5
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    5
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    6
+   ],
+   "228": [
+    "Join_Sort",
+    "2",
+    4
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    10
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    6
+   ],
+   "703": [
+    "GetCurrentStageID",
+    "0",
+    2
+   ],
+   "972": [
+    "GameManager_GetStageType",
+    "1",
+    1
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    4
+   ],
+   "263": [
+    "Subset_SelectColumn",
+    "2",
+    2
+   ],
+   "290": [
+    "Query_SelectWhereIntEqual",
+    "3",
+    1
+   ],
+   "1397": [
+    "IRC_GetCyclistClassificationValue",
+    "2",
+    1
+   ],
+   "1398": [
+    "IRC_GetCyclistClassificationRank",
+    "2",
+    1
+   ],
+   "301": [
+    "Join_Constructor",
+    "2",
+    1
+   ],
+   "298": [
+    "Query_SelectTable",
+    "2",
+    2
+   ],
+   "915": [
+    "GameManager_DayTurn",
+    "1",
+    4
+   ],
+   "1032": [
+    "GameManager_GetRankingLastUpdate",
+    "0",
+    4
+   ],
+   "241": [
+    "Join_szGet",
+    "3",
+    1
+   ],
+   "242": [
+    "Join_GetListSize",
+    "3",
+    1
+   ],
+   "243": [
+    "Join_iListGet",
+    "4",
+    2
+   ],
+   "210": [
+    "DB_DeleteNow",
+    "2",
+    1
+   ]
+  }
+ },
+ "M36": {
+  "files": 90,
+  "stats": {
+   "直接": 188,
+   "强推断": 81,
+   "未解决": 100,
+   "假设": 5
+  },
+  "exts": {
+   "1045": [
+    "GameManager_IsNationalTeamsRaces",
+    "1",
+    20
+   ],
+   "1050": [
+    "GameManager_NationalTeamRaceSelect",
+    "3",
+    26
+   ],
+   "1051": [
+    "GameManager_NationalTeamRaceValidate",
+    "2",
+    25
+   ],
+   "1153": [
+    "GameManager_GetVariantCountry",
+    "2",
+    6
+   ],
+   "1133": [
+    "GameManager_GetIsWorldChampionship",
+    "1",
+    4
+   ],
+   "1154": [
+    "GameManager_GetVariantCountryFromCDS",
+    "1",
+    5
+   ],
+   "1037": [
+    "GameManager_GetNumFinalSelection",
+    "2",
+    6
+   ],
+   "1038": [
+    "GameManager_GetNumPreSelection",
+    "2",
+    7
+   ],
+   "836": [
+    "GameManager_StageDataList_GetVariant",
+    "2",
+    5
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    5
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    4
+   ],
+   "249": [
+    "Join_iSetAllRows",
+    "2",
+    2
+   ],
+   "962": [
+    "GameManager_ChangeInvitationState",
+    "3",
+    4
+   ],
+   "211": [
+    "DB_DeleteAllRows",
+    "2",
+    1
+   ],
+   "206": [
+    "DB_AddRowSpecificKey",
+    "4",
+    1
+   ],
+   "235": [
+    "Join_iFind",
+    "3",
+    3
+   ],
+   "241": [
+    "Join_szGet",
+    "3",
+    3
+   ],
+   "209": [
+    "DB_DeleteRow",
+    "4",
+    3
+   ],
+   "210": [
+    "DB_DeleteNow",
+    "2",
+    3
+   ],
+   "248": [
+    "Join_szSet",
+    "4",
+    2
+   ],
+   "1039": [
+    "GameManager_GetNumTitulaires",
+    "2",
+    3
+   ],
+   "1235": [
+    "DateYMD_GetCurrentYear",
+    "0",
+    2
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    1
+   ],
+   "177": [
+    "Database_SendSynchronization",
+    "1",
+    3
+   ],
+   "955": [
+    "GameManager_InviteTeams",
+    "3",
+    2
+   ]
+  }
+ },
+ "M37": {
+  "files": 68,
+  "stats": {
+   "直接": 138,
+   "强推断": 51,
+   "未解决": 88,
+   "假设": 3
+  },
+  "exts": {
+   "968": [
+    "GameManager_IsValidSprintClassif",
+    "3",
+    4
+   ],
+   "983": [
+    "GameManager_GetSprintNumBonus",
+    "2",
+    4
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    1
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    2
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    2
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    1
+   ],
+   "290": [
+    "Query_SelectWhereIntEqual",
+    "3",
+    1
+   ],
+   "295": [
+    "Query_SelectWhereIntLessThan",
+    "3",
+    1
+   ],
+   "915": [
+    "GameManager_DayTurn",
+    "1",
+    1
+   ],
+   "1215": [
+    "GetCyclistRankingValue",
+    "3",
+    1
+   ],
+   "978": [
+    "GameManager_GetSprintType",
+    "2",
+    2
+   ],
+   "1449": [
+    "IRC_SetSprintClassification",
+    "3",
+    10
+   ],
+   "1234": [
+    "DateYMD_GetCurrentDate",
+    "0",
+    2
+   ],
+   "1235": [
+    "DateYMD_GetCurrentYear",
+    "0",
+    2
+   ],
+   "1251": [
+    "DateYMD_DiffInDay",
+    "3",
+    2
+   ],
+   "1450": [
+    "IRC_SetSprintClassificationForTTT",
+    "3",
+    9
+   ],
+   "1241": [
+    "DateYMD_AddDay",
+    "2",
+    3
+   ],
+   "1240": [
+    "DateYMD_AddMonth",
+    "2",
+    1
+   ],
+   "1254": [
+    "DateYMD_GetMaxDayOfMonth",
+    "1",
+    4
+   ]
+  }
+ },
+ "M38": {
+  "files": 93,
+  "stats": {
+   "直接": 158,
+   "强推断": 84,
+   "假设": 5,
+   "未解决": 116
+  },
+  "exts": {
+   "1185": [
+    "GameManager_AssignScoutToTerritory",
+    "2",
+    6
+   ],
+   "1186": [
+    "GameManager_AssignScoutToCyclist",
+    "3",
+    6
+   ],
+   "1187": [
+    "GameManager_iGetScoutWorkload",
+    "1",
+    2
+   ],
+   "1188": [
+    "GameManager_iGetScoutOnTerritory",
+    "2",
+    2
+   ],
+   "1190": [
+    "GameManager_iGetScoutKnwlLevel",
+    "2",
+    6
+   ],
+   "1191": [
+    "GameManager_iGetGlobalKnwlTerritory",
+    "2",
+    6
+   ],
+   "1192": [
+    "GameManager_iGetLastDateObservation",
+    "1",
+    6
+   ],
+   "205": [
+    "DB_AddRow",
+    "3",
+    1
+   ],
+   "239": [
+    "Join_iGet",
+    "3",
+    4
+   ],
+   "246": [
+    "Join_iSet",
+    "4",
+    4
+   ],
+   "240": [
+    "Join_fGet",
+    "3",
+    1
+   ],
+   "247": [
+    "Join_fSet",
+    "4",
+    1
+   ],
+   "814": [
+    "GameManager_fAbilityToStarValue",
+    "1",
+    1
+   ],
+   "1219": [
+    "GameManager_fGetPotentialTypeRider",
+    "2",
+    1
+   ]
+  }
+ },
+ "M39": {
+  "files": 55,
+  "stats": {
+   "直接": 124,
+   "强推断": 45,
+   "未解决": 64
+  },
+  "exts": {
+   "1272": [
+    "GameManager_GetKnowledgeTier",
+    "1",
+    1
+   ]
+  }
+ },
+ "M40": {
+  "files": 81,
+  "stats": {
+   "直接": 141,
+   "强推断": 71,
+   "未解决": 91,
+   "假设": 4
+  },
+  "exts": {
+   "212": [
+    "DB_IsKey",
+    "3",
+    2
+   ],
+   "242": [
+    "Join_GetListSize",
+    "3",
+    4
+   ],
+   "254": [
+    "Join_SetListSize",
+    "4",
+    4
+   ],
+   "255": [
+    "Join_iListSet",
+    "5",
+    3
+   ],
+   "243": [
+    "Join_iListGet",
+    "4",
+    2
+   ],
+   "1263": [
+    "Event_GetEventDate",
+    "3",
+    1
+   ]
+  }
+ },
+ "M41": {
+  "files": 58,
+  "stats": {
+   "直接": 107,
+   "强推断": 57,
+   "未解决": 66,
+   "假设": 4
+  },
+  "exts": {
+   "177": [
+    "Database_SendSynchronization",
+    "1",
+    1
+   ],
+   "209": [
+    "DB_DeleteRow",
+    "4",
+    5
+   ],
+   "210": [
+    "DB_DeleteNow",
+    "2",
+    2
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    2
+   ],
+   "280": [
+    "Operator_szAddCondition",
+    "4",
+    8
+   ],
+   "1130": [
+    "GameManager_SendNewsStageConfirmation",
+    "1",
+    1
+   ],
+   "211": [
+    "DB_DeleteAllRows",
+    "2",
+    4
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    9
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    6
+   ],
+   "275": [
+    "Operator_Add_OperatorCondition",
+    "2",
+    1
+   ],
+   "283": [
+    "Query_ExecuteKeepCondition",
+    "1",
+    4
+   ],
+   "269": [
+    "Query_Constructor",
+    "1",
+    1
+   ],
+   "525": [
+    "EvalFormatedString",
+    "2",
+    2
+   ],
+   "271": [
+    "Query_Select",
+    "2",
+    1
+   ],
+   "298": [
+    "Query_SelectTable",
+    "2",
+    2
+   ],
+   "222": [
+    "Join_GetDatabase",
+    "1",
+    1
+   ]
+  }
+ },
+ "M42": {
+  "files": 35,
+  "stats": {
+   "直接": 60,
+   "强推断": 25,
+   "未解决": 42,
+   "假设": 3
+  },
+  "exts": {}
+ },
+ "M43": {
+  "files": 56,
+  "stats": {
+   "直接": 124,
+   "强推断": 48,
+   "假设": 10,
+   "未解决": 74
+  },
+  "exts": {
+   "918": [
+    "GameManager_GetGlobalDifficultyLevel",
+    "0",
+    7
+   ],
+   "1144": [
+    "GameManager_GetFitnessPalier",
+    "1",
+    1
+   ],
+   "1151": [
+    "GameManager_FitnessRebuildRanks",
+    "0",
+    1
+   ],
+   "736": [
+    "DebugAIForceFall",
+    "1",
+    1
+   ],
+   "1485": [
+    "IRC_SkillTree_GetFallRisk",
+    "0",
+    1
+   ]
+  }
+ },
+ "M44": {
+  "files": 43,
+  "stats": {
+   "直接": 114,
+   "强推断": 40,
+   "未解决": 48
+  },
+  "exts": {
+   "797": [
+    "GameManager_fStarValueToAbility",
+    "2",
+    1
+   ],
+   "841": [
+    "GameManager_fGetTeamEvalByRiderType",
+    "2",
+    1
+   ],
+   "932": [
+    "GameManager_GetRiderTypeScore",
+    "2",
+    1
+   ],
+   "810": [
+    "GameManager_GetCyclistCategory",
+    "2",
+    4
+   ],
+   "814": [
+    "GameManager_fAbilityToStarValue",
+    "1",
+    1
+   ],
+   "815": [
+    "GameManager_fStarValueToAbility",
+    "2",
+    1
+   ],
+   "997": [
+    "GameManager_GetRiderTypeScore",
+    "2",
+    2
+   ],
+   "1215": [
+    "GetCyclistRankingValue",
+    "3",
+    1
+   ],
+   "809": [
+    "GameManager_GetCyclistTypeRiderRank",
+    "2",
+    3
+   ],
+   "1214": [
+    "GetCyclistBestCategoryId",
+    "1",
+    2
+   ]
+  }
+ },
+ "M45": {
+  "files": 52,
+  "stats": {
+   "直接": 107,
+   "强推断": 52,
+   "假设": 12,
+   "未解决": 66
+  },
+  "exts": {
+   "1141": [
+    "GameManager_NotifyLoadGame",
+    "0",
+    16
+   ],
+   "1264": [
+    "Event_GetEvent",
+    "2",
+    8
+   ],
+   "856": [
+    "GetSatisfaction",
+    "1",
+    8
+   ],
+   "1268": [
+    "Event_GetEventByRep",
+    "3",
+    1
+   ],
+   "1797": [
+    "ProCyclistTriggers_GetFirstTriggerUp",
+    "0",
+    6
+   ],
+   "1798": [
+    "ProCyclistTriggers_SetFlagDown",
+    "1",
+    6
+   ],
+   "1799": [
+    "ProCyclistTriggers_GetValue",
+    "1",
+    6
+   ],
+   "897": [
+    "EquipmentsPreraceInit",
+    "1",
+    1
+   ],
+   "904": [
+    "GameManager_GetEquipmentRatioScore",
+    "3",
+    1
+   ],
+   "912": [
+    "NotifyLoadSavedRace",
+    "1",
+    8
+   ],
+   "214": [
+    "DB_GetNumRows",
+    "2",
+    3
+   ],
+   "221": [
+    "Join_GetNumRows",
+    "1",
+    4
+   ],
+   "286": [
+    "Table_GetNumRows",
+    "2",
+    1
+   ],
+   "233": [
+    "Join_GetRow",
+    "4",
+    1
+   ],
+   "282": [
+    "Query_Execute",
+    "1",
+    6
+   ],
+   "288": [
+    "Table_GetRow",
+    "5",
+    1
+   ],
+   "273": [
+    "Query_GetRootOperator",
+    "1",
+    2
+   ],
+   "283": [
+    "Query_ExecuteKeepCondition",
+    "1",
+    4
+   ],
+   "290": [
+    "Query_SelectWhereIntEqual",
+    "3",
+    2
+   ],
+   "298": [
+    "Query_SelectTable",
+    "2",
+    4
+   ],
+   "276": [
+    "Operator_iAddCondition",
+    "4",
+    3
+   ],
+   "277": [
+    "Operator_fAddCondition",
+    "4",
+    2
+   ],
+   "291": [
+    "Query_SelectWhereIntDifferent",
+    "3",
+    1
+   ],
+   "271": [
+    "Query_Select",
+    "2",
+    1
+   ],
+   "170": [
+    "Database_Load",
+    "2",
+    2
+   ],
+   "1121": [
+    "StressTestFormatString",
+    "0",
+    1
+   ],
+   "262": [
+    "Subset_SelectTable2",
+    "2",
+    1
+   ],
+   "265": [
+    "Subset_SelectAllColumns",
+    "2",
+    1
+   ]
+  }
+ }
+}

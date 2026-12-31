@@ -31,6 +31,12 @@ ITEMS = [
      "bonus": {"energy_max_pct": 1.0}, "desc": "计时赛省力，体力上限 +1%"},
     {"id": "helmet_vent", "name": "通风头盔", "price": 80000,
      "bonus": {"energy_pct": 1.0}, "desc": "热天更舒服，开场体力 +1%"},
+    {"id": "wheels_pro", "name": "旗舰气动轮组", "price": 2000000,
+     "bonus": {"energy_max_pct": 3.0}, "desc": "职业车队同款，体力上限 +3%"},
+    {"id": "frame_pro", "name": "旗舰轻量车架", "price": 3000000,
+     "bonus": {"regen_pct": 4.0}, "desc": "顶级爬坡车架，恢复 +4%"},
+    {"id": "tt_pro", "name": "定制计时车", "price": 2500000,
+     "bonus": {"energy_pct": 2.0}, "desc": "平路/计时赛专用，开场体力 +2%"},
 ]
 
 
@@ -73,7 +79,12 @@ def agent() -> dict:
 
 
 def sponsor_offers(popularity: int, team_relation: int) -> list:
-    base = 60000 + max(0, popularity) * 15000 + max(0, team_relation) * 10000
+    try:
+        import pcm26_media
+        mult = pcm26_media.multiplier()
+    except Exception:
+        mult = 1.0
+    base = int((60000 + max(0, popularity) * 15000 + max(0, team_relation) * 10000) * mult)
     return [
         {"name": "能量饮料品牌", "amount": base, "req": "本赛季 3 场前十"},
         {"name": "自行车配件商", "amount": int(base * 0.7), "req": "本赛季 1 场领奖台"},
@@ -93,7 +104,12 @@ def accept_sponsor(offer: dict) -> dict:
 def exhibition(popularity: int) -> dict:
     """安排一场表演赛：立刻拿钱 + 人气，下一场体力略降。"""
     d = agent()
-    amount = 40000 + max(0, popularity) * 8000
+    try:
+        import pcm26_media
+        mult = pcm26_media.multiplier()
+    except Exception:
+        mult = 1.0
+    amount = int((40000 + max(0, popularity) * 8000) * mult)
     d["exhibitions"].append({"time": time.strftime("%Y-%m-%d %H:%M"), "amount": amount})
     _write(AGENT, d)
     wallet_add(amount, "表演赛出场费")
@@ -120,6 +136,53 @@ def buy(item_id: str) -> dict:
     eq["owned"].append(item_id)
     _write(EQUIP, eq)
     return {"ok": True, "msg": f"已购买 {item['name']}"}
+
+
+FINANCE = ROOT / "build" / "career_finance.json"
+
+
+def finance() -> dict:
+    d = _read(FINANCE, {})
+    d.setdefault("coach", False)
+    d.setdefault("camp", False)
+    return d
+
+
+def set_coach(on: bool) -> dict:
+    d = finance()
+    d["coach"] = bool(on)
+    _write(FINANCE, d)
+    return d
+
+
+def buy_camp() -> dict:
+    d = finance()
+    d["camp"] = True
+    _write(FINANCE, d)
+    return d
+
+
+def consume_camp() -> bool:
+    d = finance()
+    if not d.get("camp"):
+        return False
+    d["camp"] = False
+    _write(FINANCE, d)
+    return True
+
+
+def settle_race(wage: int) -> dict:
+    """每场比赛结算四分之一个月工资与固定支出。"""
+    wage = int(wage or 0)
+    income = wage // 4
+    living = 12500
+    upkeep = 5000
+    share = int(income * 0.15)
+    coach = 75000 if finance().get("coach") else 0
+    costs = living + upkeep + share + coach
+    net = income - costs
+    wallet_add(net, "月薪结算（1/4 月）")
+    return {"income": income, "costs": costs, "net": net, "coach": coach}
 
 
 def total_bonus() -> dict:

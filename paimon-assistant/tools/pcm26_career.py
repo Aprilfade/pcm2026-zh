@@ -31,6 +31,12 @@ ITEMS = [
      "bonus": {"energy_max_pct": 1.0}, "desc": "计时赛省力，体力上限 +1%"},
     {"id": "helmet_vent", "name": "通风头盔", "price": 80000,
      "bonus": {"energy_pct": 1.0}, "desc": "热天更舒服，开场体力 +1%"},
+    {"id": "wheels_pro", "name": "旗舰气动轮组", "price": 2000000,
+     "bonus": {"energy_max_pct": 3.0}, "desc": "职业车队同款，体力上限 +3%"},
+    {"id": "frame_pro", "name": "旗舰轻量车架", "price": 3000000,
+     "bonus": {"regen_pct": 4.0}, "desc": "顶级爬坡车架，恢复 +4%"},
+    {"id": "tt_pro", "name": "定制计时车", "price": 2500000,
+     "bonus": {"energy_pct": 2.0}, "desc": "平路/计时赛专用，开场体力 +2%"},
 ]
 
 
@@ -120,6 +126,53 @@ def buy(item_id: str) -> dict:
     eq["owned"].append(item_id)
     _write(EQUIP, eq)
     return {"ok": True, "msg": f"已购买 {item['name']}"}
+
+
+FINANCE = ROOT / "build" / "career_finance.json"
+
+
+def finance() -> dict:
+    d = _read(FINANCE, {})
+    d.setdefault("coach", False)
+    d.setdefault("camp", False)
+    return d
+
+
+def set_coach(on: bool) -> dict:
+    d = finance()
+    d["coach"] = bool(on)
+    _write(FINANCE, d)
+    return d
+
+
+def buy_camp() -> dict:
+    d = finance()
+    d["camp"] = True
+    _write(FINANCE, d)
+    return d
+
+
+def consume_camp() -> bool:
+    d = finance()
+    if not d.get("camp"):
+        return False
+    d["camp"] = False
+    _write(FINANCE, d)
+    return True
+
+
+def settle_race(wage: int) -> dict:
+    """每场比赛结算四分之一个月工资与固定支出。"""
+    wage = int(wage or 0)
+    income = wage // 4
+    living = 12500
+    upkeep = 5000
+    share = int(income * 0.15)
+    coach = 75000 if finance().get("coach") else 0
+    costs = living + upkeep + share + coach
+    net = income - costs
+    wallet_add(net, "月薪结算（1/4 月）")
+    return {"income": income, "costs": costs, "net": net, "coach": coach}
 
 
 def total_bonus() -> dict:

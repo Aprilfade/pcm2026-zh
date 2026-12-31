@@ -19,7 +19,7 @@
 
 ## 安装与卸载
 
-从 GitHub Release 下载 `PCM26-Nego-Native-v1.0.0.zip` 并完整解压（不要只在压缩软件里双击运行）：
+从 GitHub Release 下载 `PCM26-Nego-Native-v1.3.0.zip` 并完整解压（不要只在压缩软件里双击运行）：
 
 1. **完全退出游戏**（Steam 可以开着）。
 2. 双击 **`一键安装.bat`**（脚本会自动从 Steam 注册表和 `libraryfolders.vdf` 探测游戏目录）。
@@ -74,6 +74,26 @@
 
 - 耐心降到 `≤0` 时谈判破裂：弹出原生「报价已拒绝」窗口并发送拒绝邮件。
 - 如果该车队在原生兴趣报价表 `DYN_procyclist_contract_offer` 里（多数意向车队都在），其 **`value_i_interest` 会真实扣减 40 并立即同步进数据库、随存档落盘**（拒绝窗里会直接显示 `旧兴趣 - 新兴趣`）。下次重开谈判该队兴趣更低，心理报价、初始耐心和签约费预算也跟着变差。没有用粗暴的「本局拉黑」，用的是游戏自己的兴趣数值。
+
+### v1.1 新增：难度联动与谈崩冷却
+
+- **难度显示与耐心修正**：选车队窗口新增一行 `难度: N`（原生全局难度，EXT 918 只读）。每高 1 级，车队初始耐心 **−5**（下限 25），即难度越高车队越没耐心陪你磨；
+- **谈崩冷却**：耐心归零谈崩后，该队在 **30 天**内拒绝与你重开谈判——选它点「确定」会弹出原生拒绝窗显示 `拒绝: N 天`，确认后回到选队页；换去谈别的球队不受影响。
+  - 冷却用游戏内日期计算（EXT 1251 `DateYMD_DiffInDay` + 1234 `GetCurrentDate`）；**冷却记录只存在本局运行内，读档会清空**（兴趣 −40 才是写库落盘的，两者独立）；
+  - 与某队谈成签约后，冷却记录一并清除。
+
+### v1.3 新增：签约改走原生链
+
+- **EXT 908 原生签约**：谈妥后把最终车队/月薪/年限/角色写入 `DYN_contract_cyclist_offer`(0xAFF) 并置原生状态 4，再调 `GameManager_SignContract(offerRowId)` → 原生 `GameProcess_Contract::SignContract 0x2d4a80` 创建 `DYN_contract_cyclist` 行、`ActiveContract 0x2d2d50` 置 active 与车手合同指针、成就与车队评估全部走原生；随后按 `0xB05` 回读新合同行校准谈妥月薪/角色；
+- 签约前清理旧 `fkIDnextcontract(0xB8C)` 预合同行，避免原生 `GetCyclistNewContractNextYear` 报两份明年合同；
+- **EXT 1166 `TransferValidation` 不可用于个人模式**：个人主角车手未标记可转会，实机触发 `Process_Transfer.cpp` assert，故不调用（v1.3 已移除）。
+- **EXT 909 `ValidateProcyclistContract(teamId)` 是原生个人模式提案入口**：会按原生薪档 `GetGridSalaryFromEvalRank` 生成工资并写 `DYN_transfer(0x37FF)`、发原生邮件、调 `OfficializeProcyclistTransfer 0x2d6050`；因它覆盖谈妥月薪，本 Mod 不采用。
+
+### v1.2 新增：原生工资诉求、耐心上限与 0xAFF 草稿续谈
+
+- **工资诉求锚**：选队页/薪资页新增 `薪资: N`，来自原生只读 EXT 990 `GameManager_GetCyclistWageDemand(车手ID)`（实机测得当前档 247000），并作为成交价下限；原生谈判次数上限 EXT 802 `GameManager_GetCyclistContractPatienceCount(车手ID)` 限制初始耐心 ≤ 次数×20；
+- **原生报价草稿**：谈判进度写入原生 `DYN_contract_cyclist_offer`(0xAFF) 的 mod 专用状态 9（不占用原生 4..8 枚举），存车队/角色/年限/月薪/耐心；「取消」或读档后再次点「续约」直接恢复到上次谈价页，谈崩与签约时自动删行；
+- **旧合同关闭**：签约时把旧 current 合同行 `gene_b_active_contract` 置 0、到期年收敛到当年，避免原生月薪汇总把新旧合同双计。
 
 ### 签约后实际落盘内容（已通过 sqlite 导出核对）
 

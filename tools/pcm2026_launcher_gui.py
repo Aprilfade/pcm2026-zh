@@ -63,8 +63,18 @@ TOOLBOX_EXE = ROOT / "PCM26_Paimon_Toolbox.exe"
 
 
 def _find_asset(name: str) -> Path | None:
-    """在 tools/assets 或 assets 里找素材（打包后两种目录结构都兼容）。"""
-    for base in (ROOT / "tools" / "assets", ROOT / "assets"):
+    """在源码目录、exe 目录和 PyInstaller 解包目录里找素材。"""
+    bases = [ROOT / "tools" / "assets", ROOT / "assets"]
+    try:
+        exe_dir = Path(sys.executable).resolve().parent
+        bases += [exe_dir / "tools" / "assets", exe_dir / "assets", exe_dir / "_internal" / "assets"]
+    except Exception:
+        pass
+    try:
+        bases.append(Path(sys._MEIPASS) / "assets")
+    except Exception:
+        pass
+    for base in bases:
         try:
             if base.is_dir() and (base / name).is_file():
                 return base / name
@@ -192,7 +202,8 @@ class Launcher:
     def __init__(self, root: tk.Tk):
         self.root = root
         root.title(f"PCM26 中文版 · 派蒙启动器 v{APP_VERSION}")
-        root.geometry("880x730")
+        root.geometry("900x660")
+        root.minsize(860, 620)
         root.configure(bg=BG)
         root.resizable(False, False)
 
@@ -282,59 +293,68 @@ class Launcher:
 
         btns = tk.Frame(right, bg=BG)
         btns.pack(fill="x")
-        self.btn_restore = RoundButton(btns, "状态恢复 2万", self.buy_restore, w=178, h=48, bg=ACCENT)
+        self.btn_restore = RoundButton(btns, "状态恢复 2万", self.buy_restore, w=150, h=42, bg=ACCENT)
         self.btn_restore.grid(row=0, column=0, padx=4, pady=4)
-        self.btn_agent = RoundButton(btns, "经纪人 30万", self.buy_agent, w=178, h=48, bg=GOLD, hover=GOLD_DARK)
+        self.btn_agent = RoundButton(btns, "经纪人 30万", self.buy_agent, w=150, h=42, bg=GOLD, hover=GOLD_DARK)
         self.btn_agent.grid(row=0, column=1, padx=4, pady=4)
-        self.btn_age = RoundButton(btns, "年轻1岁 100万", self.buy_age, w=178, h=48, bg=PINK, hover="#e3899c")
+        self.btn_age = RoundButton(btns, "年轻1岁 100万", self.buy_age, w=150, h=42, bg=PINK, hover="#e3899c")
         self.btn_age.grid(row=0, column=2, padx=4, pady=4)
         act = tk.Frame(right, bg=BG)
-        act.pack(fill="x", pady=(6, 10))
-        self.btn_launch = RoundButton(act, "▶ 启动", self.launch_game, w=120, h=56,
+        act.pack(fill="x", pady=(6, 8))
+        self.btn_launch = RoundButton(act, "▶ 启动", self.launch_game, w=96, h=46,
                                       bg=GREEN, hover=GREEN_DARK)
         self.btn_launch.pack(side="left")
-        self.btn_boost = RoundButton(act, "加速", self.toggle_boost, w=76, h=56,
+        self.btn_boost = RoundButton(act, "加速", self.toggle_boost, w=80, h=46,
                                      bg="#b48ad8", hover="#9a6cc4")
         self.btn_boost.pack(side="left", padx=(8, 0))
-        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=86, h=56,
+        self.btn_hud = RoundButton(act, "赛事助手", self.open_hud, w=92, h=46,
                                    bg="#7fb8e8", hover="#5f9bd0")
         self.btn_hud.pack(side="left", padx=(8, 0))
-        self.btn_hist = RoundButton(act, "战报", self.open_history, w=80, h=56,
+        self.btn_hist = RoundButton(act, "战报", self.open_history, w=70, h=46,
                                     bg="#e8b36a", hover="#d09a4f")
         self.btn_hist.pack(side="left", padx=(8, 0))
-        self.btn_prof = RoundButton(act, "个人主页", self.open_profile, w=96, h=56,
+        self.btn_prof = RoundButton(act, "个人主页", self.open_profile, w=88, h=46,
                                     bg="#8fd3c7", hover="#6fb8ab")
         self.btn_prof.pack(side="left", padx=(8, 0))
         row2 = tk.Frame(right, bg=BG)
-        row2.pack(pady=(0, 8))
-        self.btn_restore = RoundButton(row2, "状态恢复", self.restore_state_free, w=150, h=40,
+        row2.pack(fill="x", pady=(0, 8))
+        self.btn_restore = RoundButton(row2, "状态恢复", self.restore_state_free, w=104, h=36,
                                        bg="#c9e6b8", hover="#a9d294")
         self.btn_restore.pack(side="left")
-        self.btn_tuning = RoundButton(row2, "个人调校", self.open_tuning, w=110, h=40,
+        self.btn_tuning = RoundButton(row2, "个人调校", self.open_tuning, w=92, h=36,
                                       bg="#f5d9a8", hover="#e8c48a")
         self.btn_tuning.pack(side="left", padx=(8, 0))
-        self.btn_dbtables = RoundButton(row2, "数据表", self.open_dbedit, w=100, h=40,
+        self.btn_dbtables = RoundButton(row2, "数据表", self.open_dbedit, w=80, h=36,
                                         bg="#a8c8e8", hover="#84aed6")
         self.btn_dbtables.pack(side="left", padx=(8, 0))
-        self.btn_riders = RoundButton(row2, "车手表", self.open_rider_editor, w=100, h=40,
+        self.btn_riders = RoundButton(row2, "车手表", self.open_rider_editor, w=80, h=36,
                                       bg="#e8c2a8", hover="#d6a884")
         self.btn_riders.pack(side="left", padx=(8, 0))
+        self.btn_vram = RoundButton(row2, "释放显存", self.free_vram, w=92, h=36,
+                                    bg="#d8d8f0", hover="#c0c0e0")
+        self.btn_vram.pack(side="left", padx=(8, 0))
         row3 = tk.Frame(right, bg=BG)
-        row3.pack(pady=(0, 8))
-        self.btn_content = RoundButton(row3, "内容增强（奖金/赞助/报价）", self.open_content, w=220, h=40,
+        row3.pack(fill="x", pady=(0, 8))
+        self.btn_content = RoundButton(row3, "内容增强（奖金/赞助/报价）", self.open_content, w=120, h=36,
                                        bg="#f7c6d9", hover="#e8a8c2")
         self.btn_content.pack(side="left")
-        self.btn_manager = RoundButton(row3, "经理助手", self.open_manager, w=110, h=40,
+        self.btn_manager = RoundButton(row3, "经理助手", self.open_manager, w=84, h=36,
                                        bg="#b8e0c8", hover="#96cfa8")
         self.btn_manager.pack(side="left", padx=(8, 0))
-        self.btn_rt = RoundButton(row3, "实时战术", self.open_rt_tactics, w=100, h=40,
+        self.btn_rt = RoundButton(row3, "实时战术", self.open_rt_tactics, w=80, h=36,
                                   bg="#f5c6a8", hover="#e8a884")
         self.btn_rt.pack(side="left", padx=(8, 0))
-        self.btn_auto = RoundButton(row3, "AI驾驶", self.open_auto_ds, w=96, h=40,
+        self.btn_auto = RoundButton(row3, "AI驾驶", self.open_auto_ds, w=76, h=36,
                                     bg="#c9b3f0", hover="#b09ce0")
         self.btn_auto.pack(side="left", padx=(8, 0))
+        self.btn_newcareer = RoundButton(row3, "新档初始化", self.new_career, w=88, h=36,
+                                         bg="#ffd9a8", hover="#efc48a")
+        self.btn_newcareer.pack(side="left", padx=(8, 0))
+        self.btn_backfill = RoundButton(row3, "补录比赛", self.backfill_race, w=92, h=36,
+                                        bg="#cfe8ff", hover="#b3d4f0")
+        self.btn_backfill.pack(side="left", padx=(8, 0))
 
-        self.log = scrolledtext.ScrolledText(right, height=11, font=("Microsoft YaHei UI", 9),
+        self.log = scrolledtext.ScrolledText(right, height=8, font=("Microsoft YaHei UI", 9),
                                              bg="#f7fbff", fg=TEXT, relief="flat",
                                              highlightbackground=CARD_EDGE, highlightthickness=2)
         self.log.pack(fill="both", expand=True)
@@ -347,6 +367,21 @@ class Launcher:
 
     # ------------------------------------------------------------------ 更新检查
     def _start_update_check(self, manual: bool = False) -> None:
+        import json as _json
+        import time as _time
+        cache = ROOT / "build" / "update_check.json"
+        try:
+            if not manual and cache.exists():
+                ts = float(_json.loads(cache.read_text(encoding="utf-8")).get("ts", 0))
+                if _time.time() - ts < 12 * 3600:
+                    return
+        except Exception:
+            pass
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(_json.dumps({"ts": _time.time()}), encoding="utf-8")
+        except Exception:
+            pass
         threading.Thread(target=self._check_update, args=(manual,), daemon=True).start()
         threading.Thread(target=self._check_zh_update, args=(manual,), daemon=True).start()
 
@@ -688,6 +723,19 @@ class Launcher:
             self.root.after(0, self.refresh_boost)
             self.root.after(0, self.show_last_race_report)
             return
+        try:
+            import json as _json
+            import time as _time
+            stamp = ROOT / "build" / "last_settle.json"
+            if not force and stamp.exists():
+                ts = float(_json.loads(stamp.read_text(encoding="utf-8")).get("ts", 0))
+                if _time.time() - ts < 1800:
+                    self.root.after(0, self.refresh_balance)
+                    return
+            stamp.parent.mkdir(parents=True, exist_ok=True)
+            stamp.write_text(_json.dumps({"ts": _time.time()}), encoding="utf-8")
+        except Exception:
+            pass
         tasks = [
             ("青训/经理模式", ["tools/youth_manager.py", "apply"] + (["--force"] if force else [])),
             ("个人模式", ["tools/pcm2026_procyclist.py", "auto"] + (["--force"] if force else [])),
@@ -852,6 +900,99 @@ class Launcher:
             return
         if messagebox.askyesno("派蒙确认", "真的要花 100 万让车手年轻 1 岁吗？"):
             threading.Thread(target=self.buy, args=("age",), daemon=True).start()
+
+    def free_vram(self) -> None:
+        stopped = []
+        try:
+            import pcm26_gptsovits as gs
+            if gs.server_up():
+                gs.stop_server()
+                stopped.append("GPT-SoVITS")
+        except Exception:
+            pass
+        try:
+            import pcm26_voice as v
+            if v.stop_server():
+                stopped.append("CosyVoice")
+        except Exception:
+            pass
+        msg = ("已释放：" + "、".join(stopped)) if stopped else "当前没有运行中的语音服务"
+        try:
+            self.paimon_says(msg)
+        except Exception:
+            pass
+
+    def backfill_race(self) -> None:
+        win = tk.Toplevel(self.root)
+        win.title("补录上一场比赛")
+        win.configure(bg=BG)
+        win.geometry("340x240")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        tk.Label(win, text="名次（留空表示未完赛）", bg=BG, fg=TEXT,
+                 font=("Microsoft YaHei UI", 10)).pack(anchor="w", padx=16, pady=(14, 2))
+        e_rank = tk.Entry(win, font=("Microsoft YaHei UI", 11))
+        e_rank.pack(fill="x", padx=16)
+        tk.Label(win, text="挑战完成数（0-3）", bg=BG, fg=TEXT,
+                 font=("Microsoft YaHei UI", 10)).pack(anchor="w", padx=16, pady=(10, 2))
+        e_pass = tk.Entry(win, font=("Microsoft YaHei UI", 11))
+        e_pass.pack(fill="x", padx=16)
+        e_pass.insert(0, "0")
+
+        def go() -> None:
+            txt = e_rank.get().strip()
+            try:
+                rk = int(txt) if txt else None
+            except Exception:
+                rk = None
+            try:
+                ps = max(0, min(3, int(e_pass.get().strip() or 0)))
+            except Exception:
+                ps = 0
+            try:
+                import importlib.util
+                p = ROOT / "tools" / "pcm26_backfill.py"
+                if not p.exists():
+                    p = ROOT.parent / "tools" / "pcm26_backfill.py"
+                spec = importlib.util.spec_from_file_location("pcm26_backfill", p)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                res = mod.backfill(rk, ps)
+                self.say("—— 补录完成 ——")
+                for line in res.get("steps", []):
+                    self.say(line)
+                self.paimon_says("成绩补上啦，下一场结束会弹采访")
+            except Exception as e:
+                self.say(f"补录失败：{e}")
+            win.destroy()
+
+        RoundButton(win, "确认补录", go, w=150, h=42, bg=GREEN, hover=GREEN_DARK).pack(pady=16)
+
+    def new_career(self) -> None:
+        import tkinter.messagebox as mb
+        ok = mb.askyesno(
+            "派蒙确认",
+            "要把助手侧的个人模式进度重置为新档初始值吗？\n\n"
+            "钱包、人气、车队关系、剧情历史、训练、卡片\n"
+            "都会清零（会先自动备份到 build 目录）")
+        if not ok:
+            return
+        try:
+            import importlib.util
+            p = ROOT / "tools" / "pcm26_newcareer.py"
+            if not p.exists():
+                p = ROOT.parent / "tools" / "pcm26_newcareer.py"
+            spec = importlib.util.spec_from_file_location("pcm26_newcareer", p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            r = mod.reset()
+            self.paimon_says("新档初始化完成，旧数据已备份")
+            self.say("已重置：" + "、".join(r["files"]))
+            self.refresh_balance()
+        except Exception as e:
+            self.say(f"初始化失败：{e}")
 
     def launch_game(self) -> None:
         self._pre_race_check()
@@ -1339,15 +1480,15 @@ class Launcher:
 
     def refresh_boost(self) -> None:
         if not game_running():
-            self.btn_boost.set_label("比赛加速：需进比赛", "#9aa7b8")
+            self.btn_boost.set_label("加速：需比赛", "#9aa7b8")
             return
         state = self.boost_read()
         if state == "on":
-            self.btn_boost.set_label("比赛加速：已开启", "#e08a3c")
+            self.btn_boost.set_label("加速：开", "#e08a3c")
         elif state == "off":
-            self.btn_boost.set_label("比赛加速：已关闭", "#b48ad8")
+            self.btn_boost.set_label("加速：关", "#b48ad8")
         else:
-            self.btn_boost.set_label("比赛加速：不可用", "#9aa7b8")
+            self.btn_boost.set_label("加速：不可用", "#9aa7b8")
 
     def toggle_boost(self) -> None:
         if not game_running():
@@ -1376,13 +1517,61 @@ class Launcher:
                         "功率加成已开启，冲呀！" if action == "on" else "功率加成已关闭～")
 
 
+def _log_launcher(msg: str) -> None:
+    try:
+        import time as _t
+        with open(ROOT / "build" / "launcher_run.log", "a", encoding="utf-8") as f:
+            f.write(_t.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
+    except Exception:
+        pass
+
+
 def main() -> None:
+    import sys as _sys
+    def _hook(t, e, tb):
+        try:
+            import traceback
+            (ROOT / "build" / "launcher_crash.log").write_text(
+                "".join(traceback.format_exception(t, e, tb)), encoding="utf-8")
+        except Exception:
+            pass
+        _log_launcher("EXC " + repr(e))
+    _sys.excepthook = _hook
+    _log_launcher("start")
+    try:
+        import ctypes
+        from ctypes import wintypes as wt
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateMutexW.restype = wt.HANDLE
+        k32.CreateMutexW(None, False, "PCM26_PaimonLauncher_v1")
+        if ctypes.get_last_error() == 183:
+            return
+    except Exception:
+        pass
     try:  # 高 DPI 清晰显示
         import ctypes
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
         pass
     root = tk.Tk()
+
+    def _close_all() -> None:
+        _log_launcher("close requested")
+        try:
+            import pcm26_launcher
+            pcm26_launcher.stop()
+        except Exception:
+            pass
+        try:
+            root.destroy()
+        except Exception:
+            pass
+
+    try:
+        root.protocol("WM_DELETE_WINDOW", _close_all)
+    except Exception:
+        pass
+    _log_launcher("window shown")
     _pos_file = ROOT / "build" / "launcher_position.json"
     try:
         if _pos_file.exists():

@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 import tkinter as tk
+from tkinter import ttk
 from collections import deque
 from pathlib import Path
 
@@ -44,6 +45,11 @@ try:
     import pcm26_cards
 except Exception:
     pcm26_cards = None
+
+try:
+    import pcm26_training
+except Exception:
+    pcm26_training = None
 
 try:
     import pcm26_career
@@ -164,9 +170,25 @@ class HUD:
         except Exception:
             pass
         self.root.geometry(f"+{px}+{py}")
+        try:
+            self.root.update_idletasks()
+            self._apply_backdrop()
+            # 防止窗口超出屏幕（内容变高后旧坐标会把底部顶出屏幕）
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            w = self.root.winfo_width()
+            h = self.root.winfo_height()
+            nx = max(0, min(px, sw - w - 8))
+            ny = max(0, min(py, sh - h - 48))
+            if (nx, ny) != (px, py):
+                self.root.geometry(f"+{nx}+{ny}")
+        except Exception:
+            pass
 
-        pad = tk.Frame(self.root, bg=BG, padx=14, pady=10)
-        pad.pack(fill="both", expand=True)
+        outer = tk.Frame(self.root, bg="#2a3f57")
+        outer.pack(fill="both", expand=True)
+        pad = tk.Frame(outer, bg=BG, padx=13, pady=9)
+        pad.pack(fill="both", expand=True, padx=1, pady=1)
         head = tk.Frame(pad, bg=BG)
         head.pack(fill="x")
         tk.Label(head, text="✦ 派蒙赛事助手 ✦", fg=PINK, bg=BG,
@@ -176,13 +198,26 @@ class HUD:
         self.gear.pack(side="right")
         self.gear.bind("<Button-1>", lambda e: self.open_settings())
 
+        def section(title):
+            f = tk.Frame(pad, bg=BG)
+            f.pack(fill="x", pady=(6, 0))
+            tk.Frame(f, bg="#23344a", height=1).pack(fill="x", pady=(0, 3))
+            tk.Label(f, text=title, fg="#6f8fb0", bg=BG,
+                     font=("Microsoft YaHei", 8)).pack(anchor="w")
+            return f
+
+        sec_real = section("实时数据")
         self.lbl_speed = tk.Label(pad, text="速度 --", fg=ACCENT, bg=BG,
-                                  font=("Microsoft YaHei", 18, "bold"))
-        self.lbl_speed.pack(anchor="w", pady=(6, 0))
+                                  font=("Microsoft YaHei", 20, "bold"))
+        self.lbl_speed.pack(anchor="w", pady=(4, 0))
         self.lbl_power = tk.Label(pad, text="功率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_power.pack(anchor="w")
         self.lbl_wkg = tk.Label(pad, text="W/kg --   强度 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_wkg.pack(anchor="w")
+        self.lbl_hr = tk.Label(pad, text="心率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
+        self.lbl_hr.pack(anchor="w")
+
+        sec_race = section("赛况")
         self.lbl_grade = tk.Label(pad, text="坡度估算 --", fg=BLUE, bg=BG,
                                   font=("Microsoft YaHei", 11))
         self.lbl_grade.pack(anchor="w")
@@ -192,23 +227,32 @@ class HUD:
         self.lbl_role = tk.Label(pad, text="", fg="#9fd0ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_role.pack(anchor="w")
-        self.lbl_hr = tk.Label(pad, text="心率 --", fg=FG, bg=BG, font=("Microsoft YaHei", 12))
-        self.lbl_hr.pack(anchor="w")
+
+        sec_energy = section("体力")
         self.lbl_energy = tk.Label(pad, text="体力 --", fg=GREEN, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_energy.pack(anchor="w")
         self.lbl_eta = tk.Label(pad, text="体力预测 --", fg=BLUE, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_eta.pack(anchor="w")
         self.lbl_rec = tk.Label(pad, text="恢复 --", fg=BLUE, bg=BG, font=("Microsoft YaHei", 12))
         self.lbl_rec.pack(anchor="w")
+
+        sec_career = section("生涯")
         self.lbl_chal = tk.Label(pad, text="挑战 --", fg="#cfe8ff", bg=BG,
                                  font=("Microsoft YaHei", 10), wraplength=250, justify="left")
-        self.lbl_chal.pack(anchor="w", pady=(4, 0))
+        self.lbl_chal.pack(anchor="w", pady=(2, 0))
         self.chart = tk.Canvas(pad, width=250, height=74, bg="#0b1220",
                                highlightthickness=0)
         self.chart.pack(anchor="w", pady=(4, 0))
         self.lbl_say = tk.Label(pad, text="派蒙：别慌，先跟着大集团～（F9 隐藏/显示，Ctrl+Alt+D 菜单）", fg=PINK, bg=BG,
                                 font=("Microsoft YaHei", 10), wraplength=250, justify="left")
         self.lbl_say.pack(anchor="w", pady=(6, 0))
+
+        self._hud_order = [sec_real, self.lbl_speed, self.lbl_power, self.lbl_wkg, self.lbl_hr,
+                           sec_race, self.lbl_grade, self.lbl_climb, self.lbl_role,
+                           sec_energy, self.lbl_energy, self.lbl_eta, self.lbl_rec,
+                           sec_career, self.lbl_chal, self.chart, self.lbl_say]
+        self._hud_pady = {self.lbl_speed: (4, 0), self.lbl_chal: (2, 0),
+                          self.chart: (4, 0), self.lbl_say: (6, 0)}
 
         for w in (self.root, pad):
             w.bind("<Button-1>", self._start)
@@ -467,6 +511,14 @@ class HUD:
                 if pcm26_cards is not None and rank_info:
                     gained = pcm26_cards.award(rank_info[0], True)
                     lines.append(f"车队积分 +{gained}（当前 {pcm26_cards.points()}）")
+                if pcm26_career is not None:
+                    sal = pcm26_career.settle_race(self._wage())
+                    lines.append(f"月薪结算：收入 {sal['income']:,} 支出 {sal['costs']:,} 净 {sal['net']:+,}")
+                if pcm26_training is not None:
+                    tr = pcm26_training.on_race(rank_info[0] if rank_info else None)
+                    msg = tr.get("history", [{}])[-1].get("msg") if tr.get("history") else ""
+                    if msg:
+                        lines.append("训练：" + msg)
                 if role_msg:
                     lines.append("车队：" + role_msg)
                 if rival_msg:
@@ -1274,6 +1326,22 @@ class HUD:
         except Exception:
             pass
 
+    def _apply_camp(self):
+        if getattr(self, "_camp_done", False) or pcm26_career is None:
+            return
+        if not (self.mem and getattr(self, "_physio", 0)):
+            return
+        self._camp_done = True
+        try:
+            if not pcm26_career.consume_camp():
+                return
+            mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
+            if len(mx_raw) == 4:
+                mx = struct.unpack("<f", mx_raw)[0]
+                self.mem.wr(self._physio + BLUE_MAX, struct.pack("<f", mx * 1.03))
+        except Exception:
+            pass
+
     def _apply_equipment(self):
         if getattr(self, "_equip_done", False) or pcm26_career is None:
             return
@@ -1282,6 +1350,10 @@ class HUD:
         self._equip_done = True
         try:
             b = pcm26_career.total_bonus()
+            if pcm26_training is not None:
+                tb = pcm26_training.bonus()
+                for k in list(b):
+                    b[k] = b.get(k, 0.0) + tb.get(k, 0.0)
             cur_raw = self.mem.rd(self._physio + BLUE_CUR, 4)
             mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
             if len(cur_raw) != 4 or len(mx_raw) != 4:
@@ -1669,7 +1741,7 @@ class HUD:
         try:
             c.delete("all")
             w, h = 250, 74
-            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="")
+            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="", width=0)
             if not self.curve:
                 c.create_text(w / 2, h / 2, text="功率曲线（比赛开始后显示）",
                               fill="#4a6070", font=("Microsoft YaHei", 9))
@@ -1689,6 +1761,10 @@ class HUD:
                 y = h - 5 - (min(pl, maxp) / maxp) * (h - 14)
                 pts.extend([x, y])
             if len(pts) >= 4:
+                # 面积填充（阶梯半透明感）+ 发光主线
+                area = list(pts) + [pts[-2], h - 5, pts[0], h - 5]
+                c.create_polygon(*area, fill="#0f2436", outline="")
+                c.create_line(*pts, fill="#1b4f72", width=5, smooth=True)
                 c.create_line(*pts, fill=ACCENT, width=2, smooth=True)
             recent = [pl for t, pl in self.curve if now - t <= 30]
             avg30 = sum(recent) / len(recent) if recent else 0
@@ -1873,6 +1949,7 @@ class HUD:
                         self._rank_ts = now
                         self._last_rank = self._server_field_rank()
                     self._apply_equipment()
+                    self._apply_camp()
                     self._init_form_lock()
                     self._lock_form()
                     self._apply_pending_buff()
@@ -2054,32 +2131,34 @@ class HUD:
 
     # ---------------------------------------------------------------- 设置/紧凑
     def apply_compact(self) -> None:
-        """简洁模式：只留速度/功率/心率/体力，隐藏次要信息。"""
-        hide = [self.lbl_wkg, self.lbl_grade, self.lbl_climb, self.lbl_role, self.lbl_eta, self.lbl_rec,
-                self.lbl_chal, self.chart, self.lbl_say]
+        """简洁模式：只留速度/功率/心率/体力。"""
+        order = getattr(self, "_hud_order", None)
+        if order is None:
+            return
+        for w in order:
+            try:
+                w.pack_forget()
+            except Exception:
+                pass
         if int(self.cfg.get("compact", 0)):
-            for w in hide:
-                try:
-                    w.pack_forget()
-                except Exception:
-                    pass
+            keep = (self.lbl_speed, self.lbl_power, self.lbl_hr, self.lbl_energy)
         else:
-            order = [
-                (self.lbl_wkg, self.lbl_power, {}),
-                (self.lbl_grade, self.lbl_wkg, {}),
-                (self.lbl_climb, self.lbl_grade, {}),
-                (self.lbl_role, self.lbl_climb, {}),
-                (self.lbl_eta, self.lbl_energy, {}),
-                (self.lbl_rec, self.lbl_eta, {}),
-                (self.lbl_chal, self.lbl_rec, {"pady": (4, 0)}),
-                (self.chart, self.lbl_chal, {"pady": (4, 0)}),
-                (self.lbl_say, self.chart, {"pady": (6, 0)}),
-            ]
-            for w, after, kw in order:
-                try:
-                    w.pack(anchor="w", after=after, **kw)
-                except Exception:
-                    pass
+            keep = tuple(order)
+        for w in keep:
+            pady = self._hud_pady.get(w, (0, 0))
+            w.pack(anchor="w", pady=pady)
+        try:
+            self._fit_window()
+        except Exception:
+            pass
+
+    def _plugin_installed(self) -> bool:
+        try:
+            dll = Path(r"D:\Steam\steamapps\common\Pro Cycling Manager 2026\PCM\Binaries\Win64\GameCyclingDLL_Master.dll")
+            data = dll.read_bytes()
+            return b".aidrv" in data
+        except Exception:
+            return False
 
     def open_settings(self) -> None:
         if self._settings_win is not None and self._settings_win.winfo_exists():
@@ -2088,70 +2167,78 @@ class HUD:
         win = tk.Toplevel(self.root)
         win.title("赛事助手设置（Ctrl+Alt+D）")
         win.configure(bg=BG)
-        win.geometry("540x720")
+        win.geometry("520x420")
         win.resizable(False, False)
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
         self._settings_win = win
 
-        def row(text):
-            f = tk.Frame(win, bg=BG)
-            f.pack(fill="x", padx=16, pady=3)
-            tk.Label(f, text=text, fg=FG, bg=BG, width=14, anchor="w",
+        style = ttk.Style(win)
+        try:
+            style.theme_use("default")
+        except Exception:
+            pass
+        style.configure("TNotebook", background=BG, borderwidth=0)
+        style.configure("TNotebook.Tab", background="#1b2635", foreground="#cfe8ff",
+                        padding=(16, 6), font=("Microsoft YaHei", 9))
+        style.map("TNotebook.Tab",
+                  background=[("selected", "#31527a")],
+                  foreground=[("selected", "#ffffff")])
+
+        nb = ttk.Notebook(win)
+        nb.pack(fill="both", expand=True, padx=10, pady=(10, 4))
+        tabs = {}
+        for name in ("常规", "显示", "生涯"):
+            f = tk.Frame(nb, bg=BG)
+            nb.add(f, text=name)
+            tabs[name] = f
+
+        vars_ = {}
+
+        def row(parent, text):
+            f = tk.Frame(parent, bg=BG)
+            f.pack(fill="x", padx=12, pady=4)
+            tk.Label(f, text=text, fg=FG, bg=BG, width=15, anchor="w",
                      font=("Microsoft YaHei", 10)).pack(side="left")
             return f
 
-        vars_ = {}
         for key, label, default in (
             ("weight_kg", "体重(kg)", 69.0),
             ("max_hr", "最大心率", 190.0),
             ("alert_energy", "体力告警(%)", 25),
             ("story_delay_s", "采访延迟(秒)", 10),
         ):
-            f = row(label)
+            f = row(tabs["常规"], label)
             var = tk.StringVar(value=str(self.cfg.get(key, default)))
-            tk.Entry(f, textvariable=var, width=10).pack(side="left")
+            tk.Entry(f, textvariable=var, width=10, bg="#0f1724", fg=FG,
+                     insertbackground=FG, relief="flat").pack(side="left", ipady=2)
             vars_[key] = var
+
         for key, label in (
-            ("show_chart", "显示功率曲线"),
-            ("climb_hint", "显示坡度"),
             ("slope_ocr", "坡度用 OCR 读游戏"),
             ("auto_hide", "暂停/退出自动隐藏"),
+            ("show_chart", "显示功率曲线"),
+            ("climb_hint", "显示坡度/爬坡"),
             ("compact", "简洁模式"),
             ("alert_sound", "体力低告警音"),
             ("auto_screenshot", "冲线自动截图"),
             ("energy_forecast", "体力-坡度预测"),
             ("story_events", "赛后剧情/采访"),
         ):
-            f = row(label)
+            f = row(tabs["显示"], label)
             var = tk.IntVar(value=1 if int(self.cfg.get(key, 1)) else 0)
             tk.Checkbutton(f, variable=var, bg=BG, activebackground=BG, fg=FG,
-                                    selectcolor="#1b2635", activeforeground=FG
-                                    ).pack(side="left")
+                           selectcolor="#1b2635", activeforeground=FG).pack(side="left")
             vars_[key] = var
 
-        def save():
-            try:
-                self.cfg["weight_kg"] = max(40.0, min(120.0, float(vars_["weight_kg"].get())))
-                self.cfg["max_hr"] = max(120.0, min(230.0, float(vars_["max_hr"].get())))
-                self.cfg["alert_energy"] = max(5.0, min(80.0, float(vars_["alert_energy"].get())))
-                self.cfg["story_delay_s"] = max(0.0, min(120.0, float(vars_["story_delay_s"].get())))
-                for key in ("show_chart", "climb_hint", "slope_ocr", "auto_hide",
-                            "compact", "alert_sound", "auto_screenshot", "energy_forecast",
-                            "story_events"):
-                    self.cfg[key] = int(vars_[key].get())
-                CONFIG_PATH.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=1),
-                                       encoding="utf-8")
-                self.apply_compact()
-                self.lbl_say.config(text="派蒙：设置已保存（下次启动仍生效）")
-            except Exception as e:
-                self.lbl_say.config(text=f"保存失败：{e}")
-            win.destroy()
-
         role_var = tk.StringVar(value=(pcm26_story.load_state().get("role") if pcm26_story else "主将") or "主将")
-        role_row = tk.Frame(win, bg=BG)
-        role_row.pack(fill="x", padx=16, pady=(6, 2))
-        tk.Label(role_row, text="车队角色", fg=FG, bg=BG, width=14, anchor="w",
+        role_f = tk.Frame(tabs["生涯"], bg=BG)
+        role_f.pack(fill="x", padx=12, pady=(8, 2))
+        tk.Label(role_f, text="车队角色", fg=FG, bg=BG, width=15, anchor="w",
                  font=("Microsoft YaHei", 10)).pack(side="left")
-        om = tk.OptionMenu(role_row, role_var, "主将", "副将", "自由人")
+        om = tk.OptionMenu(role_f, role_var, "主将", "副将", "自由人")
         om.configure(bg="#1b2635", fg=FG, activebackground="#2a3a4f", highlightthickness=0)
         om.pack(side="left")
 
@@ -2164,17 +2251,8 @@ class HUD:
                 pass
         role_var.trace_add("write", _role_changed)
 
-        btns = tk.Frame(win, bg=BG)
-        btns.pack(fill="x", padx=16, pady=12)
-        tk.Button(btns, text="保存", command=save, bg="#7fb8e8", fg="white",
-                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4).pack(side="left")
-        tk.Button(btns, text="取消", command=win.destroy, bg="#c9e6b8", fg="#2f5540",
-                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4
-                  ).pack(side="left", padx=8)
-        menu = tk.Frame(win, bg=BG)
-        menu.pack(fill="x", padx=14, pady=(8, 2))
         entries = [("战术卡", self.open_cards_window)]
-        if (ROOT / "build" / "aidrv_info.json").exists():
+        if self._plugin_installed():
             entries.append(("AI干预（实验）", self.open_intervene_window))
         if int(self.cfg.get("experimental_teamkeys", 0)):
             entries += [("队友：领骑", lambda: self._send_team_keys("pace")),
@@ -2182,17 +2260,49 @@ class HUD:
                         ("队友：保持", lambda: self._send_team_keys("hold"))]
         entries += [("转会期", self.open_transfer_window),
                     ("经纪人", self.open_agent_window),
-                    ("装备商店", self.open_shop_window)]
+                    ("装备商店", self.open_shop_window),
+                    ("训练", self.open_training_window),
+                    ("财务", self.open_finance_window)]
+
+        menu = tk.Frame(tabs["生涯"], bg=BG)
+        menu.pack(fill="x", padx=10, pady=(8, 2))
         for c in range(3):
             menu.columnconfigure(c, weight=1)
         for i, (txt2, cmd) in enumerate(entries):
             tk.Button(menu, text=txt2, command=cmd, bg="#7fb8e8", fg="white",
-                      relief="flat", font=("Microsoft YaHei", 9), padx=6, pady=4
+                      relief="flat", font=("Microsoft YaHei", 9), padx=6, pady=6
                       ).grid(row=i // 3, column=i % 3, sticky="ew", padx=2, pady=2)
-        tk.Label(win, text="提示：Ctrl+Alt+D 打开这个菜单，F9 隐藏/显示", fg=BLUE, bg=BG,
-                 font=("Microsoft YaHei", 9)).pack(anchor="w", padx=16)
+        tk.Label(tabs["生涯"], text="车队角色影响赛后评估；战术卡/训练/财务都在这里进。",
+                 fg=BLUE, bg=BG, font=("Microsoft YaHei", 8)).pack(anchor="w", padx=12, pady=(6, 0))
 
-    # ---------------------------------------------------------------- 转会窗口
+        def save():
+            try:
+                self.cfg["weight_kg"] = max(40.0, min(120.0, float(vars_["weight_kg"].get())))
+                self.cfg["max_hr"] = max(120.0, min(230.0, float(vars_["max_hr"].get())))
+                self.cfg["alert_energy"] = max(5.0, min(80.0, float(vars_["alert_energy"].get())))
+                self.cfg["story_delay_s"] = max(0.0, min(120.0, float(vars_["story_delay_s"].get())))
+                for key in ("slope_ocr", "auto_hide", "show_chart", "climb_hint",
+                            "compact", "alert_sound", "auto_screenshot", "energy_forecast",
+                            "story_events"):
+                    self.cfg[key] = int(vars_[key].get())
+                CONFIG_PATH.write_text(json.dumps(self.cfg, ensure_ascii=False, indent=1),
+                                       encoding="utf-8")
+                self.apply_compact()
+                self.lbl_say.config(text="派蒙：设置已保存")
+            except Exception as e:
+                self.lbl_say.config(text=f"保存失败：{e}")
+            win.destroy()
+
+        btns = tk.Frame(win, bg=BG)
+        btns.pack(fill="x", padx=16, pady=(2, 10))
+        tk.Button(btns, text="保存", command=save, bg="#7fb8e8", fg="white",
+                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4).pack(side="left")
+        tk.Button(btns, text="取消", command=win.destroy, bg="#c9e6b8", fg="#2f5540",
+                  relief="flat", font=("Microsoft YaHei", 10), padx=18, pady=4
+                  ).pack(side="left", padx=8)
+        tk.Label(win, text="F9 隐藏/显示 · Ctrl+Alt+D 打开本菜单", fg=BLUE, bg=BG,
+                 font=("Microsoft YaHei", 8)).pack(anchor="w", padx=16, pady=(0, 6))
+
     def open_transfer_window(self) -> None:
         if pcm26_transfer is None:
             return
@@ -2311,6 +2421,147 @@ class HUD:
                   font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14, pady=(10, 2))
         tk.Label(win, text="赞助/表演赛收入进入钱包，可用于买装备。",
                  fg=BLUE, bg=BG, font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14)
+
+    def _wage(self) -> int:
+        if getattr(self, "_wage_cache", None) is not None:
+            return self._wage_cache
+        try:
+            import sys as _s
+            _s.path.insert(0, str(ROOT / "tools"))
+            import pcm26_transfer
+            self._wage_cache = int(pcm26_transfer.read_player().get("wage") or 0)
+        except Exception:
+            self._wage_cache = 0
+        return self._wage_cache
+
+    def open_training_window(self) -> None:
+        if pcm26_training is None:
+            return
+        win = tk.Toplevel(self.root)
+        win.title("训练")
+        win.configure(bg=BG)
+        win.geometry("440x430")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        st = pcm26_training.status()
+        tk.Label(win, text="训练计划", fg=PINK, bg=BG,
+                 font=("Microsoft YaHei", 13, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
+        tk.Label(win, text=f"当前：{st['plan_name']} · 进度 {st['sessions']}/{st['need']}"
+                           + ("（教练 +50%）" if st["coach"] else ""),
+                 fg=BLUE, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
+        b = st.get("buff") or {}
+        if b:
+            tk.Label(win, text=f"训练成果：{b.get('name')}（剩 {b.get('races_left')} 场）",
+                     fg=GREEN, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
+        try:
+            import pcm26_attributes as AT
+            info = AT.read_attributes()
+            txt = "  ".join(f"{AT.LABELS.get(k, k)} {v}" for k, v in info["attrs"].items())
+            tk.Label(win, text="当前属性：" + txt, fg=FG, bg=BG, wraplength=400,
+                     justify="left", font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14, pady=(4, 0))
+            pend = pcm26_training.pending()
+            if pend:
+                ptxt = "  ".join(f"{AT.LABELS.get(k, k)} +{v}" for k, v in pend.items())
+                tk.Label(win, text="待写入成长：" + ptxt + "（游戏退出后自动写入）",
+                         fg=WARN, bg=BG, wraplength=400, justify="left",
+                         font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14)
+        except Exception:
+            pass
+        body = tk.Frame(win, bg=BG)
+        body.pack(fill="x", padx=14, pady=(10, 0))
+        for key, p in pcm26_training.PLANS.items():
+            txt = f"{p['name']}：{p['desc']}"
+
+            def pick(k=key, w=win):
+                pcm26_training.choose(k)
+                self.lbl_say.config(text=f"派蒙：训练计划改为「{pcm26_training.PLANS[k]['name']}」")
+                w.destroy()
+
+            tk.Button(body, text=txt, command=pick, bg="#7fb8e8", fg="white",
+                      relief="flat", anchor="w", justify="left", wraplength=400,
+                      font=("Microsoft YaHei", 9), padx=8, pady=4).pack(fill="x", pady=2)
+        tk.Label(win, text="每场比赛算 1 次训练课，4 次结算一次训练成果，生效 5 场。",
+                 fg=BLUE, bg=BG, font=("Microsoft YaHei", 8)).pack(anchor="w", padx=14, pady=(8, 0))
+
+    def open_finance_window(self) -> None:
+        if pcm26_career is None:
+            return
+        win = tk.Toplevel(self.root)
+        win.title("财务")
+        win.configure(bg=BG)
+        win.geometry("460x460")
+        try:
+            win.attributes("-topmost", True)
+        except Exception:
+            pass
+        w = pcm26_career.wallet()
+        fin = pcm26_career.finance()
+        wage = self._wage()
+        income = wage // 4
+        costs = 12500 + 5000 + int(income * 0.15) + (75000 if fin.get("coach") else 0)
+        tk.Label(win, text="财务", fg=PINK, bg=BG, font=("Microsoft YaHei", 13, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
+        tk.Label(win, text=f"余额 {int(w.get('balance', 0)):,} €   月薪 {wage:,} €", fg=BLUE, bg=BG,
+                 font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14)
+        tk.Label(win, text=f"每场结算：收入 {income:,}  支出 {costs:,}  净 {income-costs:+,}",
+                 fg=FG, bg=BG, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=14, pady=(4, 0))
+
+        def line(text, cmd, color="#7fb8e8", fg="white"):
+            tk.Button(win, text=text, command=cmd, bg=color, fg=fg, relief="flat",
+                      anchor="w", justify="left", font=("Microsoft YaHei", 9),
+                      padx=8, pady=4).pack(fill="x", padx=14, pady=2)
+
+        def toggle_coach():
+            pcm26_career.set_coach(not fin.get("coach"))
+            self.lbl_say.config(text="派蒙：私人教练已" + ("订阅" if not fin.get("coach") else "取消") + "（每场 75,000 €）")
+            win.destroy()
+
+        def buy_camp():
+            if pcm26_career.wallet().get("balance", 0) < 800000:
+                self.lbl_say.config(text="派蒙：钱不够（需要 800,000）")
+                return
+            pcm26_career.wallet_add(-800000, "高原训练营")
+            pcm26_career.buy_camp()
+            self.lbl_say.config(text="派蒙：高原训练营已安排，下一场体力上限 +3%")
+            win.destroy()
+
+        def donate():
+            if pcm26_career.wallet().get("balance", 0) < 500000:
+                self.lbl_say.config(text="派蒙：钱不够")
+                return
+            pcm26_career.wallet_add(-500000, "慈善捐赠")
+            if pcm26_story is not None:
+                st = pcm26_story.load_state()
+                st["popularity"] = int(st.get("popularity", 0)) + 5
+                st["team_relation"] = int(st.get("team_relation", 0)) + 1
+                pcm26_story.save_state(st)
+            self.lbl_say.config(text="派蒙：捐赠完成，人气 +5、车队关系 +1")
+            win.destroy()
+
+        def luxury():
+            if pcm26_career.wallet().get("balance", 0) < 1500000:
+                self.lbl_say.config(text="派蒙：钱不够")
+                return
+            pcm26_career.wallet_add(-1500000, "豪车/房产")
+            if pcm26_story is not None:
+                st = pcm26_story.load_state()
+                st["popularity"] = int(st.get("popularity", 0)) + 3
+                pcm26_story.save_state(st)
+            self.lbl_say.config(text="派蒙：买了豪车，人气 +3")
+            win.destroy()
+
+        line(("私人教练：已订阅（每场 75,000 €）" if fin.get("coach") else "订阅私人教练（每场 75,000 €）"), toggle_coach)
+        line("高原训练营 800,000 € → 下一场体力上限 +3%", buy_camp)
+        line("慈善捐赠 500,000 € → 人气 +5 / 车队 +1", donate, "#c9e6b8", "#2f5540")
+        line("豪车/房产 1,500,000 € → 人气 +3", luxury, "#c9e6b8", "#2f5540")
+        line("立即结算一场月薪（1/4 月）", lambda: (self._settle_salary(), win.destroy()), "#3d5a75")
+
+    def _settle_salary(self) -> None:
+        if pcm26_career is None:
+            return
+        r = pcm26_career.settle_race(self._wage())
+        self.lbl_say.config(text=f"派蒙：月薪结算 收入 {r['income']:,} 支出 {r['costs']:,} 净 {r['net']:+,}")
 
     def open_shop_window(self) -> None:
         if pcm26_career is None:
@@ -2549,6 +2800,45 @@ class HUD:
         except Exception:
             pass
 
+    def _fit_window(self) -> None:
+        try:
+            self.root.update_idletasks()
+            w = self.root.winfo_reqwidth()
+            h = self.root.winfo_reqheight() + 26
+            x = self.root.winfo_x()
+            y = self.root.winfo_y()
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            x = max(0, min(x, sw - w - 8))
+            y = max(0, min(y, sh - h - 48))
+            self.root.geometry(f"{w}x{h}+{x}+{y}")
+        except Exception:
+            pass
+
+    def _apply_backdrop(self) -> None:
+        """Win11 亚克力(毛玻璃) + 圆角，走 DWM 合成器，几乎不耗 CPU。"""
+        try:
+            u = ctypes.windll.user32
+            dwm = ctypes.windll.dwmapi
+            hwnd = u.GetParent(self.root.winfo_id()) or self.root.winfo_id()
+            corner = ctypes.c_int(2)  # DWMWCP_ROUND
+            dwm.DwmSetWindowAttribute(ctypes.c_void_p(hwnd), 33, ctypes.byref(corner), 4)
+
+            class ACCENT(ctypes.Structure):
+                _fields_ = [("AccentState", ctypes.c_int), ("AccentFlags", ctypes.c_int),
+                            ("GradientColor", ctypes.c_uint), ("AnimationId", ctypes.c_int)]
+
+            class DATA(ctypes.Structure):
+                _fields_ = [("Attribute", ctypes.c_int), ("Data", ctypes.c_void_p),
+                            ("SizeOfData", ctypes.c_size_t)]
+
+            accent = ACCENT(4, 2, 0xCC0B1220, 0)  # ACCENT_ENABLE_ACRYLICBLURBEHIND
+            data = DATA(19, ctypes.cast(ctypes.pointer(accent), ctypes.c_void_p),
+                        ctypes.sizeof(accent))
+            u.SetWindowCompositionAttribute(ctypes.c_void_p(hwnd), ctypes.byref(data))
+        except Exception:
+            pass
+
     def _start(self, e):
         self._x, self._y = e.x_root, e.y_root
 
@@ -2767,6 +3057,22 @@ if __name__ == "__main__":
         except Exception:
             pass
 
+    def _apply_camp(self):
+        if getattr(self, "_camp_done", False) or pcm26_career is None:
+            return
+        if not (self.mem and getattr(self, "_physio", 0)):
+            return
+        self._camp_done = True
+        try:
+            if not pcm26_career.consume_camp():
+                return
+            mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
+            if len(mx_raw) == 4:
+                mx = struct.unpack("<f", mx_raw)[0]
+                self.mem.wr(self._physio + BLUE_MAX, struct.pack("<f", mx * 1.03))
+        except Exception:
+            pass
+
     def _apply_equipment(self):
         if getattr(self, "_equip_done", False) or pcm26_career is None:
             return
@@ -2775,6 +3081,10 @@ if __name__ == "__main__":
         self._equip_done = True
         try:
             b = pcm26_career.total_bonus()
+            if pcm26_training is not None:
+                tb = pcm26_training.bonus()
+                for k in list(b):
+                    b[k] = b.get(k, 0.0) + tb.get(k, 0.0)
             cur_raw = self.mem.rd(self._physio + BLUE_CUR, 4)
             mx_raw = self.mem.rd(self._physio + BLUE_MAX, 4)
             if len(cur_raw) != 4 or len(mx_raw) != 4:
@@ -3162,7 +3472,7 @@ if __name__ == "__main__":
         try:
             c.delete("all")
             w, h = 250, 74
-            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="")
+            c.create_rectangle(0, 0, w, h, fill="#0b1220", outline="", width=0)
             if not self.curve:
                 c.create_text(w / 2, h / 2, text="功率曲线（比赛开始后显示）",
                               fill="#4a6070", font=("Microsoft YaHei", 9))
@@ -3182,6 +3492,10 @@ if __name__ == "__main__":
                 y = h - 5 - (min(pl, maxp) / maxp) * (h - 14)
                 pts.extend([x, y])
             if len(pts) >= 4:
+                # 面积填充（阶梯半透明感）+ 发光主线
+                area = list(pts) + [pts[-2], h - 5, pts[0], h - 5]
+                c.create_polygon(*area, fill="#0f2436", outline="")
+                c.create_line(*pts, fill="#1b4f72", width=5, smooth=True)
                 c.create_line(*pts, fill=ACCENT, width=2, smooth=True)
             recent = [pl for t, pl in self.curve if now - t <= 30]
             avg30 = sum(recent) / len(recent) if recent else 0
@@ -3366,6 +3680,7 @@ if __name__ == "__main__":
                         self._rank_ts = now
                         self._last_rank = self._server_field_rank()
                     self._apply_equipment()
+                    self._apply_camp()
                     self._init_form_lock()
                     self._lock_form()
                     self._apply_pending_buff()
@@ -3546,33 +3861,13 @@ if __name__ == "__main__":
         self._ocr_proc = None
 
     # ---------------------------------------------------------------- 设置/紧凑
-    def apply_compact(self) -> None:
-        """简洁模式：只留速度/功率/心率/体力，隐藏次要信息。"""
-        hide = [self.lbl_wkg, self.lbl_grade, self.lbl_climb, self.lbl_role, self.lbl_eta, self.lbl_rec,
-                self.lbl_chal, self.chart, self.lbl_say]
-        if int(self.cfg.get("compact", 0)):
-            for w in hide:
-                try:
-                    w.pack_forget()
-                except Exception:
-                    pass
-        else:
-            order = [
-                (self.lbl_wkg, self.lbl_power, {}),
-                (self.lbl_grade, self.lbl_wkg, {}),
-                (self.lbl_climb, self.lbl_grade, {}),
-                (self.lbl_role, self.lbl_climb, {}),
-                (self.lbl_eta, self.lbl_energy, {}),
-                (self.lbl_rec, self.lbl_eta, {}),
-                (self.lbl_chal, self.lbl_rec, {"pady": (4, 0)}),
-                (self.chart, self.lbl_chal, {"pady": (4, 0)}),
-                (self.lbl_say, self.chart, {"pady": (6, 0)}),
-            ]
-            for w, after, kw in order:
-                try:
-                    w.pack(anchor="w", after=after, **kw)
-                except Exception:
-                    pass
+    def _plugin_installed(self) -> bool:
+        try:
+            dll = Path(r"D:\Steam\steamapps\common\Pro Cycling Manager 2026\PCM\Binaries\Win64\GameCyclingDLL_Master.dll")
+            data = dll.read_bytes()
+            return b".aidrv" in data
+        except Exception:
+            return False
 
     def open_settings(self) -> None:
         if self._settings_win is not None and self._settings_win.winfo_exists():
@@ -3601,7 +3896,8 @@ if __name__ == "__main__":
         ):
             f = row(label)
             var = tk.StringVar(value=str(self.cfg.get(key, default)))
-            tk.Entry(f, textvariable=var, width=10).pack(side="left")
+            tk.Entry(f, textvariable=var, width=10, bg="#0f1724", fg=FG,
+                     insertbackground=FG, relief="flat").pack(side="left", ipady=2)
             vars_[key] = var
         for key, label in (
             ("show_chart", "显示功率曲线"),
@@ -3935,6 +4231,45 @@ if __name__ == "__main__":
                 self._idle_hidden = False
             else:
                 self.root.withdraw()
+        except Exception:
+            pass
+
+    def _fit_window(self) -> None:
+        try:
+            self.root.update_idletasks()
+            w = self.root.winfo_reqwidth()
+            h = self.root.winfo_reqheight() + 26
+            x = self.root.winfo_x()
+            y = self.root.winfo_y()
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            x = max(0, min(x, sw - w - 8))
+            y = max(0, min(y, sh - h - 48))
+            self.root.geometry(f"{w}x{h}+{x}+{y}")
+        except Exception:
+            pass
+
+    def _apply_backdrop(self) -> None:
+        """Win11 亚克力(毛玻璃) + 圆角，走 DWM 合成器，几乎不耗 CPU。"""
+        try:
+            u = ctypes.windll.user32
+            dwm = ctypes.windll.dwmapi
+            hwnd = u.GetParent(self.root.winfo_id()) or self.root.winfo_id()
+            corner = ctypes.c_int(2)  # DWMWCP_ROUND
+            dwm.DwmSetWindowAttribute(ctypes.c_void_p(hwnd), 33, ctypes.byref(corner), 4)
+
+            class ACCENT(ctypes.Structure):
+                _fields_ = [("AccentState", ctypes.c_int), ("AccentFlags", ctypes.c_int),
+                            ("GradientColor", ctypes.c_uint), ("AnimationId", ctypes.c_int)]
+
+            class DATA(ctypes.Structure):
+                _fields_ = [("Attribute", ctypes.c_int), ("Data", ctypes.c_void_p),
+                            ("SizeOfData", ctypes.c_size_t)]
+
+            accent = ACCENT(4, 2, 0xCC0B1220, 0)  # ACCENT_ENABLE_ACRYLICBLURBEHIND
+            data = DATA(19, ctypes.cast(ctypes.pointer(accent), ctypes.c_void_p),
+                        ctypes.sizeof(accent))
+            u.SetWindowCompositionAttribute(ctypes.c_void_p(hwnd), ctypes.byref(data))
         except Exception:
             pass
 

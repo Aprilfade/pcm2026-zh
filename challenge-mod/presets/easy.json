@@ -1,0 +1,66 @@
+{
+ "settle_month": 12,
+ "penalty": 200000,
+ "challenges": [
+  {
+   "id": "budget",
+   "type": "budget_ge",
+   "tiers": [
+    {
+     "target": 2000000,
+     "reward": 200000
+    },
+    {
+     "target": 5000000,
+     "reward": 400000
+    }
+   ],
+   "label": "预算:"
+  },
+  {
+   "id": "rank",
+   "type": "rank_le",
+   "tiers": [
+    {
+     "target": 30,
+     "reward": 300000
+    },
+    {
+     "target": 15,
+     "reward": 800000
+    }
+   ],
+   "label": "世界前30/15:"
+  },
+  {
+   "id": "wins",
+   "type": "stage_wins_ge",
+   "tiers": [
+    {
+     "target": 2,
+     "reward": 200000
+    },
+    {
+     "target": 4,
+     "reward": 500000
+    }
+   ],
+   "label": "赛段胜:"
+  },
+  {
+   "id": "rwins",
+   "type": "rider_stage_wins_ge",
+   "tiers": [
+    {
+     "target": 1,
+     "reward": 250000
+    },
+    {
+     "target": 3,
+     "reward": 600000
+    }
+   ],
+   "label": "车手赛段胜:"
+  }
+ ]
+}

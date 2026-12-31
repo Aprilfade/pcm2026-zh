@@ -1,6 +1,24 @@
-# PCM26 个人模式「原生解约 + 合同谈判」Mod v1.0.0
+# PCM26 个人模式「原生解约 + 合同谈判」Mod v1.3.0
 
 > 单独的功能性 Mod（与中文汉化版本号相互独立），全部交互窗口均使用**游戏原生弹窗**，已在本机实机跑通并用 sqlite 导出核对存档落盘。
+
+## v1.3.0 新增
+
+- **签约改走游戏原生链**：`EXT 908 GameManager_SignContract` → `SignContract 0x2d4a80` / `ActiveContract 0x2d2d50`，原生创建合同行、激活与刷新指针，谈妥月薪（实机 340000）/角色/年限保持生效；签约前清旧预合同行，消除两份明年合同的原生 assert；
+- 实机验证：到期 2030、下赛季车队同步、无合同相关 ASSERT；EXT 1166 确认仅限经理模式（个人模式会 assert），已移除。
+
+## v1.2.0 新增
+
+- **原生工资诉求锚**：选队页/薪资页显示 `薪资: N`（EXT 990 只读，实机 247000），作为成交价下限；原生谈判次数上限（EXT 802）限制初始耐心；
+- **0xAFF 原生报价草稿与续谈**：谈判进度写入 `DYN_contract_cyclist_offer` 状态 9（车队/角色/年限/月薪/耐心），取消或读档后重开「续约」直接回到上次谈价；谈崩/签约自动删行（实机核对：月薪 340000 续谈恢复、谈崩后回选队页）；
+- **旧合同关闭**：签约时旧 current 合同行 active=0、到期年收敛到当年，防原生月薪/品牌估值双计；
+- 仍适配 **Steam Build 27476508（1.12.0.706）**，直接覆盖安装即可。
+
+## v1.1.0 新增
+
+- **选车队窗口显示原生全局难度**（只读 EXT 918，实机测得当前档位 4），并让难度真正参与谈判：**每高 1 级，车队初始耐心 −5，下限 25**（实机核对：兴趣 110 → 基础耐心 60 → 难度 4 后显示 40）。
+- **谈崩后 30 天冷却**：谈崩的同一支球队在 30 天内拒绝重开谈判，选队点「确定」会弹出原生拒绝窗 `拒绝: N 天`，确认后回到选队页；其余球队照常可谈；签下该队或读档后冷却清除（冷却为运行期内状态，兴趣 −40 仍照常写库落盘）。
+- 仍适配 **Steam Build 27476508（1.12.0.706）**，载荷 pak 与 v1.0.0 不共用哈希，直接覆盖安装即可（安装器会校验）。
 
 ## 适用版本（装前必看）
 
@@ -39,7 +57,7 @@
 
 ## 安装 / 卸载方法
 
-1. 完全退出游戏（Steam 可保持开启），下载并**完整解压** `PCM26-Nego-Native-v1.0.0.zip`。
+1. 完全退出游戏（Steam 可保持开启），下载并**完整解压** `PCM26-Nego-Native-v1.3.0.zip`。
 2. 双击 `一键安装.bat`。脚本会自动探测 Steam 游戏目录；若手动指定：
    `powershell -NoProfile -ExecutionPolicy Bypass -File .\install_nego.ps1 -GamePath "D:\Steam\steamapps\common\Pro Cycling Manager 2026"`
 3. 从 Steam 启动游戏进入个人模式 → **车手资料（概览）** → 点合同面板下方黄色 **「解约」** 或 **「续约」**。
@@ -48,6 +66,12 @@
 
 ## 校验与许可
 
-- 请核对 `PCM26-Nego-Native-v1.0.0.zip.sha256`。
+- 请核对 `PCM26-Nego-Native-v1.3.0.zip.sha256`。
 - 压缩包内 `src/` 收录原创 Python 构建脚本（MIT），安装包附 MIT 文本；游戏脚本派生内容与名称归原厂商所有，不授予 MIT。
 - 权利与下架风险提示参考主仓库 `docs/RIGHTS_REVIEW.md`；作者不对因修改游戏导致的任何后果承担责任。
+
+| ![薪资诉求](https://github.com/Aprilfade/pcm2026-zh/releases/download/nego-v1.2.0/09_team_wage_demand.jpg) | ![草稿续谈](https://github.com/Aprilfade/pcm2026-zh/releases/download/nego-v1.2.0/10_draft_resume.jpg) |
+|---|---|
+
+| ![原生签约](https://github.com/Aprilfade/pcm2026-zh/releases/download/nego-v1.3.0/11_native_sign.jpg) |
+|---|

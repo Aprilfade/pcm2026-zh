@@ -1,0 +1,96 @@
+{
+ "settle_month": 12,
+ "penalty": 1500000,
+ "challenges": [
+  {
+   "id": "budget",
+   "type": "budget_ge",
+   "tiers": [
+    {
+     "target": 15000000,
+     "reward": 500000
+    },
+    {
+     "target": 30000000,
+     "reward": 1500000
+    }
+   ],
+   "label": "预算:"
+  },
+  {
+   "id": "points",
+   "type": "points_ge",
+   "tiers": [
+    {
+     "target": 4000,
+     "reward": 800000
+    },
+    {
+     "target": 7000,
+     "reward": 2000000
+    }
+   ],
+   "label": "排名积分:"
+  },
+  {
+   "id": "rank",
+   "type": "rank_le",
+   "tiers": [
+    {
+     "target": 5,
+     "reward": 1500000
+    },
+    {
+     "target": 1,
+     "reward": 4000000
+    }
+   ],
+   "label": "世界前5/1:"
+  },
+  {
+   "id": "wins",
+   "type": "stage_wins_ge",
+   "tiers": [
+    {
+     "target": 8,
+     "reward": 1000000
+    },
+    {
+     "target": 15,
+     "reward": 3000000
+    }
+   ],
+   "label": "赛段胜:"
+  },
+  {
+   "id": "rwins",
+   "type": "rider_stage_wins_ge",
+   "tiers": [
+    {
+     "target": 8,
+     "reward": 1200000
+    },
+    {
+     "target": 15,
+     "reward": 3500000
+    }
+   ],
+   "label": "车手赛段胜:"
+  },
+  {
+   "id": "gcleads",
+   "type": "gc_leader_days_ge",
+   "tiers": [
+    {
+     "target": 5,
+     "reward": 800000
+    },
+    {
+     "target": 15,
+     "reward": 2500000
+    }
+   ],
+   "label": "总成绩黄衫:"
+  }
+ ]
+}

@@ -1,0 +1,8410 @@
+{
+"AnonymousStat::Acc": {
+"rva": [
+"0x9c9c0"
+],
+"lane": "N14"
+},
+"AutoDebugLogger::EndInRaceServer": {
+"rva": [
+"0x127070"
+],
+"lane": "N06"
+},
+"AutoDebugLogger::EndStage": {
+"rva": [
+"0x127710"
+],
+"lane": "N20"
+},
+"BotActor::ExportResults": {
+"rva": [
+"0xa21d0"
+],
+"lane": "N02"
+},
+"BotActor::Manage3DBehavior": {
+"rva": [
+"0xa2180"
+],
+"lane": "N02"
+},
+"BotActor::Manage_Prerace": {
+"rva": [
+"0xa2700"
+],
+"lane": "N02"
+},
+"BotActor::SendBotControlMessage": {
+"rva": [
+"0xa1fa0"
+],
+"lane": "N02"
+},
+"BotActor::SendBotIntMessage": {
+"rva": [
+"0xa1ec0"
+],
+"lane": "N02"
+},
+"BotActor::SendBotVoidMessage": {
+"rva": [
+"0xa1df0"
+],
+"lane": "N02"
+},
+"BotActor_ProCyclist::ResolveBlockingNews": {
+"rva": [
+"0xb5da0"
+],
+"lane": "N02"
+},
+"BotActor_ProCyclist::Tick": {
+"rva": [
+"0xb3240"
+],
+"lane": "N02"
+},
+"CAssert::fnMessage": {
+"rva": [
+"0x795830"
+],
+"lane": "N01"
+},
+"CCountryStructureAndPopularity::ComputeRegion": {
+"rva": [
+"0x4ad910"
+],
+"lane": "N14"
+},
+"CCountryStructureAndPopularity::GetRandomFirstLastName": {
+"rva": [
+"0x4adc80"
+],
+"lane": "N42"
+},
+"CCountryStructureAndPopularity::SetVecTypeRiderWeight": {
+"rva": [
+"0x4a4b20"
+],
+"lane": "N14"
+},
+"CCountryStructureAndPopularity::iGetStructure2": {
+"rva": [
+"0x4a4af0"
+],
+"lane": "N14"
+},
+"CCyclistNewGens::InitTRPotential": {
+"rva": [
+"0x4aeb00"
+],
+"lane": "N19"
+},
+"CCyclistNewGens::iGetCarac": {
+"rva": [
+"0x4b0300"
+],
+"lane": "N22"
+},
+"CCyclistNewGens::iGetLimit": {
+"rva": [
+"0x4b0260"
+],
+"lane": "N22"
+},
+"CCyclistNewGens::insertDB": {
+"rva": [
+"0x4af7d0"
+],
+"lane": "N14"
+},
+"CCyclistRoadPhysio::ComputePowerDuration": {
+"rva": [
+"0xbe670"
+],
+"lane": "N24"
+},
+"CCyclistRoadPhysio::GetFormatedBlueEnergy": {
+"rva": [
+"0xbe8d0"
+],
+"lane": "N25"
+},
+"CCyclistRoadPhysio::GetFormatedGreenEnergy": {
+"rva": [
+"0xbe840"
+],
+"lane": "N25"
+},
+"CCyclistRoadPhysio::GetFormatedRedEnergy": {
+"rva": [
+"0xbe960"
+],
+"lane": "N25"
+},
+"CCyclistRoadPhysio::InitEnergy": {
+"rva": [
+"0xbdf20"
+],
+"lane": "N25"
+},
+"CCyclistRoadPhysio::OneLoopEnergyValues": {
+"rva": [
+"0xbe0b0"
+],
+"lane": "N24"
+},
+"CCyclistRoadPhysio::RaceOneLoopPhysio": {
+"rva": [
+"0xbdc70"
+],
+"lane": "N25"
+},
+"CCyclistRoadPhysio::UpdateEnergies": {
+"rva": [
+"0xbe350"
+],
+"lane": "N25"
+},
+"CDateYMD::AddDay": {
+"rva": [
+"0x6f3950"
+],
+"lane": "N02"
+},
+"CDateYMD::AddYear": {
+"rva": [
+"0x6f3710"
+],
+"lane": "N02"
+},
+"CDateYMD::CheckDate": {
+"rva": [
+"0x6f36a0"
+],
+"lane": "N02"
+},
+"CDateYMD::DiffInDay": {
+"rva": [
+"0x6f3c60"
+],
+"lane": "N02"
+},
+"CDateYMD::GetMaxDayOfMonth": {
+"rva": [
+"0x6f3bd0"
+],
+"lane": "N14"
+},
+"CDateYMD::GetWeekDay": {
+"rva": [
+"0x6f4080"
+],
+"lane": "N02"
+},
+"CDateYMD::GetWeekNumber": {
+"rva": [
+"0x6f4150"
+],
+"lane": "N02"
+},
+"CDateYMD::ToString": {
+"rva": [
+"0x6f4300"
+],
+"lane": "N02"
+},
+"CEvent::AddInDB": {
+"rva": [
+"0x4c36d0"
+],
+"lane": "N02"
+},
+"CEvent::AddOneRep": {
+"rva": [
+"0x4c2990"
+],
+"lane": "N02"
+},
+"CEvent::DeleteEvent": {
+"rva": [
+"0x4c2710"
+],
+"lane": "N02"
+},
+"CEvent::GetNextRep": {
+"rva": [
+"0x4c3050"
+],
+"lane": "N02"
+},
+"CEvent::IsFirstRep": {
+"rva": [
+"0xc7120"
+],
+"lane": "N02"
+},
+"CEvent::IsLastRep": {
+"rva": [
+"0x378540"
+],
+"lane": "N10"
+},
+"CEvent::LoadEvent": {
+"rva": [
+"0x4c1850"
+],
+"lane": "N02"
+},
+"CEvent::NewEvent": {
+"rva": [
+"0x4c0e60",
+"0x4c11c0"
+],
+"lane": "N02"
+},
+"CEvent::ToString": {
+"rva": [
+"0x4c46c0"
+],
+"lane": "N02"
+},
+"CEvent::eEventToString": {
+"rva": [
+"0x4c4f60"
+],
+"lane": "N02"
+},
+"CEvent::iGetCurrentRep": {
+"rva": [
+"0x4c2ee0"
+],
+"lane": "N02"
+},
+"CFitnessProfile::ComputeProfile": {
+"rva": [
+"0x1ec030"
+],
+"lane": "N20"
+},
+"CFitnessProfile::DecodeFitness": {
+"rva": [
+"0x1e8e80"
+],
+"lane": "N22"
+},
+"CFitnessProfile::EncodeFitness": {
+"rva": [
+"0x1e8fd0"
+],
+"lane": "N22"
+},
+"CFitnessProfile::EncodeFitnessTarget": {
+"rva": [
+"0x1e90d0"
+],
+"lane": "N22"
+},
+"CFitnessProfile::EndSickness": {
+"rva": [
+"0x1eb900"
+],
+"lane": "N19"
+},
+"CFitnessProfile::GetTrainingOfTheDay": {
+"rva": [
+"0x1ebe30"
+],
+"lane": "N02"
+},
+"CFitnessProfile::GetWeekTrainingTarget": {
+"rva": [
+"0x1ed440"
+],
+"lane": "N17"
+},
+"CFitnessProfile::LoadFromDB": {
+"rva": [
+"0x1e91d0"
+],
+"lane": "N20"
+},
+"CFitnessProfile::NotifyRaceEnergySpent": {
+"rva": [
+"0x1eb970"
+],
+"lane": "N20"
+},
+"CFitnessProfile::PeakOver": {
+"rva": [
+"0x1e8280"
+],
+"lane": "N20"
+},
+"CFitnessProfile::PeakReached": {
+"rva": [
+"0x1e8160"
+],
+"lane": "N20"
+},
+"CFitnessProfile::RecordFitPeakHistory": {
+"rva": [
+"0x1e82e0"
+],
+"lane": "N20"
+},
+"CFitnessProfile::Reset": {
+"rva": [
+"0x1e7af0"
+],
+"lane": "N22"
+},
+"CFitnessProfile::SaveToDB": {
+"rva": [
+"0x1ea6b0"
+],
+"lane": "N20"
+},
+"CFitnessProfile::SetSicknessPhase": {
+"rva": [
+"0x1eb6c0"
+],
+"lane": "N19"
+},
+"CFitnessProfile::UpdateFitPeakHistory": {
+"rva": [
+"0x1e87d0"
+],
+"lane": "N20"
+},
+"CFitnessProfile::UpdateSickness": {
+"rva": [
+"0x1eb760"
+],
+"lane": "N19"
+},
+"CFitnessProfile::log_energy": {
+"rva": [
+"0x1eb2c0"
+],
+"lane": "N19"
+},
+"CFitnessProfile_Career::DailyPeakBonus": {
+"rva": [
+"0x1f1e30"
+],
+"lane": "N20"
+},
+"CFitnessProfile_Career::DayTurn": {
+"rva": [
+"0x1ef5b0"
+],
+"lane": "N02"
+},
+"CFitnessProfile_Career::FatigueBashOnPeak": {
+"rva": [
+"0x1f1f40"
+],
+"lane": "N20"
+},
+"CFitnessProfile_Career::GetPeakCoeffs": {
+"rva": [
+"0x1f2e50"
+],
+"lane": "N20"
+},
+"CFitnessProfile_Career::Init": {
+"rva": [
+"0x1ef340"
+],
+"lane": "N22"
+},
+"CFitnessProfile_Career::InitFitnessPeak": {
+"rva": [
+"0x1f2ec0"
+],
+"lane": "N02"
+},
+"CFitnessProfile_Career::InjuryBashOnPeak": {
+"rva": [
+"0x1f1fc0"
+],
+"lane": "N21"
+},
+"CFitnessProfile_Career::IsInPeakPreparation": {
+"rva": [
+"0x1f2c10"
+],
+"lane": "N20"
+},
+"CFitnessProfile_Career::NotifyEndStage": {
+"rva": [
+"0x1f2880"
+],
+"lane": "N20"
+},
+"CFitnessProfile_Career::PeakUpdate": {
+"rva": [
+"0x1f2a70"
+],
+"lane": "N21"
+},
+"CFitnessProfile_Career::UpdateFitness": {
+"rva": [
+"0x1efbd0"
+],
+"lane": "N02"
+},
+"CFitnessProfile_Career::UpdateProgramWeek": {
+"rva": [
+"0x1f0240"
+],
+"lane": "N22"
+},
+"CFitnessProfile_OneOff::Init": {
+"rva": [
+"0x1f38e0"
+],
+"lane": "N19"
+},
+"CFitnessProfile_OneOff::NotifyRaceEnergySpent": {
+"rva": [
+"0x1f3a20"
+],
+"lane": "N20"
+},
+"CFitnessProfile_ProCyclist::ClearTrainingProgram": {
+"rva": [
+"0x1f5d20"
+],
+"lane": "N02"
+},
+"CFitnessProfile_ProCyclist::ComputeTrainingProgram": {
+"rva": [
+"0x1f5630"
+],
+"lane": "N17"
+},
+"CFitnessProfile_ProCyclist::NotifyEndStage": {
+"rva": [
+"0x1f4c80"
+],
+"lane": "N20"
+},
+"CFitnessProfile_ProCyclist::WeekTurn": {
+"rva": [
+"0x1f4830"
+],
+"lane": "N22"
+},
+"CFitnessProfile_ProCyclist::fComputeGainPrepa": {
+"rva": [
+"0x1f4ca0"
+],
+"lane": "N17"
+},
+"CInvestmentCyclist::ComputeEndDate": {
+"rva": [
+"0x1ba360"
+],
+"lane": "N45"
+},
+"CInvestmentCyclistType::pGetInvestmentType": {
+"rva": [
+"0x1b8e00"
+],
+"lane": "N45"
+},
+"CLog::SetSource": {
+"rva": [
+"0x8e080"
+],
+"lane": "N02"
+},
+"CLogToFile::LogText": {
+"rva": [
+"0xa5c80",
+"0x1f65e0"
+],
+"lane": "N08"
+},
+"CMonth::ToString": {
+"rva": [
+"0x6f4470"
+],
+"lane": "N02"
+},
+"CMoralCyclist::Disable": {
+"rva": [
+"0x231210"
+],
+"lane": "N07"
+},
+"CMoralCyclist::InsertInDB": {
+"rva": [
+"0x230490"
+],
+"lane": "N07"
+},
+"CMoralCyclist::RemoveInDB": {
+"rva": [
+"0x230a20"
+],
+"lane": "N07"
+},
+"CMoralCyclist::SetTimeRemaining": {
+"rva": [
+"0x231090"
+],
+"lane": "N07"
+},
+"CMoralCyclist::SetTimeRevelation": {
+"rva": [
+"0x230f10"
+],
+"lane": "N07"
+},
+"CMoralCyclist::ToString": {
+"rva": [
+"0x2319e0"
+],
+"lane": "N07"
+},
+"CMoralCyclist::bCheckCyclist": {
+"rva": [
+"0x2315c0"
+],
+"lane": "N07"
+},
+"CMoralCyclist::bCheckMoral": {
+"rva": [
+"0x231550"
+],
+"lane": "N07"
+},
+"CMoralImpact::ToString": {
+"rva": [
+"0x233290"
+],
+"lane": "N07"
+},
+"CMoralTrigger::LinkImpactMoral": {
+"rva": [
+"0x23cdd0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PHY_00010::TriggerStart": {
+"rva": [
+"0x23d5f0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PHY_00020::TriggerStart": {
+"rva": [
+"0x23e0d0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00010::TriggerStart": {
+"rva": [
+"0x23ec00"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00020::TriggerStart": {
+"rva": [
+"0x23fff0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00030::TriggerStart": {
+"rva": [
+"0x2418a0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00040::TriggerStart": {
+"rva": [
+"0x242330"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00050::TriggerStart": {
+"rva": [
+"0x2432a0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00060::TriggerStart": {
+"rva": [
+"0x244200"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00070::TriggerStart": {
+"rva": [
+"0x245660"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00080::TriggerStart": {
+"rva": [
+"0x246820"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00090::TriggerStart": {
+"rva": [
+"0x247e70"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00100::TriggerStart": {
+"rva": [
+"0x2488f0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00110::TriggerStart": {
+"rva": [
+"0x240810"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00120::TriggerStart": {
+"rva": [
+"0x24f330"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_PRG_00140::TriggerStart": {
+"rva": [
+"0x24fcc0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_RES_00010::TriggerStart": {
+"rva": [
+"0x2493a0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_RES_00020::TriggerStart": {
+"rva": [
+"0x24b270"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_RES_00030::TriggerStart": {
+"rva": [
+"0x24ca90"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_RES_00040::TriggerStart": {
+"rva": [
+"0x24dea0"
+],
+"lane": "N07"
+},
+"CMoralTrigger_TRIGIM_RES_00050::TriggerStart": {
+"rva": [
+"0x24ecf0"
+],
+"lane": "N07"
+},
+"CPlanifCyclistGroup::ComputeOrientationClassic": {
+"rva": [
+"0x3b9cc0"
+],
+"lane": "N08"
+},
+"CPlanifCyclistGroup::ComputeOrientationSprint": {
+"rva": [
+"0x3b9ae0"
+],
+"lane": "N08"
+},
+"CPlanifCyclistGroup::ComputeOrientationTour": {
+"rva": [
+"0x3b9550"
+],
+"lane": "N08"
+},
+"CPlanifCyclistGroup::Decode": {
+"rva": [
+"0xc74d0"
+],
+"lane": "N16"
+},
+"CProCyclistTrainingData::BuySkill": {
+"rva": [
+"0x463390"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::CanBeFollowing": {
+"rva": [
+"0x462a80"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::DecodeCopyTraining": {
+"rva": [
+"0x463c40"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::DecodeTraining": {
+"rva": [
+"0x463740"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::EncodeCopyTraining": {
+"rva": [
+"0x464610"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::EncodeTraining": {
+"rva": [
+"0x4642a0"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::GetDate": {
+"rva": [
+"0xc7310"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::Save": {
+"rva": [
+"0x461460"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::SetBlock": {
+"rva": [
+"0x461be0"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::SetCopyTimeSlot": {
+"rva": [
+"0x462060"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::SetSartingDayOfWeekTurn": {
+"rva": [
+"0x460950"
+],
+"lane": "N05"
+},
+"CProCyclistTrainingData::TypeRiderIdToTimeSlot": {
+"rva": [
+"0x464a40"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::bCanSetBlock": {
+"rva": [
+"0x462340",
+"0x4629b0"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::eGetBlock": {
+"rva": [
+"0x4618a0"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::fGetLevelUpTypeRiderRatio": {
+"rva": [
+"0x462dc0"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::iComputeXpEvolution": {
+"rva": [
+"0x4632f0"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::iGetNbTimeSlot": {
+"rva": [
+"0x461960"
+],
+"lane": "N17"
+},
+"CProCyclistTrainingData::iGetRemainingBlock": {
+"rva": [
+"0x462cd0"
+],
+"lane": "N17"
+},
+"CRaceInstructions::ConvertNewOrdersToOldOrdersAndTactics": {
+"rva": [
+"0x618e70"
+],
+"lane": "N24"
+},
+"CRessourceManager::szGetClassificationsPath": {
+"rva": [
+"0x198a20"
+],
+"lane": "N29"
+},
+"CRessourceManager::szGetFolderPath": {
+"rva": [
+"0x199c80"
+],
+"lane": "N06"
+},
+"CRessourceManager::szGetSponsorRaceMiniShirtPath": {
+"rva": [
+"0x1975f0"
+],
+"lane": "N31"
+},
+"CRessourceManager::szGetTeamMiniShirtPath": {
+"rva": [
+"0x1961c0"
+],
+"lane": "N31"
+},
+"CScout::AssignCyclist": {
+"rva": [
+"0x3e1fd0"
+],
+"lane": "N30"
+},
+"CScout::AssignTerritory": {
+"rva": [
+"0x3e1160"
+],
+"lane": "N30"
+},
+"CScout::AutoAssignTerritory": {
+"rva": [
+"0x3e1700"
+],
+"lane": "N30"
+},
+"CScout::LoadCyclist": {
+"rva": [
+"0x3dff60"
+],
+"lane": "N30"
+},
+"CScout::SetTerritoryKnwl": {
+"rva": [
+"0x3df4e0"
+],
+"lane": "N30"
+},
+"CScout::WeekTurn": {
+"rva": [
+"0x3e06a0"
+],
+"lane": "N30"
+},
+"CScout::iGetKnwlLevelValue": {
+"rva": [
+"0x3df470"
+],
+"lane": "N30"
+},
+"CScout::log": {
+"rva": [
+"0x3e26a0"
+],
+"lane": "N30"
+},
+"CSeasonProgram::CManager::Init": {
+"rva": [
+"0x4c83f0"
+],
+"lane": "N02"
+},
+"CSeasonProgram::CManager::MakeSeasonPrograms": {
+"rva": [
+"0x4cc300"
+],
+"lane": "N02"
+},
+"CSeasonProgram::GetNextRaceObjective": {
+"rva": [
+"0x4d30c0"
+],
+"lane": "N20"
+},
+"CSeasonProgram::GetSingleton": {
+"rva": [
+"0x4c82f0"
+],
+"lane": "N02"
+},
+"CSeasonProgram::GetTeamProgram": {
+"rva": [
+"0x4d22f0"
+],
+"lane": "N37"
+},
+"CSeasonProgram::Reset": {
+"rva": [
+"0xc6da0"
+],
+"lane": "N02"
+},
+"CSeasonProgram::Save": {
+"rva": [
+"0x4d2540"
+],
+"lane": "N02"
+},
+"CSeasonProgram::lstGetCyclistProgram": {
+"rva": [
+"0x4d2190"
+],
+"lane": "N20"
+},
+"CSeasonProgram::lstGetCyclistRaceObjective": {
+"rva": [
+"0x4d2b80"
+],
+"lane": "N06"
+},
+"CSeasonProgram::lstGetRaceAllCyclistObjective": {
+"rva": [
+"0x4d34b0"
+],
+"lane": "N03"
+},
+"CSeasonProgram::pGetCyclistProgram": {
+"rva": [
+"0x4d2230"
+],
+"lane": "N15"
+},
+"CSimulatedFeedback::AddCyclistBreakAwayFeedback": {
+"rva": [
+"0x66a7d0"
+],
+"lane": "N25"
+},
+"CSimulatedFeedback::Create": {
+"rva": [
+"0x66a5e0"
+],
+"lane": "N25"
+},
+"CSimulatedFeedback::CreateCyclistFeedback": {
+"rva": [
+"0x66ad50"
+],
+"lane": "N25"
+},
+"CSimulatedGroup::AddCyclist": {
+"rva": [
+"0x66b6a0"
+],
+"lane": "N29"
+},
+"CSimulatedGroup::SetCyclistScores": {
+"rva": [
+"0x66b7a0"
+],
+"lane": "N29"
+},
+"CSimulatedPlayerTeam::ComputeBreakAwayTakeLeaderShirtProba": {
+"rva": [
+"0x67c350"
+],
+"lane": "N24"
+},
+"CSimulatedPlayerTeam::ConvertNewOrdersToOldOrdersAndTactics": {
+"rva": [
+"0x67c910"
+],
+"lane": "N24"
+},
+"CSimulatedRace::CheckDYNRaceStatus": {
+"rva": [
+"0x673890"
+],
+"lane": "N26"
+},
+"CSimulatedRace::GenerateFakeGreenConso": {
+"rva": [
+"0x674b30"
+],
+"lane": "N22"
+},
+"CSimulatedRace::ResolveCheckPoints": {
+"rva": [
+"0x677810"
+],
+"lane": "N29"
+},
+"CSimulatedRace::Simulate": {
+"rva": [
+"0x66f430"
+],
+"lane": "N24"
+},
+"CSimulationDefaultStatusAndOrders::GiveOrderToRider": {
+"rva": [
+"0x6a0ed0"
+],
+"lane": "N24"
+},
+"CStageDataListClassic::GetStageName": {
+"rva": [
+"0x1a58c0"
+],
+"lane": "N26"
+},
+"CStrategyManager::GetStrategyManager": {
+"rva": [
+"0x6c6450"
+],
+"lane": "N28"
+},
+"CTCubicBezierCurve::GetTerraformSqrDistanceToPoint": {
+"rva": [
+"0xb00ab0"
+],
+"lane": "N29"
+},
+"CTCubicBezierCurveLooseGrid::GetPointSqrDistanceInfToMaxDistance": {
+"rva": [
+"0xaff930"
+],
+"lane": "N29"
+},
+"CTCubicBezierCurveLooseGrid::GetPointSqrDistanceIsInfToMaxDistance": {
+"rva": [
+"0xaffce0"
+],
+"lane": "N29"
+},
+"CTCubicBezierSpline::GetPointSqrDistanceInfToMaxDistance": {
+"rva": [
+"0xb09fe0"
+],
+"lane": "N29"
+},
+"CTCubicBezierSpline::IsInsideExclusionZone": {
+"rva": [
+"0xb0a220"
+],
+"lane": "N29"
+},
+"CTGraphExtraction::RemoveBridgePoints": {
+"rva": [
+"0xb13cb0"
+],
+"lane": "N29"
+},
+"CTLandscapePatch::BuildPatchGeometry": {
+"rva": [
+"0xb237b0"
+],
+"lane": "N29"
+},
+"CTLandscapePatch::SortPoints": {
+"rva": [
+"0xb259f0"
+],
+"lane": "N29"
+},
+"CTPathSpline::GetAngleBetweenTooPositions": {
+"rva": [
+"0xae89f0"
+],
+"lane": "N35"
+},
+"CTRoute::GetClosestRoutePositionFrom2DPosition": {
+"rva": [
+"0x956ba0"
+],
+"lane": "N29"
+},
+"CTRoute::GetPointSqrDistanceInfToMaxDistance": {
+"rva": [
+"0x956850"
+],
+"lane": "N29"
+},
+"CTSprint::GetAllPoints": {
+"rva": [
+"0x9fef20"
+],
+"lane": "N01"
+},
+"CTSprint::GetSponsorDistances": {
+"rva": [
+"0x9fc940"
+],
+"lane": "N31"
+},
+"CTSprintManager::UpdateDebugLayerCulling": {
+"rva": [
+"0xa014e0"
+],
+"lane": "N29"
+},
+"CTSprintXML::CategoryConverter": {
+"rva": [
+"0xa06820"
+],
+"lane": "N31"
+},
+"CTSprintXML::GetSponsor": {
+"rva": [
+"0xa04e80"
+],
+"lane": "N31"
+},
+"CTSprintXML::HasSponsor": {
+"rva": [
+"0xa04c40"
+],
+"lane": "N31"
+},
+"CTSprintXML::TypeConverter": {
+"rva": [
+"0xa04870"
+],
+"lane": "N31"
+},
+"CTStageData::GetNonAsphaltSectionDifficulty": {
+"rva": [
+"0x964650"
+],
+"lane": "N03"
+},
+"CTStageData::GetStageType": {
+"rva": [
+"0x964e70"
+],
+"lane": "N01"
+},
+"CTStageData::ToString": {
+"rva": [
+"0xc67b0"
+],
+"lane": "N26"
+},
+"CTStageDataManager::GetStageData": {
+"rva": [
+"0x12f6b0"
+],
+"lane": "N01"
+},
+"CTStageDataManager::GetStageFromCDS": {
+"rva": [
+"0x130f10"
+],
+"lane": "N05"
+},
+"CTStageDataManager::fGetStageFatigueCost": {
+"rva": [
+"0x1307c0"
+],
+"lane": "N20"
+},
+"CTStageDataManager::singleton": {
+"rva": [
+"0xc7220"
+],
+"lane": "N05"
+},
+"CTWallHouseSpline::SubdividePrepare": {
+"rva": [
+"0xa1bb40"
+],
+"lane": "N29"
+},
+"CTWeatherEngineManager::Create": {
+"rva": [
+"0x133a00"
+],
+"lane": "N24"
+},
+"CTeamSponsor::GetSingleton": {
+"rva": [
+"0x3ee560"
+],
+"lane": "N13"
+},
+"CTeamSponsor::bTeamChangeSponsor": {
+"rva": [
+"0x3f2a70"
+],
+"lane": "N09"
+},
+"CTeamSponsor::iComputeSponsorBudget": {
+"rva": [
+"0x3f2250"
+],
+"lane": "N13"
+},
+"CTeamSponsor::iGetRelativelyCurrentYear": {
+"rva": [
+"0x3f2b50"
+],
+"lane": "N05"
+},
+"CTeamSponsor::iGetRelativelyYear": {
+"rva": [
+"0x3f2dd0"
+],
+"lane": "N02"
+},
+"CTeamSponsor::iGetSponsorBudget": {
+"rva": [
+"0x3f2510"
+],
+"lane": "N13"
+},
+"CTeamSponsor::iGetSponsorTeamId": {
+"rva": [
+"0x3ee4e0"
+],
+"lane": "N31"
+},
+"CTeamSponsor::iGetTeamBudgetAnnual": {
+"rva": [
+"0x3f2940"
+],
+"lane": "N09"
+},
+"CTeamSponsor::iGetTeamMainSponsorId": {
+"rva": [
+"0x400610"
+],
+"lane": "N02"
+},
+"CTeamSponsor::lstGetTeamSponsorContract": {
+"rva": [
+"0x3f1550"
+],
+"lane": "N13"
+},
+"CTeamSponsor::pGetSponsorTeamContract": {
+"rva": [
+"0x3f2180"
+],
+"lane": "N13"
+},
+"CTeamSponsor::pGetTeamMainSponsorContract": {
+"rva": [
+"0x400590"
+],
+"lane": "N31"
+},
+"CWeekDay::ToString": {
+"rva": [
+"0x6f4770"
+],
+"lane": "N02"
+},
+"CXmlFunction_InRaceTactic::Load": {
+"rva": [
+"0x6de460"
+],
+"lane": "N24"
+},
+"CXmlFunction_InRaceTactic::_Compute": {
+"rva": [
+"0x6de490"
+],
+"lane": "N24"
+},
+"C_File::Close": {
+"rva": [
+"0x799540"
+],
+"lane": "N29"
+},
+"C_File::Open": {
+"rva": [
+"0x798f80"
+],
+"lane": "N29"
+},
+"C_File::Write": {
+"rva": [
+"0x799910"
+],
+"lane": "N29"
+},
+"CalendarEvent_Deadline::ResolveTrigger": {
+"rva": [
+"0x1ba700"
+],
+"lane": "N03"
+},
+"CalendarEvent_PostDeadline::ResolveTrigger": {
+"rva": [
+"0x1bb450"
+],
+"lane": "N10"
+},
+"CalendarManager::Build": {
+"rva": [
+"0x1c6400"
+],
+"lane": "N02"
+},
+"CalendarManager::DayTurn": {
+"rva": [
+"0x1c7410"
+],
+"lane": "N02"
+},
+"CalendarManager::ResolveInvitationDemands": {
+"rva": [
+"0x1c7690"
+],
+"lane": "N02"
+},
+"CalendarRace::AnswerSubscriptions": {
+"rva": [
+"0x1bd240"
+],
+"lane": "N05"
+},
+"CalendarRace::GetIsEurope": {
+"rva": [
+"0x1be940"
+],
+"lane": "N05"
+},
+"CalendarTeam::AddRace": {
+"rva": [
+"0x1c17b0"
+],
+"lane": "N05"
+},
+"CalendarTeam::EvalRace": {
+"rva": [
+"0x1bfbd0"
+],
+"lane": "N05"
+},
+"CalendarTools::GetVecGS2TeamWithSpecialWildCard": {
+"rva": [
+"0x1c5660"
+],
+"lane": "N08"
+},
+"City::CTCity::SubdividePrepare": {
+"rva": [
+"0xaa5d10"
+],
+"lane": "N29"
+},
+"CurrentTournament::GetUserIndexData": {
+"rva": [
+"0x54fc50"
+],
+"lane": "N29"
+},
+"CyaNet::Message::GetStaticClassInfo": {
+"rva": [
+"0x946f0"
+],
+"lane": "N27"
+},
+"CyaNet::Message::ToString": {
+"rva": [
+"0x81d230"
+],
+"lane": "N27"
+},
+"CyaNet::MessageAliasRegistrationResult::GetStaticClassInfo": {
+"rva": [
+"0x723e80"
+],
+"lane": "N27"
+},
+"CyaNet::MessageAliasRegistrationResult::ToString": {
+"rva": [
+"0x82cb40"
+],
+"lane": "N27"
+},
+"CyaRenderer::SerializationManager::EndArchive": {
+"rva": [
+"0xbd2c0"
+],
+"lane": "N08"
+},
+"CyclistRating::GetFlatStageSprinterRating": {
+"rva": [
+"0x4bc6a0"
+],
+"lane": "N29"
+},
+"CyclistTools::GetCyclistCategory": {
+"rva": [
+"0x4d9270"
+],
+"lane": "N04"
+},
+"CyclistTools::GetCyclistCategoryFromRank": {
+"rva": [
+"0x4d9270",
+"0x4d92e0"
+],
+"lane": "N04"
+},
+"CyclistTools::GetCyclistRank": {
+"rva": [
+"0x4d9210"
+],
+"lane": "N04"
+},
+"CyclistTools::GetCyclistRankingValue": {
+"rva": [
+"0x1ca2e0",
+"0x4da8f0"
+],
+"lane": "N04"
+},
+"CyclistTools::LogRiderTypesAndCategories": {
+"rva": [
+"0x4db070"
+],
+"lane": "N04"
+},
+"CyclistTools::fAbilityToStarValue": {
+"rva": [
+"0x4dea60"
+],
+"lane": "N42"
+},
+"CyclistTools::pGetTeamCyclistSubset": {
+"rva": [
+"0x4df690"
+],
+"lane": "N42"
+},
+"Cym5Random::s_fn_poGetRandom": {
+"rva": [
+"0xc5b70"
+],
+"lane": "N02"
+},
+"DBS_CAccessor::Access": {
+"rva": [
+"0x7bbc70"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::AddJoin": {
+"rva": [
+"0x7bad50"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::AddRow": {
+"rva": [
+"0x7bb6f0"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::Copy": {
+"rva": [
+"0x7bd100"
+],
+"lane": "N23"
+},
+"DBS_CAccessor::DeleteAllRows": {
+"rva": [
+"0x7bba10"
+],
+"lane": "N02"
+},
+"DBS_CAccessor::DeleteNow": {
+"rva": [
+"0x7bb910"
+],
+"lane": "N04"
+},
+"DBS_CAccessor::DeleteRow": {
+"rva": [
+"0x7bb820"
+],
+"lane": "N02"
+},
+"DBS_CAccessor::GetListSize": {
+"rva": [
+"0x7bc720"
+],
+"lane": "N04"
+},
+"DBS_CAccessor::GetNumRows": {
+"rva": [
+"0x7bb3e0"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::GetRow": {
+"rva": [
+"0x7bb490"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::IsKey": {
+"rva": [
+"0x7bb660"
+],
+"lane": "N03"
+},
+"DBS_CAccessor::Join": {
+"rva": [
+"0x7babe0",
+"0x7bad50"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::Reset": {
+"rva": [
+"0x7bacd0"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::Sort": {
+"rva": [
+"0x7bceb0"
+],
+"lane": "N14"
+},
+"DBS_CAccessor::fAdd": {
+"rva": [
+"0x7bcc20"
+],
+"lane": "N13"
+},
+"DBS_CAccessor::fGet": {
+"rva": [
+"0x7bc3f0"
+],
+"lane": "N02"
+},
+"DBS_CAccessor::fSet": {
+"rva": [
+"0x7bc940"
+],
+"lane": "N05"
+},
+"DBS_CAccessor::fSetAllRows": {
+"rva": [
+"0x7bca70"
+],
+"lane": "N05"
+},
+"DBS_CAccessor::iAdd": {
+"rva": [
+"0x7bcb90"
+],
+"lane": "N04"
+},
+"DBS_CAccessor::iFind": {
+"rva": [
+"0x7bbb10"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::iGet": {
+"rva": [
+"0x7bc020"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::iListFind": {
+"rva": [
+"0x7bc810"
+],
+"lane": "N06"
+},
+"DBS_CAccessor::iListGet": {
+"rva": [
+"0x7bc770"
+],
+"lane": "N04"
+},
+"DBS_CAccessor::iSet": {
+"rva": [
+"0x7bc8f0"
+],
+"lane": "N01"
+},
+"DBS_CAccessor::iSetAllRows": {
+"rva": [
+"0x7bc9e0"
+],
+"lane": "N02"
+},
+"DBS_CAccessor::szGet": {
+"rva": [
+"0x7bc020",
+"0x7bc6f0"
+],
+"lane": "N14"
+},
+"DBS_CCell::GetFloatData": {
+"rva": [
+"0x7cefa0"
+],
+"lane": "N02"
+},
+"DBS_CCell::GetStringData": {
+"rva": [
+"0x7cf160"
+],
+"lane": "N02"
+},
+"DBS_CColumn::GetIntData": {
+"rva": [
+"0x7d7940"
+],
+"lane": "N01"
+},
+"DBS_CColumn::GetListFloatValue": {
+"rva": [
+"0x7d7e60"
+],
+"lane": "N21"
+},
+"DBS_CColumn::GetListIntValue": {
+"rva": [
+"0x7d7c50"
+],
+"lane": "N04"
+},
+"DBS_CColumn::GetListSize": {
+"rva": [
+"0x7d7ab0"
+],
+"lane": "N04"
+},
+"DBS_CColumn::SetFloatData": {
+"rva": [
+"0x7d84a0"
+],
+"lane": "N02"
+},
+"DBS_CColumn::SetIntData": {
+"rva": [
+"0x7d8660"
+],
+"lane": "N01"
+},
+"DBS_CColumn::SetListIntValue": {
+"rva": [
+"0x7d8f30"
+],
+"lane": "N14"
+},
+"DBS_CColumn::SetListSize": {
+"rva": [
+"0x7d8c10"
+],
+"lane": "N14"
+},
+"DBS_CColumn::SetStringData": {
+"rva": [
+"0x7d8970"
+],
+"lane": "N09"
+},
+"DBS_CCondition::AddCondition": {
+"rva": [
+"0x7cca50"
+],
+"lane": "N01"
+},
+"DBS_CDatabase::DebugTXTPrint": {
+"rva": [
+"0x7b9290"
+],
+"lane": "N33"
+},
+"DBS_CDatabase::DeleteNow": {
+"rva": [
+"0x7b3690"
+],
+"lane": "N22"
+},
+"DBS_CDatabase::Join": {
+"rva": [
+"0x7b3700",
+"0x7b3770"
+],
+"lane": "N01"
+},
+"DBS_CDatabaseData::SendSynchronization": {
+"rva": [
+"0x7c15e0"
+],
+"lane": "N01"
+},
+"DBS_CDatabaseSubset::Clear": {
+"rva": [
+"0x7bf9a0"
+],
+"lane": "N05"
+},
+"DBS_CDatabaseSubset::SelectAllColumns": {
+"rva": [
+"0x7bf700"
+],
+"lane": "N01"
+},
+"DBS_CDatabaseSubset::SelectAllRows": {
+"rva": [
+"0x7bf810"
+],
+"lane": "N06"
+},
+"DBS_CDatabaseSubset::SelectColumn": {
+"rva": [
+"0x7bf570"
+],
+"lane": "N01"
+},
+"DBS_CDatabaseSubset::SelectTable": {
+"rva": [
+"0x7bf3f0"
+],
+"lane": "N01"
+},
+"DBS_CQuery::AddFloatCondition": {
+"rva": [
+"0x7be290"
+],
+"lane": "N14"
+},
+"DBS_CQuery::AddIntCondition": {
+"rva": [
+"0x7be250"
+],
+"lane": "N14"
+},
+"DBS_CQuery::AddOperatorCondition": {
+"rva": [
+"0x7be230"
+],
+"lane": "N29"
+},
+"DBS_CQuery::CreateCondition": {
+"rva": [
+"0x7be3b0"
+],
+"lane": "N01"
+},
+"DBS_CQuery::CreateOperatorCondition": {
+"rva": [
+"0x7be3b0",
+"0x7be4f0"
+],
+"lane": "N04"
+},
+"DBS_CQuery::Execute": {
+"rva": [
+"0x7be6e0"
+],
+"lane": "N01"
+},
+"DBS_CQuery::ResetCondition": {
+"rva": [
+"0x7bdb40"
+],
+"lane": "N27"
+},
+"DBS_CQuery::SelectTable": {
+"rva": [
+"0x7bdea0",
+"0x7be0c0"
+],
+"lane": "N01"
+},
+"DBS_CQuery::SetRootOperator": {
+"rva": [
+"0x7be1d0"
+],
+"lane": "N10"
+},
+"DatabaseUtility::GetRaceLockDate": {
+"rva": [
+"0x6d1020"
+],
+"lane": "N06"
+},
+"DateFormat::GetFormattedDate": {
+"rva": [
+"0x4dfd10"
+],
+"lane": "N08"
+},
+"ExportFormAndCarac::WriteLogCyclistRace": {
+"rva": [
+"0xac790"
+],
+"lane": "N20"
+},
+"ExportFormAndCarac::WriteLogCyclistStage": {
+"rva": [
+"0xab120"
+],
+"lane": "N34"
+},
+"ExportTeamFormAndCarac::WriteLogParam": {
+"rva": [
+"0xb02f0"
+],
+"lane": "N34"
+},
+"FS::CFileTools::Exists": {
+"rva": [
+"0x797ea0"
+],
+"lane": "N29"
+},
+"FS::CFileTools::Remove": {
+"rva": [
+"0x798120"
+],
+"lane": "N05"
+},
+"GM2_CAbstractGameManager::BashFatigue": {
+"rva": [
+"0x20ab40"
+],
+"lane": "N20"
+},
+"GM2_CAbstractGameManager::CompareRegions": {
+"rva": [
+"0x217ad0"
+],
+"lane": "N01"
+},
+"GM2_CAbstractGameManager::EndStage": {
+"rva": [
+"0x2112a0"
+],
+"lane": "N28"
+},
+"GM2_CAbstractGameManager::GetCountryFromRegion": {
+"rva": [
+"0x218710"
+],
+"lane": "N05"
+},
+"GM2_CAbstractGameManager::GetCurrentDate": {
+"rva": [
+"0x20a370"
+],
+"lane": "N15"
+},
+"GM2_CAbstractGameManager::GetCurrentDateYMD": {
+"rva": [
+"0x20a3e0"
+],
+"lane": "N42"
+},
+"GM2_CAbstractGameManager::GetCurrentRaceId": {
+"rva": [
+"0x20ea80"
+],
+"lane": "N18"
+},
+"GM2_CAbstractGameManager::GetCurrentStageId": {
+"rva": [
+"0x20d870"
+],
+"lane": "N28"
+},
+"GM2_CAbstractGameManager::GetCurrentYear": {
+"rva": [
+"0x20a240"
+],
+"lane": "N01"
+},
+"GM2_CAbstractGameManager::GetNumTeamInDivision": {
+"rva": [
+"0x21b5c0"
+],
+"lane": "N02"
+},
+"GM2_CAbstractGameManager::GetRoster": {
+"rva": [
+"0x21b870"
+],
+"lane": "N05"
+},
+"GM2_CAbstractGameManager::IsLastStageOfSeason": {
+"rva": [
+"0x210d40"
+],
+"lane": "N28"
+},
+"GM2_CAbstractGameManager::IsRegionInTeamTerritories": {
+"rva": [
+"0x217e60"
+],
+"lane": "N01"
+},
+"GM2_CAbstractGameManager::SelectTournamentTeams": {
+"rva": [
+"0x21d500"
+],
+"lane": "N37"
+},
+"GM2_CAbstractGameManager::SetTeamRaceParticipation": {
+"rva": [
+"0x21c340"
+],
+"lane": "N26"
+},
+"GM2_CAbstractGameManager::SubscribeTeams": {
+"rva": [
+"0x21de60"
+],
+"lane": "N26"
+},
+"GM2_CAbstractGameManager::UpdateDate": {
+"rva": [
+"0x211f50"
+],
+"lane": "N02"
+},
+"GM2_CAbstractGameProcess::EndProcess": {
+"rva": [
+"0x22e9d0"
+],
+"lane": "N12"
+},
+"GM2_CAbstractGameProcess::StartProcess": {
+"rva": [
+"0x22e7e0"
+],
+"lane": "N12"
+},
+"GM2_CBonusSprint::FillRaceBonusStructure": {
+"rva": [
+"0x1b64f0"
+],
+"lane": "N28"
+},
+"GM2_CBonusSprint::GetBonusValue": {
+"rva": [
+"0x1b7860"
+],
+"lane": "N29"
+},
+"GM2_CBonusSprint::LoadRaceBonusStructureFromXml": {
+"rva": [
+"0x1b66f0"
+],
+"lane": "N29"
+},
+"GM2_CCommonTools::GetCyclistAge": {
+"rva": [
+"0x225f80"
+],
+"lane": "N14"
+},
+"GM2_CCommonTools::GetHumanTeamU23": {
+"rva": [
+"0x226ba0"
+],
+"lane": "N14"
+},
+"GM2_CCommonTools::GetUserConfig": {
+"rva": [
+"0x226e80"
+],
+"lane": "N01"
+},
+"GM2_CCommonTools::SetRefreshCaracValue": {
+"rva": [
+"0x226210"
+],
+"lane": "N22"
+},
+"GM2_CCommonTools::SetUserConfig": {
+"rva": [
+"0x227470"
+],
+"lane": "N26"
+},
+"GM2_CGameManager_Multi::EndStage": {
+"rva": [
+"0x22a340"
+],
+"lane": "N28"
+},
+"GM2_CGameProcess_Calendar::AllowRaceforU23": {
+"rva": [
+"0x272100"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::BuildCalendarForNewU23Team": {
+"rva": [
+"0x270890"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::BuildPalmaresMap": {
+"rva": [
+"0x26c890"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::BuildPopularityMap": {
+"rva": [
+"0x26c140"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::BuildRaceCalendar": {
+"rva": [
+"0x26a810"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Calendar::BuildRaceScope": {
+"rva": [
+"0x26d9e0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::BuildTeamEvals": {
+"rva": [
+"0x26e040"
+],
+"lane": "N04"
+},
+"GM2_CGameProcess_Calendar::CalendarDayTurn": {
+"rva": [
+"0x25a860"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Calendar::CalendarReset": {
+"rva": [
+"0x263f20"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Calendar::CleanUselessDatabaseData": {
+"rva": [
+"0x25ccf0"
+],
+"lane": "N37"
+},
+"GM2_CGameProcess_Calendar::FillImpossibleRace": {
+"rva": [
+"0x25b160"
+],
+"lane": "N37"
+},
+"GM2_CGameProcess_Calendar::FillVariants": {
+"rva": [
+"0x261070"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::FindRaceType": {
+"rva": [
+"0x2631d0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::GenerateTeamRaceImportance": {
+"rva": [
+"0x2727b0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::GetTeamDoRaceId": {
+"rva": [
+"0x25c8d0"
+],
+"lane": "N37"
+},
+"GM2_CGameProcess_Calendar::GetTeamRaceInvitationState": {
+"rva": [
+"0x25c6d0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::GetTeamRaceParticipationKey": {
+"rva": [
+"0x25c640"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::InitNationalChampCalendar": {
+"rva": [
+"0x269330"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::InitUnder23Calendar": {
+"rva": [
+"0x26b880"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::LateRegister": {
+"rva": [
+"0x271ac0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::LookForu23Teamlink": {
+"rva": [
+"0x26b360"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::NotifyLoadGame": {
+"rva": [
+"0x25b830"
+],
+"lane": "N37"
+},
+"GM2_CGameProcess_Calendar::RemoveAllParticipations": {
+"rva": [
+"0x25beb0"
+],
+"lane": "N27"
+},
+"GM2_CGameProcess_Calendar::ResolveWildCard": {
+"rva": [
+"0x266610"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Calendar::ResolveWildCards": {
+"rva": [
+"0x2677c0"
+],
+"lane": "N10"
+},
+"GM2_CGameProcess_Calendar::SubscribeCyaCup": {
+"rva": [
+"0x26fc20"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Calendar::UpdateWorldCountry": {
+"rva": [
+"0x263bb0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::fGetTeamRaceImportance": {
+"rva": [
+"0x273a50"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Calendar::m_fnConsoleAction": {
+"rva": [
+"0x275db0"
+],
+"lane": "N37"
+},
+"GM2_CGameProcess_Calendar::vecGetImportantTeamCountry": {
+"rva": [
+"0x274a10"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Classification::AddRiderEntry": {
+"rva": [
+"0x28ed10"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::AddTeamEntry": {
+"rva": [
+"0x28f4e0"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::BuildGameDoneMessage": {
+"rva": [
+"0x28cc70"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::CatchObjective": {
+"rva": [
+"0x286cf0"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::ClassificationEndStage": {
+"rva": [
+"0x280d30"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::CleanUpTimeValue": {
+"rva": [
+"0x2848d0"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::CreateClassificationRowsForRace": {
+"rva": [
+"0x280680"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::CreateClassificationRowsForStage": {
+"rva": [
+"0x27b6a0"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::CreateClassificationVectorsForStage": {
+"rva": [
+"0x27e140"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::CreatePipoNationalChampion": {
+"rva": [
+"0x28aa80"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::CreatePipoNationalChampions": {
+"rva": [
+"0x28aa00"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::ExportLastResults": {
+"rva": [
+"0x2b96d0"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::ExportToFile": {
+"rva": [
+"0x2ba170"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::GetCyclistClassified": {
+"rva": [
+"0x280970"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::GetCyclistFromID": {
+"rva": [
+"0x280b30"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::GetDataFromClassificationRank": {
+"rva": [
+"0x28bea0"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::GetTeamFromID": {
+"rva": [
+"0x280b60"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::InitStage": {
+"rva": [
+"0x27af30"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::ProcessBonusForSpecifiedSourceIn": {
+"rva": [
+"0x285780"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::SendEndStageClassificationStat": {
+"rva": [
+"0x290d50"
+],
+"lane": "N28"
+},
+"GM2_CGameProcess_Classification::SortRaceClassification": {
+"rva": [
+"0x280c60"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::SortStageClassification": {
+"rva": [
+"0x280b90"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::StoreClassification": {
+"rva": [
+"0x281080"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::UpdateClassificationNormalAndTT": {
+"rva": [
+"0x283e50"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::UpdateClassificationTeamTimeTrial": {
+"rva": [
+"0x284a90"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::UpdateClassifications": {
+"rva": [
+"0x283aa0"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::UpdateCyclingPopularity": {
+"rva": [
+"0x28fbd0"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_Classification::bCyclistFitsInSub25": {
+"rva": [
+"0x28ca50"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Classification::iGetRankngVisibility": {
+"rva": [
+"0x28c010"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_CyclistInvitation::DayTurn": {
+"rva": [
+"0x2e8de0"
+],
+"lane": "N27"
+},
+"GM2_CGameProcess_CyclistInvitation::EndStageTurn": {
+"rva": [
+"0x2e7ce0",
+"0x2e800b"
+],
+"lane": "N27"
+},
+"GM2_CGameProcess_CyclistInvitation::iValidateInvitationNegociation": {
+"rva": [
+"0x2eb490"
+],
+"lane": "N27"
+},
+"GM2_CGameProcess_CyclistRandomInit::CyclistRandomInit": {
+"rva": [
+"0x2f2b30"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_CyclistRandomInit::FillMapBaseCaracs": {
+"rva": [
+"0x2f1cf0"
+],
+"lane": "N14"
+},
+"GM2_CGameProcess_CyclistRandomInit::InitContractPreferencesOld": {
+"rva": [
+"0x2f49b0"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_CyclistRandomInit::InitFavoriteRaces": {
+"rva": [
+"0x2f3900"
+],
+"lane": "N14"
+},
+"GM2_CGameProcess_CyclistRandomInit::InitLimitCharac": {
+"rva": [
+"0x2f2c10"
+],
+"lane": "N14"
+},
+"GM2_CGameProcess_CyclistRandomInit::InitRandomPotentials": {
+"rva": [
+"0x2f3600"
+],
+"lane": "N14"
+},
+"GM2_CGameProcess_CyclistRandomInit::PreInit": {
+"rva": [
+"0x2f2a60"
+],
+"lane": "N14"
+},
+"GM2_CGameProcess_Equipments::AddCyclistIfEligible": {
+"rva": [
+"0x1d26c0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::AiLaunchIteration": {
+"rva": [
+"0x31ad70"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::BrandSwitch": {
+"rva": [
+"0x304ab0"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_Equipments::ComputeAttraitForCiblage": {
+"rva": [
+"0x1d3130"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::ComputeBestEquipment": {
+"rva": [
+"0x2fed70"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::ComputeBestEquipments": {
+"rva": [
+"0x2fed10"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::ComputeBonuses": {
+"rva": [
+"0x1d1560"
+],
+"lane": "N24"
+},
+"GM2_CGameProcess_Equipments::ComputeBrandEvals": {
+"rva": [
+"0x3091e0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Equipments::ComputeBudgets": {
+"rva": [
+"0x308100"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Equipments::ComputeContractLength": {
+"rva": [
+"0x309a00"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Equipments::ComputeLeadersForCiblage": {
+"rva": [
+"0x1d33e0"
+],
+"lane": "N24"
+},
+"GM2_CGameProcess_Equipments::ComputeResearchTeams": {
+"rva": [
+"0x30e510"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Equipments::ComputeScoringFunctor": {
+"rva": [
+"0x3131e0"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::ComputeTeamRankingBonuses": {
+"rva": [
+"0x1d4220"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Equipments::DraftTurn": {
+"rva": [
+"0x3001a0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::Equipment_DeliveryDay": {
+"rva": [
+"0x31c800"
+],
+"lane": "N32"
+},
+"GM2_CGameProcess_Equipments::EquipmentsDayTurn": {
+"rva": [
+"0x2fe9f0"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::EquipmentsInit": {
+"rva": [
+"0x2fd390"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Equipments::EquipmentsPreraceInit": {
+"rva": [
+"0x311e10"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::EquipmentsYearTurn": {
+"rva": [
+"0x2fe710"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Equipments::FillBrandMap": {
+"rva": [
+"0x30bfd0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::FillRandomBrand": {
+"rva": [
+"0x30c500"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::FillSubsetModels": {
+"rva": [
+"0x30f380"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::FindNewModel": {
+"rva": [
+"0x30f640"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::FindNextResearch": {
+"rva": [
+"0x30f130"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::FindPreviousTechno": {
+"rva": [
+"0x3182d0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::FindRaceEquipment": {
+"rva": [
+"0x3154f0"
+],
+"lane": "N41"
+},
+"GM2_CGameProcess_Equipments::FindRaceWinner": {
+"rva": [
+"0x1d2f30"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::GetBestBrandValue": {
+"rva": [
+"0x3187e0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::GetBrands": {
+"rva": [
+"0x306ec0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Equipments::GetEquipmentRatioScore": {
+"rva": [
+"0x31f020"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::GetGainMax": {
+"rva": [
+"0x310eb0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::GetMaxUpEquipment": {
+"rva": [
+"0x30f560"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::GetNumDaysForResearch": {
+"rva": [
+"0x310de0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::GetUnknownModel": {
+"rva": [
+"0x310810"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::GetWorldRankingLeader": {
+"rva": [
+"0x1d4ad0"
+],
+"lane": "N24"
+},
+"GM2_CGameProcess_Equipments::InitBrands": {
+"rva": [
+"0x30b0d0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::InitEquipements": {
+"rva": [
+"0x30c960"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::LaunchAIResearchs": {
+"rva": [
+"0x30ec10"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::LaunchEquipmentResearchStatus": {
+"rva": [
+"0x310260"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::LoadDraft": {
+"rva": [
+"0x2ffa20"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::NotifyAIRaceParticipation": {
+"rva": [
+"0x317b20"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::NotifyHumanRaceParticipation": {
+"rva": [
+"0x316880"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::NotifyLoadGame": {
+"rva": [
+"0x2fdbc0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::OfficializeNewEquipements": {
+"rva": [
+"0x31da20"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Equipments::ResearchTeamNewEquipement": {
+"rva": [
+"0x31bfd0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::ResolveBrandProposition": {
+"rva": [
+"0x3018b0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::ScoringCobble": {
+"rva": [
+"0x313240"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::ScoringMountain": {
+"rva": [
+"0x314220"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::TriggerDevEnd": {
+"rva": [
+"0x318cf0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::TriggerTestEnd": {
+"rva": [
+"0x31a6f0"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::UpdateHumanTeamPropositions": {
+"rva": [
+"0x300a20"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::UpdateRaceEquipments": {
+"rva": [
+"0x31f730"
+],
+"lane": "N18"
+},
+"GM2_CGameProcess_Equipments::UpdateResearchs": {
+"rva": [
+"0x311880"
+],
+"lane": "N25"
+},
+"GM2_CGameProcess_Equipments::ValidateEquipement": {
+"rva": [
+"0x310f30"
+],
+"lane": "N36"
+},
+"GM2_CGameProcess_Equipments::YearTurn_Type": {
+"rva": [
+"0x3028f0",
+"0x302c61"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Finance::ComputeCheckPointsPrizes": {
+"rva": [
+"0x32c770"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::ComputeJerseyWearing": {
+"rva": [
+"0x32e410"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::ComputeRacePrizes": {
+"rva": [
+"0x32d9c0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::ComputeStagePrizes": {
+"rva": [
+"0x32d360"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::CreateFinanceNews": {
+"rva": [
+"0x328510"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::EndStage": {
+"rva": [
+"0x32c1f0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::FinanceDayTurn": {
+"rva": [
+"0x327ef0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::FinanceInterSeason": {
+"rva": [
+"0x327c10"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_Finance::FinanceMonthTurn": {
+"rva": [
+"0x327e90"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::FinanceYearTurn": {
+"rva": [
+"0x327840"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Finance::FinancialOperation": {
+"rva": [
+"0x32b670"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::FinancialOperationWithDate": {
+"rva": [
+"0x32b690"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_Finance::GetClassif": {
+"rva": [
+"0x32fb40"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::GetCyclistsSalariesMonthly": {
+"rva": [
+"0x32ad80",
+"0x32b3e0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::GetPlayerStaffSalariesMonthly": {
+"rva": [
+"0x328b40"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::GetPrimes": {
+"rva": [
+"0x32f380"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::PayCyclists": {
+"rva": [
+"0x329cf0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::PayMonthlyOperatingCosts": {
+"rva": [
+"0x327f70"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::SendPrizes": {
+"rva": [
+"0x32ec00"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::UpdatePrizes": {
+"rva": [
+"0x3301c0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::iGetPlayerStartingFund": {
+"rva": [
+"0x331450"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Finance::m_fnConsoleAction": {
+"rva": [
+"0x3310a0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Fitness::BuildMapRanks": {
+"rva": [
+"0x1fc1a0"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::ClearTeamRaceParticipate": {
+"rva": [
+"0x1feef0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::ComputeRaceCaracsProfile": {
+"rva": [
+"0x1fb190"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::ComputeRanks": {
+"rva": [
+"0x1fc210"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::CreateNewPro": {
+"rva": [
+"0x1fbc10"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::CreateNewU23": {
+"rva": [
+"0x1fbe00"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::DayTurn": {
+"rva": [
+"0x1f7630"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::EndStage": {
+"rva": [
+"0x1f8d40"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::GenerateTeamRaceParticipate": {
+"rva": [
+"0x1fc590"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::GetBestRank": {
+"rva": [
+"0x1fc500"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::GetBestRiderType": {
+"rva": [
+"0x1fb2c0"
+],
+"lane": "N04"
+},
+"GM2_CGameProcess_Fitness::GetBestRiderTypesWithCategories": {
+"rva": [
+"0x1fba40"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Fitness::GetCarac": {
+"rva": [
+"0x1fafb0"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_Fitness::GetCaracProfile": {
+"rva": [
+"0x1fada0"
+],
+"lane": "N04"
+},
+"GM2_CGameProcess_Fitness::GetCyclistAllPeakCoeffs": {
+"rva": [
+"0x1fa7f0"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::GetCyclistFatigue": {
+"rva": [
+"0x1fa6d0"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Fitness::GetCyclistFitness": {
+"rva": [
+"0x1fa640"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_Fitness::GetCyclistPrepa": {
+"rva": [
+"0x1fa760"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::GetCyclistTrainingPreparation": {
+"rva": [
+"0x1fb980"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Fitness::GetFitnessCarac": {
+"rva": [
+"0x1fb0b0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::GetFitnessProfile": {
+"rva": [
+"0x1fb230"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Fitness::GetMapCaracManager": {
+"rva": [
+"0x437ed0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_Fitness::GetWeeklyProgression": {
+"rva": [
+"0x1fab20"
+],
+"lane": "N19"
+},
+"GM2_CGameProcess_Fitness::InitNewGen": {
+"rva": [
+"0x1f8c10"
+],
+"lane": "N14"
+},
+"GM2_CGameProcess_Fitness::InitYear": {
+"rva": [
+"0x1f8350"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::InterSeason": {
+"rva": [
+"0x1f8a50"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_Fitness::LoadDataInit": {
+"rva": [
+"0x1f99e0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Fitness::LoadDataPreInit": {
+"rva": [
+"0x1fa170"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Fitness::NotifyEndStage": {
+"rva": [
+"0x1fb750"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::NotifyLoadGame": {
+"rva": [
+"0x1f98c0"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::NotifyRaceEnergySpent": {
+"rva": [
+"0x1facb0"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::NotifySaveDbServer": {
+"rva": [
+"0x1f9940"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Fitness::PreInit": {
+"rva": [
+"0x1f8330"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Fitness::PreStage": {
+"rva": [
+"0x1f9150"
+],
+"lane": "N19"
+},
+"GM2_CGameProcess_Fitness::RefreshRiderTypes": {
+"rva": [
+"0x1fae30"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::SaveInCyclistHistoryTable": {
+"rva": [
+"0x1fb350"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_Fitness::SetCaracValue": {
+"rva": [
+"0x1faec0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::UpdateFitnessObjective": {
+"rva": [
+"0x2032b0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Fitness::WeekTurn": {
+"rva": [
+"0x1f8250"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Fitness::m_fnConsoleAction": {
+"rva": [
+"0x1ff090"
+],
+"lane": "N19"
+},
+"GM2_CGameProcess_Injuries::ComputeRandomInjuryDuration": {
+"rva": [
+"0x33b0c0"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::CreateDebugInjury": {
+"rva": [
+"0x3356b0"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::CreateInRaceInjury": {
+"rva": [
+"0x335370"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::CreateInjuryNews": {
+"rva": [
+"0x335990"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::CreateNews": {
+"rva": [
+"0x336520"
+],
+"lane": "N21"
+},
+"GM2_CGameProcess_Injuries::CreateNewsFromStrID": {
+"rva": [
+"0x336080"
+],
+"lane": "N21"
+},
+"GM2_CGameProcess_Injuries::CreateSicknessConfirmedNews": {
+"rva": [
+"0x335c70"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::FindRandomHealthProblem": {
+"rva": [
+"0x33bbb0"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::FindRandomInjuryBlessure": {
+"rva": [
+"0x33b850"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::GetInjuryAggravatedVersion": {
+"rva": [
+"0x3377f0"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::GetInjuryString": {
+"rva": [
+"0x3379c0"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::GetPhysicianTalent": {
+"rva": [
+"0x3393d0"
+],
+"lane": "N21"
+},
+"GM2_CGameProcess_Injuries::ManageAggravation": {
+"rva": [
+"0x33ee30"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Injuries::ManageInjury": {
+"rva": [
+"0x33c090"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Injuries::RemoveCyclistInjury": {
+"rva": [
+"0x339fb0"
+],
+"lane": "N19"
+},
+"GM2_CGameProcess_Injuries::SetCyclistInjury": {
+"rva": [
+"0x338310"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Injuries::iLookForInjury": {
+"rva": [
+"0x33a820"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Knowledge::AddKnwl": {
+"rva": [
+"0x358210"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Knowledge::CheckJerseyBonus": {
+"rva": [
+"0x358930"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Knowledge::EndStage": {
+"rva": [
+"0x355970"
+],
+"lane": "N28"
+},
+"GM2_CGameProcess_Knowledge::GetKnowledgeTier": {
+"rva": [
+"0x3583b0"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Knowledge::GetKnowledgeTierThreshold": {
+"rva": [
+"0x358370"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Knowledge::GetKnwl": {
+"rva": [
+"0x358040"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Knowledge::GetStageTopForBonus": {
+"rva": [
+"0x358630"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Knowledge::Init": {
+"rva": [
+"0x353e00"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Knowledge::m_fnConsoleAction": {
+"rva": [
+"0x358b80"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_LeaderRequests::CheckTeammateRequestNews": {
+"rva": [
+"0x35c260"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_LeaderRequests::ComputeEvalRankingInTeam": {
+"rva": [
+"0x35c840"
+],
+"lane": "N04"
+},
+"GM2_CGameProcess_LeaderRequests::Init": {
+"rva": [
+"0x35bcc0"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_LeaderRequests::NotifyLoadGame": {
+"rva": [
+"0x35b7e0"
+],
+"lane": "N41"
+},
+"GM2_CGameProcess_LeaderRequests::ProcessInit": {
+"rva": [
+"0x35b3a0"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_LeaderRequests::SendMetConditionsDuringSeasonNews": {
+"rva": [
+"0x35d580"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_LeaderRequests::SendSeasonStartNews": {
+"rva": [
+"0x35cc50"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_LeaderRequests::SynchronizePreviousValuesToDB": {
+"rva": [
+"0x35e100"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_LeaderRequests::UpdateTeamCyclistsSubset": {
+"rva": [
+"0x35bd40"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_ManagerSatisfaction::ComputeObjectives": {
+"rva": [
+"0x35fdd0"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_ManagerSatisfaction::GetBestTeammateClassificationRank": {
+"rva": [
+"0x366530"
+],
+"lane": "N29"
+},
+"GM2_CGameProcess_ManagerSatisfaction::GetFirstNonTTStageNumber": {
+"rva": [
+"0x366ea0"
+],
+"lane": "N39"
+},
+"GM2_CGameProcess_ManagerSatisfaction::GetNormalStagesCount": {
+"rva": [
+"0x3676a0"
+],
+"lane": "N39"
+},
+"GM2_CGameProcess_ManagerSatisfaction::InterSeason": {
+"rva": [
+"0x35f0c0"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_ManagerSatisfaction::NotifyLoadGame": {
+"rva": [
+"0x365810"
+],
+"lane": "N39"
+},
+"GM2_CGameProcess_ManagerSatisfaction::SynchronizeBonusData": {
+"rva": [
+"0x3642f0"
+],
+"lane": "N39"
+},
+"GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData": {
+"rva": [
+"0x362fa0"
+],
+"lane": "N39"
+},
+"GM2_CGameProcess_ManagerSatisfaction::WeekTurn": {
+"rva": [
+"0x35ed60"
+],
+"lane": "N39"
+},
+"GM2_CGameProcess_Popularity::EndStageEscapeCounter": {
+"rva": [
+"0x38df50"
+],
+"lane": "N28"
+},
+"GM2_CGameProcess_Popularity::GetCyclistPopularityLevel": {
+"rva": [
+"0x38f060"
+],
+"lane": "N42"
+},
+"GM2_CGameProcess_Popularity::GetPopularity": {
+"rva": [
+"0x38e780"
+],
+"lane": "N42"
+},
+"GM2_CGameProcess_Popularity::GetPopularityLocalized": {
+"rva": [
+"0x38f160"
+],
+"lane": "N42"
+},
+"GM2_CGameProcess_Popularity::ObjectifCatched": {
+"rva": [
+"0x38e050"
+],
+"lane": "N42"
+},
+"GM2_CGameProcess_Popularity::PopularityInit": {
+"rva": [
+"0x38d1f0"
+],
+"lane": "N42"
+},
+"GM2_CGameProcess_Popularity::PopularityWeekTurn": {
+"rva": [
+"0x38db00"
+],
+"lane": "N42"
+},
+"GM2_CGameProcess_PrepareTeamsForStage::GetScoreForStageFavoris": {
+"rva": [
+"0x391d20"
+],
+"lane": "N12"
+},
+"GM2_CGameProcess_PrepareTeamsForStage::PrepareStage": {
+"rva": [
+"0x38f840"
+],
+"lane": "N12"
+},
+"GM2_CGameProcess_PrepareTeamsForStage::PrepareTeamForStage": {
+"rva": [
+"0x38fb80"
+],
+"lane": "N12"
+},
+"GM2_CGameProcess_PrepareTeamsForStage::SetFavorisForStage": {
+"rva": [
+"0x3906c0"
+],
+"lane": "N12"
+},
+"GM2_CGameProcess_RosterRace::LoadRosterFromFile": {
+"rva": [
+"0x3b3660"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_RosterRace::MakeNationalTeamsRacesRoster": {
+"rva": [
+"0x3b3e50"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_RosterRace::MakeRoster": {
+"rva": [
+"0x3af320"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_RosterRace::MakeRoster1": {
+"rva": [
+"0x3b0fa0"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_RosterRace::MakeRoster4": {
+"rva": [
+"0x3b3120"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_RosterRace::MakeRosterClassic3": {
+"rva": [
+"0x3b20e0"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_RosterRace::MakeRosterRace3": {
+"rva": [
+"0x3b1330"
+],
+"lane": "N06"
+},
+"GM2_CGameProcess_RosterSeason::AutoFixRoster": {
+"rva": [
+"0x3c2e10"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::BuildCyclingPlanningGroup": {
+"rva": [
+"0x3b6cc0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_RosterSeason::BuildCyclistHierarchy": {
+"rva": [
+"0x3b50b0"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::GetCyclistNbDayOfRaceforPeriod": {
+"rva": [
+"0x3ca480"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::MakeAIRoster": {
+"rva": [
+"0x3c6300"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_RosterSeason::MakeTeamCareerMondialRoster": {
+"rva": [
+"0x3c14c0"
+],
+"lane": "N04"
+},
+"GM2_CGameProcess_RosterSeason::MakeTeamCareerNationalRoster": {
+"rva": [
+"0x3bfdd0"
+],
+"lane": "N04"
+},
+"GM2_CGameProcess_RosterSeason::MakeTeamCareerNormalRoster": {
+"rva": [
+"0x3bdd40"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::MakeTeamCareerYoungRoster": {
+"rva": [
+"0x3bc150"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::NewsAssistantPres": {
+"rva": [
+"0x3ca6a0"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::ProceedCyclistProInscription": {
+"rva": [
+"0x3ba350"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::RosterDayTurn": {
+"rva": [
+"0x3ca560"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_RosterSeason::RosterInit": {
+"rva": [
+"0x3ba2e0"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::RosterMonthTurn": {
+"rva": [
+"0x3c5f70"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::RosterPrepareRace": {
+"rva": [
+"0x3bad00"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::RosterYearTurn": {
+"rva": [
+"0x3b4b00"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::SelectNationalChampionshipCriterium": {
+"rva": [
+"0x3c1210"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::aiGetCyclistHierarchyLimit": {
+"rva": [
+"0x3b4e70"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::iGetOrientationRaceTypeScore": {
+"rva": [
+"0x3c93b0"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_RosterSeason::m_fnConsoleAction": {
+"rva": [
+"0x3c3730"
+],
+"lane": "N15"
+},
+"GM2_CGameProcess_Satisfaction::ComputeOverallSatisfaction": {
+"rva": [
+"0x3cf6f0"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Satisfaction::CreateNewCyclist": {
+"rva": [
+"0x3cf9b0"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::EndStage": {
+"rva": [
+"0x3cfcf0"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::GetSubSatisfactionValue": {
+"rva": [
+"0x3cf870"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::Init": {
+"rva": [
+"0x3cd870"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::InitLastDayOfSeason": {
+"rva": [
+"0x3cd620"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Satisfaction::MonthturnProcess": {
+"rva": [
+"0x3ce140"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::NotifyLoadGame": {
+"rva": [
+"0x3ced60"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::RaceInscription": {
+"rva": [
+"0x3ce580"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::SaveToDb": {
+"rva": [
+"0x3cf550"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Satisfaction::YearTurn": {
+"rva": [
+"0x3ce2d0"
+],
+"lane": "N07"
+},
+"GM2_CGameProcess_Scout::FireScout": {
+"rva": [
+"0x3dcc70"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::GetTeamScout": {
+"rva": [
+"0x3da510"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::HireScout": {
+"rva": [
+"0x3dcba0"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::HireTeamScout": {
+"rva": [
+"0x3d4340"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Scout::InitScoutKnwl": {
+"rva": [
+"0x3d2510",
+"0x3d2750"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Scout::InitYear": {
+"rva": [
+"0x3d0f70"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Scout::MakeReport": {
+"rva": [
+"0x3d8400"
+],
+"lane": "N18"
+},
+"GM2_CGameProcess_Scout::NotifyLoadGame": {
+"rva": [
+"0x3d1ed0"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::Scouting": {
+"rva": [
+"0x3d6dc0"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::TeamScoutAssign": {
+"rva": [
+"0x3d5e50"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Scout::WeekTurn": {
+"rva": [
+"0x3d6c50"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Scout::bIsScoutedCyclistMaxKnowledge": {
+"rva": [
+"0x3dd490"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::iGetGlobalKnwlTerritory": {
+"rva": [
+"0x3dbfb0"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::iScoutCyclistKnowledgeLevel": {
+"rva": [
+"0x3dd160"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::iUpScoutCyclistKnowledgeLevel": {
+"rva": [
+"0x3dd180"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::m_fnConsoleAction": {
+"rva": [
+"0x3dd6e0"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_Scout::mapGetGlobalKnwlTerritory": {
+"rva": [
+"0x3da6e0"
+],
+"lane": "N30"
+},
+"GM2_CGameProcess_SimulatorEngine::DayTurn": {
+"rva": [
+"0x3ea370"
+],
+"lane": "N32"
+},
+"GM2_CGameProcess_SimulatorEngine::EndStage": {
+"rva": [
+"0x3e9b70"
+],
+"lane": "N28"
+},
+"GM2_CGameProcess_SimulatorEngine::PrepareRace": {
+"rva": [
+"0x3e90e0"
+],
+"lane": "N26"
+},
+"GM2_CGameProcess_SimulatorEngine::PrepareStage": {
+"rva": [
+"0x3e7f70"
+],
+"lane": "N44"
+},
+"GM2_CGameProcess_SkillTree::EndStage": {
+"rva": [
+"0x3ead80"
+],
+"lane": "N28"
+},
+"GM2_CGameProcess_SkillTree::GetGainOfNewObservationCompletion": {
+"rva": [
+"0x3ee350"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::GetSkill": {
+"rva": [
+"0x3eded0"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::GetTeamIndice": {
+"rva": [
+"0x3ec6b0"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::InitSkills": {
+"rva": [
+"0x3ed080"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::IsSkillAvailable": {
+"rva": [
+"0x3edf20"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::IsSkillInUse": {
+"rva": [
+"0x3edf80"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::SkillTree_BuySkill": {
+"rva": [
+"0x3eb030"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_SkillTree::SkillTree_CharismRatioBonus": {
+"rva": [
+"0x3eb810"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_SkillTree::SkillTree_ConnectionsRankLow": {
+"rva": [
+"0x3eb8b0"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::SkillTree_TrainingFatigueIncrease": {
+"rva": [
+"0x3eb4c0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_SkillTree::SkillTree_Training_GetBlockTimeSlot": {
+"rva": [
+"0x3eb770"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_SkillTree::UpdateSkills": {
+"rva": [
+"0x3edfe0"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::UseSkill": {
+"rva": [
+"0x3ee270"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_SkillTree::m_fnConsoleAction": {
+"rva": [
+"0x3ebca0"
+],
+"lane": "N33"
+},
+"GM2_CGameProcess_Sponsors::ComputeSponsorInterest": {
+"rva": [
+"0x410110"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::CreateSponsorOffer": {
+"rva": [
+"0x407ac0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::InitTeamBudgets": {
+"rva": [
+"0x402420"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Sponsors::NewContract_IA": {
+"rva": [
+"0x40cef0"
+],
+"lane": "N31"
+},
+"GM2_CGameProcess_Sponsors::PostponeSponsorOffer": {
+"rva": [
+"0x41a2e0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::PrepareSponsorChanges_AI": {
+"rva": [
+"0x405ec0"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Sponsors::SendNewsBudgetEvolution": {
+"rva": [
+"0x402730"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::SendNewsSponsorOffer": {
+"rva": [
+"0x414040"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::SponsorsDayTurn": {
+"rva": [
+"0x401d50"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::SponsorsInit": {
+"rva": [
+"0x400d60"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Sponsors::SponsorsInitYear": {
+"rva": [
+"0x400e40"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::SponsorsInterSeason": {
+"rva": [
+"0x4012d0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::SponsorsPreInit": {
+"rva": [
+"0x400cd0"
+],
+"lane": "N31"
+},
+"GM2_CGameProcess_Sponsors::UpdateAllTeamSponsor": {
+"rva": [
+"0x4087f0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Sponsors::UpdateSponsorBudget": {
+"rva": [
+"0x418830"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Sponsors::UpdateSponsorDiscovery": {
+"rva": [
+"0x40dbe0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::UpdateTeamSponsor": {
+"rva": [
+"0x409120"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_Sponsors::bCanGetNewSponsor": {
+"rva": [
+"0x412190"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Sponsors::bNewSponsorPositionIsValid": {
+"rva": [
+"0x417ea0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Sponsors::fGetSponsorBudgetPercentEvolution": {
+"rva": [
+"0x4178c0"
+],
+"lane": "N31"
+},
+"GM2_CGameProcess_Sponsors::iGetContractId": {
+"rva": [
+"0x41af30"
+],
+"lane": "N31"
+},
+"GM2_CGameProcess_Sponsors::iGetSponsorOfferBudget": {
+"rva": [
+"0x417680"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Sponsors::iGetTeamMainSponsor": {
+"rva": [
+"0x41afb0"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Sponsors::iGetTeamRanking": {
+"rva": [
+"0x40bf30"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Sponsors::iNbSponsorInterestedNeeded": {
+"rva": [
+"0x413880"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Sponsors::iSponsorPercentOfInterest": {
+"rva": [
+"0x412ed0"
+],
+"lane": "N31"
+},
+"GM2_CGameProcess_Sponsors::lstGetTeamSponsorByYear": {
+"rva": [
+"0x41b0f0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Sponsors::oGenerateInterestDate": {
+"rva": [
+"0x413d50"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_SponsorsObjective::AddObjective": {
+"rva": [
+"0x426390",
+"0x428d90"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::DecodeConfidence": {
+"rva": [
+"0x41fe00"
+],
+"lane": "N31"
+},
+"GM2_CGameProcess_SponsorsObjective::EndStage": {
+"rva": [
+"0x41dfa0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::GenerateObjectiveRace": {
+"rva": [
+"0x423a80"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_SponsorsObjective::GenerateObjectiveSeasonRanking": {
+"rva": [
+"0x4250f0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_SponsorsObjective::GenerateObjectiveSeasonWin": {
+"rva": [
+"0x425750"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_SponsorsObjective::GenerateSponsorRaceImportance": {
+"rva": [
+"0x421d70"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::GenerateSponsorRaceInterest": {
+"rva": [
+"0x423760"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::ResultObjectiveCatched": {
+"rva": [
+"0x41e680"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::SendSponsorObjectiveBlockingNews": {
+"rva": [
+"0x42d780"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_SponsorsObjective::SendSponsorObjectiveEffectifNews": {
+"rva": [
+"0x42e170"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_SponsorsObjective::SponsorDayTurn": {
+"rva": [
+"0x41dcd0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_SponsorsObjective::SponsorsInit": {
+"rva": [
+"0x41d690"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::SponsorsInterSeason": {
+"rva": [
+"0x41df00"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_SponsorsObjective::UpdateConfidenceEffectif": {
+"rva": [
+"0x42dd10"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_SponsorsObjective::UpdateConfidenceObjectiveRace": {
+"rva": [
+"0x42d340"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::UpdateConfidenceObjectiveSeason": {
+"rva": [
+"0x429560"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_SponsorsObjective::UpdateObjective": {
+"rva": [
+"0x41e870"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::bObjectifTypeIsCompatible": {
+"rva": [
+"0x41fb70"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::fGetNationalityConfidence": {
+"rva": [
+"0x431360"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::fGetObjectiveScoreMultiplier": {
+"rva": [
+"0x42c900"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::fGetObjectiveSeasonTeamRanking": {
+"rva": [
+"0x42be40"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_SponsorsObjective::fGetObjectiveSeasonWin": {
+"rva": [
+"0x42b020"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::fGetYoungConfidence": {
+"rva": [
+"0x42fd30"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetConfidenceObjectiveEffectif": {
+"rva": [
+"0x42ee40"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetConfidenceObjectiveRace": {
+"rva": [
+"0x427420"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetNationalityConfidenceExpected": {
+"rva": [
+"0x431140"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetNationalityConfidenceMatch": {
+"rva": [
+"0x430380"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetNumObjectiveRaceWinAndfail": {
+"rva": [
+"0x42c630"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetObjectiveRacePts": {
+"rva": [
+"0x420dc0"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetObjectiveSuccessRank": {
+"rva": [
+"0x426a60"
+],
+"lane": "N22"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetRaceVisibilityLevel": {
+"rva": [
+"0x421120"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetSponsorConfidence": {
+"rva": [
+"0x41ff00"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetTeamConfidence": {
+"rva": [
+"0x420840"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetYoungConfidenceExpected": {
+"rva": [
+"0x42fb40"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_SponsorsObjective::iGetYoungConfidenceMatch": {
+"rva": [
+"0x42f860"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Staff::DeleteExtraStaff": {
+"rva": [
+"0x4b8ee0"
+],
+"lane": "N32"
+},
+"GM2_CGameProcess_Staff::FireStaff": {
+"rva": [
+"0x4baff0"
+],
+"lane": "N42"
+},
+"GM2_CGameProcess_Staff::HireStaff": {
+"rva": [
+"0x4bb7d0"
+],
+"lane": "N13"
+},
+"GM2_CGameProcess_Staff::StaffInterSeason": {
+"rva": [
+"0x4b2da0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_Staff::StaffYearTurn": {
+"rva": [
+"0x4b2e50"
+],
+"lane": "N32"
+},
+"GM2_CGameProcess_StarOfTheYear::DayTurn": {
+"rva": [
+"0x434660"
+],
+"lane": "N26"
+},
+"GM2_CGameProcess_TeamManager::AddCyclistToHistory": {
+"rva": [
+"0x44b600"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::AddTeamToHistory": {
+"rva": [
+"0x448840"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::ComputeAllNationalTeamValues": {
+"rva": [
+"0x4415f0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::ComputeAllTeamEvals_NextYear": {
+"rva": [
+"0x442020"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::ComputeAllTeamValues": {
+"rva": [
+"0x440b80"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::ComputeTeamValue": {
+"rva": [
+"0x440650"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::CreateNewTeam": {
+"rva": [
+"0x443f20"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::CreateU23Team": {
+"rva": [
+"0x444550"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_TeamManager::DayTurn": {
+"rva": [
+"0x438830"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_TeamManager::GetBestRiderFromTeam": {
+"rva": [
+"0x4421f0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::GetRegionImportanceForTeam": {
+"rva": [
+"0x43a440"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::GetTeamClass": {
+"rva": [
+"0x4423e0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::GetTimePromotionRelegationProjection": {
+"rva": [
+"0x447390"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_TeamManager::InitTeamVector": {
+"rva": [
+"0x4396a0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::LogMultiTeamValues": {
+"rva": [
+"0x4408b0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::MonthTurn": {
+"rva": [
+"0x4395f0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::SaveDataForPreviousYear": {
+"rva": [
+"0x43f9d0"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::SendNewsWildCard": {
+"rva": [
+"0x43c440"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_TeamManager::TeamManagerInit": {
+"rva": [
+"0x43b090"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::TeamManagerIntersaison": {
+"rva": [
+"0x43d110"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::TeamManagerPreInit": {
+"rva": [
+"0x43b070"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::UpdateDivisionsForNextYear": {
+"rva": [
+"0x43dfc0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_TeamManager::UpdateTeamEvaluation": {
+"rva": [
+"0x440450"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::fGetTeamEvalByRiderType": {
+"rva": [
+"0x4475e0",
+"0x447ac0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_TeamManager::strFindTeamAbrAvailable": {
+"rva": [
+"0x446d30"
+],
+"lane": "N08"
+},
+"GM2_CGameProcess_TeamManager::vecStartingYearTeamRanking": {
+"rva": [
+"0x447c00"
+],
+"lane": "N01"
+},
+"GM2_CGameProcess_Trainer::ChangeTrainerRole": {
+"rva": [
+"0x454ec0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Trainer::ChooseInitialTrainer": {
+"rva": [
+"0x453b30"
+],
+"lane": "N43"
+},
+"GM2_CGameProcess_Trainer::FindCoachRelation": {
+"rva": [
+"0x4559a0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Trainer::GetCoachTrainingModifier": {
+"rva": [
+"0x4545b0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Trainer::GetStyleFromId": {
+"rva": [
+"0x453a10"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Trainer::Init": {
+"rva": [
+"0x450fe0"
+],
+"lane": "N43"
+},
+"GM2_CGameProcess_Trainer::RemoveDeprecatedTrainingLinks": {
+"rva": [
+"0x455e20"
+],
+"lane": "N43"
+},
+"GM2_CGameProcess_Trainer::SendNews": {
+"rva": [
+"0x452cf0"
+],
+"lane": "N20"
+},
+"GM2_CGameProcess_Trainer::UpdateRiderRelations": {
+"rva": [
+"0x451530"
+],
+"lane": "N43"
+},
+"GM2_CGameProcess_Training::CanProgressOnLevelUp": {
+"rva": [
+"0x45e8c0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::ComputeProgressionLevel": {
+"rva": [
+"0x45d230",
+"0x45d7d0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::FindGainPot": {
+"rva": [
+"0x45eaa0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::FindTrainingExercise": {
+"rva": [
+"0x45f6e0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Training::GetPreviousCaracProgression": {
+"rva": [
+"0x45b850"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::GetProgressionColumn": {
+"rva": [
+"0x45ab60"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::GetProgressionLevelCarac": {
+"rva": [
+"0x45db40"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::GetRiderProgressionBias": {
+"rva": [
+"0x45c640"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::GetTrainingData": {
+"rva": [
+"0x4608c0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::InitCaracProgressionSaving": {
+"rva": [
+"0x45a180"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Training::InitProgressionCurve": {
+"rva": [
+"0x45f350"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Training::InitTrainingStyle": {
+"rva": [
+"0x457940"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Training::InitTrainingXP": {
+"rva": [
+"0x45ef90"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Training::InitYear": {
+"rva": [
+"0x456b90"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Training::NewLevelTest": {
+"rva": [
+"0x45ca60",
+"0x45d7d0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::NotifyLoadGame": {
+"rva": [
+"0x459e20"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::PrecomputeProgressionLevel": {
+"rva": [
+"0x45d600"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::SetTrainerAndExercise": {
+"rva": [
+"0x460260"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::StoreProgression": {
+"rva": [
+"0x45b3d0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::UpdateCaracProgressionSaving": {
+"rva": [
+"0x45ac40"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_Training::UpdateTrainingStyle": {
+"rva": [
+"0x457fd0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_Training::m_fnConsoleAction": {
+"rva": [
+"0x460460"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_TrainingStages::CancelStage": {
+"rva": [
+"0x468fa0"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_TrainingStages::CharacBonus_Dayturn": {
+"rva": [
+"0x469d10"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_TrainingStages::DayTurn": {
+"rva": [
+"0x4670f0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_TrainingStages::FillMassifData": {
+"rva": [
+"0x46dbe0"
+],
+"lane": "N38"
+},
+"GM2_CGameProcess_TrainingStages::GetTrainingCampCost": {
+"rva": [
+"0x468180"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_TrainingStages::GetTrainingCampLengthMinMax": {
+"rva": [
+"0x4688c0"
+],
+"lane": "N38"
+},
+"GM2_CGameProcess_TrainingStages::GetTrainingCampRequestStaff": {
+"rva": [
+"0x468630"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_TrainingStages::GetTrainingStageObject": {
+"rva": [
+"0x467d70"
+],
+"lane": "N09"
+},
+"GM2_CGameProcess_TrainingStages::HumanTeamHasScheduledRecoStage": {
+"rva": [
+"0x46d130"
+],
+"lane": "N38"
+},
+"GM2_CGameProcess_TrainingStages::Init": {
+"rva": [
+"0x465e60"
+],
+"lane": "N17"
+},
+"GM2_CGameProcess_TrainingStages::RaceIsHumanObjective": {
+"rva": [
+"0x46d6d0"
+],
+"lane": "N38"
+},
+"GM2_CGameProcess_TrainingStages::SendNewsStageConfirmation": {
+"rva": [
+"0x46af80"
+],
+"lane": "N38"
+},
+"GM2_CGameProcess_TrainingStages::StaffProposeStage": {
+"rva": [
+"0x46bc40"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_YoungRiders::DayTurn": {
+"rva": [
+"0x4a52c0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_YoungRiders::FallbackTooManyCyclist": {
+"rva": [
+"0x4a8160"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_YoungRiders::GenerateNewGens": {
+"rva": [
+"0x4ab2e0"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_YoungRiders::InitYear": {
+"rva": [
+"0x4a5270"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_YoungRiders::PreInit": {
+"rva": [
+"0x4a5190"
+],
+"lane": "N14"
+},
+"GM2_CGameProcess_YoungRiders::RemoveOldRookies": {
+"rva": [
+"0x4a7630"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_YoungRiders::UpdateTrainingStructure": {
+"rva": [
+"0x4a9b40"
+],
+"lane": "N05"
+},
+"GM2_CGameProcess_YoungRiders::YoungPotentialEvolution": {
+"rva": [
+"0x4a53a0"
+],
+"lane": "N02"
+},
+"GM2_CGameProcess_YoungRiders::m_fnConsoleAction": {
+"rva": [
+"0x4a89b0"
+],
+"lane": "N14"
+},
+"GM2_CRacePalmaresClassifier::GetWinnerOfRace": {
+"rva": [
+"0x39ab40"
+],
+"lane": "N36"
+},
+"GM2_CRoster::AddCyclist": {
+"rva": [
+"0x4bd2f0"
+],
+"lane": "N15"
+},
+"GM2_CRoster::GetCyclistId": {
+"rva": [
+"0x4bd200"
+],
+"lane": "N15"
+},
+"GM2_CRoster::RemoveCyclist": {
+"rva": [
+"0x4bd350"
+],
+"lane": "N15"
+},
+"GM2_CyclistRanks::iComputeRanks": {
+"rva": [
+"0x1ca2e0"
+],
+"lane": "N04"
+},
+"GM2_News::BuildParamMap": {
+"rva": [
+"0x2550e0"
+],
+"lane": "N02"
+},
+"GM2_News::CheckNews": {
+"rva": [
+"0x253b20"
+],
+"lane": "N03"
+},
+"GM2_News::Send": {
+"rva": [
+"0x251fe0"
+],
+"lane": "N02"
+},
+"GM2_News::SetNewsSender": {
+"rva": [
+"0x253e40"
+],
+"lane": "N02"
+},
+"GM2_News::SetParam": {
+"rva": [
+"0xc6c60",
+"0x251e20"
+],
+"lane": "N02"
+},
+"GameProcess_Contract::ActiveContract": {
+"rva": [
+"0x2d2d50"
+],
+"lane": "N09"
+},
+"GameProcess_Contract::CleanOldInactiveContracts": {
+"rva": [
+"0x2d1d00"
+],
+"lane": "N09"
+},
+"GameProcess_Contract::ComputeContractLength": {
+"rva": [
+"0x2d0870"
+],
+"lane": "N05"
+},
+"GameProcess_Contract::ComputeContractPreferencePreset": {
+"rva": [
+"0x2de3e0"
+],
+"lane": "N07"
+},
+"GameProcess_Contract::ComputeRetirements": {
+"rva": [
+"0x2d9170"
+],
+"lane": "N15"
+},
+"GameProcess_Contract::ComputeTeamPoints": {
+"rva": [
+"0x2df000"
+],
+"lane": "N01"
+},
+"GameProcess_Contract::ComputeWage": {
+"rva": [
+"0x4e3a60"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::DayTurn": {
+"rva": [
+"0x2cf200"
+],
+"lane": "N09"
+},
+"GameProcess_Contract::DecreaseRefusalCooldown": {
+"rva": [
+"0x2d1550"
+],
+"lane": "N11"
+},
+"GameProcess_Contract::GetContractFidelity": {
+"rva": [
+"0x2de1c0"
+],
+"lane": "N01"
+},
+"GameProcess_Contract::GetContractPreferencePreset": {
+"rva": [
+"0x2ddf90"
+],
+"lane": "N01"
+},
+"GameProcess_Contract::GetGridSalaryFromEvalRank": {
+"rva": [
+"0x4e2f70",
+"0x4e3a60"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::GetInterestEvaluationWithReason_Team": {
+"rva": [
+"0x2de7f0"
+],
+"lane": "N01"
+},
+"GameProcess_Contract::GetRandomContractLength": {
+"rva": [
+"0x4e36d0"
+],
+"lane": "N05"
+},
+"GameProcess_Contract::GetRoleEvaluation": {
+"rva": [
+"0x1c9e90"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::GetRoleFromThresholdWarning": {
+"rva": [
+"0x1c9ac0"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::GetTeamPointsCategoryRankThresholds": {
+"rva": [
+"0x2def00"
+],
+"lane": "N29"
+},
+"GameProcess_Contract::GetWantedContractLength": {
+"rva": [
+"0x4e3160"
+],
+"lane": "N05"
+},
+"GameProcess_Contract::Init": {
+"rva": [
+"0x2cdb00"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::InitContractFidelity": {
+"rva": [
+"0x2dd8c0"
+],
+"lane": "N11"
+},
+"GameProcess_Contract::InitContractPreferencePreset": {
+"rva": [
+"0x2dd6d0"
+],
+"lane": "N07"
+},
+"GameProcess_Contract::InitContractPreferencesNew": {
+"rva": [
+"0x2dd500"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::InitYear": {
+"rva": [
+"0x2cfe90"
+],
+"lane": "N07"
+},
+"GameProcess_Contract::InterSeason": {
+"rva": [
+"0x2d7c60"
+],
+"lane": "N07"
+},
+"GameProcess_Contract::IsRenewal": {
+"rva": [
+"0x2ddab0"
+],
+"lane": "N01"
+},
+"GameProcess_Contract::NewsRetirement": {
+"rva": [
+"0x2d9a30"
+],
+"lane": "N15"
+},
+"GameProcess_Contract::OfferAcceptedByCyclist": {
+"rva": [
+"0x2d2090"
+],
+"lane": "N03"
+},
+"GameProcess_Contract::OfficializeNewAITransfer": {
+"rva": [
+"0x2d3570"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::OfficializeNewU23Transfer": {
+"rva": [
+"0x2d3ff0"
+],
+"lane": "N07"
+},
+"GameProcess_Contract::OfficializeProcyclistTransfer": {
+"rva": [
+"0x2d6050"
+],
+"lane": "N04"
+},
+"GameProcess_Contract::ProceedRetirements": {
+"rva": [
+"0x2da650"
+],
+"lane": "N15"
+},
+"GameProcess_Contract::SendCareerPreContractVariationMail": {
+"rva": [
+"0x2e40d0"
+],
+"lane": "N10"
+},
+"GameProcess_Contract::UpdateInterestCyclsitPreContract": {
+"rva": [
+"0x2e1ad0"
+],
+"lane": "N10"
+},
+"GameProcess_CyclistObjective::InitVecTeammate": {
+"rva": [
+"0x2ec0f0"
+],
+"lane": "N22"
+},
+"GameProcess_CyclistRaceStats::DayTurn": {
+"rva": [
+"0x2ee840"
+],
+"lane": "N32"
+},
+"GameProcess_CyclistRaceStats::EndStage": {
+"rva": [
+"0x2ef040"
+],
+"lane": "N22"
+},
+"GameProcess_DayFeelings::ComputeCyclistDayFeelings": {
+"rva": [
+"0x2f7330"
+],
+"lane": "N18"
+},
+"GameProcess_DayFeelings::ComputeMotivation": {
+"rva": [
+"0x2f8190"
+],
+"lane": "N07"
+},
+"GameProcess_DayFeelings::ComputeMotivation_CheckInRace": {
+"rva": [
+"0x2f8730"
+],
+"lane": "N18"
+},
+"GameProcess_DayFeelings::ComputeStageDayFeelings": {
+"rva": [
+"0x2f6330"
+],
+"lane": "N18"
+},
+"GameProcess_DayFeelings::ComputeStageReconDayFeeling": {
+"rva": [
+"0x2f7d40"
+],
+"lane": "N18"
+},
+"GameProcess_DayFeelings::GetDayFeelings": {
+"rva": [
+"0x2f6050"
+],
+"lane": "N18"
+},
+"GameProcess_DayFeelings::GetHumanTeams": {
+"rva": [
+"0x2f6d20"
+],
+"lane": "N18"
+},
+"GameProcess_DayFeelings::iGetRDCPoolValue": {
+"rva": [
+"0x2f9170"
+],
+"lane": "N18"
+},
+"GameProcess_DayFeelings::m_fnConsoleAction": {
+"rva": [
+"0x2fa520"
+],
+"lane": "N18"
+},
+"GameProcess_Event::AddEvent": {
+"rva": [
+"0x323b30"
+],
+"lane": "N02"
+},
+"GameProcess_Event::ClearMap": {
+"rva": [
+"0x324dd0"
+],
+"lane": "N02"
+},
+"GameProcess_Event::DeleteEvent": {
+"rva": [
+"0x323fb0"
+],
+"lane": "N02"
+},
+"GameProcess_Event::Export": {
+"rva": [
+"0x324f20"
+],
+"lane": "N02"
+},
+"GameProcess_Event::GetAllEvent": {
+"rva": [
+"0x2cca80"
+],
+"lane": "N09"
+},
+"GameProcess_Event::GetAllEventDate": {
+"rva": [
+"0x324370"
+],
+"lane": "N02"
+},
+"GameProcess_Event::GetEvent": {
+"rva": [
+"0x324840"
+],
+"lane": "N02"
+},
+"GameProcess_Event::InitYear": {
+"rva": [
+"0x321a70"
+],
+"lane": "N02"
+},
+"GameProcess_Event::IsEventDate": {
+"rva": [
+"0x324670"
+],
+"lane": "N02"
+},
+"GameProcess_Event::LoadEventInDB": {
+"rva": [
+"0x3237a0"
+],
+"lane": "N02"
+},
+"GameProcess_Event::NewEvent": {
+"rva": [
+"0x323970"
+],
+"lane": "N02"
+},
+"GameProcess_Event::NotifyLoadGame": {
+"rva": [
+"0x321a20"
+],
+"lane": "N02"
+},
+"GameProcess_Event::UpdateEvent": {
+"rva": [
+"0x321d40"
+],
+"lane": "N02"
+},
+"GameProcess_Event::m_fnConsoleAction": {
+"rva": [
+"0x325d40"
+],
+"lane": "N02"
+},
+"GameProcess_Interruption::CreateInterruption": {
+"rva": [
+"0x340010"
+],
+"lane": "N05"
+},
+"GameProcess_Interruption::Create_ProcyclistTrainingBadWeather": {
+"rva": [
+"0x341cc0"
+],
+"lane": "N02"
+},
+"GameProcess_Interruption::DayTurn": {
+"rva": [
+"0x33fed0"
+],
+"lane": "N02"
+},
+"GameProcess_Interruption::GetParam": {
+"rva": [
+"0x340f00"
+],
+"lane": "N17"
+},
+"GameProcess_Interruption::GetParamIn_ProCyclistTrainingNewYear": {
+"rva": [
+"0x3437b0"
+],
+"lane": "N17"
+},
+"GameProcess_Interruption::GetParamOut_ProCyclistTrainingNewYear": {
+"rva": [
+"0x343a20"
+],
+"lane": "N17"
+},
+"GameProcess_Interruption::InitYear": {
+"rva": [
+"0x33fa40"
+],
+"lane": "N02"
+},
+"GameProcess_Interruption::Resolve": {
+"rva": [
+"0x3417e0"
+],
+"lane": "N19"
+},
+"GameProcess_Interruption::SetParamOut": {
+"rva": [
+"0x3413c0"
+],
+"lane": "N17"
+},
+"GameProcess_Interruption::SetParamOut_ProCyclistTrainingNewYear": {
+"rva": [
+"0x343c90"
+],
+"lane": "N17"
+},
+"GameProcess_InvestmentCyclist::AIInvestment": {
+"rva": [
+"0x347eb0"
+],
+"lane": "N04"
+},
+"GameProcess_InvestmentCyclist::AddCyclistCaracBonus": {
+"rva": [
+"0x3474d0"
+],
+"lane": "N18"
+},
+"GameProcess_InvestmentCyclist::ComputeInvestmentCyclistIA": {
+"rva": [
+"0x348fa0"
+],
+"lane": "N22"
+},
+"GameProcess_InvestmentCyclist::DayTurn": {
+"rva": [
+"0x344eb0"
+],
+"lane": "N32"
+},
+"GameProcess_InvestmentCyclist::LoadInvestmentCyclist": {
+"rva": [
+"0x345c20"
+],
+"lane": "N45"
+},
+"GameProcess_InvestmentCyclist::NewInvestmentCyclist": {
+"rva": [
+"0x345f40"
+],
+"lane": "N13"
+},
+"GameProcess_InvestmentCyclist::NotifyLoadGame": {
+"rva": [
+"0x344f50"
+],
+"lane": "N45"
+},
+"GameProcess_InvestmentCyclist::ProceedRetirements": {
+"rva": [
+"0x347ad0"
+],
+"lane": "N15"
+},
+"GameProcess_InvestmentCyclist::ResolveConflict": {
+"rva": [
+"0x346ed0"
+],
+"lane": "N45"
+},
+"GameProcess_InvestmentCyclist::UpdateCyclistBonus": {
+"rva": [
+"0x347170"
+],
+"lane": "N32"
+},
+"GameProcess_InvestmentCyclist::iGetNbLeaderImportantCyclist": {
+"rva": [
+"0x345110"
+],
+"lane": "N24"
+},
+"GameProcess_InvestmentCyclist::vecGetCyclistCaracBonus": {
+"rva": [
+"0x347910"
+],
+"lane": "N45"
+},
+"GameProcess_InvestmentCyclist::vecGetTeamInvestmentType": {
+"rva": [
+"0x345740"
+],
+"lane": "N08"
+},
+"GameProcess_Journal::BuildJournal": {
+"rva": [
+"0x34c360"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeITTRaceBet": {
+"rva": [
+"0x34ebb0"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeInterview": {
+"rva": [
+"0x351ef0"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputePreRaceBet": {
+"rva": [
+"0x34f960"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeRacePresentation": {
+"rva": [
+"0x350fd0"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeRoadRaceBet": {
+"rva": [
+"0x34e8c0"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeStagePresRoad": {
+"rva": [
+"0x34d240"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeStagePresRoad_Classic": {
+"rva": [
+"0x34db40"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeStagePresRoad_Stage": {
+"rva": [
+"0x34d530"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::ComputeStagePresTT": {
+"rva": [
+"0x34ccb0"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::GetCyclistFromRanking": {
+"rva": [
+"0x34edc0",
+"0x7be6e0"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::GetQueenStageInfo": {
+"rva": [
+"0x34fbc0"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::GetRandomStageFavorite": {
+"rva": [
+"0x351800"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::GetSeasonTargets": {
+"rva": [
+"0x34dd60"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::GetTimetrialsLoc": {
+"rva": [
+"0x350980"
+],
+"lane": "N03"
+},
+"GameProcess_Journal::HasWonAStage": {
+"rva": [
+"0x34f2b0"
+],
+"lane": "N03"
+},
+"GameProcess_Moral::CheckMaxImpact": {
+"rva": [
+"0x371000"
+],
+"lane": "N07"
+},
+"GameProcess_Moral::DisableImpactMoralForATeam": {
+"rva": [
+"0x370d60"
+],
+"lane": "N34"
+},
+"GameProcess_Moral::Export": {
+"rva": [
+"0x372680"
+],
+"lane": "N07"
+},
+"GameProcess_Moral::GetAverageMoraleInBus": {
+"rva": [
+"0x372030"
+],
+"lane": "N07"
+},
+"GameProcess_Moral::GetAverageMoraleInBusForRole": {
+"rva": [
+"0x371ba0"
+],
+"lane": "N07"
+},
+"GameProcess_Moral::Init": {
+"rva": [
+"0x36d940"
+],
+"lane": "N05"
+},
+"GameProcess_Moral::InitMapMoralImpact": {
+"rva": [
+"0x3698e0"
+],
+"lane": "N07"
+},
+"GameProcess_Moral::InitMapMoralTrigger": {
+"rva": [
+"0x368810"
+],
+"lane": "N34"
+},
+"GameProcess_Moral::InitVecMoralCyclist": {
+"rva": [
+"0x36d170"
+],
+"lane": "N34"
+},
+"GameProcess_Moral::InitYear": {
+"rva": [
+"0x36d9d0"
+],
+"lane": "N05"
+},
+"GameProcess_Moral::InsertImpactMoral": {
+"rva": [
+"0x370500"
+],
+"lane": "N07"
+},
+"GameProcess_Moral::SendNews": {
+"rva": [
+"0x36f400"
+],
+"lane": "N34"
+},
+"GameProcess_Moral::WeekTurn": {
+"rva": [
+"0x36dee0"
+],
+"lane": "N34"
+},
+"GameProcess_Moral::iGetCurrentCyclistMoral": {
+"rva": [
+"0x3702f0"
+],
+"lane": "N34"
+},
+"GameProcess_Moral::m_fnConsoleAction": {
+"rva": [
+"0x3729b0"
+],
+"lane": "N07"
+},
+"GameProcess_Moral::pGetTriggerImpactMoral": {
+"rva": [
+"0x3703d0"
+],
+"lane": "N07"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::AddVariante": {
+"rva": [
+"0x387c90"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::HaveCandidateForRace": {
+"rva": [
+"0x3784b0"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::HaveCooldown": {
+"rva": [
+"0x378470"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::LogAll": {
+"rva": [
+"0x388b00"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::SetCandidateVariant": {
+"rva": [
+"0x387e30"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::UpdateChampionshipHistory": {
+"rva": [
+"0x3882e0"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::pGetBestCandidate": {
+"rva": [
+"0x388950"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CChampionshipCountry::pGetMostRecentVariant": {
+"rva": [
+"0x388780"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::ChangeNationalInvitationState": {
+"rva": [
+"0x37e300"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::ChooseChampionshipVariant": {
+"rva": [
+"0x37ff90"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CleanRostersColliding": {
+"rva": [
+"0x3852f0"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::CleanTableChampionshipHistory": {
+"rva": [
+"0x381e90"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::DayTurn": {
+"rva": [
+"0x378c00"
+],
+"lane": "N02"
+},
+"GameProcess_NationalTeamsRaces::GetCollindingRaces": {
+"rva": [
+"0x386a30"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::InitTableCyclistNationalSelection": {
+"rva": [
+"0x379930"
+],
+"lane": "N16"
+},
+"GameProcess_NationalTeamsRaces::InitTableNationalTeam": {
+"rva": [
+"0x37a6a0"
+],
+"lane": "N16"
+},
+"GameProcess_NationalTeamsRaces::LoadChampionshipVariante": {
+"rva": [
+"0x382600"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::NationalTeamChoice": {
+"rva": [
+"0x37bb30"
+],
+"lane": "N02"
+},
+"GameProcess_NationalTeamsRaces::NationalTeamRacePreSelectHumanTeam": {
+"rva": [
+"0x37e690"
+],
+"lane": "N16"
+},
+"GameProcess_NationalTeamsRaces::NationalTeamRacePreSelectOneTeam": {
+"rva": [
+"0x37c7f0"
+],
+"lane": "N04"
+},
+"GameProcess_NationalTeamsRaces::PreInit": {
+"rva": [
+"0x378960"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::SendChampionshipSelectionNews": {
+"rva": [
+"0x383910"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::YearTurn": {
+"rva": [
+"0x378bb0"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::bCountryParticipateNationalTeamsRaces": {
+"rva": [
+"0x37f400"
+],
+"lane": "N02"
+},
+"GameProcess_NationalTeamsRaces::iCyclistResponseInvitationPreSelect": {
+"rva": [
+"0x37ff30"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::iFindLastYearVariantSelected": {
+"rva": [
+"0x382290"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::iGetColumnChampionshipHistory": {
+"rva": [
+"0x37f2c0"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::iGetColumnCountryNationalMaxCyclist": {
+"rva": [
+"0x37f1c0"
+],
+"lane": "N06"
+},
+"GameProcess_NationalTeamsRaces::iGetColumnCyclistNationalSelection": {
+"rva": [
+"0x37f240"
+],
+"lane": "N06"
+},
+"GameProcess_NationalTeamsRaces::iGetMaxCyclistFinalSelection": {
+"rva": [
+"0x37fd30"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::iGetMaxCyclistPreSelection": {
+"rva": [
+"0x37fd00"
+],
+"lane": "N26"
+},
+"GameProcess_NationalTeamsRaces::iGetMaxNationalCyclist": {
+"rva": [
+"0x37f850"
+],
+"lane": "N15"
+},
+"GameProcess_NationalTeamsRaces::vecGetChampionshipNationalTeamsRaces": {
+"rva": [
+"0x37f340"
+],
+"lane": "N26"
+},
+"GameProcess_Ranking::CheckRankingHistory": {
+"rva": [
+"0x3aa9d0"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::ClearResultsFromPreviousYear": {
+"rva": [
+"0x3a0350"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::ComputeContinentalRankings": {
+"rva": [
+"0x3a7f60"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::ComputeCountryPoints": {
+"rva": [
+"0x3a6160"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::ComputeTeamRankings": {
+"rva": [
+"0x3a6da0"
+],
+"lane": "N01"
+},
+"GameProcess_Ranking::DayTurn": {
+"rva": [
+"0x39f010",
+"0x7be6e0"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::EndStage": {
+"rva": [
+"0x39fd50"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::GetContinentFromItem": {
+"rva": [
+"0x3a7ac0"
+],
+"lane": "N23"
+},
+"GameProcess_Ranking::GetListTTTStages": {
+"rva": [
+"0x3ad950"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::Init": {
+"rva": [
+"0x39d6f0"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::InitRankingHistory": {
+"rva": [
+"0x3a9230"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::InsertNewRecord": {
+"rva": [
+"0x3a8cb0"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::InsertNewResults": {
+"rva": [
+"0x3a2b30"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::LoadCurrentRankings": {
+"rva": [
+"0x3a1090"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::RecordVictoryBonus": {
+"rva": [
+"0x3abb00"
+],
+"lane": "N04"
+},
+"GameProcess_Ranking::UpdateRankings": {
+"rva": [
+"0x3a4680"
+],
+"lane": "N01"
+},
+"GameProcess_Ranking::YearTurn": {
+"rva": [
+"0x39e930"
+],
+"lane": "N23"
+},
+"GameProcess_Transfer::AIDraft": {
+"rva": [
+"0x472cd0"
+],
+"lane": "N01"
+},
+"GameProcess_Transfer::AIDraftDistribution": {
+"rva": [
+"0x482ea0"
+],
+"lane": "N16"
+},
+"GameProcess_Transfer::AIDraftU23": {
+"rva": [
+"0x47ce40"
+],
+"lane": "N14"
+},
+"GameProcess_Transfer::AIFinalOpenDraft": {
+"rva": [
+"0x482950"
+],
+"lane": "N14"
+},
+"GameProcess_Transfer::ComputeAITeamProjects": {
+"rva": [
+"0x474fa0"
+],
+"lane": "N13"
+},
+"GameProcess_Transfer::ComputeTeamBudgetEvolutions": {
+"rva": [
+"0x477590"
+],
+"lane": "N13"
+},
+"GameProcess_Transfer::ComputeTeamRegionsMap": {
+"rva": [
+"0x484010"
+],
+"lane": "N14"
+},
+"GameProcess_Transfer::DayTurn": {
+"rva": [
+"0x46fb70"
+],
+"lane": "N05"
+},
+"GameProcess_Transfer::EndStage": {
+"rva": [
+"0x471d70"
+],
+"lane": "N02"
+},
+"GameProcess_Transfer::FindAvailableCyclists": {
+"rva": [
+"0x4731d0"
+],
+"lane": "N07"
+},
+"GameProcess_Transfer::FindAvailableCyclistsForDraft": {
+"rva": [
+"0x4805a0"
+],
+"lane": "N14"
+},
+"GameProcess_Transfer::FindInterestedAITeamsForDraft": {
+"rva": [
+"0x481690"
+],
+"lane": "N14"
+},
+"GameProcess_Transfer::GenerateTransferWishFromTeamWishDB": {
+"rva": [
+"0x481b50"
+],
+"lane": "N16"
+},
+"GameProcess_Transfer::GetCyclistInterestBase": {
+"rva": [
+"0x498250"
+],
+"lane": "N07"
+},
+"GameProcess_Transfer::GetCyclistInterestValue": {
+"rva": [
+"0x4985a0"
+],
+"lane": "N07"
+},
+"GameProcess_Transfer::IARenewalU23": {
+"rva": [
+"0x47a640"
+],
+"lane": "N01"
+},
+"GameProcess_Transfer::InitYear": {
+"rva": [
+"0x471480"
+],
+"lane": "N16"
+},
+"GameProcess_Transfer::InterSeason": {
+"rva": [
+"0x470fe0"
+],
+"lane": "N01"
+},
+"GameProcess_Transfer::LogEventTransfer": {
+"rva": [
+"0x485670"
+],
+"lane": "N32"
+},
+"GameProcess_Transfer::MonthTurn": {
+"rva": [
+"0x470790"
+],
+"lane": "N08"
+},
+"GameProcess_Transfer::ProcyclistContractEventState": {
+"rva": [
+"0x496610"
+],
+"lane": "N02"
+},
+"GameProcess_Transfer::ProcyclistPreContractBuild": {
+"rva": [
+"0x492c00"
+],
+"lane": "N10"
+},
+"GameProcess_Transfer::ProcyclistPreContractMonthTurn": {
+"rva": [
+"0x495920"
+],
+"lane": "N10"
+},
+"GameProcess_Transfer::ProcyclistPreContractTeamInterest": {
+"rva": [
+"0x4948a0"
+],
+"lane": "N10"
+},
+"GameProcess_Transfer::SendEvoBudgetNews": {
+"rva": [
+"0x48c520"
+],
+"lane": "N13"
+},
+"GameProcess_Transfer::SendProCyclistPreContractStartNews": {
+"rva": [
+"0x48d990"
+],
+"lane": "N10"
+},
+"GameProcess_Transfer::SendProCyclistTeamProposalEnd": {
+"rva": [
+"0x490790"
+],
+"lane": "N04"
+},
+"GameProcess_Transfer::SendProCyclistTeamProposalStart": {
+"rva": [
+"0x48fa50"
+],
+"lane": "N04"
+},
+"GameProcess_Transfer::SetProCyclistContractStateExprired": {
+"rva": [
+"0x4927d0"
+],
+"lane": "N05"
+},
+"GameProcess_Transfer::SetProCyclistTeamContractProposal": {
+"rva": [
+"0x48df00"
+],
+"lane": "N08"
+},
+"GameProcess_Transfer::ShiftNationality": {
+"rva": [
+"0x4987f0"
+],
+"lane": "N07"
+},
+"GameProcess_Transfer::TransferValidation": {
+"rva": [
+"0x485f00"
+],
+"lane": "N12"
+},
+"GameProcess_Transfer::UpDraftRound": {
+"rva": [
+"0x4804b0"
+],
+"lane": "N01"
+},
+"GameProcess_Transfer::UpdateSubsetCyclistNextSeason": {
+"rva": [
+"0x479fd0"
+],
+"lane": "N12"
+},
+"GameProcess_Transfer::ValidateAIRenewal": {
+"rva": [
+"0x478d70"
+],
+"lane": "N01"
+},
+"GameProcess_Transfer::YearTurn": {
+"rva": [
+"0x471210"
+],
+"lane": "N32"
+},
+"GameTools::CustomOption_bRandomFitnessEnabled": {
+"rva": [
+"0x1b4800"
+],
+"lane": "N20"
+},
+"GameTools::CustomOption_bRandomPotentialEnabled": {
+"rva": [
+"0x1b4650"
+],
+"lane": "N14"
+},
+"GameTools::CustomOption_fGetRacePrimeRatio": {
+"rva": [
+"0x1b17b0"
+],
+"lane": "N13"
+},
+"GameTools::CustomOption_iGetImpactFreshness": {
+"rva": [
+"0x1b4080"
+],
+"lane": "N02"
+},
+"GameTools::GetRiderTypeTourScore": {
+"rva": [
+"0x1aa550"
+],
+"lane": "N03"
+},
+"GameTools::iGetAnnualOperatingCosts": {
+"rva": [
+"0x1aa200"
+],
+"lane": "N13"
+},
+"GameTools::iGetLastStageFinishOfRace": {
+"rva": [
+"0x1ae030"
+],
+"lane": "N10"
+},
+"GameTools::iGetNextStageOfRace": {
+"rva": [
+"0x1ae710"
+],
+"lane": "N21"
+},
+"GameTools::iGetTeamRanking": {
+"rva": [
+"0x1afa50"
+],
+"lane": "N01"
+},
+"GameTools::pGetSubsetCyclistInTeam": {
+"rva": [
+"0x1ac6a0"
+],
+"lane": "N08"
+},
+"GameTools::pGetSubsetMainTeam": {
+"rva": [
+"0x1abe90"
+],
+"lane": "N09"
+},
+"GameTools::uiGetGameSeed": {
+"rva": [
+"0x1b1250"
+],
+"lane": "N15"
+},
+"Game_Cycling::CreateGameManager": {
+"rva": [
+"0x164ee0"
+],
+"lane": "N19"
+},
+"Game_Cycling::GetCurrentStageIdOnClient": {
+"rva": [
+"0x16ec80"
+],
+"lane": "N21"
+},
+"Game_Cycling::GetTeamColor": {
+"rva": [
+"0x171b30"
+],
+"lane": "N08"
+},
+"Game_Cycling::IsInProCyclistMode": {
+"rva": [
+"0x173160"
+],
+"lane": "N06"
+},
+"Game_Cycling::Localize": {
+"rva": [
+"0x172120"
+],
+"lane": "N14"
+},
+"Game_Cycling::StopBot": {
+"rva": [
+"0x1730c0"
+],
+"lane": "N32"
+},
+"Game_Cycling::s_GetKnowledge": {
+"rva": [
+"0x161850"
+],
+"lane": "N30"
+},
+"Game_Cycling::s_GetSkillTree": {
+"rva": [
+"0x161790"
+],
+"lane": "N33"
+},
+"Game_Cycling::s_fn_poGetGame": {
+"rva": [
+"0x15f630"
+],
+"lane": "N02"
+},
+"Gui_CComponent::GetParent": {
+"rva": [
+"0x6e5ab0"
+],
+"lane": "N02"
+},
+"Gui_Shell_CManager::Eval": {
+"rva": [
+"0x704310"
+],
+"lane": "N14"
+},
+"Gui_Shell_CManager::SetEnvironmentVariable_Hungarian": {
+"rva": [
+"0x703a30"
+],
+"lane": "N10"
+},
+"IRC2_CAbstractRace::InitCyclists": {
+"rva": [
+"0x5776d0"
+],
+"lane": "N08"
+},
+"IRC2_CTeam::GetCyclistSponsorTeamColor": {
+"rva": [
+"0x5a1710"
+],
+"lane": "N31"
+},
+"IRC2_CTeamManager::AddTeam": {
+"rva": [
+"0x5a1a50"
+],
+"lane": "N08"
+},
+"IRS2_CAbstractCyclist::GetClassificationValue": {
+"rva": [
+"0x5c0220"
+],
+"lane": "N29"
+},
+"IRS2_CAbstractCyclist::GetDeltaTimeToFirstCyclist": {
+"rva": [
+"0x5d5570"
+],
+"lane": "N01"
+},
+"IRS2_CAbstractCyclist::GetFavoriteRatingType": {
+"rva": [
+"0x5d17a0"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::GetMountainPointsRemainingInRace": {
+"rva": [
+"0x5d4370"
+],
+"lane": "N01"
+},
+"IRS2_CAbstractCyclist::GetStrategicGroupCurrentRule": {
+"rva": [
+"0x5cfe10"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::IsHumanControlled": {
+"rva": [
+"0x5d5080"
+],
+"lane": "N24"
+},
+"IRS2_CAbstractCyclist::IsLeaderHardeningOnCobble": {
+"rva": [
+"0x5d6ca0"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::IsNextPointsSprintLastSprint": {
+"rva": [
+"0x5d5290"
+],
+"lane": "N29"
+},
+"IRS2_CAbstractCyclist::IsOnCobble": {
+"rva": [
+"0x5d6560"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::IsOnNonAsphalt": {
+"rva": [
+"0x5d64e0"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::IsOrWillBeSoonOnCobble": {
+"rva": [
+"0x5be240"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::SetDayFeelingsDisplayed": {
+"rva": [
+"0x5cec10"
+],
+"lane": "N35"
+},
+"IRS2_CAbstractCyclist::SetDayFeelingsPrecision": {
+"rva": [
+"0x5cec50"
+],
+"lane": "N35"
+},
+"IRS2_CAbstractCyclist::SetEnergyDrink": {
+"rva": [
+"0x5ce9d0"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractCyclist::SetIsStrategicGroupLeader": {
+"rva": [
+"0x5ceed0"
+],
+"lane": "N24"
+},
+"IRS2_CAbstractCyclist::SetPhysioAnaerobyEnergyRatio": {
+"rva": [
+"0x5ce810"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractCyclist::SetPhysioCurrentPCrEnergy": {
+"rva": [
+"0x5ce910"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractCyclist::SetPhysioEnergy": {
+"rva": [
+"0x5ce7d0"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractCyclist::SetPhysioRedEnergyRatio": {
+"rva": [
+"0x5ce8d0"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractCyclist::SetRiderRoleUpdatedFromTactic": {
+"rva": [
+"0x5ce690"
+],
+"lane": "N24"
+},
+"IRS2_CAbstractCyclist::SetSensationEnergyGel": {
+"rva": [
+"0x5ce750"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractCyclist::UpdateRoleFromTacticUsingPower": {
+"rva": [
+"0x5d2170"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::UpdateRoleFromTacticUsingSlider": {
+"rva": [
+"0x5d1860"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractCyclist::UpdateRoleUsingPower": {
+"rva": [
+"0x5d2360"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractRace::AIRaces_FillNextStagesInfos": {
+"rva": [
+"0x620f30"
+],
+"lane": "N29"
+},
+"IRS2_CAbstractRace::ComputeProCyclistManagerObjectives": {
+"rva": [
+"0x628cc0"
+],
+"lane": "N22"
+},
+"IRS2_CAbstractRace::ComputeRecuperation": {
+"rva": [
+"0x623df0"
+],
+"lane": "N22"
+},
+"IRS2_CAbstractRace::ComputeRemainingZoneLength": {
+"rva": [
+"0x6209c0"
+],
+"lane": "N24"
+},
+"IRS2_CAbstractRace::GetCyclistFromID": {
+"rva": [
+"0x61e010"
+],
+"lane": "N42"
+},
+"IRS2_CAbstractRace::GetCyclistIndexFromId": {
+"rva": [
+"0x61e3d0"
+],
+"lane": "N24"
+},
+"IRS2_CAbstractRace::GetFavoriteRatingType": {
+"rva": [
+"0x627170"
+],
+"lane": "N24"
+},
+"IRS2_CAbstractRace::GetIndexFromTeam": {
+"rva": [
+"0x627070"
+],
+"lane": "N08"
+},
+"IRS2_CAbstractRace::GetNextOrCurrentClimb": {
+"rva": [
+"0x629490"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractRace::GetNumPointsOnStage": {
+"rva": [
+"0x620e00"
+],
+"lane": "N29"
+},
+"IRS2_CAbstractRace::GetRoadSprintType": {
+"rva": [
+"0x622ae0"
+],
+"lane": "N29"
+},
+"IRS2_CAbstractRace::GetStageFavoriteRatingType": {
+"rva": [
+"0x6270f0"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractRace::HasLeadersForDirtRoads": {
+"rva": [
+"0x5c03c0"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractRace::HasLeadersForNonAsphalt": {
+"rva": [
+"0x5c03f0"
+],
+"lane": "N06"
+},
+"IRS2_CAbstractRace::InitClassifications": {
+"rva": [
+"0x61c5b0"
+],
+"lane": "N29"
+},
+"IRS2_CAbstractRace::InitFactory": {
+"rva": [
+"0x62bb90"
+],
+"lane": "N08"
+},
+"IRS2_CAbstractRace::InitRoadCyclists": {
+"rva": [
+"0x61e770"
+],
+"lane": "N22"
+},
+"IRS2_CAbstractRace::IsCircuit": {
+"rva": [
+"0x61e060"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractRace::QuickSimulate": {
+"rva": [
+"0x699310"
+],
+"lane": "N22"
+},
+"IRS2_CAbstractRace::SetCyclistEnergy": {
+"rva": [
+"0x62c5f0"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractRace::SetEnergyForAll": {
+"rva": [
+"0x62c500"
+],
+"lane": "N25"
+},
+"IRS2_CAbstractRace::s_fn_fGetClampedRandom": {
+"rva": [
+"0xbdbe0"
+],
+"lane": "N25"
+},
+"IRS2_CClassificationInfos::GetValue": {
+"rva": [
+"0x5cdef0"
+],
+"lane": "N29"
+},
+"IRS2_CFallManager::iCheckEvent": {
+"rva": [
+"0x5ff330"
+],
+"lane": "N33"
+},
+"IRS2_CIndividualNormalInterface::ManageCyclistRole": {
+"rva": [
+"0x5da220"
+],
+"lane": "N24"
+},
+"IRS2_CIndividualNormalInterface::TransferCurrentOrderToFollowerInTrain": {
+"rva": [
+"0x5d8e00"
+],
+"lane": "N20"
+},
+"IRS2_CNormalCyclist::AddRaceLeaderType": {
+"rva": [
+"0x5fa430"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::Attack": {
+"rva": [
+"0x5ecf40"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::CanAttack3": {
+"rva": [
+"0x5ec3a0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::CanBeStratGroupLeaderWithTeammates": {
+"rva": [
+"0x5ea390"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::CanContinueBordure": {
+"rva": [
+"0x5f1d70"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::CanHardenForBadClimbers": {
+"rva": [
+"0x5f7e20"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::CanHaveBlueManagement": {
+"rva": [
+"0x5f65a0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::CanLeaderRunInEscape": {
+"rva": [
+"0x5e62d0",
+"0x5e6450"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::CanLetCyclistTeamWork": {
+"rva": [
+"0x5f8170"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::CanStartBordureSoon": {
+"rva": [
+"0x5f1a20"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::CatchupFast": {
+"rva": [
+"0x5f0be0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::ChoosePowerForAttack": {
+"rva": [
+"0x5ecc50"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::ComputeCollaborationType": {
+"rva": [
+"0x5f26a0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::ComputeMaxPowerToSaveEnergy": {
+"rva": [
+"0x5e6d90"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::ComputeRiderCollaborationType": {
+"rva": [
+"0x5f2900"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::ComputeTimeToReachCyclistByAttacking": {
+"rva": [
+"0x5ec5b0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::FindFollowerInTrain": {
+"rva": [
+"0x5fc0c0"
+],
+"lane": "N20"
+},
+"IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack": {
+"rva": [
+"0x5ec250"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::GetBlackBoard": {
+"rva": [
+"0x5f0850"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::GetDangerousOpponentForGCInBreakaway": {
+"rva": [
+"0x5f1470"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::GetEnergyDrink": {
+"rva": [
+"0x5eabc0"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::GetLeaderOfBestTeamForGCWeCanLetWork": {
+"rva": [
+"0x5f8260"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::GetLeaderType": {
+"rva": [
+"0x5ea880"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::GetMaxPowerToSaveEnergy": {
+"rva": [
+"0x5e6bf0"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::GetMaxRemainingHoursToHarden": {
+"rva": [
+"0x5fb590"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::GetSensationEnergyGel_Net": {
+"rva": [
+"0x5eab60"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::GetTimeAdvanceOnFavoritesGroup": {
+"rva": [
+"0x5fa4f0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::GetWaitForNextGroupEffortCoef": {
+"rva": [
+"0x5e6850"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::GetWorkTypeToDelayLeader": {
+"rva": [
+"0x5e64f0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::HasAGoodSprintTrain": {
+"rva": [
+"0x5e5ea0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::HasClimbRemaining": {
+"rva": [
+"0x5ed5a0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::HasDirectOpponentInGroup": {
+"rva": [
+"0x5f2180"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::HasMostOfDirectOpponentsAhead": {
+"rva": [
+"0x5f20b0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::IsAimingForStageVictory": {
+"rva": [
+"0x5efaf0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::IsDangerousForPeloton": {
+"rva": [
+"0x5e5800"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsDangerousLeader": {
+"rva": [
+"0x5e5410"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsDropped": {
+"rva": [
+"0x5f1920"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::IsInOrIsGoingToThePaceLine": {
+"rva": [
+"0x5e43c0"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::IsInSupplyZone": {
+"rva": [
+"0x5ebd70"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::IsInThePaceLine": {
+"rva": [
+"0x5e4460"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::IsLeader": {
+"rva": [
+"0x5e53e0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsMarlou": {
+"rva": [
+"0x5e5530"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::IsNearPointsSprint": {
+"rva": [
+"0x5efa20"
+],
+"lane": "N29"
+},
+"IRS2_CNormalCyclist::IsOnlyWithTeammates": {
+"rva": [
+"0x5b9b30"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsRiderDangerousForMeForPoints": {
+"rva": [
+"0x5fc1b0"
+],
+"lane": "N01"
+},
+"IRS2_CNormalCyclist::IsRiderWithMostEnergy": {
+"rva": [
+"0x5e59c0"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::IsSprinter": {
+"rva": [
+"0x5e5470"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::IsStrategicGroupLeader": {
+"rva": [
+"0x5eb090"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsStrongFavoriteForStageVictory": {
+"rva": [
+"0x5efba0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsStunnedByProCyclistStealthSkill": {
+"rva": [
+"0x5ea8a0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsSurprisedByRider_CantFollowHimYet": {
+"rva": [
+"0x5fc3d0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::IsTacticMountainSprint": {
+"rva": [
+"0x5fa040"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::ItsAGoodStageToGetExpectedRankAtGC": {
+"rva": [
+"0x5f8f70"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::ItsTooLateForMarlouAttack": {
+"rva": [
+"0x5ed6c0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::LeaderIsTooFarFromEndToEscape": {
+"rva": [
+"0x5f8a90"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::MarlouHasEnoughEnergyToAttack": {
+"rva": [
+"0x5ed770"
+],
+"lane": "N25"
+},
+"IRS2_CNormalCyclist::SetLeaderType": {
+"rva": [
+"0x5ea860"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::SetLeaderTypesBitField": {
+"rva": [
+"0x5fa470"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::SetTacticExplanation": {
+"rva": [
+"0x5ea400"
+],
+"lane": "N24"
+},
+"IRS2_CNormalCyclist::ShouldCollaborateToDelayLeader": {
+"rva": [
+"0x5f0a00"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::ShouldNotRunInEscape": {
+"rva": [
+"0x5e5fd0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalCyclist::StartWaterSupply": {
+"rva": [
+"0x5ea5c0"
+],
+"lane": "N25"
+},
+"IRS2_CNormalPeloton::FindRaton": {
+"rva": [
+"0x6106d0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalPeloton::IsInZoneType": {
+"rva": [
+"0x60de40"
+],
+"lane": "N06"
+},
+"IRS2_CNormalPeloton::KeepLeadersInFrontToAvoidBreaks": {
+"rva": [
+"0x60dff0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalPeloton::NextKmsAreDangerous": {
+"rva": [
+"0x60d950"
+],
+"lane": "N24"
+},
+"IRS2_CNormalPeloton::NextKmsHaveAClimb": {
+"rva": [
+"0x60dd00"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::AIFindTactics": {
+"rva": [
+"0x649cb0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::AIMakeTeamStrategicGroups": {
+"rva": [
+"0x65c5e0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::AIRaces_BuildTacticRules": {
+"rva": [
+"0x64b470"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::AIRaces_ComputeAIStrategies": {
+"rva": [
+"0x658e90"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::AIStages_BuildTacticRules": {
+"rva": [
+"0x646fa0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::AIStages_ComputeAIStrategies": {
+"rva": [
+"0x656230"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::AIStages_IsLeaderTypeOkForCyclist": {
+"rva": [
+"0x63bd20"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::AIStages_SetLeaderFinderInfos": {
+"rva": [
+"0x63bcd0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::AITFindTeamTactics": {
+"rva": [
+"0x649e80"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::AIUpdatePiloteAndFollowers": {
+"rva": [
+"0x6449d0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::ComputeTeammatesPower": {
+"rva": [
+"0x640c40"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::CyclistHasRule": {
+"rva": [
+"0x649c20"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::FindSpecialRoles": {
+"rva": [
+"0x644c50"
+],
+"lane": "N33"
+},
+"IRS2_CNormalRace::FindTacticRoles": {
+"rva": [
+"0x63c750"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::FindTeamTacticEvent": {
+"rva": [
+"0x64b1e0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::FindTeamTacticRoles": {
+"rva": [
+"0x63cae0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::FollowPower": {
+"rva": [
+"0x6506f0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::GetRaceLeader": {
+"rva": [
+"0x63a180"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::InitCyclistPositions": {
+"rva": [
+"0x63a670"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::InitProCyclists": {
+"rva": [
+"0x638ad0"
+],
+"lane": "N30"
+},
+"IRS2_CNormalRace::LastKmsAreNotMountain": {
+"rva": [
+"0x651120"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::LittleFlatRemainingForLeaderToEscape": {
+"rva": [
+"0x651080"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::ManageSprintTrain": {
+"rva": [
+"0x641d30"
+],
+"lane": "N20"
+},
+"IRS2_CNormalRace::NormalPower": {
+"rva": [
+"0x650660"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::OneLoopRace": {
+"rva": [
+"0x635820"
+],
+"lane": "N29"
+},
+"IRS2_CNormalRace::RemoveLeaderType": {
+"rva": [
+"0x657ec0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::ReplaceAEDLwithoutLeaderByAMAR": {
+"rva": [
+"0x65bda0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::ReplaceTeammateProCyclistLeaderType": {
+"rva": [
+"0x65bee0"
+],
+"lane": "N24"
+},
+"IRS2_CNormalRace::SetCyclistTactic": {
+"rva": [
+"0x64e9f0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::StopCyclistWorkInSprintTrain": {
+"rva": [
+"0x641bd0"
+],
+"lane": "N06"
+},
+"IRS2_CNormalRace::UpdateLoopTypesCommon": {
+"rva": [
+"0x636e10"
+],
+"lane": "N06"
+},
+"IRS2_CPeloton::GetFirstCyclistSortedIndex": {
+"rva": [
+"0x608f10"
+],
+"lane": "N06"
+},
+"IRS2_CPeloton::GetLastCyclistSortedIndex": {
+"rva": [
+"0x608f70"
+],
+"lane": "N25"
+},
+"IRS2_CPeloton::HasNextSprintStillPointsToGet": {
+"rva": [
+"0x609450"
+],
+"lane": "N29"
+},
+"IRS2_CPropertyManager::GetFloatProperty": {
+"rva": [
+"0x614f80"
+],
+"lane": "N24"
+},
+"IRS2_CPropertyManager::GetIntProperty": {
+"rva": [
+"0x614f00"
+],
+"lane": "N06"
+},
+"IRS2_CSplineActor::CurrentZoneIsEasy": {
+"rva": [
+"0x681830"
+],
+"lane": "N06"
+},
+"IRS2_CSplineActor::GetDistanceToEndOfRaceInKilometers": {
+"rva": [
+"0x5b9ac0"
+],
+"lane": "N06"
+},
+"IRS2_CSplineActor::GetDistanceToEndOfRaceInMeters": {
+"rva": [
+"0xfeeb0"
+],
+"lane": "N24"
+},
+"IRS2_CSplineActor::GetRaceDoneRatio": {
+"rva": [
+"0xfeef0"
+],
+"lane": "N06"
+},
+"IRS2_CSprint::iRecordCyclist": {
+"rva": [
+"0x681880"
+],
+"lane": "N29"
+},
+"IRS2_CSprintManager::ComputeRemainingMaxBonus": {
+"rva": [
+"0x681dd0"
+],
+"lane": "N29"
+},
+"IRS2_CSprintManager::GetSprint": {
+"rva": [
+"0x681d30"
+],
+"lane": "N01"
+},
+"IRS2_CStrategicGroup::SetLeader": {
+"rva": [
+"0x6980f0"
+],
+"lane": "N24"
+},
+"IRS2_CStrategicGroup::Unlock": {
+"rva": [
+"0x698270"
+],
+"lane": "N06"
+},
+"IRS2_CStrategicGroup::s_fn_vInitLeaderTypes": {
+"rva": [
+"0x697550"
+],
+"lane": "N24"
+},
+"IRS2_CTeam::FindCyclistWithLeaderType": {
+"rva": [
+"0x684300"
+],
+"lane": "N06"
+},
+"IRS2_CTeam::Init": {
+"rva": [
+"0x683200"
+],
+"lane": "N08"
+},
+"IRS2_CTeam::IsHumanOwned": {
+"rva": [
+"0x684260"
+],
+"lane": "N06"
+},
+"IRS2_CTeamManager::GetStaticClassID": {
+"rva": [
+"0x619600"
+],
+"lane": "N08"
+},
+"IRS2_CTeamManager::Init": {
+"rva": [
+"0x685a10"
+],
+"lane": "N08"
+},
+"IRS2_CTeamManager::Serialize": {
+"rva": [
+"0x686080"
+],
+"lane": "N08"
+},
+"IRS2_CTeamTimeTrialRace::FindTacticRoles": {
+"rva": [
+"0x6629a0"
+],
+"lane": "N24"
+},
+"IRS2_CTeamTimeTrialRace::OneLoopRace": {
+"rva": [
+"0x662090"
+],
+"lane": "N24"
+},
+"IRS2_CTimeTrialCyclist::ComputeRemainingSuggestedPowerAvg": {
+"rva": [
+"0x5feb00"
+],
+"lane": "N24"
+},
+"IRS2_RaceConsoleItem::m_fnConsoleAction": {
+"rva": [
+"0x615a00"
+],
+"lane": "N33"
+},
+"IRS3_CRoadCyclist::ComputePowerFromForce": {
+"rva": [
+"0x68fdd0"
+],
+"lane": "N06"
+},
+"IRS3_CRoadCyclist::ComputePowerToSpendBlueEnergy": {
+"rva": [
+"0x68b3b0"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::ComputeRefCarac": {
+"rva": [
+"0x68bc10",
+"0x693ee0"
+],
+"lane": "N33"
+},
+"IRS3_CRoadCyclist::ComputeSpeedFromPowerLevel": {
+"rva": [
+"0x68e460"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::FillCyclistInfoFromDB": {
+"rva": [
+"0x68dc10"
+],
+"lane": "N22"
+},
+"IRS3_CRoadCyclist::GetCharac_Downhill": {
+"rva": [
+"0x68ae20"
+],
+"lane": "N33"
+},
+"IRS3_CRoadCyclist::GetCharac_WithSuperLeadBonus": {
+"rva": [
+"0x68aef0"
+],
+"lane": "N33"
+},
+"IRS3_CRoadCyclist::GetEnduranceBlueLossCoeff": {
+"rva": [
+"0x68b0d0"
+],
+"lane": "N25"
+},
+"IRS3_CRoadCyclist::GetEnduranceBlueRecCoeff": {
+"rva": [
+"0x68b1c0"
+],
+"lane": "N25"
+},
+"IRS3_CRoadCyclist::GetEnergyRatioWithFreshness": {
+"rva": [
+"0x68afd0"
+],
+"lane": "N25"
+},
+"IRS3_CRoadCyclist::GetEstimatedDelayOnLeaderOnNextStages": {
+"rva": [
+"0x5c9f20"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::GetEstimatedFutureDelay": {
+"rva": [
+"0x696460"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::GetMaxPowerAvailable": {
+"rva": [
+"0x68ffc0"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::GetResistanceRedLossCoeff": {
+"rva": [
+"0x68b150"
+],
+"lane": "N25"
+},
+"IRS3_CRoadCyclist::GetResistanceRedRecCoeff": {
+"rva": [
+"0x68b240"
+],
+"lane": "N25"
+},
+"IRS3_CRoadCyclist::GetStageRemainingDurationEstimation_H": {
+"rva": [
+"0x5b9b00"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::InitCharacsDayFeelings": {
+"rva": [
+"0x68d1a0"
+],
+"lane": "N18"
+},
+"IRS3_CRoadCyclist::Serialize": {
+"rva": [
+"0x693bc0"
+],
+"lane": "N35"
+},
+"IRS3_CRoadCyclist::UpdateCharacsDayFeelings": {
+"rva": [
+"0x68d640"
+],
+"lane": "N35"
+},
+"IRS3_CRoadCyclist::fn_fGetCobbleFlatStageLeaderRating": {
+"rva": [
+"0x696240"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::fn_fGetDirtRoadsFlatStageLeaderRating": {
+"rva": [
+"0x6962d0"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::fn_fGetMilanSanRemoLeaderRating": {
+"rva": [
+"0x696040"
+],
+"lane": "N24"
+},
+"IRS3_CRoadCyclist::fn_fGetRacePointsClassificationRating": {
+"rva": [
+"0x695320"
+],
+"lane": "N29"
+},
+"IRS3_CRoadPhysicEngine::OneLoop1_Cyclist": {
+"rva": [
+"0x613270"
+],
+"lane": "N29"
+},
+"IRS3_CRoadPhysicEngine::OneLoop2": {
+"rva": [
+"0x6144e0"
+],
+"lane": "N33"
+},
+"IRS_CBlackboard::FillLeaderInfos": {
+"rva": [
+"0x696b00"
+],
+"lane": "N06"
+},
+"IXmlFunction::Load": {
+"rva": [
+"0x6dbbf0"
+],
+"lane": "N24"
+},
+"InRaceServer_CSplineInfo::GetZoneIndex": {
+"rva": [
+"0x6a40d0"
+],
+"lane": "N06"
+},
+"InitSponsorColumn::SponsorConfidence": {
+"rva": [
+"0x3fc1d0"
+],
+"lane": "N31"
+},
+"Msh_CInstance::Load": {
+"rva": [
+"0x76a180"
+],
+"lane": "N29"
+},
+"Msh_CLattice::GetPoints": {
+"rva": [
+"0x76f980"
+],
+"lane": "N29"
+},
+"Net_CArgument::Get_CPointerValue": {
+"rva": [
+"0xc6120"
+],
+"lane": "N19"
+},
+"Net_CArgument::Get_f32Value": {
+"rva": [
+"0xc5d50"
+],
+"lane": "N17"
+},
+"Net_CArgument::Get_i32Value": {
+"rva": [
+"0x8e830"
+],
+"lane": "N04"
+},
+"Net_CArgument::Set_f32Value": {
+"rva": [
+"0xc5e30"
+],
+"lane": "N22"
+},
+"Net_CArgument::Set_i32Value": {
+"rva": [
+"0x945f0"
+],
+"lane": "N09"
+},
+"Net_CServer::OnAliasRegistrationSucceeded": {
+"rva": [
+"0x723240"
+],
+"lane": "N27"
+},
+"Net_CTCPServer::OnAliasRegistrationResult": {
+"rva": [
+"0x710240"
+],
+"lane": "N27"
+},
+"PCM_BotPlayer::LogToFile": {
+"rva": [
+"0xa5cf0"
+],
+"lane": "N02"
+},
+"PersistentTools::BuildPtmapVector": {
+"rva": [
+"0x4e0600"
+],
+"lane": "N19"
+},
+"PersistentTools::FindProgressionSlope": {
+"rva": [
+"0x4e06d0"
+],
+"lane": "N19"
+},
+"PersistentTools::GetLevel": {
+"rva": [
+"0x4e0d50"
+],
+"lane": "N06"
+},
+"PersistentTools::GetManagerSatisfaction": {
+"rva": [
+"0x4e0b90"
+],
+"lane": "N06"
+},
+"PersistentTools::GetProgressionSlopeZone": {
+"rva": [
+"0x4e0a60"
+],
+"lane": "N14"
+},
+"ProCyclist::AddPComp": {
+"rva": [
+"0x4e21c0"
+],
+"lane": "N18"
+},
+"ProCyclist::FindGainPot": {
+"rva": [
+"0x4e27a0"
+],
+"lane": "N18"
+},
+"ProCyclist::GetAllXp": {
+"rva": [
+"0x4e1740"
+],
+"lane": "N17"
+},
+"ProCyclist::GetCurrentXp": {
+"rva": [
+"0x4e1b10"
+],
+"lane": "N17"
+},
+"ProCyclist::GetLevel": {
+"rva": [
+"0x4e1d90"
+],
+"lane": "N08"
+},
+"ProCyclist::GetXPBonusWithModifier": {
+"rva": [
+"0x4e1920"
+],
+"lane": "N18"
+},
+"ProCyclist::InitProcyclistCalendarPoint": {
+"rva": [
+"0x4e2330"
+],
+"lane": "N05"
+},
+"Process_Bot::BackupSaveGame": {
+"rva": [
+"0x259d50"
+],
+"lane": "N32"
+},
+"Process_Bot::DayTurn": {
+"rva": [
+"0x259950"
+],
+"lane": "N32"
+},
+"RegSignal_AddInvitationState::Fire": {
+"rva": [
+"0xc6a60"
+],
+"lane": "N27"
+},
+"RegSignal_CompareRegions::Fire": {
+"rva": [
+"0xc66b0"
+],
+"lane": "N06"
+},
+"RegSignal_CyclistWithdrawal::Fire": {
+"rva": [
+"0xfe9a0"
+],
+"lane": "N21"
+},
+"RegSignal_GetCalendarPeriodeInfo::Fire": {
+"rva": [
+"0xc6d50"
+],
+"lane": "N08"
+},
+"RegSignal_GetCurrentDate::Fire": {
+"rva": [
+"0xc6470"
+],
+"lane": "N11"
+},
+"RegSignal_GetCurrentDateYMD::Fire": {
+"rva": [
+"0xa6900"
+],
+"lane": "N02"
+},
+"RegSignal_GetCurrentStageID::Fire": {
+"rva": [
+"0xa6a50"
+],
+"lane": "N07"
+},
+"RegSignal_GetCurrentYear::Fire": {
+"rva": [
+"0xc63e0"
+],
+"lane": "N02"
+},
+"RegSignal_GetFormatedDate::Fire": {
+"rva": [
+"0x2cc9d0"
+],
+"lane": "N02"
+},
+"RegSignal_GetGameMode::Fire": {
+"rva": [
+"0xa6ae0"
+],
+"lane": "N03"
+},
+"RegSignal_GetHumanNationalTeam::Fire": {
+"rva": [
+"0x15b3b0"
+],
+"lane": "N15"
+},
+"RegSignal_GetHumanTeam::Fire": {
+"rva": [
+"0x15b320"
+],
+"lane": "N01"
+},
+"RegSignal_GetInvitationState::Fire": {
+"rva": [
+"0x1bbf20"
+],
+"lane": "N15"
+},
+"RegSignal_GetMaxTeamForRace::Fire": {
+"rva": [
+"0xc6b30"
+],
+"lane": "N10"
+},
+"RegSignal_GetProCyclist::Fire": {
+"rva": [
+"0xc6620"
+],
+"lane": "N04"
+},
+"RegSignal_GetRaceCyclistByTeam::Fire": {
+"rva": [
+"0xc6b70"
+],
+"lane": "N15"
+},
+"RegSignal_GetRoster::Fire": {
+"rva": [
+"0xff340"
+],
+"lane": "N15"
+},
+"RegSignal_GetTeamManager::Fire": {
+"rva": [
+"0xc62a0"
+],
+"lane": "N08"
+},
+"RegSignal_GetTrainingCampCost::Fire": {
+"rva": [
+"0xc6760"
+],
+"lane": "N17"
+},
+"RegSignal_IsHumanTeam::Fire": {
+"rva": [
+"0x2cc990"
+],
+"lane": "N16"
+},
+"RegSignal_Localize::Fire": {
+"rva": [
+"0x12f620"
+],
+"lane": "N02"
+},
+"RegSignal_ProceedFinancialOperation::Fire": {
+"rva": [
+"0x2e7620"
+],
+"lane": "N27"
+},
+"RegSignal_SetInvitationState::Fire": {
+"rva": [
+"0xc6a00",
+"0x21de60"
+],
+"lane": "N27"
+},
+"RegSignal_SetRoster::Fire": {
+"rva": [
+"0x3782a0"
+],
+"lane": "N06"
+},
+"RegSignal_TaskProgress::Fire": {
+"rva": [
+"0x15b1f0"
+],
+"lane": "N05"
+},
+"RegSignal_UpdateClassifications::Fire": {
+"rva": [
+"0x5ce000"
+],
+"lane": "N29"
+},
+"Skill::InitForRace": {
+"rva": [
+"0x4e6ca0"
+],
+"lane": "N33"
+},
+"Skill::IsAvailable": {
+"rva": [
+"0x4e7720"
+],
+"lane": "N24"
+},
+"Skill::Use": {
+"rva": [
+"0x4e7140"
+],
+"lane": "N30"
+},
+"SkillTree::GetAllSkill": {
+"rva": [
+"0x4e8180"
+],
+"lane": "N33"
+},
+"SkillTree::GetSecondsLeftInitial": {
+"rva": [
+"0x4e8f00"
+],
+"lane": "N33"
+},
+"SkillTree::GetSkillLevel": {
+"rva": [
+"0x4e7a20"
+],
+"lane": "N08"
+},
+"SkillTree::GetSkillUse": {
+"rva": [
+"0x4e7c10"
+],
+"lane": "N28"
+},
+"SkillTree::SetSkillLevel": {
+"rva": [
+"0x4e7fc0"
+],
+"lane": "N20"
+},
+"SkillTree::SetSkillUse": {
+"rva": [
+"0x4e7e00"
+],
+"lane": "N10"
+},
+"TTAStar::AStar::EvaluateTimeRemaining": {
+"rva": [
+"0x6a6990"
+],
+"lane": "N25"
+},
+"TeamRegions::GetRegionImportance": {
+"rva": [
+"0x4f8fe0"
+],
+"lane": "N16"
+},
+"TiXmlDocument::LoadFile": {
+"rva": [
+"0x788980"
+],
+"lane": "N06"
+},
+"Timer_CTime::UpdateSystemTime": {
+"rva": [
+"0x6f3220"
+],
+"lane": "N27"
+},
+"Timer_CTime::iMakeTime": {
+"rva": [
+"0x6f2d10"
+],
+"lane": "N02"
+},
+"TrainingStage_Intensif::FinishStage": {
+"rva": [
+"0x4ee3e0"
+],
+"lane": "N38"
+},
+"TrainingStage_Preparation::FinishStage": {
+"rva": [
+"0x4f0fe0"
+],
+"lane": "N22"
+},
+"TrainingStage_Preparation::InitStage": {
+"rva": [
+"0x4efea0"
+],
+"lane": "N22"
+},
+"TrainingStage_Preparation::ManagePreparationTrainingCamp": {
+"rva": [
+"0x4f1a40"
+],
+"lane": "N17"
+},
+"TrainingStage_Preparation::PostStageDay": {
+"rva": [
+"0x4f0870"
+],
+"lane": "N17"
+},
+"TrainingStage_Recup::PostStageDay": {
+"rva": [
+"0x4f3d10"
+],
+"lane": "N17"
+},
+"TrainingStage_TTT::FinishStage": {
+"rva": [
+"0x4f46e0"
+],
+"lane": "N17"
+},
+"TrainingStages::DayTurn": {
+"rva": [
+"0x4670f0"
+],
+"lane": "N32"
+},
+"TrainingStages::FinishStageCommon": {
+"rva": [
+"0x4ea9e0"
+],
+"lane": "N38"
+},
+"TrainingStages::GetCurrentCLMEBonus": {
+"rva": [
+"0x4e9850"
+],
+"lane": "N17"
+},
+"TrainingStages::GetCyclistTrainingCaracBonus": {
+"rva": [
+"0x4eca50"
+],
+"lane": "N38"
+},
+"TrainingStages::GetRawCharac": {
+"rva": [
+"0x4ec4e0"
+],
+"lane": "N38"
+},
+"TrainingStages::GetStageDuree": {
+"rva": [
+"0x4e91a0"
+],
+"lane": "N38"
+},
+"TrainingStages::InitStageCommon": {
+"rva": [
+"0x4e9b10"
+],
+"lane": "N17"
+},
+"TrainingStages::StagePayHalfCommon": {
+"rva": [
+"0x4eb8c0"
+],
+"lane": "N09"
+},
+"TransferCyclist::CompareTransferScore": {
+"rva": [
+"0x4f90d0"
+],
+"lane": "N16"
+},
+"TransferProjectTeam::SetBudgetEvolutionAndFreezeNextYears": {
+"rva": [
+"0x4fe700"
+],
+"lane": "N13"
+},
+"UCI_rules::GetRaceCategory": {
+"rva": [
+"0x503f30"
+],
+"lane": "N29"
+},
+"UCI_rules::GetSubscribeRule": {
+"rva": [
+"0x5043c0"
+],
+"lane": "N05"
+},
+"UCI_rules::GetVectorRaceClassFromCategory": {
+"rva": [
+"0x504100"
+],
+"lane": "N05"
+},
+"cAchievements::Complete": {
+"rva": [
+"0x6ba500"
+],
+"lane": "N02"
+},
+"cAchievements::ComputeProCyclistRaceAchievements": {
+"rva": [
+"0x6bbda0"
+],
+"lane": "N06"
+},
+"cAchievements::ComputeRaceAchievements": {
+"rva": [
+"0x6bca20"
+],
+"lane": "N06"
+},
+"cAchievements::ComputeStageAchievements": {
+"rva": [
+"0x6be5d0"
+],
+"lane": "N20"
+},
+"cAchievements::ForwardAchievement": {
+"rva": [
+"0x6ba280"
+],
+"lane": "N01"
+},
+"cAchievements::GetRaceLeader": {
+"rva": [
+"0x6bb100"
+],
+"lane": "N06"
+},
+"cAchievements::IsRiderInHumanControlledNationalTeam": {
+"rva": [
+"0x6bab90"
+],
+"lane": "N16"
+},
+"cAchievements::ObjectiveCatch": {
+"rva": [
+"0x6bfa40"
+],
+"lane": "N22"
+},
+"cAchievements::ProcessStageResults": {
+"rva": [
+"0x6bb780"
+],
+"lane": "N28"
+},
+"cCaracProfile::ComputeRaceCaracsProfile": {
+"rva": [
+"0x1df2a0"
+],
+"lane": "N22"
+},
+"cCaracProfile::ComputeRiderTypes": {
+"rva": [
+"0x1de760"
+],
+"lane": "N22"
+},
+"cCaracProfile::GetAverage": {
+"rva": [
+"0x1f6a80"
+],
+"lane": "N15"
+},
+"cCaracProfile::GetBestRiderType": {
+"rva": [
+"0x1e0560"
+],
+"lane": "N08"
+},
+"cCaracProfile::GetBestRiderTypesWithCategories": {
+"rva": [
+"0x1e0830"
+],
+"lane": "N04"
+},
+"cCaracProfile::GetDeltaAndLimits": {
+"rva": [
+"0x1de1b0"
+],
+"lane": "N18"
+},
+"cCaracProfile::GetRiderTypeScore": {
+"rva": [
+"0x1dfc80"
+],
+"lane": "N10"
+},
+"cCaracProfile::GetRiderTypesCategories": {
+"rva": [
+"0x1dfe80"
+],
+"lane": "N04"
+},
+"cCaracProfile::GetSecondRiderType": {
+"rva": [
+"0x1e0780"
+],
+"lane": "N04"
+},
+"cCaracProfile::LoadFromDB": {
+"rva": [
+"0x1dcd80"
+],
+"lane": "N14"
+},
+"cCaracProfile::SaveInCyclistHistoryTable": {
+"rva": [
+"0x1de3f0"
+],
+"lane": "N22"
+},
+"cCaracProfile::SetCarac": {
+"rva": [
+"0x1ddd90"
+],
+"lane": "N18"
+},
+"cCaracProfile::SetLimit": {
+"rva": [
+"0x1dded0"
+],
+"lane": "N14"
+},
+"cCaracProfile::SetPotential": {
+"rva": [
+"0x1de010"
+],
+"lane": "N14"
+},
+"cCaracProfile::fGetPotentialTypeRider": {
+"rva": [
+"0x1e0f50"
+],
+"lane": "N18"
+},
+"cCaracProfile::iGetCaracSpeHistory": {
+"rva": [
+"0x1df0d0"
+],
+"lane": "N09"
+},
+"cCaracProfile::vecGetQuality": {
+"rva": [
+"0x1df4c0"
+],
+"lane": "N08"
+},
+"cConsoleItem::Split": {
+"rva": [
+"0x6ce510"
+],
+"lane": "N02"
+},
+"cEquipmentBrand::ChooseResearchTeams": {
+"rva": [
+"0x1ce150"
+],
+"lane": "N36"
+},
+"cEquipmentBrand::ComputeTeamList": {
+"rva": [
+"0x1cc110"
+],
+"lane": "N41"
+},
+"cEquipmentBrand::DraftTurn": {
+"rva": [
+"0x1cd3f0"
+],
+"lane": "N36"
+},
+"cEquipmentBrand::InsertTeam": {
+"rva": [
+"0x1cb330"
+],
+"lane": "N31"
+},
+"cEquipmentNews::GetBestCyclist": {
+"rva": [
+"0x1dc130"
+],
+"lane": "N04"
+},
+"cEquipmentNews::NotifyAvailableProto": {
+"rva": [
+"0x1d61c0"
+],
+"lane": "N03"
+},
+"cEquipmentNews::NotifyAvantPremiereProto": {
+"rva": [
+"0x1d6fe0"
+],
+"lane": "N03"
+},
+"cEquipmentNews::NotifyHumanRD": {
+"rva": [
+"0x1d9e50"
+],
+"lane": "N03"
+},
+"cEquipmentNews::NotifyLaunchProto": {
+"rva": [
+"0x1d79b0"
+],
+"lane": "N03"
+},
+"cEquipmentNews::NotifyNewRDLaunch": {
+"rva": [
+"0x1daec0"
+],
+"lane": "N03"
+},
+"cEquipmentNews::NotifyNewRDTeam": {
+"rva": [
+"0x1d8cb0"
+],
+"lane": "N36"
+},
+"cEquipmentNews::NotifyTestOver": {
+"rva": [
+"0x1d69a0"
+],
+"lane": "N03"
+},
+"cEquipmentNews::NotifyYearPresentationDay": {
+"rva": [
+"0x1d59f0"
+],
+"lane": "N02"
+},
+"cEquipmentNews::SendNews": {
+"rva": [
+"0x1d5980"
+],
+"lane": "N03"
+},
+"cEquipmentValues::GetRandomContractLength": {
+"rva": [
+"0x1d14e0"
+],
+"lane": "N05"
+},
+"cFitnessCaracsSet::GetCarac": {
+"rva": [
+"0x1e41a0"
+],
+"lane": "N22"
+},
+"cFitnessNews::Trigger": {
+"rva": [
+"0x1e6f30"
+],
+"lane": "N03"
+},
+"cMajorStageTool::GetHandle": {
+"rva": [
+"0x34bf90"
+],
+"lane": "N03"
+},
+"cMajorStageTool::GetKeyStage": {
+"rva": [
+"0x185640"
+],
+"lane": "N03"
+},
+"cMajorStageTool::IsTomorrowStageMoreImportant": {
+"rva": [
+"0x185c90"
+],
+"lane": "N03"
+},
+"cProcyclistTriggers::GetValue": {
+"rva": [
+"0x258dc0"
+],
+"lane": "N18"
+},
+"cProcyclistTriggers::NotifyLevelUp": {
+"rva": [
+"0x2582e0"
+],
+"lane": "N18"
+},
+"cProcyclistTriggers::NotifyPassUp": {
+"rva": [
+"0x258190"
+],
+"lane": "N18"
+},
+"cRaceCaracsSet::GetCarac": {
+"rva": [
+"0x1e4350"
+],
+"lane": "N24"
+},
+"cRaceEval::BuildRaceEval": {
+"rva": [
+"0x4e3e20"
+],
+"lane": "N07"
+},
+"cRankingHandle::FillStruct": {
+"rva": [
+"0x53e8d0"
+],
+"lane": "N04"
+},
+"cRankingHandle::ResponseGetRanking": {
+"rva": [
+"0x53db40"
+],
+"lane": "N04"
+},
+"cRiderCaracSpe::ComputeCaracTourAndClassic": {
+"rva": [
+"0x1e4940"
+],
+"lane": "N22"
+},
+"cRiderCaracSpe::Update": {
+"rva": [
+"0x1e5160"
+],
+"lane": "N09"
+},
+"cRiderCaracSpe::UpdateInterSeason": {
+"rva": [
+"0x1e6250"
+],
+"lane": "N09"
+},
+"cSoundMapping::FindSound": {
+"rva": [
+"0x7eae10"
+],
+"lane": "N24"
+},
+"cSquadEval::ComputeTeamValue": {
+"rva": [
+"0x44eaf0"
+],
+"lane": "N08"
+},
+"cSquadEval::ExportTeamCategories": {
+"rva": [
+"0x44e5c0"
+],
+"lane": "N08"
+},
+"cSquadEval::GetTeamsScores": {
+"rva": [
+"0x44ed90"
+],
+"lane": "N08"
+},
+"cSquadEval::Insert": {
+"rva": [
+"0x44e300"
+],
+"lane": "N08"
+},
+"cSubsatisfaction_RaceQuantity::DayTurn": {
+"rva": [
+"0x4bffd0"
+],
+"lane": "N32"
+},
+"std::_Ref_count_base::_Decref": {
+"rva": [
+"0xc5bc0"
+],
+"lane": "N07"
+},
+"std::_Throw_tree_length_error": {
+"rva": [
+"0x8e020"
+],
+"lane": "N05"
+},
+"std::_Xlen_string": {
+"rva": [
+"0x8de80"
+],
+"lane": "N02"
+},
+"std::stoi": {
+"rva": [
+"0x2f5ad0"
+],
+"lane": "N18"
+},
+"std::to_string": {
+"rva": [
+"0x8dea0",
+"0xa67d0"
+],
+"lane": "N01"
+}
+}

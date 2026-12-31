@@ -1,0 +1,1211 @@
+lane	ext	ext_name	argc	native_func	native_rva	confidence	rva_check	register_order	source	dict_calls	flag	columns_verified	columns_missing
+M01	84	fclamp	3	来源锚点 IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	仅同篇，未建立映射	unknown	未知	M01-0043 L1	GetApproximatelyPotentiel			
+M01	90	getratio	3	来源锚点 IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	仅同篇，未建立映射	unknown	未知	M01-0043 L1	CategoryEval_SetCarac, CustomFieldInterest_Select			
+M01	91	getbetween	3	来源锚点 IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	仅同篇，未建立映射	unknown	未知	M01-0043 L1	AIDRAW_CommitValue, ColorInterPolation			
+M01	718	IRS_GetCyclistSplineLine	1	IRS2_CAbstractRace::ComputeCyclistInteractions	0x6252b0	词根候选，未证绑定	unknown	未知	M01-0049 L1	MoveCyclistPosX, RefreshCyclistInfo			
+M01	726	IRS_GetCyclistEffort	2	IRS3_CRoadCyclist::GetMaxPowerAvailable	0x68ffc0	词根候选，未证绑定	match	未知	M01-0021 L1	RoadRiderPanelManager_LoadSave			
+M01	729	IRS_GetProCyclistEscapeDistanceInE1	0	IRS2_CNormalCyclist::FindFirstRatonThatICanAttack	0x5fa1b0	词根候选，未证绑定	unknown	未知	M01-0041 L1	无			
+M01	742	CyclistIsMarlouAndHasTypeToShow	1	IRS2_CNormalCyclist::ComputeCollaborationType	0x5f26a0	词根候选，未证绑定	match	未知	M01-0068 L1	GetCyclistTypeDebugColor		charac_i_downhilling;limit_i_plain	
+M01	743	CyclistIsElectronAndHasTypeToShow	1	IRS2_CNormalCyclist::GetElectronAttackStartRacePercentage	0x5f7610	词根候选，未证绑定	unknown	未知	M01-0025 L91	GetCyclistTypeDebugColor			
+M01	744	CyclistIsSprinterAndHasTypeToShow	1	IRS2_CNormalCyclist::GetMyGroupBeforeSprintNewIndex	0x5f9e70	词根候选，未证绑定	unknown	未知	M01-0027 L155	GetCyclistTypeDebugColor			
+M01	753	CyclistIsAttackingAndHasRoleToShow	1	IRS2_CNormalCyclist::GetMaxNumAttackingRiders	0x5e92f0	词根候选，未证绑定	unknown	未知	M01-0039 L1	GetCyclistTypeDebugColor			
+M01	757	DebugAIForceWatchedCyclistAttack	1	IRS2_CNormalCyclist::CanAttack3	0x5ec3a0	词根候选，未证绑定	match	未知	M01-0059 L452	I_DebugAIAttack			
+M01	792	IRS_GetAiPlus_CyclistPowerSnapshot	2	IRS3_CRoadCyclist::GetMaxPower	0x68ff80	词根候选，未证绑定	unknown	未知	M01-0064 L1	AIPlus_Content_UpdateCyclist			
+M01	793	IRS_GetAiPlus_CyclistTacticSnapshot	2	IRS2_CNormalCyclist::MarlouHasEnoughEnergyToAttack	0x5ed770	词根候选，未证绑定	match	未知	M01-0056 L216	AIPlus_Content_UpdateCyclist			
+M01	794	GetNumLeaderTypes	0	IRS2_CNormalCyclist::SetLeaderTypesBitField	0x5fa470	词根候选，未证绑定	match	未知	M01-0040 L378	NewAIPLus_Highlighter		gene_i_date_last_punchers	
+M01	795	GetLeaderTypeName	1	IRS2_CNormalCyclist::SetLeaderTypesBitField	0x5fa470	词根候选，未证绑定	match	未知	M01-0040 L378	NewAIPlus_HighlighterLine		gene_i_date_last_punchers	
+M01	796	GetRiderLeaderType	1	IRS2_CNormalCyclist::SetLeaderTypesBitField	0x5fa470	词根候选，未证绑定	match	未知	M01-0040 L378	NewInRaceCyclistInfo		gene_i_date_last_punchers	
+M01	797	GetRiderLeaderTypeBitField	1	IRS2_CNormalCyclist::SetLeaderTypesBitField	0x5fa470	词根候选，未证绑定	match	未知	M01-0054 L228	InRaceCyclistInfo_Init			
+M01	827	GameManager_GetSplineWidthFromCDS	none	IRS2_CSplineActor::ComputeDeltas	0xff080	词根候选，未证绑定	unknown	未知	M01-0047 L1	无			
+M01	970	GameManager_GetStageDistance	1	来源锚点 IRS2_CNormalCyclist::ComputeRiderCollaborationType	0x5f2900	仅同篇，未建立映射	unknown	未知	M01-0069 L1	BuildRaceInfo, LobbyNextRace_DatabaseSync			
+M01	983	GameManager_GetSprintNumBonus	2	IRS2_CSprintManager::GetSprint	0x681d30	词根候选，未证绑定	match	未知	M01-0031 L1	无		charac_i_sprint	
+M01	1029	GameManager_GetCobblestoneDifficulty	2	来源锚点 IRS2_CNormalCyclist::CanWarnOrAttackRaton	0x5f00d0	仅同篇，未建立映射	unknown	未知	M01-0003 L1	NewLandmarkContentInfo			
+M01	1157	GiveTacticalOrder	3	来源锚点 IRS2_s_fn_eCheckAttackConditions	0x5cc840	仅同篇，未建立映射	unknown	未知	M01-0055 L1	StrategyPlayer_OnClickId			
+M01	1379	IRC_SelectCyclistInWindow	5	IRS2_s_fn_vSelectCyclists	0x5c9fc0	词根候选，未证绑定	unknown	未知	M01-0028 L1	Viewport_MouseMove			
+M01	1429	IRC_GetGroupTimeTotalDelay	1	IRS2_CNormalCyclist::GetMyGroupBeforeSprintNewIndex	0x5f9e70	词根候选，未证绑定	unknown	未知	M01-0027 L155	GapGroup_DrawGroup, GroupPanel_UpdateGroup			
+M01	1433	IRC_IsBreakaway	1	IRS2_CNormalCyclist::GetDangerousOpponentForGCInBreakaway	0x5f1470	词根候选，未证绑定	match	未知	M01-0080 L61	StageProfile_OnRefreshPeloton		fkIDprevcontract	
+M01	1434	IRC_IsFavoriteGroup	1	IRS2_CNormalCyclist::HasDirectOpponentInGroup	0x5f2180	词根候选，未证绑定	match	未知	M01-0023 L231	无			
+M01	1447	IRC_GetSprintDistance	none	IRS2_CNormalCyclist::GetMyGroupBeforeSprintNewIndex	0x5f9e70	词根候选，未证绑定	unknown	未知	M01-0027 L155	无			
+M01	1448	IRC_GetIsMountainSprint	1	IRS2_s_fn_bCanRunForMountainSprintClassification	0x5cb160	词根候选，未证绑定	unknown	未知	M01-0027 L265	NewStageInfo			
+M01	1453	IRC_GetSprintDeltaTimeFromCyclist	2	IRS2_CAbstractCyclist::GetDeltaTimeToFirstCyclist	0x5d5570	词根候选，未证绑定	match	未知	M01-0025 L1	ITTRiderPanel_Loop, TTSprintInfo_Loop			
+M01	1458	IRC_GetEndOfRace	0	来源锚点 IRS2_CNormalCyclist::ComputeRiderCollaborationType	0x5f2900	仅同篇，未建立映射	unknown	未知	M01-0069 L1	CreateRaceNotifier, MoveCyclistPosZ			
+M01	1460	IRC_GetWindSpeed	1	来源锚点 IRS2_CSplineActor::ComputeAngleXY	0x680e60	仅同篇，未建立映射	unknown	未知	M01-0050 L1	RoadRiderStatus_Refresh			
+M01	1466	IRC_GetActiveCyclistSplineAngle	1	IRS2_CSplineActor::ComputeAngleXY	0x680e60	词根候选，未证绑定	unknown	未知	M01-0050 L1	RoadRiderStatus_Refresh			
+M01	1468	IRC_GetCyclistSplinePosition	1	IRS2_CAbstractRace::ComputeCyclistInteractions	0x6252b0	词根候选，未证绑定	unknown	未知	M01-0049 L1	ITTRiderPanel_Loop, LandmarkItem_Loop			
+M01	1484	IRC_IsStunnedByProCyclistStealthSkill	1	IRS2_CNormalCyclist::IsStunnedByProCyclistStealthSkill	0x5ea8a0	同名候选，未证绑定	match	未知	M01-0043 L213	Viewport_Loop			
+M01	1493	IRC_GetCyclistCanFollowSprinter	1	IRS3_CRoadCyclist::ComputeCyclistToFollowDx	0x692a30	词根候选，未证绑定	unknown	未知	M01-0063 L700	无			
+M01	1494	IRC_GetCyclistCanAttack	1	IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	词根候选，未证绑定	match	未知	M01-0067 L1	RoadOrderPanel_Loop		charac_i_downhilling;limit_i_plain	
+M01	1498	IRC_GetCyclistEffort	1	IRS3_CRoadCyclist::GetMaxPowerAvailable	0x68ffc0	词根候选，未证绑定	match	未知	M01-0021 L1	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist			
+M01	1499	IRC_GetCyclistAttackEffort	1	IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	词根候选，未证绑定	match	未知	M01-0066 L1	RoadOrderPanel_UpdateCyclist			
+M01	1503	IRC_GetRelayDuration	1	来源锚点 IRS2_CNormalCyclist::ComputeCollaborationType	0x5f26a0	仅同篇，未建立映射	unknown	未知	M01-0068 L1	TTRelaySlider_UpdateCyclist, TTTRiderPanel_Loop		charac_i_downhilling;limit_i_plain	
+M01	1513	IRC_HasPowerLimitedByToxins	1	IRS2_CNormalCyclist::GetMaxPower	0x5e7b50	词根候选，未证绑定	unknown	未知	M01-0062 L1	ITTRiderPanel_Loop, TTTRiderPanel_Loop			
+M01	1515	IRC_GetCyclistSpeedValue	1	IRS2_CNormalCyclist::PredictSpeed	0x5ebec0	词根候选，未证绑定	unknown	未知	M01-0021 L442	AIPlus_Box_PowerInfo_Update, RoadRiderStatus_Refresh			
+M01	1521	IRC_IsRiderRoleUpdatedFromTactic	none	IRS2_CNormalCyclist::IsRiderWithMostEnergy_And_CanWinIfAttack	0x5e59f0	词根候选，未证绑定	unknown	未知	M01-0014 L406	无			
+M01	1526	IRC_IsAttackingCyclist	1	IRS2_CNormalCyclist::ComputeTimeToReachCyclistByAttacking	0x5ec5b0	词根候选，未证绑定	match	未知	M01-0043 L102	无			
+M01	1528	IRC_GetCollaborationExplanation	2	IRS2_CNormalCyclist::ComputeRiderCollaborationType	0x5f2900	词根候选，未证绑定	match	未知	M01-0070 L1	无			
+M01	1529	IRC_HasRoleRelayer	1	来源锚点 IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	仅同篇，未建立映射	unknown	未知	M01-0067 L1	无		charac_i_downhilling;limit_i_plain	
+M01	1533	IRC_IsCyclistAtMaxPowerWanted	1	IRS2_CNormalCyclist::AdaptWantedSpeedToSlopeAndGetMinPower	0x5ed050	词根候选，未证绑定	unknown	未知	M01-0063 L456	ActionPictos_UpdateCyclist			
+M01	1547	IRC_ReceiveLeaderTypes	1	IRS2_CNormalCyclist::SetLeaderTypesBitField	0x5fa470	词根候选，未证绑定	match	未知	M01-0054 L228	System_CM5_OnSendLeaderTypes			
+M01	1575	IRC_GetAIActionType	1	IRS2_CNormalPeloton::IsInZoneType	0x60de40	词根候选，未证绑定	match	未知	M01-0017 L71	ActionPictos_ShowOrderInfo, ActionPictos_UpdateCyclist			
+M01	1590	IRC_SetCyclistEffort	2	IRS3_CRoadCyclist::GetMaxPowerAvailable	0x68ffc0	词根候选，未证绑定	match	未知	M01-0021 L1	ActionPictos_UpdateEffort, RoadRiderPanelManager_LoadSave			
+M01	1597	IRC_GetCyclistDistanceFormStart	1	IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	词根候选，未证绑定	match	未知	M01-0066 L1	无			
+M01	1691	Journal_GetStageFavoritesLoc	0	IRS2_CNormalCyclist::IsAimingForStageVictory	0x5efaf0	词根候选，未证绑定	match	未知	M01-0071 L234	BuildStageFavorite			
+M01	1744	Server_SendRaceProgress	2	IRS2_CSplineActor::GetRaceDoneRatio	0xfeef0	词根候选，未证绑定	match	未知	M01-0039 L34	RaceNotifier_Loop			
+M02	23	Ach_FromScript	1	来源锚点 cAchievements::SendBreakAwayUpdate	0x6ba960	仅同篇，未建立映射	unknown	未知	M02-0004 L1	Dialbox_BookStage_Click			
+M02	24	Ach_ForwardAchievement	none	来源锚点 cAchievements::SendBreakAwayUpdate	0x6ba960	仅同篇，未建立映射	unknown	未知	M02-0023 L1	无			
+M02	132	XML_LoadFile	2	TiXmlDocument::LoadFile	0x788980	同名候选，未证绑定	match	未知	M02-0066 L234	NewDialbox_ChoosePack, NewDialbox_ScoutingFilter			
+M02	239	Join_iGet	3	来源锚点 CSimulatedFeedback::AddCyclistBreakAwayFeedback	0x66a7d0	仅同篇，未建立映射	unknown	未知	M02-0019 L1	AIPlus_Title_UpdateCyclist			
+M02	246	Join_iSet	4	来源锚点 CSimulatedFeedback::AddCyclistBreakAwayFeedback	0x66a7d0	仅同篇，未建立映射	unknown	未知	M02-0019 L1	AcquireOfferId, AskForDayTurn			
+M02	729	IRS_GetProCyclistEscapeDistanceInE1	0	IRS2_CNormalCyclist::ComputeRiderCollaborationType	0x5f2900	词根候选，未证绑定	match	未知	M02-0022 L1	无			
+M02	735	AskAnalysis	1	IRS2_CNormalRace::AskAnalysis	0x651d10	同名候选，未证绑定	unknown	未知	M02-0027 L37	RoadIndirectOrderPanel_Click		charac_i_downhilling;limit_i_plain	
+M02	742	CyclistIsMarlouAndHasTypeToShow	1	IRS2_CNormalCyclist::ComputeRiderCollaborationType	0x5f2900	词根候选，未证绑定	match	未知	M02-0039 L1	GetCyclistTypeDebugColor			
+M02	752	CyclistIsRelayerAndHasRoleToShow	1	IRS2_CAbstractCyclist::HasRoleOrIsFollowingCyclistWithRole	0x5d08e0	词根候选，未证绑定	unknown	未知	M02-0047 L113	GetCyclistTypeDebugColor			
+M02	1431	IRC_GetNbCyclistsInGroupFromTeam	none	CSimulatedGroup::GetCyclist	0x66b700	词根候选，未证绑定	unknown	未知	M02-0005 L157	无			
+M02	1433	IRC_IsBreakaway	1	IRS2_CNormalCyclist::CouldStopCollaborationInBreakaway	0x5e60d0	词根候选，未证绑定	unknown	未知	M02-0039 L647	StageProfile_OnRefreshPeloton			
+M02	1460	IRC_GetWindSpeed	1	来源锚点 CTWeatherEngine::Convert	0x968870	仅同篇，未建立映射	unknown	未知	M02-0062 L1	RoadRiderStatus_Refresh			
+M02	1503	IRC_GetRelayDuration	1	IRS2_CNormalCyclist::GetCollaborationRelayDuration	0x5e31c0	词根候选，未证绑定	unknown	未知	M02-0031 L1	TTRelaySlider_UpdateCyclist, TTTRiderPanel_Loop			
+M02	1504	IRC_SetRelayDuration	2	IRS2_CNormalCyclist::GetCollaborationRelayDuration	0x5e31c0	词根候选，未证绑定	unknown	未知	M02-0031 L1	TTRiderPanelManager_GiveOrder			
+M02	1516	IRC_GetCyclistOrder	1	IRS2_CIndividualNormalInterface::SetCyclistOrder	0x5d8930	词根候选，未证绑定	unknown	未知	M02-0052 L42	ActionPictos_UpdateCyclist, ActionPictos_UpdateEffort			
+M02	1527	IRC_CanRiderActionBeCommented	1	IRS2_CNormalCyclist::CanActionBeCommented	0x5eac50	词根候选，未证绑定	unknown	未知	M02-0027 L116	GetAvailableObservation		charac_i_downhilling;limit_i_plain	
+M02	1528	IRC_GetCollaborationExplanation	2	IRS2_CNormalCyclistAIDrawEnable::strGetCollaborationExplanation	0x568f60	词根候选，未证绑定	unknown	未知	M02-0034 L1	无			
+M02	1529	IRC_HasRoleRelayer	1	IRS2_CPeloton::GetLastRelayer	0x6092c0	词根候选，未证绑定	unknown	未知	M02-0047 L1	无			
+M02	1533	IRC_IsCyclistAtMaxPowerWanted	1	IRS2_CNormalCyclist::GetWantedPower	0x5e7ae0	词根候选，未证绑定	unknown	未知	M02-0050 L1	ActionPictos_UpdateCyclist			
+M02	1535	IRC_IsInProCyclistStrategicGroup	1	IRS2_CNormalCyclist::GetPelotonEfficiency	0x5e8da0	词根候选，未证绑定	unknown	未知	M02-0053 L1	无			
+M02	1540	IRC_IsStrategicGroupLeader	1	IRS2_CAbstractCyclist::GetStrategicGroupCurrentRule	0x5cfe10	词根候选，未证绑定	match	未知	M02-0055 L1	RoadRiderPanelManager_Loop			
+M02	1577	IRC_SetWeather	1	CTWeatherEngine::Convert	0x968870	词根候选，未证绑定	unknown	未知	M02-0062 L1	无			
+M02	1580	IRC_InitSimulationStatusAndOrders	2	来源锚点 IRS2_CNormalCyclist::ComputeRiderCollaborationType	0x5f2900	仅同篇，未建立映射	unknown	未知	M02-0022 L1	NewPage_PreRace, Wizard_Inscriptions_LeaveTab			
+M02	1799	ProCyclistTriggers_GetValue	1	cProcyclistTriggers::GetValue	0x258dc0	同名候选，未证绑定	match	未知	M02-0026 L341	NewDialbox_ProCyclistMonthlyXp, NewDialbox_ProCyclistReward		value	
+M03	5	RunCommand	1	来源锚点 cConsoleItemDebug::m_fnConsoleAction	0x6cffb0	仅同篇，未建立映射	unknown	未知	M03-0037 L1	GameConsole_KeyDown			
+M03	17	ScriptConsoleInsert	1	CTWeatherEngineManager::RegisterConsole	0x134f30	词根候选，未证绑定	unknown	未知	M03-0020 L1	fnScriptConsoleInit			
+M03	732	IRS_GetGroupSortedIndex	none	IRC2_CCyclist::GetGroupSortedIndex	0x56a670	同名候选，未证绑定	unknown	未知	M03-0070 L390	无			
+M03	1218	GameManager_ComputeAverage	1	CTWeatherEngine::ComputeAverage	0x96d730	同名候选，未证绑定	unknown	未知	M03-0060 L1	ProCyclistCaracUp_OnClickId			
+M03	1460	IRC_GetWindSpeed	1	CTWeatherEngineManager::GetWindSmoothedSpeedValue	0x1351c0	词根候选，未证绑定	unknown	未知	M03-0046 L260	RoadRiderStatus_Refresh			
+M03	1461	IRC_GetWeather	none	CTWeatherEngineManager::GetWindSmoothedSpeedValue	0x1351c0	词根候选，未证绑定	unknown	未知	M03-0019 L1	无			
+M03	1466	IRC_GetActiveCyclistSplineAngle	1	InRaceServer_CSplineInfo::GetZoneIndex	0x6a40d0	词根候选，未证绑定	match	未知	M03-0087 L234	RoadRiderStatus_Refresh			
+M03	1495	IRC_GetCyclistIsInSupplyZone	1	IRS2_CNormalCyclist::ComputeZoneLengthInMeters	0x5ed4d0	词根候选，未证绑定	unknown	未知	M03-0086 L1	RoadOrderPanel_Loop, RoadRiderPanel_Loop			
+M03	1503	IRC_GetRelayDuration	1	CCyclistRoadPhysio::ComputePowerDuration	0xbe670	词根候选，未证绑定	match	未知	M03-0082 L224	TTRelaySlider_UpdateCyclist, TTTRiderPanel_Loop			
+M03	1504	IRC_SetRelayDuration	2	CCyclistRoadPhysio::ComputePowerDuration	0xbe670	词根候选，未证绑定	match	未知	M03-0082 L224	TTRiderPanelManager_GiveOrder			
+M03	1508	IRC_GetCyclistEnergy	1	CCyclistRoadPhysio::OneLoopEnergyValues	0xbe0b0	词根候选，未证绑定	match	未知	M03-0080 L234	AIPlus_Box_Energybar_Update, RoadRiderPanel_Loop			
+M03	1515	IRC_GetCyclistSpeedValue	1	IRS3_CRoadCyclist::GetCyclistSpeedAtMyPositionWithGivenPower	0x690b20	词根候选，未证绑定	unknown	未知	M03-0081 L234	AIPlus_Box_PowerInfo_Update, RoadRiderStatus_Refresh			
+M03	1521	IRC_IsRiderRoleUpdatedFromTactic	none	IRS2_CTeamTimeTrialRace::FindTacticRoles	0x6629a0	词根候选，未证绑定	match	未知	M03-0083 L1	无			
+M03	1529	IRC_HasRoleRelayer	1	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M03-0083 L166	无			
+M03	1576	IRC_ConsoleCommand	none	CTWeatherEngineManager::RegisterConsole	0x134f30	词根候选，未证绑定	unknown	未知	M03-0002 L1	无			
+M03	1577	IRC_SetWeather	1	CTWeatherEngineManager::m_fnConsoleAction	0x134150	词根候选，未证绑定	unknown	未知	M03-0036 L1	无			
+M03	1588	IRC_ToggleWindsock	0	来源锚点 CTWeather::Convertion	0xfeb30	仅同篇，未建立映射	unknown	未知	M03-0034 L1	RoadRiderStatus_Click, Viewport_ForwardKeyDown			
+M03	1683	Map_SendWind	0	MiniMapLib_Map_SendWind	0x18ad80	词根候选，未证绑定	unknown	未知	M03-0046 L1	Create_New_Map, Map_Loop			
+M03	1687	GetProgressionSlopeZone	1	InRaceServer_CSplineInfo::GetZoneIndex	0x6a40d0	词根候选，未证绑定	match	未知	M03-0087 L234	无			
+M04	84	fclamp	3	来源锚点 IRS2_CNormalRace::NormalPower	0x650660	仅同篇，未建立映射	unknown	未知	M04-0074 L1	GetApproximatelyPotentiel			
+M04	215	DB_IsValidColumnId	2	DBS_CColumn::SetIntData	0x7d8660	词根候选，未证绑定	match	未知	M04-0092 L112	无			
+M04	217	Column_GetName	3	来源锚点 IRS2_CNormalRace::ComputeRaceFavoritesForUI	0x64e380	仅同篇，未建立映射	unknown	未知	M04-0094 L1	NewFastListFormExt			
+M04	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M04-0094 L112	AIPlus_Title_UpdateCyclist			
+M04	224	Join_GetDesc	1	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M04-0094 L112	ColumnTitle_LinkQuery, FastListForm_OnRefreshListForm			
+M04	233	Join_GetRow	4	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M04-0094 L112	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M04	239	Join_iGet	3	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M04-0094 L112	AIPlus_Title_UpdateCyclist			
+M04	246	Join_iSet	4	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M04-0094 L112	AcquireOfferId, AskForDayTurn			
+M04	258	Join_GetLastTableColumnId	1	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M04-0094 L112	无			
+M04	726	IRS_GetCyclistEffort	2	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M04-0043 L1	RoadRiderPanelManager_LoadSave			
+M04	734	IndividualOrder	7	IRS2_CIndividualNormalInterface::SetOrder	0x5d9320	词根候选，未证绑定	unknown	未知	M04-0029 L64	I_IndividualOrder, UserDisconnectCB			
+M04	744	CyclistIsSprinterAndHasTypeToShow	1	IRS2_CNormalCyclist::IsSprinter	0x5e5470	词根候选，未证绑定	match	未知	M04-0040 L1	GetCyclistTypeDebugColor			
+M04	792	IRS_GetAiPlus_CyclistPowerSnapshot	2	IRS2_CNormalCyclist::BlueManagement_CanRideFasterThanPaceMakerAfterAttack	0x5ec480	词根候选，未证绑定	unknown	未知	M04-0083 L1	AIPlus_Content_UpdateCyclist			
+M04	967	GameManager_GetMaxSprintBonus	none	IRS2_CSprintManager::ComputeRemainingMaxBonus	0x681dd0	词根候选，未证绑定	match	未知	M04-0044 L1	无		fkIDrace_class	
+M04	972	GameManager_GetStageType	1	IRS2_CAbstractRace::GetStageFavoriteRatingType	0x6270f0	词根候选，未证绑定	match	未知	M04-0090 L1	AddRowResults, BuildRaceData			
+M04	1053	GameManager_GetHumanTeam	0	IRS2_CAbstractCyclist::IsHumanControlled	0x5d5080	词根候选，未证绑定	match	未知	M04-0087 L50	GetMySeasonTeamId			
+M04	1158	GiveOrderToTeamMates	3	IRS2_CIndividualNormalInterface::SetOrder	0x5d9320	词根候选，未证绑定	unknown	未知	M04-0026 L63	无			
+M04	1368	IRC_GetMyProCyclistTrainLeaderIndex	0	IRS2_CNormalCyclist::GetTrainFollower	0x5fc500	词根候选，未证绑定	unknown	未知	M04-0035 L168	RoadOrderPanel_Init			
+M04	1427	IRC_GetActiveGroupIndex	0	IRS2_CNormalCyclist::GetMyGroupBeforeSprintNewIndex	0x5f9e70	词根候选，未证绑定	unknown	未知	M04-0045 L120	无			
+M04	1430	IRC_GetNbCyclistsInGroup	1	来源锚点 IRS2_s_fn_eRule_Escape_FollowSprinter	0x5c43b0	仅同篇，未建立映射	unknown	未知	M04-0034 L1	GapGroup_DrawGroup, GapGroup_Refresh			
+M04	1431	IRC_GetNbCyclistsInGroupFromTeam	none	来源锚点 IRS2_CNormalCyclist::HasEnoughTeammatesForTrainReturn	0x5e9180	仅同篇，未建立映射	unknown	未知	M04-0028 L1	无			
+M04	1432	IRC_GetGroupSplinePercentageDone	none	IRS2_CSplineActor::GetRaceDoneRatio	0xfeef0	词根候选，未证绑定	match	未知	M04-0097 L234	无			
+M04	1434	IRC_IsFavoriteGroup	1	IRS2_CNormalCyclist::IsStrongFavoriteForStageVictory	0x5efba0	词根候选，未证绑定	match	未知	M04-0091 L1	无			
+M04	1444	IRC_GetFinalSprintTargetPos	none	IRS2_CNormalCyclist::ComputePreSprintPosition	0x5e4fa0	词根候选，未证绑定	unknown	未知	M04-0037 L86	无			
+M04	1445	IRC_GetNbSprints	0	来源锚点 IRS2_CNormalCyclist::HasEnoughTeammatesForTrainReturn	0x5e9180	仅同篇，未建立映射	unknown	未知	M04-0028 L1	无			
+M04	1446	IRC_GetSprintPosition	1	IRS2_CSprintManager::GetSprint	0x681d30	词根候选，未证绑定	match	未知	M04-0042 L291	NewStageInfo		iContract_fidelity	
+M04	1447	IRC_GetSprintDistance	none	IRS2_CSprint::GetSprintDistance	0x6819b0	同名候选，未证绑定	unknown	未知	M04-0071 L1	无			
+M04	1448	IRC_GetIsMountainSprint	1	IRS2_CAbstractCyclist::IsNextCheckPointMountainSprint	0x5d54b0	词根候选，未证绑定	unknown	未知	M04-0060 L1	NewStageInfo			
+M04	1449	IRC_SetSprintClassification	3	IRS2_CNormalCyclist::GetMyGroupBeforeSprintNewIndex	0x5f9e70	词根候选，未证绑定	unknown	未知	M04-0018 L1	System_CM5_OnNewSprintEvent		charac_i_mountain;charac_i_sprint	
+M04	1453	IRC_GetSprintDeltaTimeFromCyclist	2	IRS2_CNormalCyclistManager::HasRiderMoreDirectOpponentsInOtherGroups	0x5e0670	词根候选，未证绑定	unknown	未知	M04-0088 L1	ITTRiderPanel_Loop, TTSprintInfo_Loop			
+M04	1468	IRC_GetCyclistSplinePosition	1	IRS2_CNormalCyclist::CanHaveBlueManagement	0x5f65a0	词根候选，未证绑定	match	未知	M04-0097 L1	ITTRiderPanel_Loop, LandmarkItem_Loop			
+M04	1478	IRC_GetCyclistCanSprint	1	IRS2_CNormalCyclist::ComputeDistanceToStartJobForSprint_m	0x5e85c0	词根候选，未证绑定	unknown	未知	M04-0041 L1	RoadOrderPanel_Loop			
+M04	1484	IRC_IsStunnedByProCyclistStealthSkill	1	IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanPrepareAttack	0x5ec160	词根候选，未证绑定	unknown	未知	M04-0081 L1	Viewport_Loop			
+M04	1493	IRC_GetCyclistCanFollowSprinter	1	IRS2_CNormalCyclist::CanFollowSprinter	0x5eda30	词根候选，未证绑定	unknown	未知	M04-0060 L35	无			
+M04	1494	IRC_GetCyclistCanAttack	1	IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	词根候选，未证绑定	match	未知	M04-0082 L1	RoadOrderPanel_Loop			
+M04	1498	IRC_GetCyclistEffort	1	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M04-0043 L1	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist			
+M04	1500	IRC_GetCyclistFutureEffort	1	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M04-0043 L1	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist			
+M04	1515	IRC_GetCyclistSpeedValue	1	IRS2_CNormalCyclist::GetAvailableAttackTacticIfCanAttack	0x5ec250	词根候选，未证绑定	match	未知	M04-0082 L1	AIPlus_Box_PowerInfo_Update, RoadRiderStatus_Refresh			
+M04	1516	IRC_GetCyclistOrder	1	IRS2_CNormalCyclist::IsAboveInTrain	0x5fc5f0	词根候选，未证绑定	unknown	未知	M04-0029 L1	ActionPictos_UpdateCyclist, ActionPictos_UpdateEffort			
+M04	1521	IRC_IsRiderRoleUpdatedFromTactic	none	IRS2_CAbstractCyclist::UpdateRoleFromTacticUsingPower	0x5d2170	词根候选，未证绑定	match	未知	M04-0054 L1	无			
+M04	1522	IRC_GetTargetedRiderIndex	2	来源锚点 IRS2_CNormalCyclist::NextCyclistPushThePrevious	0x5e5250	仅同篇，未建立映射	unknown	未知	M04-0037 L1	UpdateTrainCyclistTarget			
+M04	1533	IRC_IsCyclistAtMaxPowerWanted	1	IRS3_CRoadCyclist::GetMaxPowerAvailable	0x68ffc0	词根候选，未证绑定	match	未知	M04-0037 L241	ActionPictos_UpdateCyclist			
+M04	1538	IRC_IsGroupControlledByCoopHuman	2	IRS2_CAbstractCyclist::IsHumanControlled	0x5d5080	词根候选，未证绑定	match	未知	M04-0087 L50	RoadRiderPanelManager_Loop			
+M04	1540	IRC_IsStrategicGroupLeader	1	IRS2_CAbstractCyclist::GetStrategicGroupCurrentRule	0x5cfe10	词根候选，未证绑定	match	未知	M04-0024 L122	RoadRiderPanelManager_Loop			
+M04	1546	IRC_GetRiderPositionInGroup	1	IRS2_CNormalCyclistManager::HasRiderMoreDirectOpponentsInOtherGroups	0x5e0670	词根候选，未证绑定	unknown	未知	M04-0088 L1	无			
+M04	1590	IRC_SetCyclistEffort	2	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M04-0043 L1	ActionPictos_UpdateEffort, RoadRiderPanelManager_LoadSave			
+M04	1591	IRC_SetCyclistFutureEffort	2	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M04-0043 L1	ActionPictos_UpdateEffort, RoadRiderPanelManager_LoadSave			
+M04	1691	Journal_GetStageFavoritesLoc	0	IRS2_CNormalCyclist::IsStrongFavoriteForStageVictory	0x5efba0	词根候选，未证绑定	match	未知	M04-0091 L1	BuildStageFavorite			
+M05	84	fclamp	3	来源锚点 CCyclistRoadPhysio::OneLoopEnergyValues	0xbe0b0	仅同篇，未建立映射	unknown	未知	M05-0028 L1	GetApproximatelyPotentiel			
+M05	85	iclamp	3	来源锚点 fn_vMinMaxThreshold	0xbda90	仅同篇，未建立映射	unknown	未知	M05-0026 L1	Dialbox_Assistant_MoveInParent, NewCyclistQualitiesBehavior		value_f_freshness	
+M05	125	GetBlue	1	IRS2_CNormalCyclist::ComputeBlueManagementPower	0x5e93e0	词根候选，未证绑定	unknown	未知	M05-0021 L1	BuildDebugColorItem, ColorInterPolation		fkIDtype_rider	
+M05	721	IRS_SetCyclistEnergy	none	IRS2_CNormalCyclist::GetMaxPowerToSaveEnergy	0x5e6bf0	词根候选，未证绑定	match	未知	M05-0007 L1	无			
+M05	722	IRS_GetCyclistEnergy	none	IRS2_CNormalCyclist::ComputeBlueManagementPower	0x5e93e0	词根候选，未证绑定	unknown	未知	M05-0024 L119	无		fkIDtype_rider	
+M05	726	IRS_GetCyclistEffort	2	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M05-0045 L1	RoadRiderPanelManager_LoadSave			
+M05	742	CyclistIsMarlouAndHasTypeToShow	1	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M05-0055 L1	GetCyclistTypeDebugColor			
+M05	792	IRS_GetAiPlus_CyclistPowerSnapshot	2	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M05-0055 L1	AIPlus_Content_UpdateCyclist			
+M05	793	IRS_GetAiPlus_CyclistTacticSnapshot	2	IRS2_CAbstractCyclist::UpdateRoleFromTacticUsingPower	0x5d2170	词根候选，未证绑定	match	未知	M05-0030 L581	AIPlus_Content_UpdateCyclist		charac_i_classic	
+M05	809	GameManager_GetCyclistTypeRiderRank	2	IRS3_CRoadCyclist::InitSpeedVariables	0x68e320	词根候选，未证绑定	unknown	未知	M05-0044 L1	无			
+M05	970	GameManager_GetStageDistance	1	IRS2_CSplineActor::GetDistanceToEndOfRaceInKilometers	0x5b9ac0	词根候选，未证绑定	match	未知	M05-0053 L234	BuildRaceInfo, LobbyNextRace_DatabaseSync			
+M05	1013	GameManager_GetSplineDescriptionType	3	IRS2_CSplineActor::CurrentZoneIsEasy	0x681830	词根候选，未证绑定	match	未知	M05-0054 L234	LandmarkManager_HandleEvent, NewLandmarkContentInfo			
+M05	1029	GameManager_GetCobblestoneDifficulty	2	来源锚点 IRS3_CRoadCyclist::InitSpeedVariables	0x68e320	仅同篇，未建立映射	unknown	未知	M05-0044 L1	NewLandmarkContentInfo			
+M05	1121	StressTestFormatString	0	CAssert::fnFormatString	0x7961f0	词根候选，未证绑定	unknown	未知	M05-0038 L234	UnitTesting_OnClick		charac_i_endurance	
+M05	1147	GameManager_GetCyclistFreshness	1	IRS2_CNormalCyclist::GetMaxPowerToSaveEnergy	0x5e6bf0	词根候选，未证绑定	match	未知	M05-0016 L1	RiderDetails_OnSetCyclistID			
+M05	1222	GetCurrentStageIDOnClient	0	来源锚点 CFitnessProfile_OneOff::NotifyRaceEnergySpent	0x1f3a20	仅同篇，未建立映射	unknown	未知	M05-0020 L1	BuildRaceCyclistNamesSubset, BuildRaceInfo		gene_i_computed_date;value_f_freshness	
+M05	1364	IRC_GoToLastCyclist	none	IRS2_CPeloton::GetLastCyclist	0x608fe0	词根候选，未证绑定	unknown	未知	M05-0050 L33	无			
+M05	1428	IRC_GetGroupTimeAdvance	none	IRS2_CNormalCyclist::GetTimeAdvanceOnFavoritesGroup	0x5fa4f0	词根候选，未证绑定	match	未知	M05-0047 L234	无			
+M05	1430	IRC_GetNbCyclistsInGroup	1	来源锚点 IRS2_CAbstractCyclist::GetTimeGapToNextPeloton	0x5d0c30	仅同篇，未建立映射	unknown	未知	M05-0050 L1	GapGroup_DrawGroup, GapGroup_Refresh			
+M05	1434	IRC_IsFavoriteGroup	1	IRS2_CNormalCyclistManager::GetFavoritesGroup	0x5e0630	词根候选，未证绑定	unknown	未知	M05-0055 L234	无			
+M05	1453	IRC_GetSprintDeltaTimeFromCyclist	2	IRS2_CAbstractCyclist::GetDeltaTimeToNextPeloton	0x5d5760	词根候选，未证绑定	unknown	未知	M05-0049 L33	ITTRiderPanel_Loop, TTSprintInfo_Loop			
+M05	1455	IRC_GetSprintDeltaTimeFromTTTeam	2	IRS2_CAbstractCyclist::GetDeltaTimeToNextPeloton	0x5d5760	词根候选，未证绑定	unknown	未知	M05-0049 L33	TTSprintInfo_Loop, TTTRiderPanel_Loop			
+M05	1468	IRC_GetCyclistSplinePosition	1	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M05-0054 L1	ITTRiderPanel_Loop, LandmarkItem_Loop			
+M05	1494	IRC_GetCyclistCanAttack	1	IRS2_CNormalCyclist::BlueManagement_CanRideFasterThanPaceMakerAfterAttack	0x5ec480	词根候选，未证绑定	unknown	未知	M05-0017 L1	RoadOrderPanel_Loop			
+M05	1495	IRC_GetCyclistIsInSupplyZone	1	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M05-0054 L1	RoadOrderPanel_Loop, RoadRiderPanel_Loop			
+M05	1498	IRC_GetCyclistEffort	1	IRS3_CRoadCyclist::GetCyclistSpeedAtMyPositionWithGivenPower	0x690b20	词根候选，未证绑定	unknown	未知	M05-0042 L1	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist		fkIDtype_rider	
+M05	1499	IRC_GetCyclistAttackEffort	1	IRS2_CNormalCyclist::BlueManagement_CanRideFasterThanPaceMakerAfterAttack	0x5ec480	词根候选，未证绑定	unknown	未知	M05-0017 L1	RoadOrderPanel_UpdateCyclist			
+M05	1508	IRC_GetCyclistEnergy	1	CCyclistRoadPhysio::OneLoopEnergyValues	0xbe0b0	词根候选，未证绑定	match	未知	M05-0028 L1	AIPlus_Box_Energybar_Update, RoadRiderPanel_Loop			
+M05	1510	IRC_GetCyclistMaxYellow	1	CCyclistRoadPhysio::s_SpendYellowPower	0xbef20	词根候选，未证绑定	unknown	未知	M05-0027 L180	AIPlus_Box_Energybar_Update, ITTRiderPanel_Loop			
+M05	1512	IRC_GetCyclistRedEnergy	1	CCyclistRoadPhysio::OneLoopEnergyValues	0xbe0b0	词根候选，未证绑定	match	未知	M05-0028 L1	AIPlus_Box_Energybar_Update, ITTRiderPanel_Loop			
+M05	1513	IRC_HasPowerLimitedByToxins	1	IRS3_CRoadCyclist::ComputePowerFromForce	0x68fdd0	词根候选，未证绑定	match	未知	M05-0046 L1	ITTRiderPanel_Loop, TTTRiderPanel_Loop			
+M05	1515	IRC_GetCyclistSpeedValue	1	IRS3_CRoadCyclist::ComputeSpeedFromPowerLevel	0x68e460	词根候选，未证绑定	match	未知	M05-0046 L111	AIPlus_Box_PowerInfo_Update, RoadRiderStatus_Refresh			
+M05	1533	IRC_IsCyclistAtMaxPowerWanted	1	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M05-0047 L1	ActionPictos_UpdateCyclist			
+M05	1540	IRC_IsStrategicGroupLeader	1	来源锚点 IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	仅同篇，未建立映射	unknown	未知	M05-0045 L1	RoadRiderPanelManager_Loop			
+M05	1590	IRC_SetCyclistEffort	2	IRS3_CRoadCyclist::ComputePowerFromForce	0x68fdd0	词根候选，未证绑定	match	未知	M05-0046 L1	ActionPictos_UpdateEffort, RoadRiderPanelManager_LoadSave			
+M05	1597	IRC_GetCyclistDistanceFormStart	1	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M05-0053 L1	无			
+M05	1687	GetProgressionSlopeZone	1	IRS2_CSplineActor::CurrentZoneIsEasy	0x681830	词根候选，未证绑定	match	未知	M05-0054 L234	无			
+M06	141	XML_AddChild	2	IRS2_CGroupMemoryNode::AddChild	0x606660	同名候选，未证绑定	unknown	未知	M06-0012 L1	AbstractCheckBox_OnSaveHistory, BilanFinance_OnSaveHistory			
+M06	143	XML_DeleteChildren	1	IRS2_CGroupMemoryNode::DeleteChildren_INTERNAL	0x606520	词根候选，未证绑定	unknown	未知	M06-0015 L1	无			
+M06	732	IRS_GetGroupSortedIndex	none	IRC2_CWorld::GetMaxDeltaPositionBetween2CyclistsOfSameGroup	0x5a4a40	词根候选，未证绑定	unknown	未知	M06-0057 L1	无			
+M06	792	IRS_GetAiPlus_CyclistPowerSnapshot	2	IRS3_CRoadCyclist::s_InitWattsRange	0x68edf0	词根候选，未证绑定	unknown	未知	M06-0063 L1	AIPlus_Content_UpdateCyclist			
+M06	797	GetRiderLeaderTypeBitField	1	IRS_CBlackboard::FillLeaderInfos	0x696b00	词根候选，未证绑定	match	未知	M06-0037 L1	InRaceCyclistInfo_Init		fkIDprevcontract	
+M06	1393	IRC_GetCyclistTeamIndexFromIndex	1	IRS2_CNormalCyclist::GetBlackBoard	0x5f0850	词根候选，未证绑定	match	未知	M06-0036 L1	InRaceCyclistInfo_Init, Inrace_OnRequestRiderTTStart			
+M06	1421	IRC_GetNbGroups	0	IRC2_CCyclistManager::RefreshGroups	0x570810	词根候选，未证绑定	unknown	未知	M06-0064 L1	Gaps_Loop, StageProfile_OnRefreshPeloton			
+M06	1422	IRC_GetGroupName	1	来源锚点 IRC2_CCyclistManager::RefreshGroups	0x570810	仅同篇，未建立映射	unknown	未知	M06-0064 L1	GapGroup_DrawGroup, StageProfile_OnRefreshPeloton			
+M06	1424	IRC_GetGroupFromCyclistIndex	1	IRS2_CNormalCyclist::GetMyGroupBeforeSprintNewIndex	0x5f9e70	词根候选，未证绑定	unknown	未知	M06-0017 L87	Gaps_Loop, GetRPMSelectionCondition			
+M06	1429	IRC_GetGroupTimeTotalDelay	1	IRS2_CNormalPeloton::ComputeDeltaTimeToNextGroup	0x60e2a0	词根候选，未证绑定	unknown	未知	M06-0052 L704	GapGroup_DrawGroup, GroupPanel_UpdateGroup			
+M06	1430	IRC_GetNbCyclistsInGroup	1	IRC2_CWorld::GetMaxDeltaPositionBetween2CyclistsOfSameGroup	0x5a4a40	词根候选，未证绑定	unknown	未知	M06-0063 L93	GapGroup_DrawGroup, GapGroup_Refresh			
+M06	1432	IRC_GetGroupSplinePercentageDone	none	InRaceServer_CSplineInfo::GetRemainingZoneLength	0x6a42c0	词根候选，未证绑定	unknown	未知	M06-0049 L1	无			
+M06	1434	IRC_IsFavoriteGroup	1	IRC2_CWorld::GetMaxDeltaPositionBetween2CyclistsOfSameGroup	0x5a4a40	词根候选，未证绑定	unknown	未知	M06-0057 L1	无			
+M06	1435	IRC_IsMainGroup	1	IRC2_CWorld::GetMaxDeltaPositionBetween2CyclistsOfSameGroup	0x5a4a40	词根候选，未证绑定	unknown	未知	M06-0057 L1	StageProfile_OnRefreshPeloton			
+M06	1497	IRC_GetCyclistElapsedTime	none	来源锚点 IRS2_CGroupMemoryGraph::Simplify	0x6053a0	仅同篇，未建立映射	unknown	未知	M06-0003 L1	无			
+M06	1498	IRC_GetCyclistEffort	1	IRS2_CNormalCyclist::HasAGoodSprintTrain	0x5e5ea0	词根候选，未证绑定	match	未知	M06-0054 L493	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist			
+M06	1503	IRC_GetRelayDuration	1	来源锚点 IRS2_CGroupMemoryNode::RemoveState	0x6067e0	仅同篇，未建立映射	unknown	未知	M06-0001 L1	TTRelaySlider_UpdateCyclist, TTTRiderPanel_Loop			
+M06	1504	IRC_SetRelayDuration	2	来源锚点 IRS2_CGroupMemoryNode::RemoveState	0x6067e0	仅同篇，未建立映射	unknown	未知	M06-0001 L1	TTRiderPanelManager_GiveOrder			
+M06	1515	IRC_GetCyclistSpeedValue	1	IRS3_CRoadCyclist::s_InitWattsRange	0x68edf0	词根候选，未证绑定	unknown	未知	M06-0063 L1	AIPlus_Box_PowerInfo_Update, RoadRiderStatus_Refresh			
+M06	1516	IRC_GetCyclistOrder	1	IRS2_CNormalCyclist::HasAGoodSprintTrain	0x5e5ea0	词根候选，未证绑定	match	未知	M06-0054 L493	ActionPictos_UpdateCyclist, ActionPictos_UpdateEffort			
+M06	1528	IRC_GetCollaborationExplanation	2	IRS2_CNormalCyclist::ComputeRiderCollaborationType	0x5f2900	词根候选，未证绑定	match	未知	M06-0056 L700	无			
+M06	1529	IRC_HasRoleRelayer	1	来源锚点 IRS2_CGroupMemoryNode::Remove	0x606b50	仅同篇，未建立映射	unknown	未知	M06-0002 L1	无			
+M06	1535	IRC_IsInProCyclistStrategicGroup	1	IRS2_CNormalCyclist::IsStrategicGroupLeader	0x5eb090	词根候选，未证绑定	match	未知	M06-0022 L1	无			
+M06	1538	IRC_IsGroupControlledByCoopHuman	2	IRS2_CAbstractCyclist::IsHumanControlled	0x5d5080	词根候选，未证绑定	match	未知	M06-0043 L1	RoadRiderPanelManager_Loop			
+M06	1539	IRC_GetStrategicGroupIndex	none	IRS2_CNormalCyclist::GetStrategicGroupIndex	0x5eb020	同名候选，未证绑定	unknown	未知	M06-0026 L1	无			
+M06	1540	IRC_IsStrategicGroupLeader	1	IRS2_CNormalCyclist::IsStrategicGroupLeader	0x5eb090	同名候选，未证绑定	match	未知	M06-0022 L1	RoadRiderPanelManager_Loop			
+M06	1546	IRC_GetRiderPositionInGroup	1	IRC2_CWorld::GetMaxDeltaPositionBetween2CyclistsOfSameGroup	0x5a4a40	词根候选，未证绑定	unknown	未知	M06-0057 L1	无			
+M06	1547	IRC_ReceiveLeaderTypes	1	来源锚点 Game_Cycling::IsInProCyclistMode	0x173160	仅同篇，未建立映射	unknown	未知	M06-0027 L1	System_CM5_OnSendLeaderTypes			
+M06	1573	IRC_GetInRaceTime	1	来源锚点 IRS2_CGroupMemoryNode::GetFirstStateWithID	0x604a70	仅同篇，未建立映射	unknown	未知	M06-0005 L1	Chrono_Init, Chrono_Loop			
+M06	1663	GetGameMode	0	Game_Cycling::IsInProCyclistMode	0x173160	词根候选，未证绑定	match	未知	M06-0027 L1	AskForDayTurn, CheckBlockingInterruption			
+M07	740	AIFall	none	IRS2_CFallManager::iCheckEvent	0x5ff330	词根候选，未证绑定	match	未知	M07-0024 L1	无			
+M07	1485	IRC_SkillTree_GetFallRisk	0	GM2_CGameProcess_SkillTree::GetSkill	0x3eded0	词根候选，未证绑定	match	未知	M07-0042 L1	RaceKamikazeSlider_ShowSlider			
+M08	17	ScriptConsoleInsert	1	cConsoleItem::ConsoleInsert	0x6ce7d0	词根候选，未证绑定	unknown	未知	M08-0024 L269	fnScriptConsoleInit		charac_i_timetrial;regulation_TTT	
+M08	752	CyclistIsRelayerAndHasRoleToShow	1	IRS2_CTimeTrialCyclistManager::GetStaticClassID	0x5e2360	词根候选，未证绑定	unknown	未知	M08-0044 L1	GetCyclistTypeDebugColor		regulation_TTT	
+M08	783	IRS_SendServerDataToClient	1	IRS2_CAbstractRace::SendServerDataToClient	0x6289b0	同名候选，未证绑定	unknown	未知	M08-0038 L1	AskForServerData, NewRoadRiderPanelManager			
+M08	785	IRS_RequestRiderTTStart	1	来源锚点 IRS2_CTimeTrialRace::OneLoopRace	0x667590	仅同篇，未建立映射	unknown	未知	M08-0054 L1	Inrace_OnRequestRiderTTStart			
+M08	786	IRS_RequestTeamTTStart	1	IRS2_CInRaceEvent::UpdateTeam	0x5b9150	词根候选，未证绑定	unknown	未知	M08-0054 L457	Inrace_OnRequestRiderTTStart			
+M08	792	IRS_GetAiPlus_CyclistPowerSnapshot	2	IRS2_CNormalCyclist::WantToGoBackwardsInThePelotonAtVeryLowPower	0xface0	词根候选，未证绑定	unknown	未知	M08-0031 L530	AIPlus_Content_UpdateCyclist			
+M08	918	GameManager_GetGlobalDifficultyLevel	0	GameTools::CustomOption_GetTimeTrialDifficulty	0x1b19f0	词根候选，未证绑定	unknown	未知	M08-0007 L213	PageFooter_OnDatabaseSync			
+M08	972	GameManager_GetStageType	1	CTStageData::GetStageType	0x964e70	同名候选，未证绑定	match	未知	M08-0079 L1	AddRowResults, BuildRaceData			
+M08	973	GameManager_IsTimeTrialType	1	LibGameManager_IsTimeTrialType	0xce130	词根候选，未证绑定	unknown	未知	M08-0094 L1	GetTippingMode, Wizard_NewEquipments			
+M08	1053	GameManager_GetHumanTeam	0	IRS2_CTeamTimeTrialRace::FindHumanRoles	0x6638f0	词根候选，未证绑定	unknown	未知	M08-0042 L1	GetMySeasonTeamId			
+M08	1207	GetCyclistCarac	3	cCaracProfile::GetInraceCharacBonus	0x1dfa20	词根候选，未证绑定	unknown	未知	M08-0039 L1	Generic_CustomCompare			
+M08	1375	IRC_IsRaceTimeTrial	0	IRS2_CTeamTimeTrialPeloton::GetStaticClassID	0x611f10	词根候选，未证绑定	unknown	未知	M08-0041 L1	newStageProfileFromRaceId			
+M08	1383	IRC_GetNbCyclists	0	来源锚点 IRS2_CAbstractCyclist::SetRole	0x5d2c20	仅同篇，未建立映射	unknown	未知	M08-0056 L1	NewViewport			
+M08	1387	IRC_GetCyclistIDFromIndex	1	IRS2_CTimeTrialCyclistManager::RefreshGroups	0x5e2560	词根候选，未证绑定	unknown	未知	M08-0051 L1	AIPlus_Box_TacticalLeader, AIPlus_Title_UpdateCyclist		regulation_TTT	
+M08	1388	IRC_GetCyclistIndexFromID	1	IRS2_CTimeTrialCyclistManager::RefreshGroups	0x5e2560	词根候选，未证绑定	unknown	未知	M08-0051 L1	EventManager_OnSetEventType		regulation_TTT	
+M08	1390	IRC_GetTeamNumCyclists	1	IRS2_CTeamTimeTrialCyclistManager::GetCyclist	0x5e1890	词根候选，未证绑定	unknown	未知	M08-0049 L1	NewRoadRiderPanelManager, NewTTRiderPanelManager		regulation_TTT	
+M08	1393	IRC_GetCyclistTeamIndexFromIndex	1	IRS2_CTeamTimeTrialCyclistManager::RefreshGroups	0x5e1930	词根候选，未证绑定	unknown	未知	M08-0053 L1	InRaceCyclistInfo_Init, Inrace_OnRequestRiderTTStart		regulation_TTT	
+M08	1394	IRC_GetCyclistIndexInTeam	1	IRS2_CTeamTimeTrialCyclistManager::RefreshGroups	0x5e1930	词根候选，未证绑定	unknown	未知	M08-0053 L1	RoadRiderPanelManager_Loop		regulation_TTT	
+M08	1395	IRC_GetInTeamSortedCyclistIndexInTeam	2	IRS2_CTeamTimeTrialCyclistManager::GetCyclist	0x5e1890	词根候选，未证绑定	unknown	未知	M08-0049 L1	FindRaceStatusCyclists, GetWaterSupplySpecialBitfield		regulation_TTT	
+M08	1424	IRC_GetGroupFromCyclistIndex	1	IRS2_CTeamTimeTrialCyclistManager::RefreshGroups	0x5e1930	词根候选，未证绑定	unknown	未知	M08-0053 L1	Gaps_Loop, GetRPMSelectionCondition		regulation_TTT	
+M08	1430	IRC_GetNbCyclistsInGroup	1	来源锚点 IRS2_CTimeTrialRace::OneLoopRace	0x667590	仅同篇，未建立映射	unknown	未知	M08-0054 L1	GapGroup_DrawGroup, GapGroup_Refresh			
+M08	1431	IRC_GetNbCyclistsInGroupFromTeam	none	IRS2_CTeamTimeTrialCyclistManager::RefreshGroups	0x5e1930	词根候选，未证绑定	unknown	未知	M08-0053 L1	无		regulation_TTT	
+M08	1438	IRC_GetNbImportantCyclistsInGroup	none	IRS2_CTimeTrialCyclist::IsImportantCyclistForTimeTrial	0x5fed30	词根候选，未证绑定	unknown	未知	M08-0052 L1	无		regulation_TTT	
+M08	1498	IRC_GetCyclistEffort	1	IRS3_CRoadCyclist::s_ComputeSpeedFromPower	0x690800	词根候选，未证绑定	unknown	未知	M08-0091 L1	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist			
+M08	1503	IRC_GetRelayDuration	1	IRS2_CAbstractRace::GetStageRemainingDurationEstimationFromPosition_S	0x61e2a0	词根候选，未证绑定	unknown	未知	M08-0026 L81	TTRelaySlider_UpdateCyclist, TTTRiderPanel_Loop			
+M08	1504	IRC_SetRelayDuration	2	InRaceServer_CSplineInfo::ComputeDurationEstimation	0x6a44d0	词根候选，未证绑定	unknown	未知	M08-0090 L161	TTRiderPanelManager_GiveOrder			
+M08	1508	IRC_GetCyclistEnergy	1	CCyclistRoadPhysio::UpdateEnergies	0xbe350	词根候选，未证绑定	match	未知	M08-0088 L1	AIPlus_Box_Energybar_Update, RoadRiderPanel_Loop			
+M08	1510	IRC_GetCyclistMaxYellow	1	CCyclistRoadPhysio::s_SpendYellowPower	0xbef20	词根候选，未证绑定	unknown	未知	M08-0088 L180	AIPlus_Box_Energybar_Update, ITTRiderPanel_Loop			
+M08	1513	IRC_HasPowerLimitedByToxins	1	来源锚点 CCyclistRoadPhysio::RaceOneLoopPhysio	0xbdc70	仅同篇，未建立映射	unknown	未知	M08-0085 L1	ITTRiderPanel_Loop, TTTRiderPanel_Loop			
+M08	1515	IRC_GetCyclistSpeedValue	1	IRS3_CRoadCyclist::ComputeSpeedFromPowerLevel	0x68e460	词根候选，未证绑定	match	未知	M08-0093 L274	AIPlus_Box_PowerInfo_Update, RoadRiderStatus_Refresh			
+M08	1517	IRC_GetFutureCyclistAction	1	来源锚点 IRS2_CTimeTrialRace::FindActions	0x668260	仅同篇，未建立映射	unknown	未知	M08-0021 L1	ActionPictos_UpdateCyclist, ActionPictos_UpdateEffort			
+M08	1521	IRC_IsRiderRoleUpdatedFromTactic	none	IRS2_CAbstractRace::GetStageRemainingDurationEstimationFromPosition_S	0x61e2a0	词根候选，未证绑定	unknown	未知	M08-0026 L81	无			
+M08	1522	IRC_GetTargetedRiderIndex	2	来源锚点 IRS2_CNormalRace::FindActions	0x645990	仅同篇，未建立映射	unknown	未知	M08-0060 L1	UpdateTrainCyclistTarget			
+M08	1523	IRC_GetCyclistTTState	1	IRS2_CTeamTimeTrialCyclistManager::RefreshGroups	0x5e1930	词根候选，未证绑定	unknown	未知	M08-0053 L1	ITTRiderPanel_Loop, TTTRiderPanel_Loop		regulation_TTT	
+M08	1525	IRC_IsCyclistInTTOrReady	1	IRS2_CTimeTrialCyclist::IsImportantCyclistForTimeTrial	0x5fed30	词根候选，未证绑定	unknown	未知	M08-0052 L1	CanControlTTRider, ITTRiderPanel_MouseClick		regulation_TTT	
+M08	1529	IRC_HasRoleRelayer	1	IRS2_CAbstractCyclist::UpdateRoleUsingPower	0x5d2360	词根候选，未证绑定	match	未知	M08-0047 L122	无			
+M08	1533	IRC_IsCyclistAtMaxPowerWanted	1	IRS2_CNormalCyclist::WantToGoBackwardsInThePelotonAtVeryLowPower	0xface0	词根候选，未证绑定	unknown	未知	M08-0031 L530	ActionPictos_UpdateCyclist			
+M08	1547	IRC_ReceiveLeaderTypes	1	来源锚点 IRS2_CNormalRace::SendServerDataToClient	0x6538f0	仅同篇，未建立映射	unknown	未知	M08-0037 L1	System_CM5_OnSendLeaderTypes			
+M08	1549	IRC_ReceiveInRaceCharacBonus	1	IRS2_CAbstractRace::SaveInRaceCharacBonusToBuffer	0x628ae0	词根候选，未证绑定	unknown	未知	M08-0039 L50	无			
+M08	1550	IRC_GetCyclistInRaceCharacBonus	2	IRS2_CAbstractRace::SaveInRaceCharacBonusToBuffer	0x628ae0	词根候选，未证绑定	unknown	未知	M08-0039 L50	无			
+M08	1575	IRC_GetAIActionType	1	来源锚点 IRS2_CNormalRace::FindActions	0x645990	仅同篇，未建立映射	unknown	未知	M08-0060 L1	ActionPictos_ShowOrderInfo, ActionPictos_UpdateCyclist			
+M08	1590	IRC_SetCyclistEffort	2	IRS3_CRoadCyclist::s_ComputeWatts	0x68f590	词根候选，未证绑定	unknown	未知	M08-0092 L1	ActionPictos_UpdateEffort, RoadRiderPanelManager_LoadSave			
+M08	1663	GetGameMode	0	Game_Cycling::IsInProCyclistMode	0x173160	词根候选，未证绑定	match	未知	M08-0042 L85	AskForDayTurn, CheckBlockingInterruption			
+M09	276	Operator_iAddCondition	4	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M09-0006 L116	无			
+M09	455	RelPosY	1	来源锚点 CSimulationDefaultStatusAndOrders::GiveOrderToRider	0x6a0ed0	仅同篇，未建立映射	unknown	未知	M09-0004 L1	ActionPictos_UpdateEffort, AddDummyButton			
+M09	726	IRS_GetCyclistEffort	2	IRS2_CAbstractRace::GetCyclistFromID	0x61e010	词根候选，未证绑定	match	未知	M09-0033 L1	RoadRiderPanelManager_LoadSave			iPatienceTries
+M09	727	IRS_GetCyclistOrder	none	IRS2_CStrategyInterface::GetCyclistOrder	0x5d87c0	同名候选，未证绑定	unknown	未知	M09-0023 L1	无			
+M09	734	IndividualOrder	7	IRS2_CIndividualNormalInterface::SetSliderEffort	0x5d8780	词根候选，未证绑定	unknown	未知	M09-0027 L1	I_IndividualOrder, UserDisconnectCB			
+M09	793	IRS_GetAiPlus_CyclistTacticSnapshot	2	IRS2_CNormalRace::ReplaceTeammateProCyclistLeaderType	0x65bee0	词根候选，未证绑定	match	未知	M09-0043 L1	AIPlus_Content_UpdateCyclist		fkIDcyclist	
+M09	794	GetNumLeaderTypes	0	IRS2_CNormalCyclist::SetLeaderTypesBitField	0x5fa470	词根候选，未证绑定	match	未知	M09-0044 L139	NewAIPLus_Highlighter		charac_bitfield_mental	
+M09	795	GetLeaderTypeName	1	IRS2_CNormalRace::ReplaceTeammateProCyclistLeaderType	0x65bee0	词根候选，未证绑定	match	未知	M09-0044 L1	NewAIPlus_HighlighterLine		charac_bitfield_mental	
+M09	796	GetRiderLeaderType	1	IRS2_CNormalRace::ReplaceTeammateProCyclistLeaderType	0x65bee0	词根候选，未证绑定	match	未知	M09-0044 L1	NewInRaceCyclistInfo		charac_bitfield_mental	
+M09	797	GetRiderLeaderTypeBitField	1	IRS2_CNormalRace::ReplaceTeammateProCyclistLeaderType	0x65bee0	词根候选，未证绑定	match	未知	M09-0044 L1	InRaceCyclistInfo_Init		charac_bitfield_mental	
+M09	972	GameManager_GetStageType	1	来源锚点 IRS3_CRoadCyclist::ComputeRefCarac	0x693ee0	仅同篇，未建立映射	unknown	未知	M09-0058 L1	AddRowResults, BuildRaceData			
+M09	977	GameManager_GetNumSprints	1	来源锚点 IRS2_CNormalRace::ComputeNumWantedTeammates	0x65fbe0	仅同篇，未建立映射	unknown	未知	M09-0045 L1	NewLandmarkManager, NewStageInfo			
+M09	978	GameManager_GetSprintType	2	IRS2_CNormalCyclist::IsNearPointsSprint	0x5efa20	词根候选，未证绑定	match	未知	M09-0046 L234	无			
+M09	981	GameManager_GetSprintPos	2	IRS2_CNormalCyclist::IsNearPointsSprint	0x5efa20	词根候选，未证绑定	match	未知	M09-0046 L234	NewLandmarkItem			
+M09	1157	GiveTacticalOrder	3	LibGiveTacticalOrder	0xdcbc0	词根候选，未证绑定	unknown	未知	M09-0030 L525	StrategyPlayer_OnClickId			
+M09	1158	GiveOrderToTeamMates	3	CSimulationDefaultStatusAndOrders::GiveOrderToTeamMates	0x6a1a60	同名候选，未证绑定	unknown	未知	M09-0031 L1	无			
+M09	1160	GiveDefaultOrderFromStatus	4	CSimulationDefaultStatusAndOrders::GiveDefaultOrderFromStatus	0x6a2960	同名候选，未证绑定	unknown	未知	M09-0030 L551	StrategyPlayer_ReInitOrders			
+M09	1315	GameManager_NewInvestmentCyclist	2	GameProcess_InvestmentCyclist::vecGetCyclistCaracBonus	0x347910	词根候选，未证绑定	match	未知	M09-0057 L234	无			
+M09	1445	IRC_GetNbSprints	0	来源锚点 IRS2_CNormalRace::ComputeNumWantedTeammates	0x65fbe0	仅同篇，未建立映射	unknown	未知	M09-0046 L1	无			
+M09	1446	IRC_GetSprintPosition	1	IRS2_CNormalCyclist::IsNearPointsSprint	0x5efa20	词根候选，未证绑定	match	未知	M09-0046 L234	NewStageInfo			
+M09	1448	IRC_GetIsMountainSprint	1	IRS2_CNormalCyclist::IsNearPointsSprint	0x5efa20	词根候选，未证绑定	match	未知	M09-0046 L234	NewStageInfo			
+M09	1482	IRC_UseSkill	2	Game_Cycling::s_GetSkillTree	0x161790	词根候选，未证绑定	match	未知	M09-0055 L63	RoadIndirectOrderPanel_Click, RoadRiderStatus_Click			
+M09	1498	IRC_GetCyclistEffort	1	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M09-0048 L117	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist			
+M09	1500	IRC_GetCyclistFutureEffort	1	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M09-0048 L117	ActionPictos_UpdateEffort, RoadOrderPanel_UpdateCyclist			
+M09	1501	IRC_IsFutureOrderSelected	1	LibGiveTacticalOrder	0xdcbc0	词根候选，未证绑定	unknown	未知	M09-0001 L1	GetEffortSliderShown, RoadOrderPanel_Loop			
+M09	1502	IRC_SetFutureOrderSelected	2	来源锚点 IRS2_CNormalRace::AIStages_BuildTacticRules	0x646fa0	仅同篇，未建立映射	unknown	未知	M09-0040 L1	ActionPictos_Select, RoadRiderPanel_SetSelected			
+M09	1504	IRC_SetRelayDuration	2	来源锚点 IRS2_s_fn_eRule_Tour_Leader_NormalControl	0x5b9c60	仅同篇，未建立映射	unknown	未知	M09-0048 L1	TTRiderPanelManager_GiveOrder			
+M09	1516	IRC_GetCyclistOrder	1	IRS2_CStrategyInterface::GetCyclistOrder	0x5d87c0	同名候选，未证绑定	unknown	未知	M09-0023 L1	ActionPictos_UpdateCyclist, ActionPictos_UpdateEffort			
+M09	1534	IRC_GetSliderEffortAdvice	2	IRS2_CNormalCyclist::GetSliderEffortAdvice	0x5eae10	同名候选，未证绑定	unknown	未知	M09-0012 L1	无			
+M09	1547	IRC_ReceiveLeaderTypes	1	IRS2_CNormalCyclist::SetLeaderTypesBitField	0x5fa470	词根候选，未证绑定	match	未知	M09-0044 L139	System_CM5_OnSendLeaderTypes		charac_bitfield_mental	
+M09	1549	IRC_ReceiveInRaceCharacBonus	1	IRS3_CRoadCyclist::GetCharac_WithSuperLeadBonus	0x68aef0	词根候选，未证绑定	match	未知	M09-0053 L234	无			
+M09	1580	IRC_InitSimulationStatusAndOrders	2	CSimulationDefaultStatusAndOrders::ReComputeStrategiesForAllTeamFromRaceInstructions	0x6a22b0	词根候选，未证绑定	unknown	未知	M09-0029 L1	NewPage_PreRace, Wizard_Inscriptions_LeaveTab			
+M09	1590	IRC_SetCyclistEffort	2	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M09-0048 L117	ActionPictos_UpdateEffort, RoadRiderPanelManager_LoadSave			
+M09	1591	IRC_SetCyclistFutureEffort	2	IRS2_CNormalCyclist::GetEffortCoefIncreasedNearEndOfStage	0x5e5c00	词根候选，未证绑定	unknown	未知	M09-0048 L117	ActionPictos_UpdateEffort, RoadRiderPanelManager_LoadSave			
+M09	1597	IRC_GetCyclistDistanceFormStart	1	IRS2_CNormalCyclist::IsNearPointsSprint	0x5efa20	词根候选，未证绑定	match	未知	M09-0046 L234	无			
+M09	1663	GetGameMode	0	RegSignal_GetGameMode::Fire	0xa6ae0	词根候选，未证绑定	match	未知	M09-0041 L151	AskForDayTurn, CheckBlockingInterruption			
+M10	19	SetDetailedSimulation	1	来源锚点 CSimulatedRace::SplitGroupAndComputeTime	0x67a3a0	仅同篇，未建立映射	unknown	未知	M10-0067 L1	LaunchInraceServer, NewMultiplayerHome		gene_f_score	
+M10	211	DB_DeleteAllRows	2	来源锚点 CSimulatedRace::SplitGroupAndComputeTime	0x67a3a0	仅同篇，未建立映射	unknown	未知	M10-0004 L1	BuildDatabase, BuildLoadGameListForm			
+M10	214	DB_GetNumRows	2	来源锚点 CSimulatedRace::Simulate	0x66f430	仅同篇，未建立映射	unknown	未知	M10-0058 L1	DashBoardNews_OnRefresh, iGetUnreadNews			
+M10	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M10-0079 L159	AIPlus_Title_UpdateCyclist		gene_i_date	
+M10	221	Join_GetNumRows	1	来源锚点 CSimulatedRace::Simulate	0x66f430	仅同篇，未建立映射	unknown	未知	M10-0058 L1	Agenda_GetNextIncomingRace			
+M10	239	Join_iGet	3	DBS_CAccessor::iGet	0x7bc020	同名候选，未证绑定	match	未知	M10-0070 L234	AIPlus_Title_UpdateCyclist		fkIDcountry	
+M10	241	Join_szGet	3	来源锚点 CSimulatedRace::TestCyclistAllowedInBreakAwayOrPunchers	0x6765f0	仅同篇，未建立映射	unknown	未知	M10-0016 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M10	246	Join_iSet	4	来源锚点 GM2_CGameProcess_SimulatorEngine::EndStage	0x3e9b70	仅同篇，未建立映射	unknown	未知	M10-0031 L1	AcquireOfferId, AskForDayTurn		fkIDlast_stage;gene_i_number_stages	
+M10	249	Join_iSetAllRows	2	来源锚点 GM2_CGameProcess_SimulatorEngine::EndStage	0x3e9b70	仅同篇，未建立映射	unknown	未知	M10-0031 L1	ChooseTeamWorld_NextPage, MenuServer_Constructor		fkIDlast_stage;gene_i_number_stages	
+M10	266	Condition_iSet	none	来源锚点 CSimulatedRace::ComputeCatchPunchersProba	0x67b830	仅同篇，未建立映射	unknown	未知	M10-0019 L1	无		gene_i_date_last_punchers	
+M10	286	Table_GetNumRows	2	来源锚点 CSimulatedRace::Simulate	0x66f430	仅同篇，未建立映射	unknown	未知	M10-0058 L1	FastListForm_GetNumRows, FastListForm_OnJump			
+M10	526	Localize	1	RegSignal_Localize::Fire	0x12f620	词根候选，未证绑定	match	未知	M10-0072 L1	AddAllCaracsInListForm, AddLockedFeature			
+M10	721	IRS_SetCyclistEnergy	none	GM2_CGameProcess_Fitness::NotifyRaceEnergySpent	0x1facb0	词根候选，未证绑定	match	未知	M10-0017 L232	无			
+M10	722	IRS_GetCyclistEnergy	none	GM2_CGameProcess_Fitness::NotifyRaceEnergySpent	0x1facb0	词根候选，未证绑定	match	未知	M10-0017 L232	无			
+M10	749	CyclistIsPuncherAndHasTypeToShow	1	CSimulatedRace::TestCyclistAllowedInBreakAwayOrPunchers	0x6765f0	词根候选，未证绑定	unknown	未知	M10-0048 L463	GetCyclistTypeDebugColor			
+M10	914	GameManager_PrepareStage	0	GM2_CGameProcess_SimulatorEngine::PrepareStage	0x3e7f70	同名候选，未证绑定	match	未知	M10-0052 L1	ChooseTeamOneOff_Init, ChooseTeamOneOff_NextPage			
+M10	915	GameManager_DayTurn	1	GM2_CGameProcess_SimulatorEngine::DayTurn	0x3ea370	同名候选，未证绑定	match	未知	M10-0003 L1	System_CM5_OnDayTurn			
+M10	952	GameManager_Init	none	GM2_CAbstractGameManager::Init	0x20ce50	同名候选，未证绑定	unknown	未知	M10-0076 L547	无		gene_i_computed_date;value_i_offsetLeapYear	
+M10	978	GameManager_GetSprintType	2	IRS2_CSprint::iRecordCyclist	0x681880	词根候选，未证绑定	match	未知	M10-0054 L524	无			
+M10	979	GameManager_GetSprintName	2	IRS2_CSprint::iRecordCyclist	0x681880	词根候选，未证绑定	match	未知	M10-0054 L524	NewLandmarkHeader, NewTTRankingComponent			
+M10	981	GameManager_GetSprintPos	2	IRS2_CSprint::iRecordCyclist	0x681880	词根候选，未证绑定	match	未知	M10-0054 L524	NewLandmarkItem			
+M10	989	GameManager_SetFavorisForStage	1	来源锚点 CSimulatedRace::GetRaceFavoriteScore	0x672700	仅同篇，未建立映射	unknown	未知	M10-0050 L1	Briefing_Favourites_OnRefresh, NewPage_PreRace			
+M10	997	GameManager_GetRiderTypeScore	2	CSimulatedRace::GetRaceFavoriteScore	0x672700	词根候选，未证绑定	unknown	未知	M10-0029 L452	ProCyclistTeam_OnSetTeamID, Radar_AddStatCyclist			
+M10	1049	GameManager_IsDetailedSimulationRace	1	CSimulatedRace::SplitGroupAndComputeTime	0x67a3a0	词根候选，未证绑定	unknown	未知	M10-0067 L1	IsStageForSpecifiedUser, NotifyRaceStart		gene_f_score	
+M10	1116	ProgressLoop	0	来源锚点 CSimulatedRace::ComputeRaceFavorites	0x671820	仅同篇，未建立映射	unknown	未知	M10-0015 L1	Page_Wizard_Simulate, PreRace_DatabaseSync		gene_i_date_last_punchers;mo_weight	
+M10	1148	GetWeeklyProgression	2	来源锚点 GM2_CAbstractGameManager::UpdateDate	0x211f50	仅同篇，未建立映射	unknown	未知	M10-0082 L1	无		gene_i_date	
+M10	1157	GiveTacticalOrder	3	来源锚点 CSimulatedRace::CreatePunchers	0x67a8b0	仅同篇，未建立映射	unknown	未知	M10-0048 L1	StrategyPlayer_OnClickId			
+M10	1158	GiveOrderToTeamMates	3	RegSignal_GetHumanTeam::Fire	0x15b320	词根候选，未证绑定	match	未知	M10-0046 L586	无			
+M10	1160	GiveDefaultOrderFromStatus	4	CSimulationDefaultStatusAndOrders::GiveDefaultOrderFromStatus	0x6a2960	同名候选，未证绑定	unknown	未知	M10-0044 L19	StrategyPlayer_ReInitOrders			
+M10	1223	GameManager_iGetLastStageFinishOfRace	1	GM2_CGameProcess_SimulatorEngine::EndStage	0x3e9b70	词根候选，未证绑定	match	未知	M10-0031 L1	无		fkIDlast_stage;gene_i_number_stages	
+M10	1234	DateYMD_GetCurrentDate	0	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M10-0012 L407	AgendaCalendar_Update, Agenda_GetNextIncomingRace		gene_i_date_last_punchers	
+M10	1235	DateYMD_GetCurrentYear	0	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M10-0012 L407	BilanFinance_SelectGraph, BuildSeasonProgramDetails		gene_i_date_last_punchers	
+M10	1236	DateYMD_GetCurrentMonth	0	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M10-0012 L407	GetCurrentNumSeasonSteps, GetNormalizedDate		gene_i_date_last_punchers	
+M10	1237	DateYMD_GetCurrentDay	0	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M10-0012 L407	GetNormalizedDate, IsRenewActionUnavailable		gene_i_date_last_punchers	
+M10	1241	DateYMD_AddDay	2	GM2_CAbstractGameManager::InitRaceDate	0x212f10	词根候选，未证绑定	unknown	未知	M10-0081 L1	AgendaCalendar_Update, Agenda_GetNextIncomingRace		gene_i_day	
+M10	1246	DateYMD_GetYearDay	1	GM2_CAbstractGameManager::InitRaceDate	0x212f10	词根候选，未证绑定	unknown	未知	M10-0080 L1	GetPreparationWeek, GetRaceLockDate			
+M10	1247	DateYMD_GetWeekNumber	1	GM2_CAbstractGameManager::UpdateDate	0x211f50	词根候选，未证绑定	match	未知	M10-0084 L1	BuildScoutTerritory, New_ProCyclist_Training			
+M10	1253	DateYMD_IsLeapYear	none	GM2_CAbstractGameManager::InitRaceDate	0x212f10	词根候选，未证绑定	unknown	未知	M10-0081 L1	无		gene_i_day	
+M10	1254	DateYMD_GetMaxDayOfMonth	1	CDateYMD::GetMaxDayOfMonth	0x6f3bd0	同名候选，未证绑定	match	未知	M10-0081 L234	无		gene_i_day	
+M10	1263	Event_GetEventDate	3	GM2_CAbstractGameManager::UpdateDate	0x211f50	词根候选，未证绑定	match	未知	M10-0084 L1	NewSponsorObjectiveRaceRow, New_Tab_Transferts_PreContract			
+M10	1264	Event_GetEvent	2	GameProcess_Event::GetEvent	0x324840	同名候选，未证绑定	match	未知	M10-0084 L234	Assistant_Planner_OnClickId, ComputeInterseasonBudget			
+M10	1326	SortI32xInRelationToF32x	5	来源锚点 CSimulatedGroup::SplitUsingScoreDifference	0x66c380	仅同篇，未建立映射	unknown	未知	M10-0068 L1	无		gene_f_score	
+M10	1421	IRC_GetNbGroups	0	来源锚点 CSimulatedRace::CreateEvents	0x678ea0	仅同篇，未建立映射	unknown	未知	M10-0026 L1	Gaps_Loop, StageProfile_OnRefreshPeloton		gene_f_score	
+M10	1424	IRC_GetGroupFromCyclistIndex	1	CSimulatedGroup::SplitCyclistsFromStart	0x66c1b0	词根候选，未证绑定	unknown	未知	M10-0027 L396	Gaps_Loop, GetRPMSelectionCondition		gene_f_score	
+M10	1429	IRC_GetGroupTimeTotalDelay	1	CSimulatedRace::GetGroupGroupDiffTime	0x67a850	词根候选，未证绑定	unknown	未知	M10-0028 L1	GapGroup_DrawGroup, GroupPanel_UpdateGroup		gene_f_score	
+M10	1430	IRC_GetNbCyclistsInGroup	1	CSimulatedGroup::GetCyclist	0x66b700	词根候选，未证绑定	unknown	未知	M10-0059 L778	GapGroup_DrawGroup, GapGroup_Refresh			
+M10	1433	IRC_IsBreakaway	1	CSimulatedRace::SetBreakawayVisibility_TV	0x674eb0	词根候选，未证绑定	unknown	未知	M10-0013 L730	StageProfile_OnRefreshPeloton		gene_i_date_last_punchers	
+M10	1434	IRC_IsFavoriteGroup	1	CSimulatedRace::GetRaceFavoriteScore	0x672700	词根候选，未证绑定	unknown	未知	M10-0050 L1	无			
+M10	1451	IRC_GetCyclistFromSprintRank	2	IRS2_CSprint::iRecordCyclist	0x681880	词根候选，未证绑定	match	未知	M10-0057 L649	无			
+M10	1452	IRC_GetCyclistTimeFromSprintRank	2	IRS2_CSprint::iRecordCyclist	0x681880	词根候选，未证绑定	match	未知	M10-0057 L649	无			
+M10	1454	IRC_GetSprintRankFromCyclist	2	IRS2_CSprint::iRecordCyclist	0x681880	词根候选，未证绑定	match	未知	M10-0057 L649	ITTRiderPanel_Loop, TTSprintInfo_Loop			
+M10	1516	IRC_GetCyclistOrder	1	CSimulatedRace::TestCyclistAllowedInBreakAwayOrPunchers	0x6765f0	词根候选，未证绑定	unknown	未知	M10-0048 L463	ActionPictos_UpdateCyclist, ActionPictos_UpdateEffort			
+M10	1556	IRC_SetFixedCameraToCheckPoint	1	CSimulatedRace::ResolveCheckPoints	0x677810	词根候选，未证绑定	match	未知	M10-0053 L1	Map_OnClick, StageInfo_FocusOnNextSprint			
+M10	1580	IRC_InitSimulationStatusAndOrders	2	CSimulationDefaultStatusAndOrders::Generate	0x69e1b0	词根候选，未证绑定	unknown	未知	M10-0052 L573	NewPage_PreRace, Wizard_Inscriptions_LeaveTab			
+M10	1691	Journal_GetStageFavoritesLoc	0	CSimulatedRace::ComputeRaceFavorites	0x671820	词根候选，未证绑定	unknown	未知	M10-0050 L422	BuildStageFavorite			
+M11	29	DebugAssertOnPurpose	none	CAssert::fnMessage	0x795830	词根候选，未证绑定	match	未知	M11-0069 L57	无			
+M11	177	Database_SendSynchronization	1	DBS_CDatabaseData::SendSynchronization	0x7c15e0	同名候选，未证绑定	match	未知	M11-0029 L686	AcquireOfferId, AskForDayTurn			
+M11	205	DB_AddRow	3	DBS_CAccessor::AddRow	0x7bb6f0	同名候选，未证绑定	match	未知	M11-0073 L234	AcquireOfferId, CreateSlotInfo			
+M11	211	DB_DeleteAllRows	2	来源锚点 GM2_CGameProcess_Finance::FinanceYearTurn	0x327840	仅同篇，未建立映射	unknown	未知	M11-0030 L1	BuildDatabase, BuildLoadGameListForm		finan_i_wage	
+M11	214	DB_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M11-0063 L234	DashBoardNews_OnRefresh, iGetUnreadNews			
+M11	218	Join	2,3,4,5,6	DBS_CAccessor::Join	0x7babe0	同名候选，未证绑定	unknown	未知	M11-0060 L234	AIPlus_Title_UpdateCyclist			
+M11	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M11-0063 L234	Agenda_GetNextIncomingRace			
+M11	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M11-0068 L176	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData		fkIDmain_team	
+M11	236	Join_szFind	3	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M11-0064 L234	CustomTeam_GetTeamData, GetServerString			
+M11	239	Join_iGet	3	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M11-0064 L234	AIPlus_Title_UpdateCyclist			
+M11	240	Join_fGet	3	来源锚点 GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	仅同篇，未建立映射	unknown	未知	M11-0072 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId			
+M11	241	Join_szGet	3	来源锚点 GM2_CGameProcess_Finance::ComputeCheckPointsPrizes	0x32c770	仅同篇，未建立映射	unknown	未知	M11-0077 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M11	242	Join_GetListSize	3	DBS_CColumn::GetListIntValue	0x7d7c50	词根候选，未证绑定	match	未知	M11-0077 L234	BuildRaceCyclistNamesSubset			
+M11	243	Join_iListGet	4	DBS_CColumn::GetListIntValue	0x7d7c50	词根候选，未证绑定	match	未知	M11-0077 L234	BuildRaceCyclistNamesSubset			
+M11	246	Join_iSet	4	来源锚点 GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	仅同篇，未建立映射	unknown	未知	M11-0074 L1	AcquireOfferId, AskForDayTurn			
+M11	253	Join_fAdd	4	DBS_CAccessor::fAdd	0x7bcc20	同名候选，未证绑定	match	未知	M11-0076 L234	无			
+M11	262	Subset_SelectTable2	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M11-0030 L515	无		finan_i_wage	
+M11	265	Subset_SelectAllColumns	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M11-0030 L515	无		finan_i_wage	
+M11	273	Query_GetRootOperator	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M11-0071 L1	ComputeInterseasonBudget, ComputePodiumRankings			
+M11	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M11-0071 L1	无			
+M11	283	Query_ExecuteKeepCondition	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M11-0070 L234	FastListForm_FilterByIntEqual, FastListForm_FilterByIntLess			
+M11	286	Table_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M11-0063 L234	FastListForm_GetNumRows, FastListForm_OnJump			
+M11	298	Query_SelectTable	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	同名候选，未证绑定	match	未知	M11-0030 L515	ColumnTitle_LinkQuery, FastListForm_BuildFilterQuery		finan_i_wage	
+M11	911	GameManager_iGetU23TeamCost	1	GM2_CCommonTools::GetHumanTeamU23	0x226ba0	词根候选，未证绑定	match	未知	M11-0068 L1	ComputeInterseasonBudget		fkIDmain_team	
+M11	915	GameManager_DayTurn	1	GM2_CGameProcess_Finance::FinanceMonthTurn	0x327e90	词根候选，未证绑定	match	未知	M11-0038 L1	System_CM5_OnDayTurn			
+M11	960	GameManager_iGetPlayerStartingFund	none	GM2_CGameProcess_Finance::iGetPlayerStartingFund	0x331450	同名候选，未证绑定	match	未知	M11-0033 L531	无		gene_i_startingFund	
+M11	963	GameManager_GetSprintBonusValue	none	来源锚点 GM2_CGameProcess_Finance::EndStage	0x32c1f0	仅同篇，未建立映射	unknown	未知	M11-0034 L1	无		fkIDlast_stage;gene_i_number_stages	
+M11	965	GameManager_GetBonusValueInRace	none	来源锚点 GM2_CGameProcess_Finance::GetCyclistsSalariesMonthly	0x32b3e0	仅同篇，未建立映射	unknown	未知	M11-0007 L1	无			
+M11	972	GameManager_GetStageType	1	GM2_CGameProcess_Finance::ComputeStagePrizes	0x32d360	词根候选，未证绑定	match	未知	M11-0011 L1	AddRowResults, BuildRaceData			
+M11	1053	GameManager_GetHumanTeam	0	GM2_CCommonTools::GetHumanTeamU23	0x226ba0	词根候选，未证绑定	match	未知	M11-0066 L234	GetMySeasonTeamId			
+M11	1081	GameManager_iGetSponsorBudget	2	CTeamSponsor::iGetTeamBudgetAnnual	0x3f2940	词根候选，未证绑定	match	未知	M11-0003 L158	NewDialbox_SponsorSignature, SetSponsorCardBehavior			
+M11	1096	GameManager_iGetTeamBudgetAnnual	2	CTeamSponsor::iGetTeamBudgetAnnual	0x3f2940	同名候选，未证绑定	match	未知	M11-0052 L243	ComputeInterseasonBudget, SponsorProjection_SetSponsor			
+M11	1234	DateYMD_GetCurrentDate	0	GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	词根候选，未证绑定	match	未知	M11-0016 L9	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M11	1235	DateYMD_GetCurrentYear	0	GM2_CAbstractGameManager::GetCurrentYear	0x20a240	同名候选，未证绑定	match	未知	M11-0058 L486	BilanFinance_SelectGraph, BuildSeasonProgramDetails		fkIDteam	
+M11	1239	DateYMD_AddYear	2	GM2_CGameProcess_Finance::FinanceYearTurn	0x327840	词根候选，未证绑定	match	未知	M11-0030 L1	无		finan_i_wage	
+M11	1240	DateYMD_AddMonth	2	来源锚点 GM2_CGameProcess_Finance::FinanceYearTurn	0x327840	仅同篇，未建立映射	unknown	未知	M11-0030 L1	NewDialbox_ProCyclistMonthlyXp, New_Popup_Progression		finan_i_wage	
+M11	1241	DateYMD_AddDay	2	CDateYMD::AddDay	0x6f3950	同名候选，未证绑定	match	未知	M11-0036 L387	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M11	1264	Event_GetEvent	2	GameProcess_Event::GetEvent	0x324840	同名候选，未证绑定	match	未知	M11-0030 L239	Assistant_Planner_OnClickId, ComputeInterseasonBudget		finan_i_wage	
+M11	1662	GetMySeasonTeamU23Id	0	GM2_CCommonTools::GetHumanTeamU23	0x226ba0	词根候选，未证绑定	match	未知	M11-0067 L1	HyperLink_SetMarkupContext, TabRiders_OnLockTabs		fkIDmain_team;fkIDu23team	
+M11	1663	GetGameMode	0	RegSignal_GetGameMode::Fire	0xa6ae0	词根候选，未证绑定	match	未知	M11-0061 L234	AskForDayTurn, CheckBlockingInterruption			
+M12	205	DB_AddRow	3	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M12-0023 L1	AcquireOfferId, CreateSlotInfo			
+M12	206	DB_AddRowSpecificKey	4	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M12-0024 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist			
+M12	212	DB_IsKey	3	来源锚点 GM2_CAbstractGameManager::CyclistWithdrawal	0x2142e0	仅同篇，未建立映射	unknown	未知	M12-0081 L1	AddRowResults, BuildCalendarListForm			
+M12	214	DB_GetNumRows	2	来源锚点 GM2_CGameProcess_ManagerSatisfaction::NotifyLoadGame	0x365810	仅同篇，未建立映射	unknown	未知	M12-0004 L1	DashBoardNews_OnRefresh, iGetUnreadNews		gene_i_sponsorsGoal	
+M12	218	Join	2,3,4,5,6	DBS_CDatabase::Join	0x7b3700	同名候选，未证绑定	unknown	未知	M12-0081 L234	AIPlus_Title_UpdateCyclist			
+M12	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M12-0065 L168	Agenda_GetNextIncomingRace		fkIDstage	
+M12	228	Join_Sort	2	来源锚点 CTStageDataManager::GetStageData	0x12f6b0	仅同篇，未建立映射	unknown	未知	M12-0041 L1	Agenda_GetNextIncomingRace			
+M12	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M12-0066 L124	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M12	239	Join_iGet	3	DBS_CDatabase::Join	0x7b3700	词根候选，未证绑定	unknown	未知	M12-0081 L234	AIPlus_Title_UpdateCyclist			
+M12	242	Join_GetListSize	3	DBS_CColumn::GetListSize	0x7d7ab0	同名候选，未证绑定	match	未知	M12-0069 L156	BuildRaceCyclistNamesSubset			
+M12	243	Join_iListGet	4	DBS_CColumn::GetListSize	0x7d7ab0	词根候选，未证绑定	match	未知	M12-0069 L156	BuildRaceCyclistNamesSubset			
+M12	246	Join_iSet	4	来源锚点 GM2_CGameProcess_ManagerSatisfaction::UpdateProcyclistObjectivesRewards	0x3605c0	仅同篇，未建立映射	unknown	未知	M12-0046 L1	AcquireOfferId, AskForDayTurn			
+M12	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M12-0067 L1	无			
+M12	283	Query_ExecuteKeepCondition	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M12-0062 L208	FastListForm_FilterByIntEqual, FastListForm_FilterByIntLess		fkIDstage	
+M12	286	Table_GetNumRows	2	来源锚点 GM2_CGameProcess_ManagerSatisfaction::NotifyLoadGame	0x365810	仅同篇，未建立映射	unknown	未知	M12-0004 L1	FastListForm_GetNumRows, FastListForm_OnJump		gene_i_sponsorsGoal	
+M12	702	GetCurrentRaceID	0	GM2_CAbstractGameManager::GetCurrentRaceId	0x20ea80	同名候选，未证绑定	match	未知	M12-0029 L238	ChooseTeamWorld_NextPage, I_IndividualOrder		gene_i_number_stages	
+M12	856	GetSatisfaction	1	GM2_CGameProcess_ManagerSatisfaction::WeekTurn	0x35ed60	词根候选，未证绑定	match	未知	M12-0026 L1	无		value	
+M12	857	GetSatisfactionValue	none	GM2_CGameProcess_ManagerSatisfaction::WeekTurn	0x35ed60	词根候选，未证绑定	match	未知	M12-0026 L1	无		value	
+M12	915	GameManager_DayTurn	1	GM2_CGameProcess_ManagerSatisfaction::WeekTurn	0x35ed60	词根候选，未证绑定	match	未知	M12-0009 L1	System_CM5_OnDayTurn			
+M12	972	GameManager_GetStageType	1	GM2_CGameProcess_ManagerSatisfaction::GetFirstNonTTStageNumber	0x366ea0	词根候选，未证绑定	match	未知	M12-0040 L1	AddRowResults, BuildRaceData		gene_i_stage_number	
+M12	973	GameManager_IsTimeTrialType	1	来源锚点 GM2_CGameProcess_ManagerSatisfaction::GetFirstNonTTStageNumber	0x366ea0	仅同篇，未建立映射	unknown	未知	M12-0018 L1	GetTippingMode, Wizard_NewEquipments		IDstage;gene_i_stage_number	
+M12	1002	GameManager_GetStageDataStat	none	LibGameManager_GetStageDataStat	0xd2250	词根候选，未证绑定	unknown	未知	M12-0041 L443	无			
+M12	1073	GameManager_GetObjectiveSuccessRank	1	GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	词根候选，未证绑定	match	未知	M12-0024 L1	SetIconGoalVisualState			
+M12	1076	GameManager_iGetTeamConfidence	none	GameTools::iGetResultSeasonTeamIdFromTeamAndStage	0x1af3a0	词根候选，未证绑定	unknown	未知	M12-0073 L234	无			
+M12	1104	GameManager_iGetObjectiveRacePts	1	GM2_CGameProcess_ManagerSatisfaction::GetNoTTObjectiveLocId	0x366130	词根候选，未证绑定	unknown	未知	M12-0013 L1	NewSponsorObjectiveRaceRow		gene_i_sponsorsGoal	
+M12	1113	GetIsInterSeason	1	GM2_CGameProcess_ManagerSatisfaction::InterSeason	0x35f0c0	词根候选，未证绑定	match	未知	M12-0022 L1	DashBoardPlanner_OnRefresh, GetCustomTeamRank		value	
+M12	1141	GameManager_NotifyLoadGame	0	GM2_CGameProcess_ManagerSatisfaction::NotifyLoadGame	0x365810	同名候选，未证绑定	match	未知	M12-0004 L1	Dialbox_DBError_OnClickId, GameItem_Click		gene_i_sponsorsGoal	
+M12	1148	GetWeeklyProgression	2	GM2_CGameProcess_ManagerSatisfaction::ComputeProgressionSlope	0x362d70	词根候选，未证绑定	unknown	未知	M12-0014 L1	无			
+M12	1184	GiveXPBonus	1	GM2_CGameProcess_ManagerSatisfaction::ManagerBonusData::ComputeXPGain	0x35e600	词根候选，未证绑定	unknown	未知	M12-0006 L1	NewDialbox_ProCyclistReward			
+M12	1215	GetCyclistRankingValue	3	GameTools::iGetRankingFromCyclist	0x1af840	词根候选，未证绑定	unknown	未知	M12-0060 L1	GetNumCyclistVictories			
+M12	1234	DateYMD_GetCurrentDate	0	来源锚点 GM2_CGameProcess_ManagerSatisfaction::WeekTurn	0x35ed60	仅同篇，未建立映射	unknown	未知	M12-0009 L1	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M12	1235	DateYMD_GetCurrentYear	0	来源锚点 GM2_CGameProcess_ManagerSatisfaction::WeekTurn	0x35ed60	仅同篇，未建立映射	unknown	未知	M12-0009 L1	BilanFinance_SelectGraph, BuildSeasonProgramDetails			
+M12	1247	DateYMD_GetWeekNumber	1	GM2_CGameProcess_ManagerSatisfaction::WeekTurn	0x35ed60	词根候选，未证绑定	match	未知	M12-0009 L1	BuildScoutTerritory, New_ProCyclist_Training			
+M12	1255	DateYMD_NextWeek	1	GM2_CGameProcess_ManagerSatisfaction::WeekTurn	0x35ed60	词根候选，未证绑定	match	未知	M12-0009 L1	NewPreparationGraph, New_ProCyclist_Training			
+M12	1398	IRC_GetCyclistClassificationRank	2	GM2_CGameProcess_ManagerSatisfaction::GetBestTeammateClassificationRank	0x366530	词根候选，未证绑定	match	未知	M12-0020 L1	RiderRanking_UpdateCyclist			
+M12	1687	GetProgressionSlopeZone	1	GM2_CGameProcess_ManagerSatisfaction::ComputeProgressionSlope	0x362d70	词根候选，未证绑定	unknown	未知	M12-0031 L1	无		value	
+M13	205	DB_AddRow	3	来源锚点 GM2_CGameProcess_Staff::StaffYearTurn	0x4b2e50	仅同篇，未建立映射	unknown	未知	M13-0029 L1	AcquireOfferId, CreateSlotInfo			
+M13	206	DB_AddRowSpecificKey	4	来源锚点 GM2_CGameProcess_Staff::StaffYearTurn	0x4b2e50	仅同篇，未建立映射	unknown	未知	M13-0029 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist			
+M13	209	DB_DeleteRow	4	GM2_CGameProcess_Staff::DeleteExtraStaff	0x4b8ee0	词根候选，未证绑定	match	未知	M13-0029 L26	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M13	210	DB_DeleteNow	2	GM2_CGameProcess_Staff::DeleteExtraStaff	0x4b8ee0	词根候选，未证绑定	match	未知	M13-0029 L26	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M13	214	DB_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M13-0052 L64	DashBoardNews_OnRefresh, iGetUnreadNews			
+M13	218	Join	2,3,4,5,6	DBS_CAccessor::Join	0x7babe0	同名候选，未证绑定	unknown	未知	M13-0053 L157	AIPlus_Title_UpdateCyclist			
+M13	220	Join_Destructor	1	来源锚点 GM2_CCommonTools::GetUserConfig	0x226e80	仅同篇，未建立映射	unknown	未知	M13-0054 L1	ColumnTitle_OnDestroy, ColumnTitle_OnSetSortID		finan_i_wage	
+M13	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M13-0052 L64	Agenda_GetNextIncomingRace			
+M13	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M13-0051 L64	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M13	236	Join_szFind	3	DBS_CAccessor::szFind	0x7bbba0	同名候选，未证绑定	unknown	未知	M13-0052 L1	CustomTeam_GetTeamData, GetServerString			
+M13	239	Join_iGet	3	DBS_CAccessor::iGet	0x7bc020	同名候选，未证绑定	match	未知	M13-0065 L234	AIPlus_Title_UpdateCyclist		gene_i_number_stages	
+M13	241	Join_szGet	3	来源锚点 GM2_CGameProcess_Staff::HireStaff	0x4bb7d0	仅同篇，未建立映射	unknown	未知	M13-0055 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M13	246	Join_iSet	4	来源锚点 Gui_Shell_CManager::GetEnvironmentVariable_Hungarian	0x703860	仅同篇，未建立映射	unknown	未知	M13-0057 L1	AcquireOfferId, AskForDayTurn		fkIDteam	
+M13	249	Join_iSetAllRows	2	来源锚点 GM2_CGameProcess_Staff::ComputePhysicianWage	0x4b3c70	仅同篇，未建立映射	unknown	未知	M13-0030 L1	ChooseTeamWorld_NextPage, MenuServer_Constructor		fkIDfame	
+M13	275	Operator_Add_OperatorCondition	2	来源锚点 GM2_CGameProcess_Staff::IA_FindInitialStaff	0x4b4350	仅同篇，未建立映射	unknown	未知	M13-0032 L1	BuildRaceCyclistNamesSubset, ComputeInterseasonBudget			
+M13	276	Operator_iAddCondition	4	来源锚点 GM2_CGameProcess_Staff::IA_FindInitialStaff	0x4b4350	仅同篇，未建立映射	unknown	未知	M13-0033 L1	无			
+M13	282	Query_Execute	1	来源锚点 GM2_CGameProcess_Staff::IA_FindInitialStaff	0x4b4350	仅同篇，未建立映射	unknown	未知	M13-0033 L1	无			
+M13	286	Table_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M13-0052 L64	FastListForm_GetNumRows, FastListForm_OnJump			
+M13	288	Table_GetRow	5	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M13-0051 L64	BgPanel_RowRollOver, FastListForm_OnJump			
+M13	290	Query_SelectWhereIntEqual	3	DBS_CDatabaseSubset::SelectColumn	0x7bf570	词根候选，未证绑定	match	未知	M13-0032 L754	CombinedFilter_RunQuery, FastListForm_FilterByIntEqual			
+M13	291	Query_SelectWhereIntDifferent	3	DBS_CDatabaseSubset::SelectColumn	0x7bf570	词根候选，未证绑定	match	未知	M13-0032 L754	CombinedFilter_RunQuery			
+M13	301	Join_Constructor	2	DBS_CAccessor::Join	0x7babe0	词根候选，未证绑定	unknown	未知	M13-0053 L157	DBManager_JoinCombineLOC, FastListForm_BuildTitle			
+M13	519	SetEnvironmentVariable	2	Gui_Shell_CManager::GetEnvironmentVariable_Hungarian	0x703860	词根候选，未证绑定	unknown	未知	M13-0057 L1	AgendaCalendar_SetDate		fkIDteam	
+M13	520	GetEnvironmentVariable	none	Gui_Shell_CManager::GetEnvironmentVariable_Hungarian	0x703860	词根候选，未证绑定	unknown	未知	M13-0057 L1	无		fkIDteam	
+M13	526	Localize	1	来源锚点 GM2_CGameProcess_Staff::HireStaff	0x4bb7d0	仅同篇，未建立映射	unknown	未知	M13-0055 L1	AddAllCaracsInListForm, AddLockedFeature			
+M13	1053	GameManager_GetHumanTeam	0	来源锚点 GM2_CGameProcess_Staff::IA_FindInitialStaff	0x4b4350	仅同篇，未建立映射	unknown	未知	M13-0031 L1	GetMySeasonTeamId		fkIDteam	
+M13	1055	GameManager_FireStaff	2	GM2_CGameProcess_Staff::FireStaff	0x4baff0	同名候选，未证绑定	match	未知	M13-0043 L39	StaffCoach_OnDialBoxReturn, StaffDoctor_OnDialBoxReturn		fkIDteam	
+M13	1056	GameManager_HireStaff	2	GM2_CGameProcess_Staff::HireStaff	0x4bb7d0	同名候选，未证绑定	match	未知	M13-0055 L1	StaffNew_OnClickId			
+M13	1113	GetIsInterSeason	1	来源锚点 GM2_CGameProcess_Staff::ConvertToStaff	0x4b5ff0	仅同篇，未建立映射	unknown	未知	M13-0007 L1	DashBoardPlanner_OnRefresh, GetCustomTeamRank			
+M13	1130	GameManager_SendNewsStageConfirmation	1	GM2_CGameProcess_Staff::SendCyclistConvertNews	0x4b8740	词根候选，未证绑定	unknown	未知	M13-0027 L1	Dialbox_BookStage_Click			
+M13	1185	GameManager_AssignScoutToTerritory	2	GM2_CGameProcess_Staff::ComputeScoutWage	0x4b3700	词根候选，未证绑定	unknown	未知	M13-0011 L658	无		fkIDfame	
+M13	1189	GameManager_DecriptFameScoutWorkload	2	GM2_CGameProcess_Staff::ComputeScoutWage	0x4b3700	词根候选，未证绑定	unknown	未知	M13-0012 L405	BuildScoutDetail, CustomFieldScoutBonus_Select		finan_i_wage;fkIDfame	
+M13	1190	GameManager_iGetScoutKnwlLevel	2	GM2_CGameProcess_Staff::ComputeScoutWage	0x4b3700	词根候选，未证绑定	unknown	未知	M13-0026 L630	BuildScoutDetailsTerritory, BuildScoutTerritory			
+M13	1260	DateYMD_GetString	2	DateFormat::GetFormattedDate	0x4dfd10	词根候选，未证绑定	match	未知	M13-0064 L1	BuildListResults, BuildRaceInfo		gene_i_number_stages	
+M14	205	DB_AddRow	3	DBS_CAccessor::AddRow	0x7bb6f0	同名候选，未证绑定	match	未知	M14-0044 L234	AcquireOfferId, CreateSlotInfo		fkIDcyclist	
+M14	206	DB_AddRowSpecificKey	4	来源锚点 GM2_CGameProcess_Trainer::ChangeTrainerRole	0x454ec0	仅同篇，未建立映射	unknown	未知	M14-0044 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist		fkIDcyclist	
+M14	212	DB_IsKey	3	来源锚点 GM2_News::Send	0x251fe0	仅同篇，未建立映射	unknown	未知	M14-0049 L1	AddRowResults, BuildCalendarListForm			
+M14	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M14-0052 L234	AIPlus_Title_UpdateCyclist		gene_sz_sender	
+M14	228	Join_Sort	2	来源锚点 GM2_CGameProcess_Trainer::ChooseInitialTrainer	0x453b30	仅同篇，未建立映射	unknown	未知	M14-0007 L1	Agenda_GetNextIncomingRace		fkIDteam	
+M14	233	Join_GetRow	4	来源锚点 GM2_CGameProcess_Trainer::ChangeTrainerRole	0x454ec0	仅同篇，未建立映射	unknown	未知	M14-0037 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M14	239	Join_iGet	3	DBS_CAccessor::iGet	0x7bc020	同名候选，未证绑定	match	未知	M14-0040 L39	AIPlus_Title_UpdateCyclist			
+M14	246	Join_iSet	4	DBS_CAccessor::iSet	0x7bc8f0	同名候选，未证绑定	match	未知	M14-0045 L234	AcquireOfferId, AskForDayTurn			
+M14	247	Join_fSet	4	DBS_CAccessor::fSet	0x7bc940	同名候选，未证绑定	match	未知	M14-0046 L234	Create_ProCyclist, Dialbox_ChoosePack_OnClickId		value_f_relation	
+M14	248	Join_szSet	4	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M14-0052 L234	CreateSlotInfo, Create_ProCyclist		gene_sz_sender	
+M14	249	Join_iSetAllRows	2	来源锚点 GM2_CGameProcess_Trainer::Init	0x450fe0	仅同篇，未建立映射	unknown	未知	M14-0019 L1	ChooseTeamWorld_NextPage, MenuServer_Constructor			
+M14	252	Join_iAdd	4	DBS_CAccessor::iAdd	0x7bcb90	同名候选，未证绑定	match	未知	M14-0041 L1	无			
+M14	1053	GameManager_GetHumanTeam	0	来源锚点 GM2_CGameProcess_Trainer::RemoveDeprecatedTrainingLinks	0x455e20	仅同篇，未建立映射	unknown	未知	M14-0002 L1	GetMySeasonTeamId			
+M14	1055	GameManager_FireStaff	2	来源锚点 GM2_CGameProcess_Trainer::ChooseInitialTrainer	0x453b30	仅同篇，未建立映射	unknown	未知	M14-0023 L1	StaffCoach_OnDialBoxReturn, StaffDoctor_OnDialBoxReturn		fkIDteam	
+M14	1056	GameManager_HireStaff	2	来源锚点 GM2_CGameProcess_Trainer::ChooseInitialTrainer	0x453b30	仅同篇，未建立映射	unknown	未知	M14-0023 L1	StaffNew_OnClickId		fkIDteam	
+M14	1060	GameManager_SetTrainerAndExercise	2	GM2_CGameProcess_Training::SetTrainerAndExercise	0x460260	同名候选，未证绑定	match	未知	M14-0035 L1	无			
+M14	1113	GetIsInterSeason	1	GM2_CGameProcess_Trainer::InterSaison	0x451170	词根候选，未证绑定	unknown	未知	M14-0018 L1	DashBoardPlanner_OnRefresh, GetCustomTeamRank		fkIDteam	
+M14	1130	GameManager_SendNewsStageConfirmation	1	GM2_CGameProcess_Trainer::SendNews	0x452cf0	词根候选，未证绑定	match	未知	M14-0027 L1	Dialbox_BookStage_Click			
+M14	1148	GetWeeklyProgression	2	来源锚点 GM2_CGameProcess_Trainer::GetCoachTrainingModifier	0x4545b0	仅同篇，未建立映射	unknown	未知	M14-0022 L1	无		fkIDcyclist	
+M14	1201	GameManager_Mode	0	RegSignal_GetGameMode::Fire	0xa6ae0	词根候选，未证绑定	match	未知	M14-0050 L234	System_CM5_OnInRaceStart, fnMSDatabase_Get			
+M14	1234	DateYMD_GetCurrentDate	0	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M14-0047 L234	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M14	1296	GameManager_GetProgressionValue	3	来源锚点 GM2_CGameProcess_Trainer::GetCoachTrainingModifier	0x4545b0	仅同篇，未建立映射	unknown	未知	M14-0022 L1	无		fkIDcyclist	
+M14	1306	GameManager_ComputeTrainingProgram	0	GM2_CGameProcess_Trainer::GetCoachTrainingModifier	0x4545b0	词根候选，未证绑定	match	未知	M14-0022 L1	ProCyclist_Training_OnClickId		fkIDcyclist	
+M14	1687	GetProgressionSlopeZone	1	来源锚点 GM2_CGameProcess_Trainer::GetCoachTrainingModifier	0x4545b0	仅同篇，未建立映射	unknown	未知	M14-0022 L1	无		fkIDcyclist	
+M15	808	GameManager_ComputeTeamValue	1	GM2_CGameProcess_TeamManager::ComputeTeamValue	0x440650	同名候选，未证绑定	match	未知	M15-0089 L1	GetCustomTeamRank			
+M15	886	GameManager_fGetTeamEvalByRiderType	2	GM2_CGameProcess_TeamManager::fGetTeamEvalByRiderType	0x447ac0	同名候选，未证绑定	unknown	未知	M15-0078 L527	Radar_AddStatTeam			
+M16	45	ftoi_round	1	来源锚点 GM2_CGameProcess_Sponsors::SponsorsInitYear	0x400e40	仅同篇，未建立映射	unknown	未知	M16-0033 L1	无			
+M16	59	rand	1	来源锚点 GM2_CGameProcess_Sponsors::GenerateMainTeamName	0x4089e0	仅同篇，未建立映射	unknown	未知	M16-0058 L1	Bonus_OnLoop, CreateProCyclist_Randomize			
+M16	239	Join_iGet	3	来源锚点 GM2_CGameProcess_Sponsors::ComputeRenewNewsAndEvent	0x404500	仅同篇，未建立映射	unknown	未知	M16-0074 L1	AIPlus_Title_UpdateCyclist			
+M16	246	Join_iSet	4	来源锚点 GM2_CGameProcess_Sponsors::ComputeRenewNewsAndEvent	0x404500	仅同篇，未建立映射	unknown	未知	M16-0075 L1	AcquireOfferId, AskForDayTurn			
+M16	1057	GameManager_SignASponsorWithTeam	none	来源锚点 GM2_CGameProcess_Sponsors::ComputeRenewNewsAndEvent	0x404500	仅同篇，未建立映射	unknown	未知	M16-0074 L1	无			
+M16	1074	GameManager_bCanGetNewSponsor	1	GM2_CGameProcess_Sponsors::bCanGetNewSponsor	0x412190	同名候选，未证绑定	match	未知	M16-0098 L1	NewSponsorProspectingPage		value_i_condition_pack	
+M16	1075	GameManager_iGetSponsorConfidence	2	GM2_CGameProcess_Sponsors::iGetSponsorBudgetEvolutionConfidenceThreshold	0x403f00	词根候选，未证绑定	unknown	未知	M16-0021 L1	SponsorCard_OnRefreshDisplay			
+M16	1081	GameManager_iGetSponsorBudget	2	CTeamSponsor::iGetSponsorBudget	0x3f2510	同名候选，未证绑定	match	未知	M16-0099 L1	NewDialbox_SponsorSignature, SetSponsorCardBehavior		gene_i_date	
+M16	1083	GameManager_iGetSponsorOfferBudget	2	GM2_CGameProcess_Sponsors::iGetSponsorOfferBudget	0x417680	同名候选，未证绑定	match	未知	M16-0101 L1	无			
+M16	1085	GameManager_SponsorAcceptContract	2	LibGameManager_SponsorAcceptContract	0xd88a0	词根候选，未证绑定	unknown	未知	M16-0089 L430	无			
+M16	1086	GameManager_SponsorNewFakeContract	5	LibGameManager_SponsorNewFakeContract	0xd89a0	词根候选，未证绑定	unknown	未知	M16-0036 L131	SponsorProspecting_OnClickId		fkIDdivision	
+M16	1088	GameManager_PostponeSponsorOffer	1	GM2_CGameProcess_Sponsors::PostponeSponsorOffer	0x41a2e0	同名候选，未证绑定	match	未知	M16-0102 L1	SponsorProspecting_OnClickId			
+M16	1089	GameManager_iGetTeamMainSponsor	1	GM2_CGameProcess_Sponsors::iGetTeamMainSponsor	0x41afb0	同名候选，未证绑定	match	未知	M16-0103 L1	New_Main_Page_Sponsors, PageFooter_CareerUpdate		game_i_starting_year	
+M16	1090	GameManager_iGetTeamNextMainSponsor	1	GM2_CGameProcess_Sponsors::iGetTeamMainSponsor	0x41afb0	词根候选，未证绑定	match	未知	M16-0104 L1	无			
+M16	1091	GameManager_iGetSponsorTeam	1	CTeamSponsor::iGetSponsorTeamId	0x3ee4e0	词根候选，未证绑定	match	未知	M16-0105 L1	CustomTeam_GetNextSponsorId, New_CustomTeam_MiniGallery		value_i_condition_pack	
+M16	1092	GameManager_GetTeamSponsorByYear	3	CTeamSponsor::iGetRelativelyYear	0x3f2dd0	词根候选，未证绑定	match	未知	M16-0070 L368	NewDialbox_SponsorSignature, NewSponsorProspectingPage			
+M16	1093	GameManager_GenerateMainTeamName	none	GM2_CGameProcess_Sponsors::GenerateMainTeamName	0x4089e0	同名候选，未证绑定	unknown	未知	M16-0058 L1	无			
+M16	1094	GameManager_UpdateSponsorPosNext	3	CTeamSponsor::Init	0x3ee690	词根候选，未证绑定	unknown	未知	M16-0106 L1	SponsorProjection_OnNamedDrop, SponsorSignature_OnNamedDrop			
+M16	1095	GameManager_iGetDYNTeamSponsorId	2	LibGameManager_iGetDYNTeamSponsorId	0xd9040	词根候选，未证绑定	unknown	未知	M16-0108 L1	SetSponsorCardBehavior		IDteam_sponsor	
+M16	1096	GameManager_iGetTeamBudgetAnnual	2	CTeamSponsor::iGetTeamBudgetAnnual	0x3f2940	同名候选，未证绑定	match	未知	M16-0109 L1	ComputeInterseasonBudget, SponsorProjection_SetSponsor			
+M16	1264	Event_GetEvent	2	GameProcess_Event::GetEvent	0x324840	同名候选，未证绑定	match	未知	M16-0026 L359	Assistant_Planner_OnClickId, ComputeInterseasonBudget			
+M16	1326	SortI32xInRelationToF32x	5	来源锚点 GM2_CGameProcess_Sponsors::AcceptContract	0x418c80	仅同篇，未建立映射	unknown	未知	M16-0088 L1	无			
+M17	237	Join_iListFind	4	来源锚点 GM2_CGameProcess_SponsorsObjective::GenerateSponsorRaceImportance	0x421d70	仅同篇，未建立映射	unknown	未知	M17-0077 L1	FixProcyclist_MultiRoster			
+M17	239	Join_iGet	3	来源锚点 GM2_CGameProcess_SponsorsObjective::iGetConfidenceObjectiveEffectif	0x42ee40	仅同篇，未建立映射	unknown	未知	M17-0050 L1	AIPlus_Title_UpdateCyclist		gene_i_sponsorsGoal;value_i_condition_young	
+M17	246	Join_iSet	4	来源锚点 GM2_CGameProcess_SponsorsObjective::iGetConfidenceObjectiveEffectif	0x42ee40	仅同篇，未建立映射	unknown	未知	M17-0050 L1	AcquireOfferId, AskForDayTurn		gene_i_sponsorsGoal;value_i_condition_young	
+M17	886	GameManager_fGetTeamEvalByRiderType	2	来源锚点 LibGameManager_GenerateSponsorObjectiveRaceDifficulty	0xd9400	仅同篇，未建立映射	unknown	未知	M17-0095 L1	Radar_AddStatTeam		fkIDrace_type	
+M17	915	GameManager_DayTurn	1	GM2_CGameProcess_SponsorsObjective::SponsorDayTurn	0x41dcd0	词根候选，未证绑定	match	未知	M17-0007 L1	System_CM5_OnDayTurn			
+M17	1073	GameManager_GetObjectiveSuccessRank	1	LibGameManager_GetObjectiveSuccessRank	0xd7c80	词根候选，未证绑定	unknown	未知	M17-0091 L1	SetIconGoalVisualState			
+M17	1075	GameManager_iGetSponsorConfidence	2	GM2_CGameProcess_SponsorsObjective::iGetSponsorConfidence	0x41ff00	同名候选，未证绑定	match	未知	M17-0092 L1	SponsorCard_OnRefreshDisplay		gene_i_confidence	
+M17	1076	GameManager_iGetTeamConfidence	none	GM2_CGameProcess_SponsorsObjective::iGetTeamConfidence	0x420840	同名候选，未证绑定	match	未知	M17-0030 L1	无			
+M17	1092	GameManager_GetTeamSponsorByYear	3	GM2_CGameProcess_Sponsors::lstGetTeamSponsorByYear	0x41b0f0	词根候选，未证绑定	match	未知	M17-0093 L1	NewDialbox_SponsorSignature, NewSponsorProspectingPage			
+M17	1099	GameManager_iAddObjective	3	LibGameManager_iAddObjective	0xd9650	词根候选，未证绑定	unknown	未知	M17-0094 L1	无			
+M17	1100	GameManager_RemoveSponsorObjective	1	LibGameManager_RemoveSponsorObjective	0xd9b30	词根候选，未证绑定	unknown	未知	M17-0098 L1	无			
+M17	1101	GameManager_SetSponsorObjectiveType	3	LibGameManager_SetSponsorObjectiveType	0xd9d50	词根候选，未证绑定	unknown	未知	M17-0099 L1	无			
+M17	1104	GameManager_iGetObjectiveRacePts	1	GM2_CGameProcess_SponsorsObjective::iGetObjectiveRacePts	0x420dc0	同名候选，未证绑定	match	未知	M17-0100 L1	NewSponsorObjectiveRaceRow		gene_i_number_stages	
+M17	1107	GameManager_iGetYoungConfidenceMatch	3	GM2_CGameProcess_SponsorsObjective::iGetYoungConfidenceMatch	0x42f860	同名候选，未证绑定	match	未知	M17-0101 L1	无			
+M17	1109	GameManager_fGetYoungConfidence	3	GM2_CGameProcess_SponsorsObjective::fGetYoungConfidence	0x42fd30	同名候选，未证绑定	match	未知	M17-0103 L1	无			
+M17	1112	GameManager_fGetNationalityConfidence	3	GM2_CGameProcess_SponsorsObjective::fGetNationalityConfidence	0x431360	同名候选，未证绑定	match	未知	M17-0104 L1	无			
+M17	1130	GameManager_SendNewsStageConfirmation	1	GM2_CGameProcess_SponsorsObjective::SendSponsorObjectiveEffectifNews	0x42e170	词根候选，未证绑定	match	未知	M17-0060 L1	Dialbox_BookStage_Click			
+M17	1254	DateYMD_GetMaxDayOfMonth	1	CDateYMD::GetMaxDayOfMonth	0x6f3bd0	同名候选，未证绑定	match	未知	M17-0034 L62	无			
+M17	1259	DateYMD_Check	none	CDateYMD::CheckDate	0x6f36a0	词根候选，未证绑定	match	未知	M17-0035 L1	无			
+M17	1262	Event_CreateNewEvent	none	来源锚点 GM2_CGameProcess_SponsorsObjective::AddObjective	0x428d90	仅同篇，未建立映射	unknown	未知	M17-0013 L1	无		fkIDrace_type	
+M17	1264	Event_GetEvent	2	GameProcess_Event::GetEvent	0x324840	同名候选，未证绑定	match	未知	M17-0033 L516	Assistant_Planner_OnClickId, ComputeInterseasonBudget			
+M17	1268	Event_GetEventByRep	3	CEvent::GetRep	0x4c32b0	词根候选，未证绑定	unknown	未知	M17-0074 L322	ProCyclist_Training_OnRefresh			
+M17	1609	OptionLibrary_GetIntOption	1	cOptionsManager::GetIntOption	0x6a9f60	同名候选，未证绑定	unknown	未知	M17-0096 L1	CMConstructor, CreateSystem			
+M18	202	Table_ResetRow	none	DBS_CAccessor::Reset	0x7bacd0	词根候选，未证绑定	match	未知	M18-0077 L196	无			
+M18	205	DB_AddRow	3	DBS_CAccessor::AddRow	0x7bb6f0	同名候选，未证绑定	match	未知	M18-0068 L234	AcquireOfferId, CreateSlotInfo			
+M18	206	DB_AddRowSpecificKey	4	来源锚点 GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	仅同篇，未建立映射	unknown	未知	M18-0068 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist			
+M18	209	DB_DeleteRow	4	来源锚点 GameProcess_InvestmentCyclist::InitYear	0x3444c0	仅同篇，未建立映射	unknown	未知	M18-0042 L1	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M18	210	DB_DeleteNow	2	来源锚点 GameProcess_InvestmentCyclist::InitYear	0x3444c0	仅同篇，未建立映射	unknown	未知	M18-0042 L1	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M18	212	DB_IsKey	3	DBS_CAccessor::IsKey	0x7bb660	同名候选，未证绑定	match	未知	M18-0065 L234	AddRowResults, BuildCalendarListForm			
+M18	214	DB_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M18-0060 L234	DashBoardNews_OnRefresh, iGetUnreadNews		fkIDdivision	
+M18	218	Join	2,3,4,5,6	DBS_CDatabase::Join	0x7b3700	同名候选，未证绑定	unknown	未知	M18-0062 L1	AIPlus_Title_UpdateCyclist			
+M18	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M18-0060 L234	Agenda_GetNextIncomingRace		fkIDdivision	
+M18	226	Join_GetDataType	1	来源锚点 DBS_CAccessor::iGet	0x7bc020	仅同篇，未建立映射	unknown	未知	M18-0064 L1	FastListForm_BuildTitle, FastListForm_OnSetVariables			
+M18	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M18-0059 L234	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M18	239	Join_iGet	3	DBS_CAccessor::iGet	0x7bc020	同名候选，未证绑定	match	未知	M18-0064 L1	AIPlus_Title_UpdateCyclist			
+M18	240	Join_fGet	3	DBS_CAccessor::fGet	0x7bc3f0	同名候选，未证绑定	match	未知	M18-0074 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId			
+M18	241	Join_szGet	3	来源锚点 GameProcess_InvestmentCyclist::NewInvestmentCyclist	0x345f40	仅同篇，未建立映射	unknown	未知	M18-0067 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer		IDcyclist_season	
+M18	243	Join_iListGet	4	来源锚点 DBS_CAccessor::iGet	0x7bc020	仅同篇，未建立映射	unknown	未知	M18-0064 L1	BuildRaceCyclistNamesSubset			
+M18	246	Join_iSet	4	来源锚点 GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	仅同篇，未建立映射	unknown	未知	M18-0069 L1	AcquireOfferId, AskForDayTurn			
+M18	247	Join_fSet	4	来源锚点 GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	仅同篇，未建立映射	unknown	未知	M18-0076 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId			
+M18	248	Join_szSet	4	来源锚点 GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	仅同篇，未建立映射	unknown	未知	M18-0069 L1	CreateSlotInfo, Create_ProCyclist			
+M18	253	Join_fAdd	4	DBS_CAccessor::fAdd	0x7bcc20	同名候选，未证绑定	match	未知	M18-0075 L1	无			
+M18	254	Join_SetListSize	4	来源锚点 GM2_CGameProcess_Finance::FinancialOperationWithDate	0x32b690	仅同篇，未建立映射	unknown	未知	M18-0076 L1	CleanRoster, Tools_iListAddItem			
+M18	262	Subset_SelectTable2	2	DBS_CQuery::SelectTable	0x7bdea0	词根候选，未证绑定	unknown	未知	M18-0079 L234	无		fkIDdivision	
+M18	271	Query_Select	2	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M18-0078 L234	无		fkIDdivision	
+M18	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M18-0078 L234	无		fkIDdivision	
+M18	286	Table_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M18-0060 L234	FastListForm_GetNumRows, FastListForm_OnJump		fkIDdivision	
+M18	288	Table_GetRow	5	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M18-0059 L234	BgPanel_RowRollOver, FastListForm_OnJump			
+M18	886	GameManager_fGetTeamEvalByRiderType	2	GM2_CGameProcess_TeamManager::fGetTeamEvalByRiderType	0x4475e0	同名候选，未证绑定	unknown	未知	M18-0037 L112	Radar_AddStatTeam			
+M18	915	GameManager_DayTurn	1	GameProcess_InvestmentCyclist::DayTurn	0x344eb0	同名候选，未证绑定	match	未知	M18-0031 L218	System_CM5_OnDayTurn			
+M18	1141	GameManager_NotifyLoadGame	0	GameProcess_InvestmentCyclist::NotifyLoadGame	0x344f50	同名候选，未证绑定	match	未知	M18-0032 L212	Dialbox_DBError_OnClickId, GameItem_Click			
+M18	1207	GetCyclistCarac	3	GameProcess_InvestmentCyclist::DayTurn	0x344eb0	词根候选，未证绑定	match	未知	M18-0039 L1	Generic_CustomCompare			
+M18	1239	DateYMD_AddYear	2	CInvestmentCyclist::ComputeEndDate	0x1ba360	词根候选，未证绑定	match	未知	M18-0033 L1	无			
+M18	1241	DateYMD_AddDay	2	CDateYMD::AddDay	0x6f3950	同名候选，未证绑定	match	未知	M18-0033 L160	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M18	1251	DateYMD_DiffInDay	3	CDateYMD::DiffInDay	0x6f3c60	同名候选，未证绑定	match	未知	M18-0006 L422	AgendaCalendar_SelectRaceId, HeaderDateNextDay_OnClickId			
+M18	1254	DateYMD_GetMaxDayOfMonth	1	CDateYMD::GetMaxDayOfMonth	0x6f3bd0	同名候选，未证绑定	match	未知	M18-0033 L118	无			
+M18	1315	GameManager_NewInvestmentCyclist	2	GameProcess_InvestmentCyclist::NewInvestmentCyclist	0x345f40	同名候选，未证绑定	match	未知	M18-0067 L1	无		IDcyclist_season	
+M18	1323	GameManager_GetTeamInvestmentType	2	LibGameManager_GetTeamInvestmentType	0xf06b0	词根候选，未证绑定	unknown	未知	M18-0049 L1	无			
+M18	1549	IRC_ReceiveInRaceCharacBonus	1	GameProcess_InvestmentCyclist::vecGetCyclistCaracBonus	0x347910	词根候选，未证绑定	match	未知	M18-0038 L1	无			
+M18	1550	IRC_GetCyclistInRaceCharacBonus	2	GameProcess_InvestmentCyclist::UpdateCyclistBonus	0x347170	词根候选，未证绑定	match	未知	M18-0039 L417	无			
+M19	242	Join_GetListSize	3	来源锚点 CProCyclistTrainingData::EncodeCopyTraining	0x464610	仅同篇，未建立映射	unknown	未知	M19-0012 L1	BuildRaceCyclistNamesSubset			
+M19	243	Join_iListGet	4	DBS_CColumn::GetListSize	0x7d7ab0	词根候选，未证绑定	match	未知	M19-0024 L438	BuildRaceCyclistNamesSubset			
+M19	246	Join_iSet	4	来源锚点 GM2_CGameProcess_Training::InitCaracProgressionSaving	0x45a180	仅同篇，未建立映射	unknown	未知	M19-0059 L1	AcquireOfferId, AskForDayTurn			
+M19	248	Join_szSet	4	来源锚点 GM2_CGameProcess_Training::NotifySaveDbServer	0x45a0f0	仅同篇，未建立映射	unknown	未知	M19-0033 L1	CreateSlotInfo, Create_ProCyclist			
+M19	254	Join_SetListSize	4	来源锚点 GM2_CGameProcess_Training::NotifySaveDbServer	0x45a0f0	仅同篇，未建立映射	unknown	未知	M19-0033 L1	CleanRoster, Tools_iListAddItem			
+M19	255	Join_iListSet	5	来源锚点 GM2_CGameProcess_Training::NotifySaveDbServer	0x45a0f0	仅同篇，未建立映射	unknown	未知	M19-0033 L1	FixProcyclist_MultiRoster, GiveOrderToEquipiers			
+M19	869	GameManager_GetCyclistTrainingFatigue	2	LibGameManager_GetCyclistTrainingPreparation	0xe3110	词根候选，未证绑定	unknown	未知	M19-0036 L1	New_ProCyclist_Training, PreparationGraph_DrawGraph			
+M19	1053	GameManager_GetHumanTeam	0	RegSignal_GetHumanTeam::Fire	0x15b320	词根候选，未证绑定	match	未知	M19-0064 L234	GetMySeasonTeamId		fkIDworkplan	
+M19	1060	GameManager_SetTrainerAndExercise	2	来源锚点 GM2_CGameProcess_Training::InitProgressionCurve	0x45f350	仅同篇，未建立映射	unknown	未知	M19-0051 L1	无			
+M19	1140	GameManager_NotifySaveDbServer	0	GM2_CGameProcess_Training::NotifySaveDbServer	0x45a0f0	同名候选，未证绑定	unknown	未知	M19-0033 L1	DBManager_OnSaveDB			
+M19	1141	GameManager_NotifyLoadGame	0	GM2_CGameProcess_Training::NotifyLoadGame	0x459e20	同名候选，未证绑定	match	未知	M19-0018 L331	Dialbox_DBError_OnClickId, GameItem_Click			
+M19	1148	GetWeeklyProgression	2	GM2_CGameProcess_Training::GetRiderProgressionBias	0x45c640	词根候选，未证绑定	match	未知	M19-0068 L72	无		gene_b_allowrace;gene_i_birthdate	
+M19	1234	DateYMD_GetCurrentDate	0	GM2_CAbstractGameManager::UpdateDate	0x211f50	词根候选，未证绑定	match	未知	M19-0040 L534	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M19	1235	DateYMD_GetCurrentYear	0	来源锚点 GM2_CGameProcess_CyclistRandomInit::InitLimitCharac	0x2f2c10	仅同篇，未建立映射	unknown	未知	M19-0069 L1	BilanFinance_SelectGraph, BuildSeasonProgramDetails		gene_i_birthdate	
+M19	1236	DateYMD_GetCurrentMonth	0	来源锚点 GM2_CGameProcess_CyclistRandomInit::InitLimitCharac	0x2f2c10	仅同篇，未建立映射	unknown	未知	M19-0069 L1	GetCurrentNumSeasonSteps, GetNormalizedDate		gene_i_birthdate	
+M19	1237	DateYMD_GetCurrentDay	0	来源锚点 GM2_CGameProcess_CyclistRandomInit::InitLimitCharac	0x2f2c10	仅同篇，未建立映射	unknown	未知	M19-0069 L1	GetNormalizedDate, IsRenewActionUnavailable		gene_i_birthdate	
+M19	1247	DateYMD_GetWeekNumber	1	CDateYMD::GetWeekNumber	0x6f4150	同名候选，未证绑定	match	未知	M19-0037 L1	BuildScoutTerritory, New_ProCyclist_Training			
+M19	1259	DateYMD_Check	none	来源锚点 LibGameManager_iGetTrainingXpEvolution	0xeed00	仅同篇，未建立映射	unknown	未知	M19-0042 L1	无			
+M19	1270	GameManager_ProCyclistAddPComp	1	ProCyclist::InitProcyclistCalendarPoint	0x4e2330	词根候选，未证绑定	match	未知	M19-0075 L1	ProCyclist_SkillTree_ClickId			
+M19	1276	GameManager_GetSkillLevel	1	来源锚点 GM2_CGameProcess_Training::InitYear	0x456b90	仅同篇，未建立映射	unknown	未知	M19-0074 L1	NewProCyclist_FicheContract, NewProCyclist_LeaderRequests			
+M19	1278	GameManager_SkillTree_MentalBonus	0	来源锚点 GM2_CGameProcess_Training::WeekTurn	0x458630	仅同篇，未建立映射	unknown	未知	M19-0039 L1	无			
+M19	1296	GameManager_GetProgressionValue	3	GM2_CGameProcess_Training::GetRiderProgressionBias	0x45c640	词根候选，未证绑定	match	未知	M19-0068 L72	无		gene_b_allowrace;gene_i_birthdate	
+M19	1306	GameManager_ComputeTrainingProgram	0	CFitnessProfile_ProCyclist::ComputeTrainingProgram	0x1f5630	同名候选，未证绑定	match	未知	M19-0028 L1	ProCyclist_Training_OnClickId			
+M19	1307	GameManager_ClearTrainingProgram	0	CFitnessProfile_ProCyclist::ClearTrainingProgram	0x1f5d20	同名候选，未证绑定	match	未知	M19-0029 L1	ProCyclist_Training_OnClickId			
+M19	1308	GameManager_fGetLevelUpTypeRiderRatio	2	CProCyclistTrainingData::fGetLevelUpTypeRiderRatio	0x462dc0	同名候选，未证绑定	match	未知	M19-0030 L218	无			
+M19	1309	GameManager_iGetTrainingXpEvolution	1	LibGameManager_iGetTrainingXpEvolution	0xeed00	词根候选，未证绑定	unknown	未知	M19-0042 L1	无			
+M19	1310	GameManager_iGetRemainingTarget	1	LibGameManager_iGetRemainingTarget	0xef0e0	词根候选，未证绑定	unknown	未知	M19-0032 L731	New_ProCyclist_Training, ProCyclist_Training_OnRefresh			
+M19	1609	OptionLibrary_GetIntOption	1	来源锚点 LibGameManager_SetProcyclistTrainingBlock	0xeda40	仅同篇，未建立映射	unknown	未知	M19-0034 L1	CMConstructor, CreateSystem			
+M19	1663	GetGameMode	0	RegSignal_GetGameMode::Fire	0xa6ae0	词根候选，未证绑定	match	未知	M19-0066 L234	AskForDayTurn, CheckBlockingInterruption			
+M19	1687	GetProgressionSlopeZone	1	PersistentTools::GetProgressionSlopeZone	0x4e0a60	同名候选，未证绑定	match	未知	M19-0068 L333	无		gene_b_allowrace;gene_i_birthdate	
+M19	1700	ComputeProgression	6	GM2_CGameProcess_Training::ComputeProgressionLevel	0x45d7d0	词根候选，未证绑定	unknown	未知	M19-0076 L234	ProCyclistCaracUp_OnClickId, ProCyclistCaracUp_OnRefresh		fkIDworkplan	
+M20	177	Database_SendSynchronization	1	GM2_News::Send	0x251fe0	词根候选，未证绑定	match	未知	M20-0042 L504	AcquireOfferId, AskForDayTurn			
+M20	205	DB_AddRow	3	DBS_CAccessor::AddRow	0x7bb6f0	同名候选，未证绑定	match	未知	M20-0077 L234	AcquireOfferId, CreateSlotInfo		fkIDnews_type;gene_strID_formatedObject	
+M20	210	DB_DeleteNow	2	来源锚点 GM2_CGameProcess_TrainingStages::CharacBonus_Dayturn	0x469d10	仅同篇，未建立映射	unknown	未知	M20-0018 L1	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M20	211	DB_DeleteAllRows	2	来源锚点 GM2_CGameProcess_TrainingStages::Init	0x465e60	仅同篇，未建立映射	unknown	未知	M20-0019 L1	BuildDatabase, BuildLoadGameListForm			
+M20	212	DB_IsKey	3	DBS_CAccessor::IsKey	0x7bb660	同名候选，未证绑定	match	未知	M20-0073 L234	AddRowResults, BuildCalendarListForm			
+M20	218	Join	2,3,4,5,6	DBS_CDatabase::Join	0x7b3700	同名候选，未证绑定	unknown	未知	M20-0069 L234	AIPlus_Title_UpdateCyclist			
+M20	221	Join_GetNumRows	1	DBS_CAccessor::Join	0x7babe0	词根候选，未证绑定	unknown	未知	M20-0063 L234	Agenda_GetNextIncomingRace			
+M20	228	Join_Sort	2	DBS_CDatabase::Join	0x7b3700	词根候选，未证绑定	unknown	未知	M20-0069 L234	Agenda_GetNextIncomingRace			
+M20	233	Join_GetRow	4	来源锚点 TrainingStages::InitStageCommon	0x4e9b10	仅同篇，未建立映射	unknown	未知	M20-0062 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M20	239	Join_iGet	3	DBS_CAccessor::iGet	0x7bc020	同名候选，未证绑定	match	未知	M20-0067 L234	AIPlus_Title_UpdateCyclist			
+M20	241	Join_szGet	3	DBS_CAccessor::Join	0x7babe0	词根候选，未证绑定	unknown	未知	M20-0063 L234	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M20	242	Join_GetListSize	3	来源锚点 GM2_CGameProcess_TrainingStages::FillMassifData	0x46dbe0	仅同篇，未建立映射	unknown	未知	M20-0014 L1	BuildRaceCyclistNamesSubset			
+M20	246	Join_iSet	4	DBS_CAccessor::iSet	0x7bc8f0	同名候选，未证绑定	match	未知	M20-0066 L234	AcquireOfferId, AskForDayTurn			
+M20	254	Join_SetListSize	4	DBS_CColumn::GetListSize	0x7d7ab0	词根候选，未证绑定	match	未知	M20-0048 L524	CleanRoster, Tools_iListAddItem			
+M20	255	Join_iListSet	5	DBS_CColumn::GetListSize	0x7d7ab0	词根候选，未证绑定	match	未知	M20-0049 L129	FixProcyclist_MultiRoster, GiveOrderToEquipiers			
+M20	258	Join_GetLastTableColumnId	1	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M20-0061 L234	无			
+M20	263	Subset_SelectColumn	2	来源锚点 TrainingStages::InitStageCommon	0x4e9b10	仅同篇，未建立映射	unknown	未知	M20-0065 L1	BuildTeamMultiSubset, CreateOfferCyclistSubset			
+M20	265	Subset_SelectAllColumns	2	来源锚点 TrainingStages::InitStageCommon	0x4e9b10	仅同篇，未建立映射	unknown	未知	M20-0065 L1	无			
+M20	276	Operator_iAddCondition	4	来源锚点 TrainingStages::InitStageCommon	0x4e9b10	仅同篇，未建立映射	unknown	未知	M20-0065 L1	无			
+M20	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M20-0068 L1	无			
+M20	283	Query_ExecuteKeepCondition	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M20-0065 L234	FastListForm_FilterByIntEqual, FastListForm_FilterByIntLess			
+M20	298	Query_SelectTable	2	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M20-0065 L234	ColumnTitle_LinkQuery, FastListForm_BuildFilterQuery			
+M20	303	TableSubset_SelectAllRows	2	DBS_CTableSubset::SetRowSelection	0x7caf90	词根候选，未证绑定	unknown	未知	M20-0068 L154	FastListForm_BuildFilterQuery, FastListForm_BuildTitleJoin			
+M20	915	GameManager_DayTurn	1	GM2_CGameProcess_TrainingStages::DayTurn	0x4670f0	同名候选，未证绑定	match	未知	M20-0051 L525	System_CM5_OnDayTurn			
+M20	1053	GameManager_GetHumanTeam	0	RegSignal_GetHumanTeam::Fire	0x15b320	词根候选，未证绑定	match	未知	M20-0074 L234	GetMySeasonTeamId			
+M20	1125	GameManager_GetTrainingCampCost	2	GM2_CGameProcess_TrainingStages::GetTrainingCampCost	0x468180	同名候选，未证绑定	match	未知	M20-0029 L1	Dialbox_BookStage_UpdateCost, GetTrainingCampCost		fkIDtype_stage	
+M20	1129	GameManager_CancelStage	1	GM2_CGameProcess_TrainingStages::CancelStage	0x468fa0	同名候选，未证绑定	match	未知	M20-0042 L1	无			
+M20	1130	GameManager_SendNewsStageConfirmation	1	GM2_CGameProcess_TrainingStages::SendNewsStageConfirmation	0x46af80	同名候选，未证绑定	match	未知	M20-0040 L1	Dialbox_BookStage_Click			
+M20	1207	GetCyclistCarac	3	来源锚点 GM2_CGameProcess_TrainingStages::SendNewsStageConfirmation	0x46af80	仅同篇，未建立映射	unknown	未知	M20-0011 L1	Generic_CustomCompare			
+M20	1216	SetDebugCaracValue	3	来源锚点 GM2_CGameProcess_TrainingStages::CancelStage	0x468fa0	仅同篇，未建立映射	unknown	未知	M20-0012 L1	无			
+M20	1241	DateYMD_AddDay	2	CDateYMD::CheckDate	0x6f36a0	词根候选，未证绑定	match	未知	M20-0058 L234	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M20	1251	DateYMD_DiffInDay	3	CDateYMD::DiffInDay	0x6f3c60	同名候选，未证绑定	match	未知	M20-0057 L219	AgendaCalendar_SelectRaceId, HeaderDateNextDay_OnClickId			
+M20	1253	DateYMD_IsLeapYear	none	CDateYMD::CheckDate	0x6f35c0	词根候选，未证绑定	mismatch	未知	M20-0060 L1	无	rva_conflict		
+M20	1254	DateYMD_GetMaxDayOfMonth	1	CDateYMD::GetMaxDayOfMonth	0x6f3bd0	同名候选，未证绑定	match	未知	M20-0060 L62	无			
+M20	1259	DateYMD_Check	none	CDateYMD::CheckDate	0x6f36a0	词根候选，未证绑定	match	未知	M20-0059 L1	无			
+M20	1663	GetGameMode	0	来源锚点 GM2_News::Send	0x251fe0	仅同篇，未建立映射	unknown	未知	M20-0077 L1	AskForDayTurn, CheckBlockingInterruption		fkIDnews_type;gene_strID_formatedObject	
+M21	5	RunCommand	1	来源锚点 GM2_CGameProcess_Fitness::m_fnConsoleAction	0x1ff090	仅同篇，未建立映射	unknown	未知	M21-0067 L1	GameConsole_KeyDown			
+M21	80	fmin	2	来源锚点 GM2_CGameProcess_Fitness::GetCaracProfile	0x1fada0	仅同篇，未建立映射	unknown	未知	M21-0030 L1	AbstractSlider_GaugeSetValue, AbstractSlider_GetRatioFromPos			
+M21	81	fmax	2	来源锚点 GM2_CGameProcess_Fitness::GetCaracProfile	0x1fada0	仅同篇，未建立映射	unknown	未知	M21-0030 L1	AbstractSlider_GaugeSetValue, AbstractSlider_GetRatioFromPos			
+M21	84	fclamp	3	来源锚点 GM2_CGameProcess_Fitness::SetCaracValue	0x1faec0	仅同篇，未建立映射	unknown	未知	M21-0031 L1	GetApproximatelyPotentiel			
+M21	90	getratio	3	来源锚点 cCaracProfile::ComputeRaceCaracsProfile	0x1df2a0	仅同篇，未建立映射	unknown	未知	M21-0035 L1	CategoryEval_SetCarac, CustomFieldInterest_Select			
+M21	91	getbetween	3	来源锚点 cCaracProfile::ComputeRaceCaracsProfile	0x1df2a0	仅同篇，未建立映射	unknown	未知	M21-0035 L1	AIDRAW_CommitValue, ColorInterPolation			
+M21	171	Database_Save	4	GM2_CGameProcess_Fitness::NotifySaveDbServer	0x1f9940	词根候选，未证绑定	match	未知	M21-0036 L1	DBManager_OnSaveDB		peak_value;value_f_prepa	
+M21	177	Database_SendSynchronization	1	DBS_CDatabaseData::SendSynchronization	0x7c15e0	同名候选，未证绑定	match	未知	M21-0076 L612	AcquireOfferId, AskForDayTurn		fkIDfirst_stage;gene_i_computed_date	
+M21	205	DB_AddRow	3	来源锚点 GM2_CGameProcess_Fitness::CreateNewU23	0x1fbe00	仅同篇，未建立映射	unknown	未知	M21-0016 L1	AcquireOfferId, CreateSlotInfo			
+M21	206	DB_AddRowSpecificKey	4	来源锚点 GM2_CGameProcess_Fitness::CreateNewU23	0x1fbe00	仅同篇，未建立映射	unknown	未知	M21-0016 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist			
+M21	212	DB_IsKey	3	来源锚点 GM2_CGameProcess_Fitness::CreateNewU23	0x1fbe00	仅同篇，未建立映射	unknown	未知	M21-0016 L1	AddRowResults, BuildCalendarListForm			
+M21	240	Join_fGet	3	来源锚点 GM2_CGameProcess_Fitness::InitNewGen	0x1f8c10	仅同篇，未建立映射	unknown	未知	M21-0010 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId			
+M21	247	Join_fSet	4	来源锚点 GM2_CGameProcess_Fitness::m_fnConsoleAction	0x1ff090	仅同篇，未建立映射	unknown	未知	M21-0070 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId		peak_value;value_f_FIT	
+M21	248	Join_szSet	4	来源锚点 CFitnessProfile::LoadFromDB	0x1e91d0	仅同篇，未建立映射	unknown	未知	M21-0085 L1	CreateSlotInfo, Create_ProCyclist			
+M21	276	Operator_iAddCondition	4	来源锚点 GM2_CGameProcess_Fitness::GenerateTeamRaceParticipate	0x1fc590	仅同篇，未建立映射	unknown	未知	M21-0065 L1	无			
+M21	808	GameManager_ComputeTeamValue	1	GM2_CGameProcess_TeamManager::ComputeTeamValue	0x440650	同名候选，未证绑定	match	未知	M21-0048 L65	GetCustomTeamRank			
+M21	869	GameManager_GetCyclistTrainingFatigue	2	GM2_CGameProcess_Fitness::GetCyclistTrainingPreparation	0x1fb980	词根候选，未证绑定	match	未知	M21-0033 L1	New_ProCyclist_Training, PreparationGraph_DrawGraph			
+M21	910	GameManager_CreateU23Team	3	GM2_CGameProcess_Fitness::UpdateFitnessObjectiveTeam	0x201f50	词根候选，未证绑定	unknown	未知	M21-0062 L1	TeamU23Management_OnClickId			
+M21	915	GameManager_DayTurn	1	CFitnessProfile_Career::DayTurn	0x1ef5b0	同名候选，未证绑定	match	未知	M21-0081 L155	System_CM5_OnDayTurn		value_i_preseason	
+M21	994	GameManager_CreateNewProCyclist	3	LibGameManager_CreateNewProCyclist	0xd1cc0	词根候选，未证绑定	unknown	未知	M21-0021 L128	CreateProCyclist2_NextPage, ProCyclistCreation_OnInitGame		value_f_potentiel	
+M21	997	GameManager_GetRiderTypeScore	2	来源锚点 GM2_CGameProcess_Fitness::BuildMapRanks	0x1fc1a0	仅同篇，未建立映射	unknown	未知	M21-0023 L1	ProCyclistTeam_OnSetTeamID, Radar_AddStatCyclist			
+M21	1113	GetIsInterSeason	1	GM2_CGameProcess_Fitness::InterSeason	0x1f8a50	词根候选，未证绑定	match	未知	M21-0007 L1	DashBoardPlanner_OnRefresh, GetCustomTeamRank		gene_i_birthdate	
+M21	1140	GameManager_NotifySaveDbServer	0	GM2_CGameProcess_Fitness::NotifySaveDbServer	0x1f9940	同名候选，未证绑定	match	未知	M21-0038 L258	DBManager_OnSaveDB			
+M21	1142	GameManager_GetCyclistForme	1	LibGameManager_GetCyclistForme	0xdf780	词根候选，未证绑定	unknown	未知	M21-0041 L48	FitnessBehavior_OnSetRiderId, RoadRiderStatus_UpdateCyclist		fkIDrace	
+M21	1146	GameManager_GetCyclistPeakValue	none	GameProcess_InvestmentCyclist::ComputeInvestmentCyclistIA	0x348fa0	词根候选，未证绑定	match	未知	M21-0039 L492	无			
+M21	1149	SetCyclistRaceDay	none	来源锚点 GM2_CGameProcess_Fitness::EndStage	0x1f8d40	仅同篇，未建立映射	unknown	未知	M21-0008 L1	无			
+M21	1151	GameManager_FitnessRebuildRanks	0	GM2_CGameProcess_Fitness::BuildMapRanks	0x1fc1a0	词根候选，未证绑定	match	未知	M21-0023 L1	无			
+M21	1205	GetFitnessPeakValues	2	GM2_CGameProcess_Fitness::GetCyclistAllPeakCoeffs	0x1fa7f0	词根候选，未证绑定	match	未知	M21-0015 L1	PeakDetails_SetCyclistID			
+M21	1206	GetCyclistAllPeakCoeffs	2	GM2_CGameProcess_Fitness::GetCyclistAllPeakCoeffs	0x1fa7f0	同名候选，未证绑定	match	未知	M21-0015 L1	PeakDetails_SetCyclistID			
+M21	1207	GetCyclistCarac	3	cCaracProfile::ComputeRaceCaracsProfile	0x1df2a0	词根候选，未证绑定	match	未知	M21-0035 L1	Generic_CustomCompare			
+M21	1214	GetCyclistBestCategoryId	1	LibGameManager_GetCyclistBestMainRiderTypes	0xe76c0	词根候选，未证绑定	unknown	未知	M21-0006 L142	无			
+M21	1216	SetDebugCaracValue	3	GM2_CGameProcess_Fitness::SetCaracValue	0x1faec0	词根候选，未证绑定	match	未知	M21-0014 L1	无			
+M21	1219	GameManager_fGetPotentialTypeRider	2	LibGameManager_fGetPotentialTypeRider	0xe7cd0	词根候选，未证绑定	unknown	未知	M21-0013 L320	Radar_AddPotCyclist			
+M21	1245	DateYMD_GetWeekDay	1	CDateYMD::GetWeekDay	0x6f4080	同名候选，未证绑定	match	未知	M21-0089 L1	NewAgendaCalendar, NewMonthly_Calendar		value_i_preseason	
+M21	1247	DateYMD_GetWeekNumber	1	CDateYMD::GetWeekNumber	0x6f4150	同名候选，未证绑定	match	未知	M21-0087 L232	BuildScoutTerritory, New_ProCyclist_Training		peak_value	
+M21	1251	DateYMD_DiffInDay	3	CDateYMD::DiffInDay	0x6f3c60	同名候选，未证绑定	match	未知	M21-0088 L126	AgendaCalendar_SelectRaceId, HeaderDateNextDay_OnClickId		peak_value	
+M21	1254	DateYMD_GetMaxDayOfMonth	1	CDateYMD::AddDay	0x6f3950	词根候选，未证绑定	match	未知	M21-0096 L234	无			
+M21	1258	DateYMD_GetWeekDayLoc	1	CWeekDay::ToString	0x6f4770	词根候选，未证绑定	match	未知	M21-0094 L234	NewAgendaCalendar, PopupAgenda_BuildAgenda			
+M21	1260	DateYMD_GetString	2	CDateYMD::ToString	0x6f4300	词根候选，未证绑定	match	未知	M21-0093 L234	BuildListResults, BuildRaceInfo			
+M21	1264	Event_GetEvent	2	GameProcess_Event::GetEvent	0x324840	同名候选，未证绑定	match	未知	M21-0091 L234	Assistant_Planner_OnClickId, ComputeInterseasonBudget		value_i_preseason	
+M21	1306	GameManager_ComputeTrainingProgram	0	CFitnessProfile_ProCyclist::ComputeTrainingProgram	0x1f5630	同名候选，未证绑定	match	未知	M21-0089 L708	ProCyclist_Training_OnClickId		value_i_preseason	
+M21	1307	GameManager_ClearTrainingProgram	0	LibGameManager_ClearTrainingProgram	0xee9b0	词根候选，未证绑定	unknown	未知	M21-0044 L109	ProCyclist_Training_OnClickId			
+M22	1148	GetWeeklyProgression	2	GM2_CGameProcess_Fitness::GetWeeklyProgression	0x1fab20	同名候选，未证绑定	match	未知	M22-0038 L1	无			
+M22	1219	GameManager_fGetPotentialTypeRider	2	CProCyclistTrainingData::TypeRiderIdToTimeSlot	0x464a40	词根候选，未证绑定	match	未知	M22-0018 L123	Radar_AddPotCyclist			
+M23	205	DB_AddRow	3	来源锚点 cFitnessNews::Trigger	0x1e6f30	仅同篇，未建立映射	unknown	未知	M23-0042 L1	AcquireOfferId, CreateSlotInfo		IDnews;fkIDnews_type	
+M23	213	DB_GetRow	none	来源锚点 cFitnessNews::Trigger	0x1e6f30	仅同篇，未建立映射	unknown	未知	M23-0034 L1	无			
+M23	246	Join_iSet	4	来源锚点 CFitnessProfile_Career::FatigueBashOnPeak	0x1f1f40	仅同篇，未建立映射	unknown	未知	M23-0019 L1	AcquireOfferId, AskForDayTurn			
+M23	247	Join_fSet	4	来源锚点 CFitnessProfile_Career::FatigueBashOnPeak	0x1f1f40	仅同篇，未建立映射	unknown	未知	M23-0019 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId			
+M23	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M23-0041 L234	无		peak_value	
+M23	721	IRS_SetCyclistEnergy	none	IRS3_CRoadCyclist::GetEnergyRatioWithFreshness	0x68afd0	词根候选，未证绑定	match	未知	M23-0003 L1	无			
+M23	723	IRS_SetAllCyclistEnergy	none	IRS3_CRoadCyclist::GetEnergyRatioWithFreshness	0x68afd0	词根候选，未证绑定	match	未知	M23-0003 L1	无			
+M23	869	GameManager_GetCyclistTrainingFatigue	2	LibGameManager_GetCyclistTrainingFatigue	0xe34f0	词根候选，未证绑定	unknown	未知	M23-0014 L1	New_ProCyclist_Training, PreparationGraph_DrawGraph			
+M23	972	GameManager_GetStageType	1	CTStageDataManager::fGetStageFatigueCost	0x1307c0	词根候选，未证绑定	match	未知	M23-0022 L1	AddRowResults, BuildRaceData			
+M23	1033	GameManager_GetBashFatigue	none	LibGameManager_GetBashFatigue	0xca400	词根候选，未证绑定	unknown	未知	M23-0020 L1	无			
+M23	1053	GameManager_GetHumanTeam	0	RegSignal_GetHumanTeam::Fire	0x15b320	词根候选，未证绑定	match	未知	M23-0038 L1	GetMySeasonTeamId			
+M23	1142	GameManager_GetCyclistForme	1	来源锚点 CFitnessProfile_Career::FatigueBashOnPeak	0x1f1f40	仅同篇，未建立映射	unknown	未知	M23-0019 L1	FitnessBehavior_OnSetRiderId, RoadRiderStatus_UpdateCyclist			
+M23	1144	GameManager_GetFitnessPalier	1	CFitnessProfile_Career::InjuryBashOnPeak	0x1f1fc0	词根候选，未证绑定	match	未知	M23-0025 L1	FitnessBehavior_OnSetRiderId, GetPreSeasonFormattedEffect		fkIDinjury;gene_b_allowrace	
+M23	1145	GameManager_GetCyclistFatigue	1	GM2_CGameProcess_Fitness::GetCyclistFatigue	0x1fa6d0	同名候选，未证绑定	match	未知	M23-0021 L27	RiderDetails_OnSetCyclistID			
+M23	1146	GameManager_GetCyclistPeakValue	none	CFitnessProfile::PeakReached	0x1e8160	词根候选，未证绑定	match	未知	M23-0033 L696	无			
+M23	1147	GameManager_GetCyclistFreshness	1	LibGameManager_GetCyclistFreshness	0xdf990	词根候选，未证绑定	unknown	未知	M23-0016 L1	RiderDetails_OnSetCyclistID		value_f_freshness	
+M23	1151	GameManager_FitnessRebuildRanks	0	CFitnessProfile_Career::FatigueBashOnPeak	0x1f1f40	词根候选，未证绑定	match	未知	M23-0019 L1	无			
+M23	1205	GetFitnessPeakValues	2	CFitnessProfile::RecordFitPeakHistory	0x1e82e0	词根候选，未证绑定	match	未知	M23-0027 L1	PeakDetails_SetCyclistID			
+M23	1206	GetCyclistAllPeakCoeffs	2	CFitnessProfile_Career::GetPeakCoeffs	0x1f2e50	词根候选，未证绑定	match	未知	M23-0007 L94	PeakDetails_SetCyclistID			
+M23	1240	DateYMD_AddMonth	2	CDateYMD::AddMonth	0x6f37b0	同名候选，未证绑定	unknown	未知	M23-0031 L1	NewDialbox_ProCyclistMonthlyXp, New_Popup_Progression			
+M23	1241	DateYMD_AddDay	2	CDateYMD::AddDay	0x6f3950	同名候选，未证绑定	match	未知	M23-0028 L1	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M23	1253	DateYMD_IsLeapYear	none	CDateYMD::IsLeapYear	0x6f3b70	同名候选，未证绑定	unknown	未知	M23-0029 L45	无			
+M23	1254	DateYMD_GetMaxDayOfMonth	1	CDateYMD::GetMaxDayOfMonth	0x6f3bd0	同名候选，未证绑定	match	未知	M23-0028 L149	无			
+M23	1276	GameManager_GetSkillLevel	1	GM2_CGameProcess_SkillTree::SkillTree_TrainingFatigueIncrease	0x3eb4c0	词根候选，未证绑定	match	未知	M23-0012 L1	NewProCyclist_FicheContract, NewProCyclist_LeaderRequests			
+M24	205	DB_AddRow	3	DBS_CAccessor::AddRow	0x7bb6f0	同名候选，未证绑定	match	未知	M24-0059 L234	AcquireOfferId, CreateSlotInfo			
+M24	210	DB_DeleteNow	2	DBS_CAccessor::DeleteNow	0x7bb910	同名候选，未证绑定	match	未知	M24-0056 L234	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M24	213	DB_GetRow	none	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M24-0063 L122	无			
+M24	218	Join	2,3,4,5,6	来源锚点 GM2_CAbstractGameManager::CyclistWithdrawal	0x2142e0	仅同篇，未建立映射	unknown	未知	M24-0068 L1	AIPlus_Title_UpdateCyclist			
+M24	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M24-0064 L180	Agenda_GetNextIncomingRace		gene_i_computed_date	
+M24	226	Join_GetDataType	1	DBS_CColumn::SetIntData	0x7d8660	词根候选，未证绑定	match	未知	M24-0058 L234	FastListForm_BuildTitle, FastListForm_OnSetVariables			
+M24	230	Join_Count	none	来源锚点 GM2_CAbstractGameManager::GetRaceCurrentStageID	0x20e430	仅同篇，未建立映射	unknown	未知	M24-0065 L1	无		gene_i_computed_date	
+M24	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M24-0063 L122	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M24	239	Join_iGet	3	DBS_CAccessor::iGet	0x7bc020	同名候选，未证绑定	match	未知	M24-0050 L234	AIPlus_Title_UpdateCyclist		fkIDinjury;gene_i_phase	
+M24	240	Join_fGet	3	来源锚点 GM2_CGameProcess_Injuries::GetPhysicianTalent	0x3393d0	仅同篇，未建立映射	unknown	未知	M24-0027 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId			
+M24	246	Join_iSet	4	来源锚点 GM2_CAbstractGameManager::CyclistWithdrawal	0x2142e0	仅同篇，未建立映射	unknown	未知	M24-0068 L1	AcquireOfferId, AskForDayTurn			
+M24	247	Join_fSet	4	来源锚点 GM2_CGameProcess_Injuries::ManageAggravation	0x33ee30	仅同篇，未建立映射	unknown	未知	M24-0035 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId			
+M24	262	Subset_SelectTable2	2	来源锚点 GM2_CGameProcess_Injuries::GetPhysicianID	0x339a70	仅同篇，未建立映射	unknown	未知	M24-0026 L1	无			
+M24	263	Subset_SelectColumn	2	来源锚点 GM2_CGameProcess_Injuries::FindRandomHealthProblem	0x33bbb0	仅同篇，未建立映射	unknown	未知	M24-0025 L1	BuildTeamMultiSubset, CreateOfferCyclistSubset			
+M24	264	Subset_SelectAllRows	2	来源锚点 GM2_CGameProcess_Injuries::GetPhysicianID	0x339a70	仅同篇，未建立映射	unknown	未知	M24-0026 L1	BuildRaceCyclistNamesSubset, Charte_CreateSubRiders			
+M24	266	Condition_iSet	none	DBS_CCondition::AddCondition	0x7cca50	词根候选，未证绑定	match	未知	M24-0062 L234	无		gene_i_computed_date	
+M24	275	Operator_Add_OperatorCondition	2	DBS_CCondition::AddCondition	0x7cca50	词根候选，未证绑定	match	未知	M24-0062 L234	BuildRaceCyclistNamesSubset, ComputeInterseasonBudget		gene_i_computed_date	
+M24	276	Operator_iAddCondition	4	DBS_CCondition::AddCondition	0x7cca50	词根候选，未证绑定	match	未知	M24-0062 L234	无		gene_i_computed_date	
+M24	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M24-0065 L220	无		gene_i_computed_date	
+M24	283	Query_ExecuteKeepCondition	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M24-0065 L220	FastListForm_FilterByIntEqual, FastListForm_FilterByIntLess		gene_i_computed_date	
+M24	290	Query_SelectWhereIntEqual	3	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M24-0061 L234	CombinedFilter_RunQuery, FastListForm_FilterByIntEqual		gene_i_computed_date	
+M24	298	Query_SelectTable	2	来源锚点 GM2_CGameProcess_Injuries::GetPhysicianID	0x339a70	仅同篇，未建立映射	unknown	未知	M24-0026 L1	ColumnTitle_LinkQuery, FastListForm_BuildFilterQuery			
+M24	703	GetCurrentStageID	0	GM2_CAbstractGameManager::GetRaceCurrentStageID	0x20e430	词根候选，未证绑定	unknown	未知	M24-0063 L1	DashBoard_OnRefresh, GetStageIsTT			
+M24	761	GetWithdrawalCyclistDistance	none	GM2_CAbstractGameManager::CyclistWithdrawal	0x2142e0	词根候选，未证绑定	unknown	未知	M24-0067 L1	无			
+M24	998	GameManager_CreateDebugInjury	2	GM2_CGameProcess_Injuries::CreateDebugInjury	0x3356b0	同名候选，未证绑定	match	未知	M24-0032 L80	TabRiders_InfoPanel_OnClickId		fkIDcyclist_state	
+M24	999	GameManager_RemoveDebugInjury	1	GM2_CGameProcess_Injuries::RemoveCyclistInjury	0x339fb0	词根候选，未证绑定	match	未知	M24-0006 L316	TabRiders_InfoPanel_OnClickId			
+M24	1000	GameManager_EvalInjuryTimeLeft	none	GM2_CAbstractGameManager::GetRaceTimeLeft	0x2188a0	词根候选，未证绑定	unknown	未知	M24-0060 L1	无		gene_i_computed_date	
+M24	1389	IRC_RiderWithdrawal	1	GM2_CAbstractGameManager::CyclistWithdrawal	0x2142e0	词根候选，未证绑定	unknown	未知	M24-0066 L234	无		fkIDrace;gene_b_allowrace	
+M25	1219	GameManager_fGetPotentialTypeRider	2	cCaracProfile::SetPotential	0x1de010	词根候选，未证绑定	match	未知	M25-0005 L193	Radar_AddPotCyclist		value_f_potentiel	
+M26	876	GameManager_bGainCaracOnLevelUp	1	LibGameManager_bGainCaracOnLevelUp	0xe2610	词根候选，未证绑定	unknown	未知	M26-0026 L1	ProCyclistLevelUp_Click			
+M26	1308	GameManager_fGetLevelUpTypeRiderRatio	2	CProCyclistTrainingData::fGetLevelUpTypeRiderRatio	0x462dc0	同名候选，未证绑定	match	未知	M26-0027 L1	无		value	
+M27	213	DB_GetRow	none	来源锚点 GM2_CGameProcess_ManagerSatisfaction::UpdateProcyclistObjectivesRewards	0x3605c0	仅同篇，未建立映射	unknown	未知	M27-0058 L1	无		fkIDlast_stage;gene_i_number_stages	
+M27	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M27-0060 L234	AIPlus_Title_UpdateCyclist			
+M27	239	Join_iGet	3	来源锚点 GM2_CGameProcess_ManagerSatisfaction::UpdateProcyclistObjectivesRewards	0x3605c0	仅同篇，未建立映射	unknown	未知	M27-0058 L1	AIPlus_Title_UpdateCyclist		fkIDlast_stage;gene_i_number_stages	
+M27	873	GameManager_GetLevelProCyclist	1	ProCyclist::GetLevel	0x4e1d90	词根候选，未证绑定	match	未知	M27-0003 L257	CheckPassMaterialPicto, NewDialbox_ProCyclistCaracUp			
+M27	1270	GameManager_ProCyclistAddPComp	1	ProCyclist::GetPComp	0x4e1fe0	词根候选，未证绑定	unknown	未知	M27-0033 L1	ProCyclist_SkillTree_ClickId		value_i_pcomp	
+M27	1271	GameManager_GetProCyclistPcomp	0	LibGameManager_GetProCyclistPcomp	0xeb990	词根候选，未证绑定	unknown	未知	M27-0033 L110	PageFooter_OnSkillUpdate, ProCyclist_SkillTree_ClickId		value_i_pcomp	
+M27	1272	GameManager_GetKnowledgeTier	1	来源锚点 RegSignal_GetGameMode::Fire	0xa6ae0	仅同篇，未建立映射	unknown	未知	M27-0041 L1	CustomCompareAbility, CustomCompareCarac			
+M27	1275	GameManager_BuySkill	1	CProCyclistTrainingData::BuySkill	0x463390	同名候选，未证绑定	match	未知	M27-0025 L136	ProCyclist_SkillTree_ClickId			
+M27	1276	GameManager_GetSkillLevel	1	SkillTree::GetSkillLevel	0x4e7a20	同名候选，未证绑定	match	未知	M27-0045 L43	NewProCyclist_FicheContract, NewProCyclist_LeaderRequests			
+M27	1277	GameManager_GetSkillUse	1	SkillTree::GetSkillUse	0x4e7c10	同名候选，未证绑定	match	未知	M27-0042 L1	NewProCyclist_FicheContract		value_i_used	
+M27	1309	GameManager_iGetTrainingXpEvolution	1	LibGameManager_eGetProcyclistTrainingTimeSlot	0xed530	词根候选，未证绑定	unknown	未知	M27-0048 L1	无			
+M27	1310	GameManager_iGetRemainingTarget	1	LibGameManager_iGetRemainingTarget	0xef0e0	词根候选，未证绑定	unknown	未知	M27-0036 L153	New_ProCyclist_Training, ProCyclist_Training_OnRefresh			
+M27	1482	IRC_UseSkill	2	GM2_CGameProcess_SkillTree::UseSkill	0x3ee270	同名候选，未证绑定	match	未知	M27-0024 L1	RoadIndirectOrderPanel_Click, RoadRiderStatus_Click			
+M27	1490	IRC_SkillTree_IsInUse	2	GM2_CGameProcess_SkillTree::IsSkillInUse	0x3edf80	词根候选，未证绑定	match	未知	M27-0039 L1	无			
+M27	1492	IRC_SkillTree_getUseNumber	1	GM2_CGameProcess_SkillTree::EndStage	0x3ead80	词根候选，未证绑定	match	未知	M27-0028 L1	RoadRiderStatus_Refresh		value_i_pcomp;value_i_used	
+M27	1663	GetGameMode	0	来源锚点 GM2_CGameProcess_SkillTree::UpdateSkills	0x3edfe0	仅同篇，未建立映射	unknown	未知	M27-0009 L1	AskForDayTurn, CheckBlockingInterruption			
+M27	1799	ProCyclistTriggers_GetValue	1	cProcyclistTriggers::NotifyFirstTimeRewards	0x258860	词根候选，未证绑定	unknown	未知	M27-0056 L1	NewDialbox_ProCyclistMonthlyXp, NewDialbox_ProCyclistReward		CONSTANT;value	
+M28	1230	GameManager_IsHierarchyTeammate	1	GM2_CGameProcess_LeaderRequests::CheckTeammateRequestNews	0x35c260	词根候选，未证绑定	match	未知	M28-0050 L1	无	semantic_mismatch	fkIDfirst_stage;gene_i_computed_date	
+M29	5	RunCommand	1	来源锚点 CMoralCyclist::SetTimeRevelation	0x230f10	仅同篇，未建立映射	unknown	未知	M29-0066 L1	GameConsole_KeyDown			
+M29	177	Database_SendSynchronization	1	来源锚点 CMoralCyclist::Disable	0x231210	仅同篇，未建立映射	unknown	未知	M29-0027 L1	AcquireOfferId, AskForDayTurn			
+M29	205	DB_AddRow	3	来源锚点 GameProcess_Moral::SendNews	0x36f400	仅同篇，未建立映射	unknown	未知	M29-0053 L1	AcquireOfferId, CreateSlotInfo			
+M29	209	DB_DeleteRow	4	来源锚点 GameProcess_Moral::InitVecMoralCyclist	0x36d170	仅同篇，未建立映射	unknown	未知	M29-0043 L1	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M29	210	DB_DeleteNow	2	来源锚点 CMoralCyclist::SetTimeRevelation	0x230f10	仅同篇，未建立映射	unknown	未知	M29-0066 L1	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M29	212	DB_IsKey	3	来源锚点 GameProcess_Moral::InsertImpactMoral	0x370500	仅同篇，未建立映射	unknown	未知	M29-0044 L1	AddRowResults, BuildCalendarListForm			
+M29	214	DB_GetNumRows	2	来源锚点 GameProcess_Moral::InitVecMoralCyclist	0x36d170	仅同篇，未建立映射	unknown	未知	M29-0043 L1	DashBoardNews_OnRefresh, iGetUnreadNews			
+M29	237	Join_iListFind	4	来源锚点 CMoralTrigger_TRIGIM_PRG_00110::TriggerStart	0x240810	仅同篇，未建立映射	unknown	未知	M29-0085 L1	FixProcyclist_MultiRoster			
+M29	703	GetCurrentStageID	0	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M29-0046 L666	DashBoard_OnRefresh, GetStageIsTT			
+M29	915	GameManager_DayTurn	1	GameProcess_Moral::DayTurn	0x36e3b0	同名候选，未证绑定	unknown	未知	M29-0027 L213	System_CM5_OnDayTurn			
+M29	1053	GameManager_GetHumanTeam	0	GameProcess_DayFeelings::GetHumanTeams	0x2f6d20	词根候选，未证绑定	match	未知	M29-0021 L1	GetMySeasonTeamId			
+M29	1130	GameManager_SendNewsStageConfirmation	1	GameProcess_Moral::SendNews	0x36f400	词根候选，未证绑定	match	未知	M29-0053 L1	Dialbox_BookStage_Click			
+M29	1145	GameManager_GetCyclistFatigue	1	来源锚点 CMoralTrigger_TRIGIM_PHY_00010::TriggerStart	0x23d5f0	仅同篇，未建立映射	unknown	未知	M29-0074 L1	RiderDetails_OnSetCyclistID			
+M29	1149	SetCyclistRaceDay	none	来源锚点 GameProcess_Moral::Export	0x372680	仅同篇，未建立映射	unknown	未知	M29-0017 L1	无			
+M29	1150	GameManager_GetRationalDayFeeling	1	LibGameManager_GetRationalDayFeeling	0xdfaf0	词根候选，未证绑定	unknown	未知	M29-0099 L1	无			
+M29	1247	DateYMD_GetWeekNumber	1	CDateYMD::GetWeekNumber	0x6f4150	同名候选，未证绑定	match	未知	M29-0046 L489	BuildScoutTerritory, New_ProCyclist_Training			
+M29	1287	GameManager_Moral_iGetCyclistMoral	1	CMoralCyclist::ToString	0x2319e0	词根候选，未证绑定	match	未知	M29-0100 L1	Effectif_Info_GetInfoCyclist			
+M29	1409	IRC_GetDayFeelingsInfos	2	IRS3_CRoadCyclist::UpdateCharacsDayFeelings	0x68d640	词根候选，未证绑定	match	未知	M29-0101 L1	RoadRiderStatus_Refresh, UpdateDayFeelings			
+M29	1410	IRC_Debug_GetDayFeeling	1	来源锚点 IRS3_CRoadCyclist::UpdateCharacsDayFeelings	0x68d640	仅同篇，未建立映射	unknown	未知	M29-0101 L1	无			
+M29	1598	IRC_GetCyclistMotivationLOC	1	GameProcess_DayFeelings::ComputeCyclistDayFeelings	0x2f7330	词根候选，未证绑定	match	未知	M29-0048 L658	CustomFieldMotivation_Select			
+M29	1605	GameOption_RoundRDC_Effect	1	GameTools::CustomOption_fGetRDCEffect	0x1b3ea0	词根候选，未证绑定	unknown	未知	M29-0071 L369	无		gene_i_sponsorVariability	
+M29	1606	GameOption_DecodeRDC_Effect	1	GameTools::CustomOption_fGetRDCEffect	0x1b3ea0	词根候选，未证绑定	unknown	未知	M29-0071 L369	无		gene_i_sponsorVariability	
+M29	1607	GameOption_EncodeRDC_Effect	1	GameTools::CustomOption_fGetRDCEffect	0x1b3ea0	词根候选，未证绑定	unknown	未知	M29-0071 L369	Window_GameOptions_SaveOption		gene_i_sponsorVariability	
+M29	1663	GetGameMode	0	RegSignal_GetGameMode::Fire	0xa6ae0	词根候选，未证绑定	match	未知	M29-0072 L151	AskForDayTurn, CheckBlockingInterruption			
+M30	0	LOG	1	CTSystem::Log	0x93a480	同名候选，未证绑定	unknown	未知	M30-0035 L175	BuildLoadGameListForm, ContractInfoTeam_SetTeamId			
+M30	78	log	1	CTSystem::Log	0x93a480	同名候选，未证绑定	unknown	未知	M30-0035 L175	无			
+M30	119	FileExist	1	CTSystem::FileExistsWString	0x93b0b0	词根候选，未证绑定	unknown	未知	M30-0030 L143	fileExist			
+M30	214	DB_GetNumRows	2	来源锚点 GM2_CGameProcess_Popularity::PopularityWeekTurn	0x38db00	仅同篇，未建立映射	unknown	未知	M30-0003 L1	DashBoardNews_OnRefresh, iGetUnreadNews		gene_f_popularity;value_i_cycling_popularity	
+M30	221	Join_GetNumRows	1	来源锚点 GM2_CGameProcess_Popularity::PopularityWeekTurn	0x38db00	仅同篇，未建立映射	unknown	未知	M30-0010 L1	Agenda_GetNextIncomingRace			
+M30	233	Join_GetRow	4	来源锚点 GM2_CGameProcess_Popularity::PopularityWeekTurn	0x38db00	仅同篇，未建立映射	unknown	未知	M30-0010 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M30	239	Join_iGet	3	来源锚点 CTFileStream::Clear	0x92d230	仅同篇，未建立映射	unknown	未知	M30-0037 L1	AIPlus_Title_UpdateCyclist			
+M30	240	Join_fGet	3	来源锚点 CTFileStream::Clear	0x92d230	仅同篇，未建立映射	unknown	未知	M30-0037 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId			
+M30	241	Join_szGet	3	来源锚点 CTStageDataManager::GetStageVariantName	0x12f7e0	仅同篇，未建立映射	unknown	未知	M30-0024 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer		gene_sz_variant	
+M30	246	Join_iSet	4	来源锚点 CTFileStream::Clear	0x92d230	仅同篇，未建立映射	unknown	未知	M30-0037 L1	AcquireOfferId, AskForDayTurn			
+M30	247	Join_fSet	4	来源锚点 CTFileStream::Clear	0x92d230	仅同篇，未建立映射	unknown	未知	M30-0037 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId			
+M30	286	Table_GetNumRows	2	来源锚点 GM2_CGameProcess_Popularity::PopularityWeekTurn	0x38db00	仅同篇，未建立映射	unknown	未知	M30-0003 L1	FastListForm_GetNumRows, FastListForm_OnJump		gene_f_popularity;value_i_cycling_popularity	
+M30	729	IRS_GetProCyclistEscapeDistanceInE1	0	GM2_CGameProcess_Popularity::EndStageEscapeCounter	0x38df50	词根候选，未证绑定	match	未知	M30-0011 L295	无			
+M30	972	GameManager_GetStageType	1	GM2_CGameProcess_Popularity::EndStageEscapeCounter	0x38df50	词根候选，未证绑定	match	未知	M30-0011 L295	AddRowResults, BuildRaceData			
+M30	975	GameManager_GetStageTypeName	1	GM2_CGameProcess_Popularity::EndStageEscapeCounter	0x38df50	词根候选，未证绑定	match	未知	M30-0005 L1	SendMultiStageStat, SendNextStageStat			
+M30	1002	GameManager_GetStageDataStat	none	CTStageDataManager::GetStageVariantName	0x12f7e0	词根候选，未证绑定	unknown	未知	M30-0024 L1	无		gene_sz_variant	
+M30	1034	GameManager_GetPopularityLocalized	1	GM2_CGameProcess_Popularity::GetPopularityLocalized	0x38f160	同名候选，未证绑定	match	未知	M30-0014 L1	无		gene_i_birthdate	
+M30	1073	GameManager_GetObjectiveSuccessRank	1	来源锚点 GM2_CGameProcess_Popularity::ObjectifCatched	0x38e050	仅同篇，未建立映射	unknown	未知	M30-0008 L1	SetIconGoalVisualState		gene_f_popularity	
+M30	1104	GameManager_iGetObjectiveRacePts	1	来源锚点 GM2_CGameProcess_Popularity::ObjectifCatched	0x38e050	仅同篇，未建立映射	unknown	未知	M30-0008 L1	NewSponsorObjectiveRaceRow		gene_f_popularity	
+M30	1121	StressTestFormatString	0	CTStringTools::FormatString	0x931f20	词根候选，未证绑定	unknown	未知	M30-0034 L1	UnitTesting_OnClick		gene_f_popularity	
+M30	1189	GameManager_DecriptFameScoutWorkload	2	来源锚点 CTSystem::GetAlternativeLogFunction	0x93a410	仅同篇，未建立映射	unknown	未知	M30-0036 L1	BuildScoutDetail, CustomFieldScoutBonus_Select			
+M30	1294	GameManager_GetNextCyclistObjective	2	来源锚点 GM2_CGameProcess_Popularity::ObjectifCatched	0x38e050	仅同篇，未建立映射	unknown	未知	M30-0008 L1	Generic_CustomCompare		gene_f_popularity	
+M30	1433	IRC_IsBreakaway	1	来源锚点 GM2_CGameProcess_Popularity::EndStageEscapeCounter	0x38df50	仅同篇，未建立映射	unknown	未知	M30-0005 L1	StageProfile_OnRefreshPeloton			
+M31	205	DB_AddRow	3	来源锚点 GM2_CGameProcess_TeamManager::AddCyclistToHistory	0x44b600	仅同篇，未建立映射	unknown	未知	M31-0022 L1	AcquireOfferId, CreateSlotInfo			
+M31	209	DB_DeleteRow	4	DBS_CAccessor::DeleteRow	0x7bb820	同名候选，未证绑定	match	未知	M31-0043 L164	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB		IDcareer_data	
+M31	210	DB_DeleteNow	2	DBS_CAccessor::DeleteNow	0x7bb910	同名候选，未证绑定	match	未知	M31-0042 L224	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB		IDcareer_data	
+M31	211	DB_DeleteAllRows	2	DBS_CAccessor::DeleteAllRows	0x7bba10	同名候选，未证绑定	match	未知	M31-0040 L140	BuildDatabase, BuildLoadGameListForm		IDcareer_data;fkIDprevcontract	
+M31	212	DB_IsKey	3	DBS_CAccessor::IsKey	0x7bb660	同名候选，未证绑定	match	未知	M31-0045 L234	AddRowResults, BuildCalendarListForm			
+M31	213	DB_GetRow	none	来源锚点 GameProcess_InvestmentCyclist::ProceedRetirements	0x347ad0	仅同篇，未建立映射	unknown	未知	M31-0013 L1	无		IDcareer_data;fkIDcyclist	
+M31	214	DB_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M31-0038 L44	DashBoardNews_OnRefresh, iGetUnreadNews		IDcareer_data	
+M31	218	Join	2,3,4,5,6	DBS_CAccessor::Join	0x7babe0	同名候选，未证绑定	unknown	未知	M31-0033 L211	AIPlus_Title_UpdateCyclist		IDcareer_data;fkIDprevcontract	
+M31	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M31-0038 L44	Agenda_GetNextIncomingRace		IDcareer_data	
+M31	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M31-0044 L232	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData		IDcareer_data	
+M31	239	Join_iGet	3	来源锚点 DBS_CAccessor::Access	0x7bbc70	仅同篇，未建立映射	unknown	未知	M31-0041 L1	AIPlus_Title_UpdateCyclist		IDcareer_data	
+M31	240	Join_fGet	3	来源锚点 GameProcess_Contract::InitYear	0x2cfe90	仅同篇，未建立映射	unknown	未知	M31-0031 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId			
+M31	241	Join_szGet	3	来源锚点 GameProcess_Contract::NewsRetirement	0x2d9a30	仅同篇，未建立映射	unknown	未知	M31-0005 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M31	243	Join_iListGet	4	来源锚点 DBS_CAccessor::Access	0x7bbc70	仅同篇，未建立映射	unknown	未知	M31-0041 L1	BuildRaceCyclistNamesSubset		IDcareer_data	
+M31	246	Join_iSet	4	来源锚点 DBS_CAccessor::iSetAllRows	0x7bc9e0	仅同篇，未建立映射	unknown	未知	M31-0039 L1	AcquireOfferId, AskForDayTurn		IDcareer_data	
+M31	247	Join_fSet	4	来源锚点 GameProcess_Contract::InitYear	0x2cfe90	仅同篇，未建立映射	unknown	未知	M31-0037 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId		IDcareer_data	
+M31	248	Join_szSet	4	来源锚点 cCaracProfile::SaveInCyclistHistoryTable	0x1de3f0	仅同篇，未建立映射	unknown	未知	M31-0024 L1	CreateSlotInfo, Create_ProCyclist			
+M31	249	Join_iSetAllRows	2	DBS_CAccessor::iSetAllRows	0x7bc9e0	同名候选，未证绑定	match	未知	M31-0036 L204	ChooseTeamWorld_NextPage, MenuServer_Constructor		IDcareer_data;fkIDprevcontract	
+M31	258	Join_GetLastTableColumnId	1	来源锚点 GameProcess_Contract::InitYear	0x2cfe90	仅同篇，未建立映射	unknown	未知	M31-0031 L1	无			
+M31	272	Query_SetRootOperator	2	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M31-0009 L759	无			
+M31	276	Operator_iAddCondition	4	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M31-0006 L759	无			
+M31	282	Query_Execute	1	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M31-0006 L759	无			
+M31	1113	GetIsInterSeason	1	来源锚点 GameProcess_Contract::ComputeRetirements	0x2d9170	仅同篇，未建立映射	unknown	未知	M31-0003 L1	DashBoardPlanner_OnRefresh, GetCustomTeamRank		value_f_potentiel	
+M31	1130	GameManager_SendNewsStageConfirmation	1	GameProcess_Contract::NewsRetirement	0x2d9a30	词根候选，未证绑定	match	未知	M31-0005 L1	Dialbox_BookStage_Click			
+M31	1241	DateYMD_AddDay	2	来源锚点 GameProcess_Contract::NewsRetirement	0x2d9a30	仅同篇，未建立映射	unknown	未知	M31-0005 L1	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M31	1263	Event_GetEventDate	3	来源锚点 GameProcess_Contract::NewsRetirement	0x2d9a30	仅同篇，未建立映射	unknown	未知	M31-0005 L1	NewSponsorObjectiveRaceRow, New_Tab_Transferts_PreContract			
+M31	1264	Event_GetEvent	2	GameProcess_Event::GetEvent	0x324840	同名候选，未证绑定	match	未知	M31-0017 L472	Assistant_Planner_OnClickId, ComputeInterseasonBudget			gene_sz_name_first
+M31	1295	GameManager_iGetCharacFromBitfield	2	CyclistTools::szSetCharacBitfield	0x4df060	词根候选，未证绑定	unknown	未知	M31-0025 L1	TabRiders_CareerPanel_BuildRow			
+M31	1315	GameManager_NewInvestmentCyclist	2	GameProcess_InvestmentCyclist::ProceedRetirements	0x347ad0	词根候选，未证绑定	match	未知	M31-0001 L1	无			
+M32	205	DB_AddRow	3	来源锚点 GM2_CGameProcess_Calendar::BuildPopularityMap	0x26c140	仅同篇，未建立映射	unknown	未知	M32-0042 L1	AcquireOfferId, CreateSlotInfo			
+M32	217	Column_GetName	3	DBS_CColumn::GetIntData	0x7d7940	词根候选，未证绑定	match	未知	M32-0015 L591	NewFastListFormExt			
+M32	228	Join_Sort	2	来源锚点 GM2_CGameProcess_Calendar::ResolveWildCard	0x266610	仅同篇，未建立映射	unknown	未知	M32-0079 L1	Agenda_GetNextIncomingRace		gene_f_score	
+M32	229	Join_GetSortDirection	1	来源锚点 GM2_CGameProcess_Calendar::GenerateTeamRaceImportance	0x2727b0	仅同篇，未建立映射	unknown	未知	M32-0053 L1	无			
+M32	233	Join_GetRow	4	来源锚点 GM2_CGameProcess_Calendar::InitUnder23Calendar	0x26b880	仅同篇，未建立映射	unknown	未知	M32-0048 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M32	237	Join_iListFind	4	来源锚点 CalendarTeam::GetTeamBiasOnRace	0x1c0f10	仅同篇，未建立映射	unknown	未知	M32-0045 L1	FixProcyclist_MultiRoster			
+M32	239	Join_iGet	3	来源锚点 GM2_CGameProcess_Calendar::CalendarDayTurn	0x25a860	仅同篇，未建立映射	unknown	未知	M32-0027 L1	AIPlus_Title_UpdateCyclist			
+M32	246	Join_iSet	4	来源锚点 GM2_CGameProcess_Calendar::BuildRaceCalendar	0x26a810	仅同篇，未建立映射	unknown	未知	M32-0050 L1	AcquireOfferId, AskForDayTurn		fkIDrace;fkIDteam	
+M32	272	Query_SetRootOperator	2	来源锚点 UCI_rules::GetVectorRaceClassFromCategory	0x504100	仅同篇，未建立映射	unknown	未知	M32-0037 L1	无			
+M32	290	Query_SelectWhereIntEqual	3	DBS_CDatabaseSubset::SelectColumn	0x7bf570	词根候选，未证绑定	match	未知	M32-0039 L658	CombinedFilter_RunQuery, FastListForm_FilterByIntEqual			
+M32	291	Query_SelectWhereIntDifferent	3	来源锚点 GM2_CGameProcess_Calendar::FillImpossibleRace	0x25b160	仅同篇，未建立映射	unknown	未知	M32-0041 L1	CombinedFilter_RunQuery			
+M32	835	GameManager_StageInfo_GetDataFromCDS	2	来源锚点 GM2_CGameProcess_Calendar::FillVariants	0x261070	仅同篇，未建立映射	unknown	未知	M32-0019 L1	BuildListResults, CalendarCell_SetCellState			
+M32	836	GameManager_StageDataList_GetVariant	2	GM2_CGameProcess_Calendar::CleanUselessDatabaseData	0x25ccf0	词根候选，未证绑定	match	未知	M32-0022 L241	VariantSelector_RefreshDisplay, VariantSelector_SetStageList		gene_sz_variant	
+M32	886	GameManager_fGetTeamEvalByRiderType	2	GM2_CGameProcess_TeamManager::fGetTeamEvalByRiderType	0x4475e0	同名候选，未证绑定	unknown	未知	M32-0060 L336	Radar_AddStatTeam			
+M32	910	GameManager_CreateU23Team	3	GM2_CGameProcess_Calendar::BuildCalendarForNewU23Team	0x270890	词根候选，未证绑定	match	未知	M32-0080 L1	TeamU23Management_OnClickId		fkIDfirst_stage;gene_f_score	
+M32	915	GameManager_DayTurn	1	GM2_CGameProcess_Calendar::CalendarDayTurn	0x25a860	词根候选，未证绑定	match	未知	M32-0051 L493	System_CM5_OnDayTurn			
+M32	955	GameManager_InviteTeams	3	来源锚点 CalendarTeam::ConfirmInscription	0x1c2b10	仅同篇，未建立映射	unknown	未知	M32-0071 L1	ChooseTeamOneOff_Init, ChooseTeamOneOff_NextPage			
+M32	962	GameManager_ChangeInvitationState	3	来源锚点 GM2_CGameProcess_Calendar::m_fnConsoleAction	0x275db0	仅同篇，未建立映射	unknown	未知	M32-0096 L1	无		fkIDcalendar1;fkIDdivision	
+M32	972	GameManager_GetStageType	1	CTStageData::GetStageType	0x964e70	同名候选，未证绑定	match	未知	M32-0020 L715	AddRowResults, BuildRaceData			
+M32	995	GameManager_FindBestCalendar	1	GM2_CGameProcess_Calendar::m_fnConsoleAction	0x275db0	词根候选，未证绑定	match	未知	M32-0096 L1	无		fkIDcalendar1;fkIDdivision	
+M32	997	GameManager_GetRiderTypeScore	2	来源锚点 GM2_CGameProcess_Calendar::BuildTeamEvals	0x26e040	仅同篇，未建立映射	unknown	未知	M32-0054 L1	ProCyclistTeam_OnSetTeamID, Radar_AddStatCyclist			
+M32	1034	GameManager_GetPopularityLocalized	1	GM2_CGameProcess_Calendar::BuildPopularityMap	0x26c140	词根候选，未证绑定	match	未知	M32-0005 L1	无		fkIDdivision	
+M32	1045	GameManager_IsNationalTeamsRaces	1	GM2_CGameProcess_Calendar::InitNationalChampCalendar	0x269330	词根候选，未证绑定	match	未知	M32-0004 L356	GapGroup_Refresh, InfoBar_OnSetCyclist		fkIDmain_team;fkIDu23team	
+M32	1050	GameManager_NationalTeamRaceSelect	3	GM2_CGameProcess_Calendar::InitNationalChampCalendar	0x269330	词根候选，未证绑定	match	未知	M32-0004 L356	无		fkIDmain_team;fkIDu23team	
+M32	1051	GameManager_NationalTeamRaceValidate	2	GM2_CGameProcess_Calendar::InitNationalChampCalendar	0x269330	词根候选，未证绑定	match	未知	M32-0004 L356	无		fkIDmain_team;fkIDu23team	
+M32	1072	GameManager_GetCountryFromRegion	1	GM2_CAbstractGameManager::GetCountryFromRegion	0x218710	同名候选，未证绑定	match	未知	M32-0017 L1	AIPlus_Title_UpdateCyclist, BuildScoutDetail			
+M32	1130	GameManager_SendNewsStageConfirmation	1	GM2_CGameProcess_Calendar::YearNews	0x2655d0	词根候选，未证绑定	unknown	未知	M32-0064 L1	Dialbox_BookStage_Click			
+M32	1134	GameManager_GetMaxTeamForRace	1	CalendarTeam::AddRace	0x1c17b0	词根候选，未证绑定	match	未知	M32-0072 L1	NewListTeam			
+M32	1136	GameManager_GetConflictingRaces	4	GM2_CGameProcess_Calendar::GetConflictingRaces	0x26ec20	同名候选，未证绑定	unknown	未知	M32-0061 L1	无		fkIDfirst_stage;fkIDrace	
+M32	1137	GameManager_GetCalendarPeriodeInfo	2	CalendarTools::GetRacePeriode	0x1c43f0	词根候选，未证绑定	unknown	未知	M32-0047 L1	GetCanChangeInvitation		fkIDfirst_stage;fkIDlast_stage	
+M32	1138	GameManager_GetMaxAllowedFronts	1	来源锚点 GM2_CGameProcess_Calendar::m_fnConsoleAction	0x275db0	仅同篇，未建立映射	unknown	未知	M32-0096 L1	NewMonthly_Calendar		fkIDcalendar1;fkIDdivision	
+M32	1139	GameManager_AddInvitationState	none	GM2_CGameProcess_Calendar::GetTeamRaceInvitationState	0x25c6d0	词根候选，未证绑定	match	未知	M32-0012 L1	无		fkIDinvitation_state	
+M32	1234	DateYMD_GetCurrentDate	0	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M32-0015 L645	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M32	1241	DateYMD_AddDay	2	RegSignal_GetCurrentDateYMD::Fire	0xa6900	词根候选，未证绑定	match	未知	M32-0015 L645	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M32	1263	Event_GetEventDate	3	GameProcess_Event::GetAllEventDate	0x324370	词根候选，未证绑定	match	未知	M32-0003 L136	NewSponsorObjectiveRaceRow, New_Tab_Transferts_PreContract		fkIDfirst_stage	
+M32	1662	GetMySeasonTeamU23Id	0	来源锚点 GM2_CGameProcess_Calendar::LookForu23Teamlink	0x26b360	仅同篇，未建立映射	unknown	未知	M32-0004 L1	HyperLink_SetMarkupContext, TabRiders_OnLockTabs		fkIDmain_team;fkIDu23team	
+M32	1664	GameManager_ReInitAllSeasonProgram	1	CSeasonProgram::CManager::MakeSeasonPrograms	0x4cc300	词根候选，未证绑定	match	未知	M32-0002 L362	无		fkIDinvitation_state	
+M32	1665	GameManager_GetTeamSeasonProgram	2	CSeasonProgram::CManager::MakeSeasonPrograms	0x4cc300	词根候选，未证绑定	match	未知	M32-0002 L362	无		fkIDinvitation_state	
+M32	1673	GameManager_ResetSeasonProgram	0	CSeasonProgram::CManager::MakeSeasonPrograms	0x4cc300	词根候选，未证绑定	match	未知	M32-0002 L362	PlannerSeasonProgram_OnClickId		fkIDinvitation_state	
+M33	205	DB_AddRow	3	来源锚点 GM2_News::Send	0x251fe0	仅同篇，未建立映射	unknown	未知	M33-0029 L1	AcquireOfferId, CreateSlotInfo		gene_sz_sender	
+M33	206	DB_AddRowSpecificKey	4	来源锚点 CalendarManager::ResolveInvitationDemands	0x1c7690	仅同篇，未建立映射	unknown	未知	M33-0028 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist		gene_sz_sender	
+M33	212	DB_IsKey	3	来源锚点 GM2_News::Send	0x251fe0	仅同篇，未建立映射	unknown	未知	M33-0030 L1	AddRowResults, BuildCalendarListForm			
+M33	214	DB_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M33-0044 L119	DashBoardNews_OnRefresh, iGetUnreadNews			
+M33	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M33-0047 L234	AIPlus_Title_UpdateCyclist			
+M33	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M33-0044 L119	Agenda_GetNextIncomingRace			
+M33	231	Join_GetCount	none	DBS_CTable::GetCount	0x7c79c0	同名候选，未证绑定	unknown	未知	M33-0039 L116	无			
+M33	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M33-0050 L179	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M33	239	Join_iGet	3	来源锚点 DBS_CAccessor::GetFinalRow	0x7bb570	仅同篇，未建立映射	unknown	未知	M33-0042 L1	AIPlus_Title_UpdateCyclist			
+M33	241	Join_szGet	3	来源锚点 GM2_CGameProcess_CyclistInvitation::EndStageTurn	0x2e7ce0	仅同篇，未建立映射	unknown	未知	M33-0024 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer			gene_sz_name_first;gene_sz_name_last
+M33	242	Join_GetListSize	3	来源锚点 DBS_CQuery::Execute	0x7be6e0	仅同篇，未建立映射	unknown	未知	M33-0045 L1	BuildRaceCyclistNamesSubset			
+M33	243	Join_iListGet	4	来源锚点 GM2_CAbstractGameManager::SetRoster	0x21bcf0	仅同篇，未建立映射	unknown	未知	M33-0051 L1	BuildRaceCyclistNamesSubset		gene_ilist_roster	
+M33	246	Join_iSet	4	来源锚点 CalendarManager::ResolveInvitationDemands	0x1c7690	仅同篇，未建立映射	unknown	未知	M33-0026 L1	AcquireOfferId, AskForDayTurn		fkIDinvitation_state;gene_ilist_roster	
+M33	254	Join_SetListSize	4	DBS_CColumn::SetListIntValue	0x7d8f30	词根候选，未证绑定	match	未知	M33-0055 L1	CleanRoster, Tools_iListAddItem			
+M33	255	Join_iListSet	5	DBS_CColumn::SetListIntValue	0x7d8f30	词根候选，未证绑定	match	未知	M33-0055 L1	FixProcyclist_MultiRoster, GiveOrderToEquipiers			
+M33	262	Subset_SelectTable2	2	来源锚点 GameTools::GetTeamRaceParticipationKey	0x1b0050	仅同篇，未建立映射	unknown	未知	M33-0047 L1	无			
+M33	263	Subset_SelectColumn	2	来源锚点 GameTools::GetTeamRaceParticipationKey	0x1b0050	仅同篇，未建立映射	unknown	未知	M33-0047 L1	BuildTeamMultiSubset, CreateOfferCyclistSubset			
+M33	264	Subset_SelectAllRows	2	来源锚点 DBS_CQuery::Execute	0x7be6e0	仅同篇，未建立映射	unknown	未知	M33-0045 L1	BuildRaceCyclistNamesSubset, Charte_CreateSubRiders			
+M33	272	Query_SetRootOperator	2	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M33-0045 L1	无			
+M33	273	Query_GetRootOperator	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M33-0045 L1	ComputeInterseasonBudget, ComputePodiumRankings			
+M33	275	Operator_Add_OperatorCondition	2	DBS_CCondition::AddCondition	0x7cca50	词根候选，未证绑定	match	未知	M33-0035 L234	BuildRaceCyclistNamesSubset, ComputeInterseasonBudget			
+M33	276	Operator_iAddCondition	4	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M33-0049 L1	无			
+M33	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M33-0045 L1	无			
+M33	283	Query_ExecuteKeepCondition	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M33-0045 L1	FastListForm_FilterByIntEqual, FastListForm_FilterByIntLess			
+M33	286	Table_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M33-0044 L119	FastListForm_GetNumRows, FastListForm_OnJump			
+M33	288	Table_GetRow	5	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M33-0050 L179	BgPanel_RowRollOver, FastListForm_OnJump			
+M33	289	Query_Create	none	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M33-0049 L1	无			
+M33	298	Query_SelectTable	2	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M33-0048 L1	ColumnTitle_LinkQuery, FastListForm_BuildFilterQuery			
+M33	699	SetDatabase	none	来源锚点 DBS_CQuery::CreateCondition	0x7be3b0	仅同篇，未建立映射	unknown	未知	M33-0048 L1	无			
+M33	759	GetNumRaceCyclists	none	来源锚点 GM2_CAbstractGameManager::SetRoster	0x21bf20	仅同篇，未建立映射	unknown	未知	M33-0052 L1	无			
+M33	915	GameManager_DayTurn	1	GM2_CGameProcess_CyclistInvitation::DayTurn	0x2e8de0	同名候选，未证绑定	match	未知	M33-0011 L1	System_CM5_OnDayTurn		fkIDfirst_stage;gene_i_computed_date	
+M33	955	GameManager_InviteTeams	3	GameProcess_NationalTeamsRaces::NationalTeamChoice	0x37bb30	词根候选，未证绑定	match	未知	M33-0021 L558	ChooseTeamOneOff_Init, ChooseTeamOneOff_NextPage		fkIDinvitation_state	
+M33	958	GameManager_UseFileToCreateRaceRoster	1	GM2_CAbstractGameManager::SetRoster	0x21bf20	词根候选，未证绑定	unknown	未知	M33-0054 L1	无			
+M33	962	GameManager_ChangeInvitationState	3	GM2_CGameProcess_Calendar::GetTeamRaceInvitationState	0x25c6d0	词根候选，未证绑定	match	未知	M33-0031 L175	无		fkIDinvitation_state	
+M33	1039	GameManager_GetNumTitulaires	2	来源锚点 GM2_CAbstractGameManager::SetRoster	0x21bcf0	仅同篇，未建立映射	unknown	未知	M33-0053 L1	Prerace_IsRosterValid, Wizard_NewInscriptions		fkIDrace;gene_ilist_roster	
+M33	1045	GameManager_IsNationalTeamsRaces	1	GameProcess_NationalTeamsRaces::NationalTeamChoice	0x37bb30	词根候选，未证绑定	match	未知	M33-0003 L12	GapGroup_Refresh, InfoBar_OnSetCyclist			
+M33	1050	GameManager_NationalTeamRaceSelect	3	GM2_CAbstractGameManager::SetTeamRaceParticipation	0x21c340	词根候选，未证绑定	match	未知	M33-0021 L1	无		fkIDinvitation_state	
+M33	1051	GameManager_NationalTeamRaceValidate	2	GM2_CAbstractGameManager::SetTeamRaceParticipation	0x21c340	词根候选，未证绑定	match	未知	M33-0021 L1	无		fkIDinvitation_state	
+M33	1130	GameManager_SendNewsStageConfirmation	1	GM2_News::Send	0x251fe0	词根候选，未证绑定	match	未知	M33-0030 L1	Dialbox_BookStage_Click			
+M33	1134	GameManager_GetMaxTeamForRace	1	来源锚点 CalendarManager::ResolveInvitationDemands	0x1c7690	仅同篇，未建立映射	unknown	未知	M33-0026 L1	NewListTeam		fkIDinvitation_state;gene_ilist_roster	
+M33	1136	GameManager_GetConflictingRaces	4	来源锚点 GM2_CGameProcess_CyclistInvitation::iValidateInvitationNegociation	0x2eb490	仅同篇，未建立映射	unknown	未知	M33-0001 L1	无			
+M33	1137	GameManager_GetCalendarPeriodeInfo	2	GM2_CGameProcess_Calendar::GetTeamRaceParticipationKey	0x25c640	词根候选，未证绑定	match	未知	M33-0031 L1	GetCanChangeInvitation		fkIDinvitation_state	
+M33	1139	GameManager_AddInvitationState	none	GM2_CGameProcess_Calendar::GetTeamRaceInvitationState	0x25c6d0	词根候选，未证绑定	match	未知	M33-0031 L175	无		fkIDinvitation_state	
+M33	1225	GameManager_MakeAIRoster	1	GM2_CGameProcess_RosterSeason::MakeAIRoster	0x3c6300	同名候选，未证绑定	match	未知	M33-0052 L405	无			
+M33	1663	GetGameMode	0	来源锚点 GM2_News::Send	0x251fe0	仅同篇，未建立映射	unknown	未知	M33-0029 L1	AskForDayTurn, CheckBlockingInterruption		gene_sz_sender	
+M34	205	DB_AddRow	3	DBS_CAccessor::AddRow	0x7bb6f0	同名候选，未证绑定	match	未知	M34-0036 L234	AcquireOfferId, CreateSlotInfo			
+M34	206	DB_AddRowSpecificKey	4	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M34-0032 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist			
+M34	212	DB_IsKey	3	DBS_CAccessor::IsKey	0x7bb660	同名候选，未证绑定	match	未知	M34-0023 L234	AddRowResults, BuildCalendarListForm			
+M34	213	DB_GetRow	none	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M34-0032 L1	无			
+M34	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M34-0029 L234	AIPlus_Title_UpdateCyclist		gene_ilist_roster	
+M34	221	Join_GetNumRows	1	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::GetScoreForStageFavoris	0x391d20	仅同篇，未建立映射	unknown	未知	M34-0009 L1	Agenda_GetNextIncomingRace		fkIDrace	
+M34	228	Join_Sort	2	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::PrepareTeamForStage	0x38fb80	仅同篇，未建立映射	unknown	未知	M34-0007 L1	Agenda_GetNextIncomingRace		fkIDrace	
+M34	233	Join_GetRow	4	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::GetScoreForStageFavoris	0x391d20	仅同篇，未建立映射	unknown	未知	M34-0009 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData		fkIDrace	
+M34	239	Join_iGet	3	来源锚点 GM2_CGameProcess_GiveDossard::GiveDossardRace	0x331eb0	仅同篇，未建立映射	unknown	未知	M34-0016 L1	AIPlus_Title_UpdateCyclist		fkIDregion	
+M34	246	Join_iSet	4	来源锚点 GM2_CGameProcess_GiveDossard::GiveDossardRace	0x331eb0	仅同篇，未建立映射	unknown	未知	M34-0016 L1	AcquireOfferId, AskForDayTurn		fkIDregion	
+M34	247	Join_fSet	4	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::GetScoreForStageFavoris	0x391d20	仅同篇，未建立映射	unknown	未知	M34-0009 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId		fkIDrace	
+M34	249	Join_iSetAllRows	2	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::GetScoreForStageFavoris	0x391d20	仅同篇，未建立映射	unknown	未知	M34-0008 L1	ChooseTeamWorld_NextPage, MenuServer_Constructor		gene_i_number_stages	
+M34	255	Join_iListSet	5	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::PrepareStage	0x38f840	仅同篇，未建立映射	unknown	未知	M34-0005 L1	FixProcyclist_MultiRoster, GiveOrderToEquipiers		fkIDinvitation_state;fkIDteam	
+M34	262	Subset_SelectTable2	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M34-0007 L349	无		fkIDrace	
+M34	264	Subset_SelectAllRows	2	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::PrepareStage	0x38f840	仅同篇，未建立映射	unknown	未知	M34-0005 L1	BuildRaceCyclistNamesSubset, Charte_CreateSubRiders		fkIDinvitation_state;fkIDteam	
+M34	265	Subset_SelectAllColumns	2	来源锚点 GM2_CGameProcess_PrepareTeamsForStage::PrepareStage	0x38f840	仅同篇，未建立映射	unknown	未知	M34-0005 L1	无		fkIDinvitation_state;fkIDteam	
+M34	276	Operator_iAddCondition	4	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M34-0007 L435	无		fkIDrace	
+M34	282	Query_Execute	1	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M34-0007 L435	无		fkIDrace	
+M34	290	Query_SelectWhereIntEqual	3	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M34-0002 L658	CombinedFilter_RunQuery, FastListForm_FilterByIntEqual		fkIDrace;fkIDteam	
+M34	365	SetData	2	GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	词根候选，未证绑定	match	未知	M34-0026 L1	AIPlus_Box_Energybar, AIPlus_Box_LabelInfo			
+M34	704	GetCurrentStageNumber	none	来源锚点 IRS2_CAbstractRace::ComputeProCyclistManagerObjectives	0x628cc0	仅同篇，未建立映射	unknown	未知	M34-0020 L1	无		gene_i_stage_number	
+M34	897	EquipmentsPreraceInit	1	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M34-0037 L1	NewPage_PreRace, System_CM5_OnSimulateRace			
+M34	914	GameManager_PrepareStage	0	GM2_CGameProcess_PrepareTeamsForStage::PrepareStage	0x38f840	同名候选，未证绑定	match	未知	M34-0007 L154	ChooseTeamOneOff_Init, ChooseTeamOneOff_NextPage		fkIDrace	
+M34	958	GameManager_UseFileToCreateRaceRoster	1	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M34-0037 L1	无			
+M34	989	GameManager_SetFavorisForStage	1	GM2_CGameProcess_PrepareTeamsForStage::SetFavorisForStage	0x3906c0	同名候选，未证绑定	match	未知	M34-0014 L1	Briefing_Favourites_OnRefresh, NewPage_PreRace			
+M34	1039	GameManager_GetNumTitulaires	2	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M34-0037 L1	Prerace_IsRosterValid, Wizard_NewInscriptions			
+M34	1225	GameManager_MakeAIRoster	1	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M34-0036 L1	无			
+M34	1663	GetGameMode	0	RegSignal_GetGameMode::Fire	0xa6ae0	词根候选，未证绑定	match	未知	M34-0019 L121	AskForDayTurn, CheckBlockingInterruption			
+M34	1699	StrategyManager_LoadStrategy	2	来源锚点 GM2_CGameProcess_ManagerSatisfaction::SynchronizeObjectiveData	0x362fa0	仅同篇，未建立映射	unknown	未知	M34-0037 L1	NewPage_PreRace			
+M35	177	Database_SendSynchronization	1	来源锚点 GM2_CGameProcess_Classification::ClassificationYearTurn	0x28bb20	仅同篇，未建立映射	unknown	未知	M35-0018 L1	AcquireOfferId, AskForDayTurn		value_i_points;value_i_rank	
+M35	205	DB_AddRow	3	来源锚点 GameProcess_Ranking::InitRankingHistory	0x3a9230	仅同篇，未建立映射	unknown	未知	M35-0086 L1	AcquireOfferId, CreateSlotInfo		value_i_rank	
+M35	206	DB_AddRowSpecificKey	4	来源锚点 GM2_CGameProcess_Classification::InitStage	0x27af30	仅同篇，未建立映射	unknown	未知	M35-0029 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist			
+M35	209	DB_DeleteRow	4	来源锚点 GameProcess_Ranking::InitRankingHistory	0x3a9230	仅同篇，未建立映射	unknown	未知	M35-0085 L1	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M35	210	DB_DeleteNow	2	来源锚点 GameProcess_Ranking::InitRankingHistory	0x3a9230	仅同篇，未建立映射	unknown	未知	M35-0085 L1	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M35	211	DB_DeleteAllRows	2	GM2_CGameProcess_Classification::CreateClassificationRowsForStage	0x27b6a0	词根候选，未证绑定	match	未知	M35-0030 L1	BuildDatabase, BuildLoadGameListForm			
+M35	212	DB_IsKey	3	来源锚点 GM2_CGameProcess_Classification::InitStage	0x27af30	仅同篇，未建立映射	unknown	未知	M35-0029 L1	AddRowResults, BuildCalendarListForm			
+M35	214	DB_GetNumRows	2	来源锚点 GameProcess_Ranking::InitRankingHistory	0x3a9230	仅同篇，未建立映射	unknown	未知	M35-0086 L1	DashBoardNews_OnRefresh, iGetUnreadNews		value_i_rank	
+M35	218	Join	2,3,4,5,6	DBS_CDatabase::Join	0x7b3700	同名候选，未证绑定	unknown	未知	M35-0057 L664	AIPlus_Title_UpdateCyclist		gene_sz_name	
+M35	221	Join_GetNumRows	1	GM2_CGameProcess_Classification::CreateClassificationRowsForStage	0x27b6a0	词根候选，未证绑定	match	未知	M35-0030 L1	Agenda_GetNextIncomingRace			
+M35	228	Join_Sort	2	DBS_CDatabase::Join	0x7b3700	词根候选，未证绑定	unknown	未知	M35-0057 L664	Agenda_GetNextIncomingRace		gene_sz_name	
+M35	233	Join_GetRow	4	来源锚点 GameProcess_Ranking::GetListTTTStages	0x3ad950	仅同篇，未建立映射	unknown	未知	M35-0087 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData		fkIDfirst_stage;gene_i_number_stages	
+M35	239	Join_iGet	3	来源锚点 GameProcess_Ranking::GetListTTTStages	0x3ad950	仅同篇，未建立映射	unknown	未知	M35-0087 L1	AIPlus_Title_UpdateCyclist		fkIDfirst_stage;gene_i_number_stages	
+M35	241	Join_szGet	3	来源锚点 GameProcess_Ranking::DayTurn	0x39f010	仅同篇，未建立映射	unknown	未知	M35-0063 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M35	242	Join_GetListSize	3	GameProcess_Ranking::GetListTTTStages	0x3ad950	词根候选，未证绑定	match	未知	M35-0064 L525	BuildRaceCyclistNamesSubset			
+M35	243	Join_iListGet	4	GameProcess_Ranking::GetListTTTStages	0x3ad950	词根候选，未证绑定	match	未知	M35-0065 L525	BuildRaceCyclistNamesSubset			
+M35	246	Join_iSet	4	来源锚点 GameProcess_Ranking::InitRankingHistory	0x3a9230	仅同篇，未建立映射	unknown	未知	M35-0086 L1	AcquireOfferId, AskForDayTurn		value_i_rank	
+M35	249	Join_iSetAllRows	2	来源锚点 GameProcess_Ranking::GetContinentFromItem	0x3a7ac0	仅同篇，未建立映射	unknown	未知	M35-0004 L1	ChooseTeamWorld_NextPage, MenuServer_Constructor		fkIDcountry;fkIDregion	
+M35	259	DatabaseSubset_Clear	1	PrepareSubset	0x39d420	词根候选，未证绑定	unknown	未知	M35-0027 L423	无		fkIDitem_type;fkIDranking_type	
+M35	262	Subset_SelectTable2	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M35-0087 L751	无		fkIDfirst_stage;gene_i_number_stages	
+M35	263	Subset_SelectColumn	2	DBS_CDatabaseSubset::SelectColumn	0x7bf570	同名候选，未证绑定	match	未知	M35-0087 L658	BuildTeamMultiSubset, CreateOfferCyclistSubset		fkIDfirst_stage;gene_i_number_stages	
+M35	265	Subset_SelectAllColumns	2	DBS_CDatabaseSubset::SelectColumn	0x7bf570	词根候选，未证绑定	match	未知	M35-0087 L658	无		fkIDfirst_stage;gene_i_number_stages	
+M35	272	Query_SetRootOperator	2	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M35-0017 L369	无		fkIDrace	
+M35	273	Query_GetRootOperator	1	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M35-0017 L369	ComputeInterseasonBudget, ComputePodiumRankings		fkIDrace	
+M35	275	Operator_Add_OperatorCondition	2	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M35-0017 L369	BuildRaceCyclistNamesSubset, ComputeInterseasonBudget		fkIDrace	
+M35	276	Operator_iAddCondition	4	来源锚点 GameProcess_Ranking::GetListTTTStages	0x3ad950	仅同篇，未建立映射	unknown	未知	M35-0087 L1	无		fkIDfirst_stage;gene_i_number_stages	
+M35	282	Query_Execute	1	来源锚点 GameProcess_Ranking::GetListTTTStages	0x3ad950	仅同篇，未建立映射	unknown	未知	M35-0087 L1	无		fkIDfirst_stage;gene_i_number_stages	
+M35	290	Query_SelectWhereIntEqual	3	DBS_CDatabaseSubset::SelectColumn	0x7bf570	词根候选，未证绑定	match	未知	M35-0030 L658	CombinedFilter_RunQuery, FastListForm_FilterByIntEqual			
+M35	298	Query_SelectTable	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	同名候选，未证绑定	match	未知	M35-0087 L751	ColumnTitle_LinkQuery, FastListForm_BuildFilterQuery		fkIDfirst_stage;gene_i_number_stages	
+M35	301	Join_Constructor	2	来源锚点 AnonymousStat::Send	0x9c5e0	仅同篇，未建立映射	unknown	未知	M35-0061 L1	DBManager_JoinCombineLOC, FastListForm_BuildTitle			
+M35	703	GetCurrentStageID	0	GM2_CAbstractGameManager::GetCurrentStageId	0x20d870	同名候选，未证绑定	match	未知	M35-0029 L416	DashBoard_OnRefresh, GetStageIsTT			
+M35	915	GameManager_DayTurn	1	GameProcess_Ranking::DayTurn	0x39f010	同名候选，未证绑定	unknown	未知	M35-0071 L302	System_CM5_OnDayTurn			
+M35	965	GameManager_GetBonusValueInRace	none	GM2_CGameProcess_Classification::ProcessBonusForSpecifiedSourceIn	0x285780	词根候选，未证绑定	match	未知	M35-0022 L113	无			
+M35	972	GameManager_GetStageType	1	GM2_CGameProcess_Classification::InitStage	0x27af30	词根候选，未证绑定	match	未知	M35-0029 L1	AddRowResults, BuildRaceData			
+M35	1032	GameManager_GetRankingLastUpdate	0	GameProcess_Ranking::InitRankingHistory	0x3a9230	词根候选，未证绑定	match	未知	M35-0089 L1	GetTooltipFromWorldRankingRow, NewResults_Ranking			
+M35	1058	GameManager_ExportLastResults	1	GM2_CGameProcess_Classification::ExportLastResults	0x2b96d0	同名候选，未证绑定	match	未知	M35-0091 L1	PageFooter_OnClick			
+M35	1122	ANONYMOUS_STAT	5,7,49	LibANONYMOUS_STAT	0xc8ea0	词根候选，未证绑定	unknown	未知	M35-0058 L205	MenuServer_Constructor, SendMultiStageStat			
+M35	1124	ANONYMOUS_STAT_FLUSH	none	来源锚点 AnonymousStat::Acc	0x9c9c0	仅同篇，未建立映射	unknown	未知	M35-0060 L1	无		gene_sz_name	
+M35	1215	GetCyclistRankingValue	3	GameProcess_Ranking::ComputeTeamRankings	0x3a6da0	词根候选，未证绑定	match	未知	M35-0092 L1	GetNumCyclistVictories			
+M35	1397	IRC_GetCyclistClassificationValue	2	GM2_CGameProcess_Classification::SendEndStageClassificationStat	0x290d50	词根候选，未证绑定	match	未知	M35-0093 L1	NewRiderRanking, RiderRanking_UpdateCyclist		gene_i_stage_number;gene_sz_variant	
+M35	1398	IRC_GetCyclistClassificationRank	2	GM2_CGameProcess_Classification::SendEndStageClassificationStat	0x290d50	词根候选，未证绑定	match	未知	M35-0095 L1	RiderRanking_UpdateCyclist		gene_i_stage_number;gene_sz_variant	
+M36	60	SetRandomSeed	1	Cym5Random::s_fn_poGetRandom	0xc5b70	词根候选，未证绑定	match	未知	M36-0006 L459	GetApproximatelyPotentiel, GetPotentialLimits		gene_sz_flag	
+M36	61	RestoreRandomSeed	0	Cym5Random::s_fn_poGetRandom	0xc5b70	词根候选，未证绑定	match	未知	M36-0006 L459	GetApproximatelyPotentiel, GuiCaracSet_SetCyclistID		gene_sz_flag	
+M36	177	Database_SendSynchronization	1	DBS_CDatabaseSubset::SelectColumn	0x7bf570	词根候选，未证绑定	match	未知	M36-0069 L638	AcquireOfferId, AskForDayTurn			
+M36	205	DB_AddRow	3	来源锚点 GameProcess_NationalTeamsRaces::InitTableCyclistNationalSelection	0x379930	仅同篇，未建立映射	unknown	未知	M36-0031 L1	AcquireOfferId, CreateSlotInfo			
+M36	206	DB_AddRowSpecificKey	4	来源锚点 GameProcess_NationalTeamsRaces::CChampionshipCountry::SetCandidateVariant	0x387e30	仅同篇，未建立映射	unknown	未知	M36-0034 L1	Create_ProCyclist, Effectif_Info_GetInfoCyclist			
+M36	209	DB_DeleteRow	4	DBS_CAccessor::DeleteRow	0x7bb820	同名候选，未证绑定	match	未知	M36-0088 L234	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M36	210	DB_DeleteNow	2	DBS_CAccessor::DeleteNow	0x7bb910	同名候选，未证绑定	match	未知	M36-0089 L234	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M36	211	DB_DeleteAllRows	2	来源锚点 GameProcess_NationalTeamsRaces::iGetColumnCyclistNationalSelection	0x37f240	仅同篇，未建立映射	unknown	未知	M36-0033 L1	BuildDatabase, BuildLoadGameListForm		fkIDregion	
+M36	213	DB_GetRow	none	来源锚点 GameProcess_NationalTeamsRaces::InitTableCyclistNationalSelection	0x379930	仅同篇，未建立映射	unknown	未知	M36-0031 L1	无			
+M36	214	DB_GetNumRows	2	来源锚点 GameProcess_NationalTeamsRaces::YearTurn	0x378bb0	仅同篇，未建立映射	unknown	未知	M36-0043 L1	DashBoardNews_OnRefresh, iGetUnreadNews			
+M36	218	Join	2,3,4,5,6	DBS_CDatabase::Join	0x7b3700	同名候选，未证绑定	unknown	未知	M36-0087 L234	AIPlus_Title_UpdateCyclist			
+M36	233	Join_GetRow	4	来源锚点 GameProcess_NationalTeamsRaces::GetCollindingRaces	0x386a30	仅同篇，未建立映射	unknown	未知	M36-0051 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData		fkIDrace_type	
+M36	235	Join_iFind	3	来源锚点 GameProcess_NationalTeamsRaces::CChampionshipCountry::pGetMostRecentVariant	0x388780	仅同篇，未建立映射	unknown	未知	M36-0037 L1	AddPalmaresRow		gene_sz_flag	
+M36	239	Join_iGet	3	来源锚点 GameProcess_NationalTeamsRaces::iGetMaxNationalCyclist	0x37f850	仅同篇，未建立映射	unknown	未知	M36-0036 L1	AIPlus_Title_UpdateCyclist		gene_i_max_riders	
+M36	241	Join_szGet	3	DBS_CAccessor::szGet	0x7bc6f0	同名候选，未证绑定	unknown	未知	M36-0086 L234	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M36	246	Join_iSet	4	来源锚点 GameProcess_NationalTeamsRaces::DayTurn	0x378c00	仅同篇，未建立映射	unknown	未知	M36-0048 L1	AcquireOfferId, AskForDayTurn			
+M36	248	Join_szSet	4	来源锚点 GameProcess_NationalTeamsRaces::iGetMaxNationalCyclist	0x37f850	仅同篇，未建立映射	unknown	未知	M36-0036 L1	CreateSlotInfo, Create_ProCyclist		gene_i_max_riders	
+M36	249	Join_iSetAllRows	2	来源锚点 GM2_CGameProcess_RosterRace::MakeNationalTeamsRacesRoster	0x3b3e50	仅同篇，未建立映射	unknown	未知	M36-0071 L1	ChooseTeamWorld_NextPage, MenuServer_Constructor			
+M36	836	GameManager_StageDataList_GetVariant	2	GameProcess_NationalTeamsRaces::ChooseChampionshipVariant	0x37ff90	词根候选，未证绑定	match	未知	M36-0039 L107	VariantSelector_RefreshDisplay, VariantSelector_SetStageList			
+M36	915	GameManager_DayTurn	1	GameProcess_NationalTeamsRaces::DayTurn	0x378c00	同名候选，未证绑定	match	未知	M36-0048 L1	System_CM5_OnDayTurn			
+M36	955	GameManager_InviteTeams	3	GM2_CAbstractGameManager::SubscribeTeams	0x21de60	词根候选，未证绑定	match	未知	M36-0080 L1	ChooseTeamOneOff_Init, ChooseTeamOneOff_NextPage		fkIDcountry	
+M36	962	GameManager_ChangeInvitationState	3	GameProcess_NationalTeamsRaces::ChangeNationalInvitationState	0x37e300	词根候选，未证绑定	match	未知	M36-0018 L1	无			
+M36	1036	GameManager_WC_CyclistAnswer	none	GameProcess_NationalTeamsRaces::iCyclistResponseInvitationPreSelect	0x37ff30	词根候选，未证绑定	match	未知	M36-0020 L1	无			
+M36	1037	GameManager_GetNumFinalSelection	2	GameProcess_NationalTeamsRaces::iGetMaxCyclistFinalSelection	0x37fd30	词根候选，未证绑定	match	未知	M36-0044 L524	GetRoomForPreSelectedCyclists		fkIDregion	
+M36	1038	GameManager_GetNumPreSelection	2	GameProcess_NationalTeamsRaces::iGetColumnCyclistNationalSelection	0x37f240	词根候选，未证绑定	match	未知	M36-0071 L334	GetRoomForPreSelectedCyclists			
+M36	1039	GameManager_GetNumTitulaires	2	LibGameManager_GetNumTitulaires	0xd6860	词根候选，未证绑定	unknown	未知	M36-0036 L426	Prerace_IsRosterValid, Wizard_NewInscriptions		gene_i_max_riders	
+M36	1045	GameManager_IsNationalTeamsRaces	1	GameProcess_NationalTeamsRaces::CChampionshipCountry::HaveCooldown	0x378470	词根候选，未证绑定	match	未知	M36-0081 L1	GapGroup_Refresh, InfoBar_OnSetCyclist			
+M36	1050	GameManager_NationalTeamRaceSelect	3	GameProcess_NationalTeamsRaces::NationalTeamRacePreSelectHumanTeam	0x37e690	词根候选，未证绑定	match	未知	M36-0083 L49	无			
+M36	1051	GameManager_NationalTeamRaceValidate	2	LibGameManager_NationalTeamRaceValidate	0xd7210	词根候选，未证绑定	unknown	未知	M36-0083 L1	无			
+M36	1072	GameManager_GetCountryFromRegion	1	GM2_CAbstractGameManager::GetCountryFromRegion	0x218710	同名候选，未证绑定	match	未知	M36-0060 L712	AIPlus_Title_UpdateCyclist, BuildScoutDetail		game_i_starting_year	
+M36	1130	GameManager_SendNewsStageConfirmation	1	GM2_News::SetNewsSender	0x253e40	词根候选，未证绑定	match	未知	M36-0054 L380	Dialbox_BookStage_Click			
+M36	1133	GameManager_GetIsWorldChampionship	1	GameProcess_NationalTeamsRaces::ChooseChampionshipVariant	0x37ff90	词根候选，未证绑定	match	未知	M36-0084 L1	newAIPlus			
+M36	1139	GameManager_AddInvitationState	none	来源锚点 GameProcess_NationalTeamsRaces::NationalTeamChoice	0x37bb30	仅同篇，未建立映射	unknown	未知	M36-0047 L1	无		fkIDinvitation_state	
+M36	1153	GameManager_GetVariantCountry	2	GameProcess_NationalTeamsRaces::CChampionshipCountry::AddVariante	0x387c90	词根候选，未证绑定	match	未知	M36-0039 L1	无			
+M36	1154	GameManager_GetVariantCountryFromCDS	1	GameProcess_NationalTeamsRaces::CChampionshipCountry::AddVariante	0x387c90	词根候选，未证绑定	match	未知	M36-0039 L1	newStageProfileNameFromCDS			
+M36	1235	DateYMD_GetCurrentYear	0	GM2_CAbstractGameManager::GetCurrentYear	0x20a240	同名候选，未证绑定	match	未知	M36-0042 L28	BilanFinance_SelectGraph, BuildSeasonProgramDetails			
+M36	1241	DateYMD_AddDay	2	来源锚点 GameProcess_NationalTeamsRaces::SendChampionshipSelectionNews	0x383910	仅同篇，未建立映射	unknown	未知	M36-0062 L1	AgendaCalendar_Update, Agenda_GetNextIncomingRace		fkIDfirst_stage	
+M37	213	DB_GetRow	none	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M37-0064 L234	无		gene_i_day;value_i_offsetLeapYear	
+M37	221	Join_GetNumRows	1	来源锚点 GM2_CGameProcess_StarOfTheYear::IsCyclistInTop20	0x4379e0	仅同篇，未建立映射	unknown	未知	M37-0025 L1	Agenda_GetNextIncomingRace		fkIDitem;fkIDitem_type	
+M37	228	Join_Sort	2	来源锚点 GM2_CGameProcess_StarOfTheYear::DayTurn	0x434660	仅同篇，未建立映射	unknown	未知	M37-0017 L1	Agenda_GetNextIncomingRace			
+M37	233	Join_GetRow	4	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M37-0062 L234	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M37	239	Join_iGet	3	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M37-0062 L234	AIPlus_Title_UpdateCyclist			
+M37	282	Query_Execute	1	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M37-0025 L640	无		fkIDitem;fkIDitem_type	
+M37	290	Query_SelectWhereIntEqual	3	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M37-0025 L554	CombinedFilter_RunQuery, FastListForm_FilterByIntEqual		fkIDitem;fkIDitem_type	
+M37	295	Query_SelectWhereIntLessThan	3	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M37-0025 L554	CombinedFilter_RunQuery, FastListForm_FilterByIntLess		fkIDitem;fkIDitem_type	
+M37	814	GameManager_fAbilityToStarValue	1	来源锚点 GM2_CAbstractGameManager::InitRaceDate	0x212f10	仅同篇，未建立映射	unknown	未知	M37-0067 L1	CustomCompareAbility		gene_i_day;value_i_offsetLeapYear	
+M37	899	GameManager_GetEquipementRDPeriod	0	来源锚点 RegSignal_GetCurrentDate::Fire	0xc6470	仅同篇，未建立映射	unknown	未知	M37-0053 L1	NewContentEquipment			
+M37	915	GameManager_DayTurn	1	GM2_CGameProcess_StarOfTheYear::DayTurn	0x434660	同名候选，未证绑定	match	未知	M37-0034 L1	System_CM5_OnDayTurn			
+M37	963	GameManager_GetSprintBonusValue	none	LibGameManager_GetSprintBonusValue	0xcd380	词根候选，未证绑定	unknown	未知	M37-0035 L1	无			
+M37	965	GameManager_GetBonusValueInRace	none	LibGameManager_GetBonusValueInRace	0xcd830	词根候选，未证绑定	unknown	未知	M37-0038 L1	无			
+M37	966	GameManager_GetBonusCount	none	LibGameManager_GetBonusCount	0xcd710	词根候选，未证绑定	unknown	未知	M37-0037 L1	无			
+M37	967	GameManager_GetMaxSprintBonus	none	LibGameManager_GetMaxSprintBonus	0xcd9b0	词根候选，未证绑定	unknown	未知	M37-0039 L1	无			
+M37	968	GameManager_IsValidSprintClassif	3	LibGameManager_IsValidSprintClassif	0xcdc30	词根候选，未证绑定	unknown	未知	M37-0040 L1	无			
+M37	972	GameManager_GetStageType	1	CTStageData::GetStageType	0x964e70	同名候选，未证绑定	match	未知	M37-0051 L234	AddRowResults, BuildRaceData			
+M37	978	GameManager_GetSprintType	2	IRS2_CAbstractRace::GetRoadSprintType	0x622ae0	词根候选，未证绑定	match	未知	M37-0041 L649	无			
+M37	983	GameManager_GetSprintNumBonus	2	GM2_CBonusSprint::FillRaceBonusStructure	0x1b64f0	词根候选，未证绑定	match	未知	M37-0042 L167	无			
+M37	1215	GetCyclistRankingValue	3	GM2_CGameProcess_StarOfTheYear::IsCyclistInTop20	0x4379e0	词根候选，未证绑定	unknown	未知	M37-0025 L1	GetNumCyclistVictories		fkIDitem;fkIDitem_type	
+M37	1234	DateYMD_GetCurrentDate	0	RegSignal_GetCurrentDate::Fire	0xc6470	词根候选，未证绑定	match	未知	M37-0053 L1	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M37	1235	DateYMD_GetCurrentYear	0	RegSignal_GetCurrentDate::Fire	0xc6470	词根候选，未证绑定	match	未知	M37-0053 L1	BilanFinance_SelectGraph, BuildSeasonProgramDetails			
+M37	1238	DateYMD_FormatToYMD	3	RegSignal_GetCurrentDate::Fire	0xc6470	词根候选，未证绑定	match	未知	M37-0052 L20	BilanFinance_SelectGraph, ComputeInterseasonBudget			
+M37	1240	DateYMD_AddMonth	2	GM2_CAbstractGameManager::InitRaceDate	0x212f10	词根候选，未证绑定	unknown	未知	M37-0057 L1	NewDialbox_ProCyclistMonthlyXp, New_Popup_Progression			
+M37	1241	DateYMD_AddDay	2	CDateYMD::AddDay	0x6f3950	同名候选，未证绑定	match	未知	M37-0057 L234	AgendaCalendar_Update, Agenda_GetNextIncomingRace			
+M37	1251	DateYMD_DiffInDay	3	GM2_CAbstractGameManager::InitRaceDate	0x212f10	词根候选，未证绑定	unknown	未知	M37-0055 L187	AgendaCalendar_SelectRaceId, HeaderDateNextDay_OnClickId			
+M37	1253	DateYMD_IsLeapYear	none	GM2_CAbstractGameManager::InitRaceDate	0x212f10	词根候选，未证绑定	unknown	未知	M37-0058 L1	无			
+M37	1254	DateYMD_GetMaxDayOfMonth	1	CDateYMD::GetMaxDayOfMonth	0x6f3bd0	同名候选，未证绑定	match	未知	M37-0058 L234	无			
+M37	1449	IRC_SetSprintClassification	3	IRS2_CAbstractRace::InitSprintManager	0x621ec0	词根候选，未证绑定	unknown	未知	M37-0042 L1	System_CM5_OnNewSprintEvent			
+M37	1450	IRC_SetSprintClassificationForTTT	3	来源锚点 GM2_CAbstractGameManager::InitRaceDate	0x212f10	仅同篇，未建立映射	unknown	未知	M37-0062 L1	System_CM5_OnNewSprintEvent			
+M37	1692	Journal_GetJournalistBet	0	来源锚点 GM2_CGameProcess_StarOfTheYear::DayTurn	0x434660	仅同篇，未建立映射	unknown	未知	M37-0018 L1	BuildJournalistBet			
+M38	205	DB_AddRow	3	来源锚点 GM2_CGameProcess_Scout::MakeReport	0x3d8400	仅同篇，未建立映射	unknown	未知	M38-0053 L1	AcquireOfferId, CreateSlotInfo			
+M38	211	DB_DeleteAllRows	2	来源锚点 GM2_CGameProcess_Scout::FireScout	0x3dcc70	仅同篇，未建立映射	unknown	未知	M38-0031 L1	BuildDatabase, BuildLoadGameListForm		fkIDscout	
+M38	237	Join_iListFind	4	DBS_CColumn::SetListSize	0x7d8c10	词根候选，未证绑定	match	未知	M38-0021 L514	FixProcyclist_MultiRoster		gene_sz_firstname;gene_sz_lastname	
+M38	239	Join_iGet	3	来源锚点 GM2_CGameProcess_Scout::MakeReport	0x3d8400	仅同篇，未建立映射	unknown	未知	M38-0056 L1	AIPlus_Title_UpdateCyclist			
+M38	240	Join_fGet	3	来源锚点 GM2_CGameProcess_Scout::MakeReport	0x3d8400	仅同篇，未建立映射	unknown	未知	M38-0056 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId			
+M38	246	Join_iSet	4	来源锚点 GM2_CGameProcess_Scout::MakeReport	0x3d8400	仅同篇，未建立映射	unknown	未知	M38-0056 L1	AcquireOfferId, AskForDayTurn			
+M38	247	Join_fSet	4	来源锚点 GM2_CGameProcess_Scout::MakeReport	0x3d8400	仅同篇，未建立映射	unknown	未知	M38-0056 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId			
+M38	254	Join_SetListSize	4	DBS_CColumn::SetListSize	0x7d8c10	同名候选，未证绑定	match	未知	M38-0033 L764	CleanRoster, Tools_iListAddItem		gene_ilist_territory_knwl	
+M38	255	Join_iListSet	5	DBS_CColumn::SetListIntValue	0x7d8f30	词根候选，未证绑定	match	未知	M38-0034 L280	FixProcyclist_MultiRoster, GiveOrderToEquipiers			
+M38	814	GameManager_fAbilityToStarValue	1	CyclistTools::fAbilityToStarValue	0x4dea60	同名候选，未证绑定	match	未知	M38-0056 L448	CustomCompareAbility			
+M38	1014	GameManager_GetStageNameFromCDS	1	LibGameManager_GetStageNameFromCDS	0xd2f10	词根候选，未证绑定	unknown	未知	M38-0090 L670	StageProfile_Click		fkIDterritory	
+M38	1055	GameManager_FireStaff	2	GM2_CGameProcess_Staff::FireStaff	0x4baff0	同名候选，未证绑定	match	未知	M38-0031 L313	StaffCoach_OnDialBoxReturn, StaffDoctor_OnDialBoxReturn		fkIDscout	
+M38	1072	GameManager_GetCountryFromRegion	1	CTStageDataManager::GetStageFromCDS	0x130f10	词根候选，未证绑定	match	未知	M38-0092 L689	AIPlus_Title_UpdateCyclist, BuildScoutDetail		IDcountry	
+M38	1141	GameManager_NotifyLoadGame	0	GM2_CGameProcess_Scout::NotifyLoadGame	0x3d1ed0	同名候选，未证绑定	match	未知	M38-0037 L445	Dialbox_DBError_OnClickId, GameItem_Click			
+M38	1153	GameManager_GetVariantCountry	2	来源锚点 CTStageDataManager::GetStageFromCDS	0x130f10	仅同篇，未建立映射	unknown	未知	M38-0091 L1	无		IDcountry;fkIDterritory	
+M38	1154	GameManager_GetVariantCountryFromCDS	1	CTStageDataManager::GetStageFromCDS	0x130f10	词根候选，未证绑定	match	未知	M38-0091 L1	newStageProfileNameFromCDS		IDcountry;fkIDterritory	
+M38	1172	GameManager_AIDraftU23	0	GameProcess_Transfer::AIDraftU23	0x47ce40	同名候选，未证绑定	match	未知	M38-0030 L124	ScoutingDraft_OnClickId		fkIDmain_team	
+M38	1185	GameManager_AssignScoutToTerritory	2	LibGameManager_AssignScoutToTerritory	0xd5080	词根候选，未证绑定	unknown	未知	M38-0068 L1	无			
+M38	1186	GameManager_AssignScoutToCyclist	3	LibGameManager_AssignScoutToCyclist	0xd51c0	词根候选，未证绑定	unknown	未知	M38-0069 L1	无			
+M38	1187	GameManager_iGetScoutWorkload	1	GM2_CGameProcess_Scout::Scouting	0x3d6dc0	词根候选，未证绑定	match	未知	M38-0052 L1	BuildScoutDetail, CustomFieldScoutBonus_Select			
+M38	1188	GameManager_iGetScoutOnTerritory	2	GM2_CGameProcess_Scout::mapGetGlobalKnwlTerritory	0x3da6e0	词根候选，未证绑定	match	未知	M38-0052 L455	无			
+M38	1190	GameManager_iGetScoutKnwlLevel	2	GM2_CGameProcess_Scout::iScoutCyclistKnowledgeLevel	0x3dd160	词根候选，未证绑定	match	未知	M38-0070 L1	BuildScoutDetailsTerritory, BuildScoutTerritory		fkIDterritory	
+M38	1191	GameManager_iGetGlobalKnwlTerritory	2	GM2_CGameProcess_Scout::iGetGlobalKnwlTerritory	0x3dbfb0	同名候选，未证绑定	match	未知	M38-0041 L1	无			
+M38	1192	GameManager_iGetLastDateObservation	1	来源锚点 GameProcess_Moral::SendNews	0x36f400	仅同篇，未建立映射	unknown	未知	M38-0089 L1	无		gene_sz_variant	
+M38	1195	GameManager_iGetNumTerritoriesScouted	1	来源锚点 GameProcess_Moral::SendNews	0x36f400	仅同篇，未建立映射	unknown	未知	M38-0089 L1	无		gene_sz_variant	
+M38	1196	GameManager_GetListTerritoriesScouted	2	来源锚点 GameProcess_Moral::SendNews	0x36f400	仅同篇，未建立映射	unknown	未知	M38-0089 L1	无		gene_sz_variant	
+M38	1198	GameManager_GetKnwlTerritoryLevel	1	来源锚点 GameProcess_Moral::SendNews	0x36f400	仅同篇，未建立映射	unknown	未知	M38-0089 L1	GetSubsetKnownTerritories, StaffNew_OnCustomCompare		gene_sz_variant	
+M38	1219	GameManager_fGetPotentialTypeRider	2	来源锚点 GM2_CGameProcess_Scout::MakeReport	0x3d8400	仅同篇，未建立映射	unknown	未知	M38-0056 L1	Radar_AddPotCyclist			
+M38	1247	DateYMD_GetWeekNumber	1	GM2_CGameProcess_Scout::WeekTurn	0x3d6c50	词根候选，未证绑定	match	未知	M38-0006 L1	BuildScoutTerritory, New_ProCyclist_Training		fkIDterritory	
+M38	1264	Event_GetEvent	2	GameProcess_Event::GetEvent	0x324840	同名候选，未证绑定	match	未知	M38-0006 L129	Assistant_Planner_OnClickId, ComputeInterseasonBudget		fkIDterritory	
+M39	5	RunCommand	1	来源锚点 GM2_CGameProcess_Knowledge::m_fnConsoleAction	0x358b80	仅同篇，未建立映射	unknown	未知	M39-0045 L1	GameConsole_KeyDown			
+M39	198	Table_GetName	none	DBS_CAccessor::GetTableName	0x7bb370	词根候选，未证绑定	unknown	未知	M39-0037 L83	无			
+M39	214	DB_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M39-0051 L234	DashBoardNews_OnRefresh, iGetUnreadNews			
+M39	218	Join	2,3,4,5,6	DBS_CAccessor::Join	0x7babe0	同名候选，未证绑定	unknown	未知	M39-0050 L234	AIPlus_Title_UpdateCyclist			
+M39	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M39-0051 L234	Agenda_GetNextIncomingRace			
+M39	226	Join_GetDataType	1	DBS_CAccessor::GetDataType	0x7bb250	同名候选，未证绑定	unknown	未知	M39-0042 L115	FastListForm_BuildTitle, FastListForm_OnSetVariables			
+M39	239	Join_iGet	3	DBS_CAccessor::iGet	0x7bc020	同名候选，未证绑定	match	未知	M39-0049 L234	AIPlus_Title_UpdateCyclist			
+M39	241	Join_szGet	3	DBS_CAccessor::szGet	0x7bc6f0	同名候选，未证绑定	unknown	未知	M39-0048 L234	AIPlus_Title_UpdateCyclist, AddSelectedLayer		gene_sz_name	
+M39	249	Join_iSetAllRows	2	DBS_CAccessor::iSetAllRows	0x7bc9e0	同名候选，未证绑定	match	未知	M39-0046 L1	ChooseTeamWorld_NextPage, MenuServer_Constructor			
+M39	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M39-0044 L234	无			
+M39	699	SetDatabase	none	DBS_CAccessor::SetDatabase	0x7bafb0	同名候选，未证绑定	unknown	未知	M39-0035 L83	无			
+M39	1272	GameManager_GetKnowledgeTier	1	GM2_CGameProcess_Knowledge::GetKnowledgeTier	0x3583b0	同名候选，未证绑定	match	未知	M39-0031 L44	CustomCompareAbility, CustomCompareCarac			
+M39	1273	GameManager_GetKnowledgeTierThreshold	none	GM2_CGameProcess_Knowledge::GetKnowledgeTierThreshold	0x358370	同名候选，未证绑定	match	未知	M39-0032 L1	无			
+M39	1276	GameManager_GetSkillLevel	1	SkillTree::GetSkillLevel	0x4e7a20	同名候选，未证绑定	match	未知	M39-0015 L467	NewProCyclist_FicheContract, NewProCyclist_LeaderRequests			
+M39	1481	IRC_IsSkillAvailable	2	来源锚点 GM2_CGameProcess_Knowledge::Init	0x353e00	仅同篇，未建立映射	unknown	未知	M39-0004 L1	RoadIndirectOrderPanel_Click, RoadOrderPanel_Loop			
+M39	1482	IRC_UseSkill	2	GM2_CGameProcess_SkillTree::UseSkill	0x3ee270	同名候选，未证绑定	match	未知	M39-0014 L228	RoadIndirectOrderPanel_Click, RoadRiderStatus_Click			
+M39	1491	IRC_SkillTree_GetInRaceKnowledge	1	SkillTree::GetSkillLevel	0x4e7a20	词根候选，未证绑定	match	未知	M39-0015 L467	RoadRiderStatus_UpdateCyclist			
+M39	1663	GetGameMode	0	Game_Cycling::IsInProCyclistMode	0x173160	词根候选，未证绑定	match	未知	M39-0004 L13	AskForDayTurn, CheckBlockingInterruption			
+M40	1701	GameManager_Interruption_iGetParamIn	2	GameProcess_Interruption::GetParam	0x340f00	词根候选，未证绑定	match	未知	M40-0080 L357	无			
+M40	1702	GameManager_Interruption_fGetParamIn	none	GameProcess_Interruption::GetParam	0x340f00	词根候选，未证绑定	match	未知	M40-0080 L357	无			
+M40	1703	GameManager_Interruption_szGetParamIn	none	GameProcess_Interruption::GetParam	0x340f00	词根候选，未证绑定	match	未知	M40-0080 L357	无			
+M40	1704	GameManager_Interruption_iSetParamOut	3	GameProcess_Interruption::GetParam	0x340f00	词根候选，未证绑定	match	未知	M40-0080 L357	无			
+M40	1705	GameManager_Interruption_fSetParamOut	none	GameProcess_Interruption::GetParam	0x340f00	词根候选，未证绑定	match	未知	M40-0080 L357	无			
+M40	1707	GameManager_Interruption_Resolve	1	GameProcess_Interruption::Resolve	0x3417e0	同名候选，未证绑定	match	未知	M40-0080 L1	无			
+M41	29	DebugAssertOnPurpose	none	CAssert::fnMessage	0x795830	词根候选，未证绑定	match	未知	M41-0035 L1	无			
+M41	177	Database_SendSynchronization	1	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M41-0016 L659	AcquireOfferId, AskForDayTurn		gene_strID_formated_string	
+M41	198	Table_GetName	none	DBS_CAccessor::GetTableName	0x7bb370	词根候选，未证绑定	unknown	未知	M41-0038 L83	无			
+M41	209	DB_DeleteRow	4	DBS_CAccessor::DeleteRow	0x7bb820	同名候选，未证绑定	match	未知	M41-0043 L117	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M41	210	DB_DeleteNow	2	DBS_CAccessor::DeleteNow	0x7bb910	同名候选，未证绑定	match	未知	M41-0049 L234	CheckSaveGameBeforeLeave, ChooseTeamOneOff_CleanDB			
+M41	211	DB_DeleteAllRows	2	DBS_CAccessor::DeleteAllRows	0x7bba10	同名候选，未证绑定	match	未知	M41-0040 L159	BuildDatabase, BuildLoadGameListForm			
+M41	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M41-0041 L181	AIPlus_Title_UpdateCyclist			
+M41	222	Join_GetDatabase	1	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M41-0041 L181	CustomFieldGameName_Select			
+M41	233	Join_GetRow	4	来源锚点 DBS_CQuery::Execute	0x7be6e0	仅同篇，未建立映射	unknown	未知	M41-0045 L1	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M41	239	Join_iGet	3	来源锚点 DBS_CAccessor::Access	0x7bbc70	仅同篇，未建立映射	unknown	未知	M41-0047 L1	AIPlus_Title_UpdateCyclist			
+M41	243	Join_iListGet	4	来源锚点 DBS_CQuery::Execute	0x7be6e0	仅同篇，未建立映射	unknown	未知	M41-0046 L1	BuildRaceCyclistNamesSubset			
+M41	266	Condition_iSet	none	来源锚点 GM2_News::SetNewsSender	0x253e40	仅同篇，未建立映射	unknown	未知	M41-0010 L1	无			
+M41	269	Query_Constructor	1	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M41-0033 L1	无			
+M41	271	Query_Select	2	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M41-0038 L1	无			
+M41	275	Operator_Add_OperatorCondition	2	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M41-0032 L219	BuildRaceCyclistNamesSubset, ComputeInterseasonBudget			
+M41	276	Operator_iAddCondition	4	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M41-0038 L1	无			
+M41	280	Operator_szAddCondition	4	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M41-0038 L1	GetInterruption, GetSubsetFromNewsTag			
+M41	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M41-0044 L1	无			
+M41	283	Query_ExecuteKeepCondition	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M41-0039 L202	FastListForm_FilterByIntEqual, FastListForm_FilterByIntLess			
+M41	298	Query_SelectTable	2	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M41-0039 L202	ColumnTitle_LinkQuery, FastListForm_BuildFilterQuery			
+M41	329	ResetLocalizationTagMap	none	来源锚点 GM2_News::SetParam	0x251e20	仅同篇，未建立映射	unknown	未知	M41-0006 L1	无			
+M41	332	ReplaceLocalizationTag	3	来源锚点 TrainingStages::FinishStageCommon	0x4ea9e0	仅同篇，未建立映射	unknown	未知	M41-0054 L1	BuildRiderDetails, BuildScoutDetail			
+M41	525	EvalFormatedString	2	CAssert::fnFormatString	0x7961f0	词根候选，未证绑定	unknown	未知	M41-0036 L137	DashBoardNewsRow_Set	semantic_mismatch		
+M41	991	GameManager_DeleteTransferNews	none	LibGameManager_DeleteTransferNews	0xd0390	词根候选，未证绑定	unknown	未知	M41-0025 L1	无			
+M41	1130	GameManager_SendNewsStageConfirmation	1	TrainingStage_Preparation::RemoveProgramNews	0x4f1cb0	词根候选，未证绑定	unknown	未知	M41-0026 L1	Dialbox_BookStage_Click	semantic_mismatch		
+M41	1704	GameManager_Interruption_iSetParamOut	3	GM2_News::SetParam	0xc6c60	词根候选，未证绑定	unknown	未知	M41-0007 L1	无			
+M42	1161	GameManager_GetTransferMarketDay	0	GameProcess_Transfer::RemoveAIInterestedCyclistNews	0x4869d0	词根候选，未证绑定	unknown	未知	M42-0034 L1	IsRenewActionUnavailable, IsTransferActionUnavailable			
+M42	1162	GameManager_GetTransferMarketMonth	0	GameProcess_Transfer::RemoveAIInterestedCyclistNews	0x4869d0	词根候选，未证绑定	unknown	未知	M42-0034 L1	IsRenewActionUnavailable, IsTransferActionUnavailable			
+M42	1166	GameManager_TransferValidation	2	GameProcess_Transfer::RemoveAIInterestedCyclistNews	0x4869d0	词根候选，未证绑定	unknown	未知	M42-0034 L1	Contract_SetOfferStatus			
+M42	1170	GameManager_ResolveTransfer	none	GameProcess_Transfer::RemoveAIInterestedCyclistNews	0x4869d0	词根候选，未证绑定	unknown	未知	M42-0034 L1	无			
+M42	1172	GameManager_AIDraftU23	0	GameProcess_Transfer::AIDraftU23	0x47ce40	同名候选，未证绑定	match	未知	M42-0029 L426	ScoutingDraft_OnClickId			
+M42	1746	Server_LaunchDraft	1	GameProcess_Transfer::AIFinalOpenDraft	0x482950	词根候选，未证绑定	match	未知	M42-0032 L1	无			
+M43	29	DebugAssertOnPurpose	none	CAssert::fnMessage	0x795830	词根候选，未证绑定	match	未知	M43-0041 L81	无			
+M43	38	strtrim	1	来源锚点 AnonymousStat::Acc	0x9c9c0	仅同篇，未建立映射	unknown	未知	M43-0048 L1	无			
+M43	212	DB_IsKey	3	DBS_CAccessor::IsKey	0x7bb660	同名候选，未证绑定	match	未知	M43-0045 L234	AddRowResults, BuildCalendarListForm		gene_sz_modid;gene_sz_name	
+M43	239	Join_iGet	3	来源锚点 AnonymousStat::GetContextPlayer	0x9a3e0	仅同篇，未建立映射	unknown	未知	M43-0047 L1	AIPlus_Title_UpdateCyclist		gene_sz_modid	
+M43	240	Join_fGet	3	来源锚点 GameTools::CustomOption_fGetEndResImpact_Tours	0x1b3c60	仅同篇，未建立映射	unknown	未知	M43-0028 L1	BasicFormFieldFloat_OnSelect, ChooseTeamInfoPanel_SetTeamId		gene_f_EndResImpact_Tours	
+M43	241	Join_szGet	3	来源锚点 CFitnessProfile::log_energy	0x1eb2c0	仅同篇，未建立映射	unknown	未知	M43-0040 L1	AIPlus_Title_UpdateCyclist, AddSelectedLayer			
+M43	247	Join_fSet	4	来源锚点 GameTools::CustomOption_fGetEndResImpact_Tours	0x1b3c60	仅同篇，未建立映射	unknown	未知	M43-0028 L1	Create_ProCyclist, Dialbox_ChoosePack_OnClickId		gene_f_EndResImpact_Tours	
+M43	518	StringReplace	none	来源锚点 AnonymousStat::Acc	0x9c9c0	仅同篇，未建立映射	unknown	未知	M43-0048 L1	无			
+M43	736	DebugAIForceFall	1	GameTools::CustomOption_fGetFallRatio	0x1b15c0	词根候选，未证绑定	unknown	未知	M43-0003 L1	I_DebugAIForceFall			
+M43	737	DebugAIForceFlatTire	1	来源锚点 GameTools::CustomOption_fGetTerrainCharacsImpact_Tours	0x1b38a0	仅同篇，未建立映射	unknown	未知	M43-0005 L1	I_DebugAIForceFlatTire			
+M43	875	GameManager_GetProcyclistXpFromLevel	1	来源锚点 AnonymousStat::GetContextPlayer	0x9a3e0	仅同篇，未建立映射	unknown	未知	M43-0046 L1	NewDialbox_ProCyclistMonthlyXp, NewDialbox_ProCyclistReward		gene_f_raceDifficulty;gene_sz_modid	
+M43	918	GameManager_GetGlobalDifficultyLevel	0	LibGameManager_GetGlobalDifficultyLevel	0xcf4c0	词根候选，未证绑定	unknown	未知	M43-0033 L203	PageFooter_OnDatabaseSync			
+M43	1029	GameManager_GetCobblestoneDifficulty	2	来源锚点 DBS_CCell::GetStringData	0x7cf160	仅同篇，未建立映射	unknown	未知	M43-0041 L1	NewLandmarkContentInfo			
+M43	1053	GameManager_GetHumanTeam	0	来源锚点 GameTools::CustomOption_fGetCoeffDApts	0x1b4270	仅同篇，未建立映射	unknown	未知	M43-0012 L1	GetMySeasonTeamId			
+M43	1065	GameManager_ProfileLog	none	CFitnessProfile::log_energy	0x1eb2c0	词根候选，未证绑定	match	未知	M43-0040 L1	无			
+M43	1121	StressTestFormatString	0	NotCheckedFormatString	0x945a0	词根候选，未证绑定	unknown	未知	M43-0039 L234	UnitTesting_OnClick			
+M43	1122	ANONYMOUS_STAT	5,7,49	AnonymousStat::Acc	0x9c9c0	词根候选，未证绑定	match	未知	M43-0051 L1	MenuServer_Constructor, SendMultiStageStat			
+M43	1123	ANONYMOUS_STAT_CTX	4,6,10,16	来源锚点 AnonymousStat::Acc	0x9c9c0	仅同篇，未建立映射	unknown	未知	M43-0049 L1	ChooseTeam_SendStat, CollectStats		gene_i_stage_number	
+M43	1124	ANONYMOUS_STAT_FLUSH	none	来源锚点 AnonymousStat::Send	0x9b950	仅同篇，未建立映射	unknown	未知	M43-0054 L1	无			
+M43	1144	GameManager_GetFitnessPalier	1	GameTools::CustomOption_bRandomFitnessEnabled	0x1b4800	词根候选，未证绑定	match	未知	M43-0001 L1	FitnessBehavior_OnSetRiderId, GetPreSeasonFormattedEffect			
+M43	1151	GameManager_FitnessRebuildRanks	0	GameTools::CustomOption_bRandomFitnessEnabled	0x1b4800	词根候选，未证绑定	match	未知	M43-0001 L1	无			
+M43	1219	GameManager_fGetPotentialTypeRider	2	GameTools::CustomOption_bRandomPotentialEnabled	0x1b4650	词根候选，未证绑定	match	未知	M43-0002 L1	Radar_AddPotCyclist		gene_b_randomPotential	
+M43	1485	IRC_SkillTree_GetFallRisk	0	GameTools::CustomOption_fGetFallRatio	0x1b15c0	词根候选，未证绑定	unknown	未知	M43-0003 L1	RaceKamikazeSlider_ShowSlider			
+M43	1605	GameOption_RoundRDC_Effect	1	GameTools::CustomOption_fGetRDCEffect	0x1b3ea0	词根候选，未证绑定	unknown	未知	M43-0010 L1	无			
+M43	1606	GameOption_DecodeRDC_Effect	1	GameTools::CustomOption_fGetRDCEffect	0x1b3ea0	词根候选，未证绑定	unknown	未知	M43-0010 L1	无			
+M43	1607	GameOption_EncodeRDC_Effect	1	GameTools::CustomOption_fGetRDCEffect	0x1b3ea0	词根候选，未证绑定	unknown	未知	M43-0010 L1	Window_GameOptions_SaveOption			
+M44	5	RunCommand	1	来源锚点 GM2_CGameProcess_Fitness::m_fnConsoleAction	0x1ff090	仅同篇，未建立映射	unknown	未知	M44-0034 L1	GameConsole_KeyDown			
+M44	218	Join	2,3,4,5,6	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M44-0041 L234	AIPlus_Title_UpdateCyclist		charac_i_sprint	
+M44	239	Join_iGet	3	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M44-0041 L234	AIPlus_Title_UpdateCyclist		charac_i_sprint	
+M44	246	Join_iSet	4	DBS_CAccessor::AddJoin	0x7bad50	词根候选，未证绑定	match	未知	M44-0041 L234	AcquireOfferId, AskForDayTurn		charac_i_sprint	
+M44	809	GameManager_GetCyclistTypeRiderRank	2	LibGameManager_GetCyclistSecondaryRiderType	0xe77d0	词根候选，未证绑定	unknown	未知	M44-0038 L59	无			
+M44	810	GameManager_GetCyclistCategory	2	CyclistTools::GetCyclistCategory	0x4d9270	同名候选，未证绑定	match	未知	M44-0021 L22	无			
+M44	814	GameManager_fAbilityToStarValue	1	CyclistTools::fAbilityToStarValue	0x4dea60	同名候选，未证绑定	match	未知	M44-0022 L12	CustomCompareAbility			
+M44	815	GameManager_fStarValueToAbility	2	LibGameManager_fAbilityToStarValue	0xe7930	词根候选，未证绑定	unknown	未知	M44-0022 L1	无			
+M44	862	GameManager_GetNewProTypeRider	1	cCaracProfile::GetRiderTypeScore	0x1dfc80	词根候选，未证绑定	match	未知	M44-0018 L1	ProCyclistTeam_OnSetTeamID			
+M44	886	GameManager_fGetTeamEvalByRiderType	2	GM2_CGameProcess_TeamManager::fGetTeamEvalByRiderType	0x447ac0	同名候选，未证绑定	unknown	未知	M44-0009 L92	Radar_AddStatTeam			
+M44	997	GameManager_GetRiderTypeScore	2	cCaracProfile::GetRiderTypeScore	0x1dfc80	同名候选，未证绑定	match	未知	M44-0029 L234	ProCyclistTeam_OnSetTeamID, Radar_AddStatCyclist			
+M44	1207	GetCyclistCarac	3	来源锚点 GM2_CGameProcess_Fitness::m_fnConsoleAction	0x1ff090	仅同篇，未建立映射	unknown	未知	M44-0031 L1	Generic_CustomCompare			
+M44	1214	GetCyclistBestCategoryId	1	LibGetCyclistBestCategoryId	0xe72f0	词根候选，未证绑定	unknown	未知	M44-0015 L1	无			
+M44	1215	GetCyclistRankingValue	3	CyclistTools::GetCyclistCategoryFromRank	0x4d92e0	词根候选，未证绑定	unknown	未知	M44-0024 L511	GetNumCyclistVictories			
+M44	1218	GameManager_ComputeAverage	1	cCaracProfile::GetAverage	0x1f6a80	词根候选，未证绑定	match	未知	M44-0033 L234	ProCyclistCaracUp_OnClickId		gene_sz_name	
+M45	169	Database_GetNumTables	1	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M45-0050 L1	FastListForm_BuildTitleJoin, bHasContentOnDB	semantic_mismatch		
+M45	170	Database_Load	2	来源锚点 GM2_CGameProcess_Equipments::ComputeBestEquipment	0x2fed70	仅同篇，未建立映射	unknown	未知	M45-0046 L1	DBManager_OnLoadDB, DBManager_OnLoadDB_s		fkIDbrand_type	
+M45	214	DB_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M45-0039 L234	DashBoardNews_OnRefresh, iGetUnreadNews			
+M45	221	Join_GetNumRows	1	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M45-0039 L234	Agenda_GetNextIncomingRace			
+M45	233	Join_GetRow	4	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M45-0040 L234	AgendaCalendar_SelectRaceId, Briefing_Teams_OnInitData			
+M45	260	Subset_Constructor	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M45-0051 L1	Briefing_Teams_OnInitData			
+M45	262	Subset_SelectTable2	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M45-0050 L1	无			
+M45	263	Subset_SelectColumn	2	DBS_CTableSubset::SelectColumnIndex	0x7ca870	词根候选，未证绑定	unknown	未知	M45-0052 L149	BuildTeamMultiSubset, CreateOfferCyclistSubset			
+M45	265	Subset_SelectAllColumns	2	DBS_CDatabaseSubset::SelectAllColumns	0x7bf700	同名候选，未证绑定	match	未知	M45-0049 L1	无			
+M45	271	Query_Select	2	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M45-0044 L1	无			
+M45	273	Query_GetRootOperator	1	DBS_CQuery::Execute	0x7be6e0	词根候选，未证绑定	match	未知	M45-0041 L234	ComputeInterseasonBudget, ComputePodiumRankings		fkIDbrand_type	
+M45	276	Operator_iAddCondition	4	DBS_CCondition::AddCondition	0x7cca50	词根候选，未证绑定	match	未知	M45-0043 L234	无		fkIDbrand_type	
+M45	277	Operator_fAddCondition	4	DBS_CCondition::AddCondition	0x7cca50	词根候选，未证绑定	match	未知	M45-0043 L234	无		fkIDbrand_type	
+M45	281	Operator_CountAddCondition	none	DBS_CCondition::AddCondition	0x7cca50	词根候选，未证绑定	match	未知	M45-0043 L234	无		fkIDbrand_type	
+M45	282	Query_Execute	1	DBS_CQuery::Execute	0x7be6e0	同名候选，未证绑定	match	未知	M45-0041 L234	无		fkIDbrand_type	
+M45	283	Query_ExecuteKeepCondition	1	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M45-0044 L1	FastListForm_FilterByIntEqual, FastListForm_FilterByIntLess			
+M45	286	Table_GetNumRows	2	DBS_CAccessor::GetNumRows	0x7bb3e0	同名候选，未证绑定	match	未知	M45-0039 L234	FastListForm_GetNumRows, FastListForm_OnJump			
+M45	288	Table_GetRow	5	DBS_CAccessor::GetRow	0x7bb490	同名候选，未证绑定	match	未知	M45-0040 L234	BgPanel_RowRollOver, FastListForm_OnJump			
+M45	290	Query_SelectWhereIntEqual	3	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M45-0042 L234	CombinedFilter_RunQuery, FastListForm_FilterByIntEqual		fkIDbrand_type	
+M45	291	Query_SelectWhereIntDifferent	3	DBS_CQuery::CreateCondition	0x7be3b0	词根候选，未证绑定	match	未知	M45-0042 L234	CombinedFilter_RunQuery		fkIDbrand_type	
+M45	298	Query_SelectTable	2	DBS_CQuery::SelectTable	0x7bdea0	同名候选，未证绑定	unknown	未知	M45-0046 L234	ColumnTitle_LinkQuery, FastListForm_BuildFilterQuery		fkIDbrand_type	
+M45	302	TableSubset_SelectColumns	3	DBS_CTableSubset::SelectColumnIndex	0x7ca870	词根候选，未证绑定	unknown	未知	M45-0052 L149	FastListForm_BuildTitleJoin, NewFastListFormExt			
+M45	303	TableSubset_SelectAllRows	2	DBS_CDatabaseSubset::SelectTable	0x7bf3f0	词根候选，未证绑定	match	未知	M45-0051 L1	FastListForm_BuildFilterQuery, FastListForm_BuildTitleJoin			
+M45	699	SetDatabase	none	来源锚点 DBS_CQuery::CreateCondition	0x7be3b0	仅同篇，未建立映射	unknown	未知	M45-0045 L1	无			
+M45	856	GetSatisfaction	1	GM2_CGameProcess_ManagerSatisfaction::NotifyLoadGame	0x365810	词根候选，未证绑定	match	未知	M45-0029 L1	无			
+M45	897	EquipmentsPreraceInit	1	GM2_CGameProcess_Equipments::ComputeBestEquipment	0x2fed70	词根候选，未证绑定	match	未知	M45-0034 L1	NewPage_PreRace, System_CM5_OnSimulateRace			
+M45	899	GameManager_GetEquipementRDPeriod	0	来源锚点 GM2_CGameProcess_Equipments::NotifyLoadGame	0x2fdbc0	仅同篇，未建立映射	unknown	未知	M45-0031 L1	NewContentEquipment		fkIDbrand	
+M45	904	GameManager_GetEquipmentRatioScore	3	GM2_CGameProcess_Equipments::ComputeBestEquipment	0x2fed70	词根候选，未证绑定	match	未知	M45-0034 L1	SommeEquipmentEval_GetRatio			
+M45	912	NotifyLoadSavedRace	1	GM2_CGameProcess_Training::NotifyLoadGame	0x459e20	词根候选，未证绑定	match	未知	M45-0001 L1	GameManager_FireDoAction, HUD_Race_Destroy			
+M45	1121	StressTestFormatString	0	NotCheckedFormatString	0x945a0	词根候选，未证绑定	unknown	未知	M45-0045 L83	UnitTesting_OnClick			
+M45	1141	GameManager_NotifyLoadGame	0	GM2_CGameProcess_Equipments::NotifyLoadGame	0x2fdbc0	同名候选，未证绑定	match	未知	M45-0031 L1	Dialbox_DBError_OnClickId, GameItem_Click		fkIDbrand	
+M45	1264	Event_GetEvent	2	GameProcess_Event::NotifyLoadGame	0x321a20	词根候选，未证绑定	match	未知	M45-0026 L1	Assistant_Planner_OnClickId, ComputeInterseasonBudget		fkIDfirst_stage;game_i_starting_year	
+M45	1268	Event_GetEventByRep	3	来源锚点 GM2_CGameProcess_Equipments::NotifyLoadGame	0x2fdbc0	仅同篇，未建立映射	unknown	未知	M45-0012 L1	ProCyclist_Training_OnRefresh			
+M45	1315	GameManager_NewInvestmentCyclist	2	GameProcess_InvestmentCyclist::NotifyLoadGame	0x344f50	词根候选，未证绑定	match	未知	M45-0002 L1	无			
+M45	1797	ProCyclistTriggers_GetFirstTriggerUp	0	cProcyclistTriggers::NotifyLoadGame	0x256ed0	词根候选，未证绑定	unknown	未知	M45-0018 L1	Dialbox_DayTurn_OnRefresh, PageProCyclist_Loop			
+M45	1798	ProCyclistTriggers_SetFlagDown	1	cProcyclistTriggers::NotifyLoadGame	0x256ed0	词根候选，未证绑定	unknown	未知	M45-0018 L1	NewDialbox_ProCyclistLevelUp, PageProCyclist_Loop			
+M45	1799	ProCyclistTriggers_GetValue	1	cProcyclistTriggers::NotifyLoadGame	0x256ed0	词根候选，未证绑定	unknown	未知	M45-0018 L1	NewDialbox_ProCyclistMonthlyXp, NewDialbox_ProCyclistReward			
