@@ -10,7 +10,7 @@
 | 派蒙助手发布包 | **v2.11**（2026-12-07，见 Releases；本地 `dist/` 为构建归档，不进仓库） |
 | 原生解约与谈判 Mod | **v1.4.0**（[专章](#独立新-mod个人模式原生解约与合同谈判-v140)，Release `nego-v1.4.0`，已实机验证） |
 | 经理模式赛季挑战 Mod | **v2.0.0**（Release `challenge-v2.0.0`，已实机验证） |
-| 超级 Mod 融合框架 | **v0.1**（单一 `PCM.cxe` 载体，challenge + nego 双模块离线装配通过，待实机） |
+| 超级 Mod 融合框架 | **v0.1**（默认 challenge + nego，另有 3 个可选原型；离线 177 项单测与双模块实机 E2E 通过；单一发布包已打包，尚未发布 GitHub Release） |
 | 适配游戏 | Steam Build **27476508**（Windows x64） |
 | 译文 | 5435 / 5560（97.8%），125 条刻意保留原样 |
 | 字体 | 四档图集（sma / nor / big / 4k），1671 个汉字 |
@@ -60,7 +60,7 @@
 ### 兼容与安全提醒
 
 - **仅适配 Steam Build `27476508`**（游戏 `1.12.0.706`）；版本不符安装器会拒绝安装（字节码偏移固定，跨版本强装会崩）。
-- **会覆盖 VM 脚本 `PCM.cxe`**：独立包 `PCM26Nego_P.pak` 与 `PCM26Challenge_P.pak` 互斥，一次只能装一个；也不要和其他覆盖 `PCM.cxe` 的脚本 mod（如旧 `~mods/PCM26VmPoc_P.pak`）同时放 `~mods`。安装器检测到旧测试包会提示，用 `-Force` 可备份隔离并在卸载时恢复。**超级 Mod 融合框架**的目标就是把两个模块装进同一个 pak 消除互斥（目前离线装配已通过，尚未实机）。
+- **会覆盖 VM 脚本 `PCM.cxe`**：独立包 `PCM26Nego_P.pak` 与 `PCM26Challenge_P.pak` 互斥，一次只能装一个；也不要和其他覆盖 `PCM.cxe` 的脚本 mod（如旧 `~mods/PCM26VmPoc_P.pak`）同时放 `~mods`。安装器检测到旧测试包会提示，用 `-Force` 可备份隔离并在卸载时恢复。**超级 Mod 融合框架**已将两个模块装进同一个 pak（已通过离线装配与双模块实机 E2E；单一发布包尚未发布 Release）。
 - 与汉化补丁的区别：汉化不修改存档；本 Mod 是在游戏内执行原生数据库操作来解约/签约（和正常游戏内操作一样，**你点了确认并游戏存盘后才会写进存档**），不会在你没点按钮时后台偷改存档。试用建议先用克隆存档。
 - 仅限个人离线个人模式；非官方作品，游戏脚本派生内容权利归原厂商，详见 [`docs/RIGHTS_REVIEW.md`](docs/RIGHTS_REVIEW.md)。
 
@@ -74,14 +74,15 @@
 - 挂钩 `New_Main_Page_Dashboard 0x3330F8`，9 类挑战 × 3 档累计奖励（预算 / 排名积分 / 世界排名 / 车队赛段胜 / 总成绩领骑 / 赛段前三 / 车手赛段胜 / 车手登台 / 总成绩黄衫）；12 月结算写预算，6 月发进度通知，年度哨兵防重发。
 - 预设 `easy / standard / hard` + 主题变体；`challenge-mod/simulate.py` 用真存档离线预演。详见 [`challenge-mod/README.md`](challenge-mod/README.md) 与 [`challenge-mod/CHANGELOG.md`](challenge-mod/CHANGELOG.md)。
 
-## 超级 Mod 融合框架（开发中）
+## 超级 Mod 融合框架（v0.1，未发布）
 
-> 所有新 Mod 都做成框架的一个模块，共用单一 `PCM.cxe` 载体，不再产出互斥独立 pak。总纲见 [`HANDOVER.md`](HANDOVER.md) §5.3 与 [`supermod/README.md`](supermod/README.md)。
+> 所有新 Mod 都做成框架的一个模块，共用单一 `PCM.cxe` 载体，不再产出互斥独立 pak。总纲见 [`HANDOVER.md`](HANDOVER.md) §5.3、[`supermod/README.md`](supermod/README.md) 与 [`supermod/AUTHORING.md`](supermod/AUTHORING.md)。
 
-- **模块注册表**：模块只声明 `build(ctx)`，由框架按模块 id 排序装配；`challenge` 与 `nego` v1.4.0 已接入。
+- **模块注册表**：模块只声明 `build(ctx)`，登记在 `supermod/modules/__init__.py`，框架按模块 id 排序装配。默认包 = `challenge` v2.0.0 + `nego` v1.4.0；另有 3 个 opt-in 原型（`config_tweak` 0.1.0 校验 `GAM_config` 6 个已核实整数列、`skill_assist` 0.1.0 只读 PComp 校验、`training_assist` 0.1.0 训练排程字符串编解码校验），均不写库，用 `--module <名字>` 或 `--module all` 启用。
 - **统一资源分配器**：环境键 / 字符串槽从 `clean_env_pool` 的**全局游标**切片（1218 槽），撞号不可能；两个旧 Mod 各自从池第 0 位取造成 67 个 env 键重叠的问题就此消失。
-- **钩子链与冲突检测**：`wrap` 型包裹钩子自动成链（链尾蹦床重放原指令）；`replace` 接管型独占；钩子/字节补丁区间重叠、原字节失配、字符串超长、线性解码错位、分支越界、函数序言被改，任一命中构建直接失败。
-- **当前状态**：`tests/test_supermod.py` 11 项 + 全量 **109 项单测全绿**；双模块 `PCM26Super_P.pak` 两次构建哈希一致（`6746cd2e…`），尚未上实机；共享服务层（收件箱 / 哨兵 / 预算写入）正在抽取。
+- **钩子链与冲突检测**：`wrap` 型包裹钩子自动成链（链尾蹦床重放原指令，`0x3330F8` 最多四环 challenge → config_tweak → skill_assist → training_assist）；`replace` 接管型独占（nego 的 4 个入口）；钩子/字节补丁区间重叠、原字节失配、字符串超长、线性解码错位、分支越界、函数序言被改，任一命中构建直接失败。
+- **共享服务层**：`supermod/services.py` 统一收件箱（`news_row`/`news_tag`）、年度哨兵（`sentinel_*`）、预算写入（`budget_set`）与 `db_sync`；challenge 模块已迁移，nego 仍有 3 处私有调用点待迁。
+- **当前状态**：全量 **177 项单测**通过（含 31 种模块组合构建、nego 独立构建器逐字节等价对照、安装器 PowerShell 中文路径演练）；默认双模块 `PCM26Super_P.pak`（`6746cd2e…80585d8`）多次构建一致；**实机 E2E 已通过**（`night_super`：经理模式仪表盘 + 个人模式多队续谈草稿恢复并落盘，0 新增 ASSERT）；本地单一发布包 `PCM26-Super-Mod-v0.1.0.zip` 已生成（`c1f5f764…`），**尚未发布 GitHub Release**。
 
 ---
 
@@ -312,11 +313,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\New-Release.ps1 `
 ### 验证
 
 ```powershell
-# 全量单元测试（安装/卸载/回滚/恢复 + VM 语义解释器 + 超级 Mod 装配，109 项）
+# 全量单元测试（安装/卸载/回滚/恢复 + VM 语义解释器 + 超级 Mod 装配/注册表/组合矩阵，177 项）
 PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 -m unittest discover -s tests
 
-# 超级 Mod 双模块单一包（challenge + nego）
+# 超级 Mod 单一包（默认 challenge + nego）
 PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 supermod/build_super.py --out build/super-dist
+
+# 可选：启用 opt-in 原型（config_tweak / skill_assist / training_assist）或全部五个模块
+PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 supermod/build_super.py --out build/super-all-dist --module all
 
 # 原有单元测试（安装、重复安装、卸载、回滚、中断恢复）
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -349,7 +353,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 - **AI 驾驶为实验功能**：按键注入已验证有效，但策略在真实体力限制与强 AI 对手下不稳定，可能越骑越差；内存侧指令字段会被游戏每帧覆盖，无法直接改写。
 - 派蒙助手读取的存档字段随游戏版本变化，换版本后部分功能可能需要重新适配。
 - **原生解约与谈判 Mod**、**经理模式赛季挑战 Mod** 均锁定 **Build 27476508**；谈判窗口按钮标签使用原生通用词条（确定/是/否/取消），具体动作含义以窗口底部图例为准。
-- **两个独立 VM Mod 包目前互斥**（同覆盖 `PCM.cxe`）；超级 Mod 融合框架已实现双模块单一载体离线装配，实机验收后再切为统一发布。
+- **两个独立 VM Mod 包目前互斥**（同覆盖 `PCM.cxe`）；**超级 Mod 融合框架 v0.1** 已通过双模块（challenge + nego）离线装配与实机 E2E，并已离线验证 5 个模块 31 种组合，但单一发布包尚未发布 GitHub Release；3 个 opt-in 原型（`config_tweak` / `skill_assist` / `training_assist`）尚未实机验证；nego 仍有 3 处私有调用点未迁共享服务层。
 
 ---
 
@@ -371,6 +375,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 | [nego-mod/README.md](nego-mod/README.md) | 原生解约与合同谈判 Mod（v1.4.0）的完整规则、安装卸载、构建与许可说明 |
 | [challenge-mod/README.md](challenge-mod/README.md) | 经理模式原生赛季挑战 Mod（v2.0.0）使用与配置 |
 | [supermod/README.md](supermod/README.md) | 超级 Mod 融合框架设计、资源分配、钩子链与模块接入步骤 |
+| [supermod/AUTHORING.md](supermod/AUTHORING.md) | 新模块作者指南（Module / ctx / 钩子 / 服务层 / 证据纪律 / 测试模板） |
+| [supermod/RELEASE_NOTES.md](supermod/RELEASE_NOTES.md) | 超级 Mod v0.1.0 发布说明（未发布） |
+| [supermod/CHANGELOG.md](supermod/CHANGELOG.md) | supermod 版本历史（v0.1.0，未发布） |
+| [docs/SUPERMOD_ACCEPTANCE.md](docs/SUPERMOD_ACCEPTANCE.md) | 超级 Mod v0.1.0 验收矩阵与待办 |
 | [docs/NATIVE_RESEARCH_DIGEST.md](docs/NATIVE_RESEARCH_DIGEST.md) | 原生机制研究总摘要（EXT 表、列号映射、坑与实机结论） |
 | [docs/RESEARCH_DIGEST_ALL.md](docs/RESEARCH_DIGEST_ALL.md) | 全量静态研究精编 |
 | [docs/INSTALL.md](docs/INSTALL.md) | 安装、卸载、恢复的完整步骤 |
