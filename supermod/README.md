@@ -3,6 +3,18 @@
 适用于 Windows 版《Pro Cycling Manager 2026》Steam Build **27476508**。
 一个 `PCM26Super_P.pak` 同时提供经理模式赛季挑战 v2.0.0 和个人模式合同谈判 v1.4.0。
 
+## 模块清单
+
+| 模块 | 版本 | 构建方式 | 功能 |
+| --- | --- | --- | --- |
+| `challenge` | v2.0.0 | 默认 | 经理模式赛季挑战 |
+| `nego` | v1.4.0 | 默认 | 个人模式合同谈判 |
+| `config_tweak` | 0.1.0 | opt-in 原型 | 校验 `GAM_config` 的 6 个整数列 |
+| `skill_assist` | 0.1.0 | opt-in 原型 | 只读 PComp 校验 |
+| `training_assist` | 0.1.0 | opt-in 原型 | 训练排程字符串编解码与配置校验 |
+
+`build_super.py` 默认只构建前两个模块；`--module config_tweak|skill_assist|training_assist` 按需启用，`--module all` 构建全部五个模块（默认双模块 pak sha 仍为 `6746cd2e…80585d8`）。三个原型均不写库；启用后加入 `0x3330F8` 的 `wrap` 链，按模块 id 排序（challenge → config_tweak → skill_assist → training_assist）。
+
 ## 安装与卸载
 
 1. 完全退出游戏。把 ZIP **完整解压到游戏目录之外的可写目录**，不要直接在压缩包里运行。

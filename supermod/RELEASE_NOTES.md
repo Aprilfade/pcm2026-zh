@@ -7,6 +7,8 @@
 `PCM26Super_P.pak` 同时包含经理模式赛季挑战（challenge v2.0.0）和个人模式合同谈判（nego v1.4.0）。
 这个单一 pak 取代原来互斥的两个独立包，两个模式之间无需换包。
 
+源码另有三个 opt-in 原型（均为 0.1.0）：`config_tweak` 校验 `GAM_config` 的 6 个整数列，`skill_assist` 只读校验 PComp，`training_assist` 校验训练排程编码与配置。三个原型均不在默认发布包内，启用后按模块 id 排序接入 `0x3330F8` 的 `wrap` 链，均不写库。
+
 ## 安装与卸载
 
 1. 完全退出游戏，将 `PCM26-Super-Mod-v0.1.0.zip` 完整解压到游戏目录以外的可写目录。
@@ -19,12 +21,13 @@
 
 ## 已知限制
 
-- 个人模式的实机记录限于 nego 独立包的多队续谈草稿恢复和一次原生签约。其他路径、签约后处理及双模块同包签约全链路仍待验。
-- nego 的私有调用点尚未迁入共享服务层。
-- `config_tweak` 0.1.0 和 `skill_assist` 0.1.0 是需显式启用的原型（opt-in），均未进入默认发布包。浮点列写入尚未解决。
+- 原生签约已在 nego 独立包验证。双模块同包的完整签约链路及跨月、跨季行为仍待实机验证。
+- nego 的 `emit_news`、预算扣款和奖金记录等私有调用点尚未迁入共享服务层。
+- 三个原型均待实机验证；`build_super.py --module <name>` 或 `--module all` 可启用它们（默认发布包不含）。浮点列写入未解决；训练排程的行键与 EXT 1297–1309 参数语义未明确，不写入 `DYN_procyclist.value_bitfield_training`（`0xDA08`）。
 
 ## 验收摘要
 
-- 当前全量单测共 148 项。实机记录显示 0 新增 ASSERT，范围仅限上述独立包场景，详见[验收矩阵](../docs/SUPERMOD_ACCEPTANCE.md)。
+- 全量单测 **162/162 通过**（`b0c490d6` 后新增训练排程校验 5 项、nego 独立构建器等价对照 4 项、五模块同包 5 项）。默认双模块 pak 两次构建哈希一致，以下发布校验值不变。
+- 双模块包已实机验证经理仪表盘、个人多队续谈草稿恢复及落盘。独立包与双模块包的已测场景均为 0 新增 ASSERT，详见[验收矩阵](../docs/SUPERMOD_ACCEPTANCE.md)。
 - `PCM26Super_P.pak` SHA-256：`6746cd2ea319739b8a917a49f99dbec1b1e2d0d629d2f3483860a03dd80585d8`
 - `PCM26-Super-Mod-v0.1.0.zip` SHA-256：`c1f5f764b212ea9bd00362bbd588b8a2d5e8d0c1599a5be3c438d4204143c5ee`

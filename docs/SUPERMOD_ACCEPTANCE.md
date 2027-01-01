@@ -1,6 +1,6 @@
 # PCM26 超级 Mod v0.1.0 验收记录
 
-基线：2027-01-01，提交 `f9ca6585`，Windows / Steam Build **27476508**。
+基线：2027-01-01，Windows / Steam Build **27476508**。
 默认发布包 `PCM26Super_P.pak` 仅含 challenge v2.0.0 和 nego v1.4.0。
 
 本表汇总既有记录，未重跑测试。直接证据仅覆盖记录所列包和步骤；强推断有间接依据，假设尚需验证，未解决表示缺少结论或实现。缺少对应记录的细项标「待证」。
@@ -9,7 +9,10 @@
 
 | 项目 | 证据 | 等级 |
 | --- | --- | --- |
-| 全量单测 | 148 项：2027-01-01 全量复跑 `unittest discover -s tests` **148/148 通过**（`build/_utest_after_b11.log`，175s）；此前 131 项（`_utest_after_b9.log`）、config_tweak 9 项、skill_assist 8 项亦各自单独复跑通过。 | 直接 |
+| 全量单测 | 2027-01-01 13:33，`unittest discover -s tests` **162/162 通过**（`build/_utest_after_b14b15.log`，193s）；13:14 的 157 项见 `build/_utest_after_b12b13.log`。 | 直接 |
+| 五模块同包 | `tests/test_all_modules.py`（5 项）：challenge + nego + config_tweak + skill_assist + training_assist 同包；`0x3330F8` 四环链按 id 排序（challenge → config_tweak → skill_assist → training_assist），每环跳转与蹦床字节 `4aaf38000014fd303300` 正确；5 个模块 sids 两两不相交；两次构建一致；默认双模块 pak sha 仍 `6746cd2e…80585d8`。`build_super.py` 支持 `--module config_tweak|skill_assist|training_assist` 与 `--module all`。 | 直接 |
+| `training_assist` 训练排程 | `tests/test_training_assist.py`（5 项）：`supermod/modules/training_assist.py` 与 `supermod/training_assist.json` 覆盖排程字符串编解码、配置校验及 opt-in 接入 `0x3330F8` 的 `wrap` 链。块值 `0..4`、槽数 `0..9`、槽值 `0..12` 对应字符 `'0'..'<'`；`'B0000'` 为块 3、4 个槽，`'I0'` 为块 4、1 个槽。行键与 EXT 1297–1309 参数语义未解决，不写 `DYN_procyclist.value_bitfield_training`（`0xDA08`）。 | 直接 |
+| nego 独立构建器等价对照 | `tests/test_nego_module.py`（4 项）：双模块包共 5 个钩子；nego 的 5 个块、4 处字节补丁及 `0x4279D2` 的 `patch_jump`（96 字节，填充 `0x01`）均与 `nego-mod/build_nego_mod.py` 对照相符。nego 的 80 槽 env 池相对 `clean_env_pool` 起点整体平移（67 个具名键 + `BONUS`），与 challenge 池零交集。5 个块经 `Asm.finish(base)` 重定位后逐字节一致；两次构建的双模块 pak SHA-256 均为 `6746cd2e…80585d8`。 | 直接 |
 | 三档预设字节等价 | `e3329861`、[框架说明第 4、5 节](../supermod/README.md)：`standard`、`easy`、`hard` 均按拆分后的处理器和蹦床对照 challenge 独立版；nego 按融合槽位和基址逐块对照。不是整包逐字节相同。 | 直接 |
 | 双模块 pak 确定性 | 多次 `python supermod/build_super.py --out build/super-dist` 输出 `6746cd2e…80585d8` 完全一致（本机复跑 + `build/_super_*.log`）。 | 直接 |
 | 实机 E2E：经理仪表盘 | 双模块 `PCM26Super_P.pak`（`night_super`）：载入 `Career_2` 进入经理仪表盘，`0x3330F8` 链正常，`build/verify_runtime/night_super/05_load.png`，日志无新增 ASSERT。 | 直接 |
@@ -19,7 +22,7 @@
 | 双模块同包草稿恢复 | 已实机（`night_super`，见上两行）；另 `0x3330F8`（challenge）与 4 个 nego 钩子共存于同一 pak、同次运行两模式均正常。 | 直接 |
 | 安装器：真实 PowerShell 中文路径演练 | `d15685ed` 记录真实 PowerShell 安装、卸载端到端演练，对应 `tests/test_super_installer.py`；中文路径样例和结果待证。 | 直接（演练） |
 | 发布 ZIP 校验 | `3a1b2490` 记录离线验证通过。[打包器](../supermod/build_release.py) 回读 ZIP，核对条目、文件内容、版本、Build、模块列表和 pak 哈希，再生成校验文件。 | 直接 |
-| 多模块 `wrap` 链 | `257978b3` 记录启用 `config_tweak` 后形成两环链；默认清单的仪表盘链只有 challenge，不含该原型。 | 直接 |
+| 多模块 `wrap` 链 | 默认 `0x3330F8` 链只有 challenge；`config_tweak`、`skill_assist`、`training_assist`（均为 0.1.0）按需接入（opt-in），按模块 id 排序成四环链，三个原型均不写库。 | 直接 |
 | 冲突检测 | `e3329861`、框架说明第 2 节：装配时拒绝重复接管 `replace`、钩子与补丁区间重叠、字符串槽越权或超长。 | 直接 |
 
 实机来源：`night_v14`/`night_v14b`（独立 `PCM26Nego_P.pak`，见 `build/research_notes/2027-01-01_nego_v14_实机E2E.md`）与 `night_super`（双模块 `PCM26Super_P.pak`，截图在 `build/verify_runtime/night_super/`）；测试与构建日志在 `build/_utest_*.log`、`build/_super_*.log`。
@@ -33,10 +36,7 @@
 
 ## 待办清单
 
-- [x] 双模块同包：经理仪表盘 + 个人多队草稿恢复 + 草稿落盘（`night_super`）
 - [ ] 双模块同包补跑：完整签约链路（读回/签约费/报价清理/弹窗）——独立包已验证（`night_v14b`）
 - [ ] 跨月、跨季复核草稿有效性、次年合同生效和挑战年度重置。
-- [ ] 分别实机验证 opt-in 原型 `config_tweak` 0.1.0 和 `skill_assist` 0.1.0；后者目前仅做只读 PComp 校验，浮点列写入未解决。
-- [ ] 将 nego 私有调用点迁移到共享服务层，保留处理器字节对照。
-- [ ] 完善服务层抽象，明确收件箱、年度哨兵和预算写入的共享接口及模块边界。
-- [ ] 补齐全量单测报告、双模块重复构建哈希对照和 PowerShell 中文路径演练记录。
+- [ ] 分别实机验证三个 opt-in 原型：`config_tweak`、`skill_assist`、`training_assist`。
+- [ ] 将 nego 私有调用点（`emit_news`、预算扣款、奖金记录）迁移到共享服务层，保留处理器字节对照。
