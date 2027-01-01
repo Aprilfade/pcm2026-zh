@@ -94,7 +94,8 @@ PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 supermod/build_super.py --out buil
   - `GAM_procyclist_data` 新增行 value **25000**；
   - 新合同 `IDcontract_cyclist=4`：team 3、月薪 **340000**、`iRole=4`（重要车手）、2029–2030；车手 `fkIDcontract=1`、`fkIDnextcontract=4`；
   - 日志出现 `COMPLETED ACHIEVEMENT`（签约成就）。
-- **退出期额外断言（待复核）**：本次以自动化点「确定退出」时前台被 `steamwebhelper.exe` 抢走，确认点击没有发出，但游戏仍退出并保存，日志末尾在 `DestroySystem END` 后多了一条 `Gui_Component.cpp(0444) IsValidComponent ... will be deleted`。判断是退出对话框未正常确认导致的退出时序工件（与 Mod 逻辑无关），**需正常确认退出复验一次**才能定为基线。
+- **退出期额外断言（复验后仍未定性）**：三次自动化运行里，退出确认点击前前台被其它桌面程序抢走（`steamwebhelper.exe` / `WorkBuddy-app.exe` / `GamePP.exe`），随后游戏自行退出并保存，日志末尾在 `DestroySystem END` 之后多 1 条 `Gui_Component.cpp(0444) IsValidComponent ... will be deleted`。
+- **复验（`night_all2`，14:19–14:30）**：五模块包载入 `Career_2` → 点退出图标 → **不点确认静置 30 s**：游戏保持运行、无该断言，与**无任何 PCM26 Mod 的基线**行为一致（基线同样静置 100 s 不退出）。故断言出现在「退出对话框打开期间前台被反复抢占 / 重新置前」的自动化时序下，与 Mod 逻辑无关的可能性大；**正常手动退出是否复现仍待证**（记为未解决，不影响功能结论）。
 
 ## 6. 已知限制
 

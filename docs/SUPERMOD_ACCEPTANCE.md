@@ -29,7 +29,7 @@
 | 冲突检测 | `e3329861`、框架说明第 2 节：装配时拒绝重复接管 `replace`、钩子与补丁区间重叠、字符串槽越权或超长。 | 直接 |
 | **实机：五模块全开 + config_tweak 写 GAM_config** | `night_all`（`--module all` 包 `102e1046…c4f`，2027-01-01 14:09–14:14）：载入 `Career_2` 进生涯主页（四环 wrap 链）正常；退出后存档 `GAM_config` 第 0 行 `gene_i_racePrime` 3→**2**、`gene_i_sprints` 3→**1**，未配置列不变（3/3/3/1）；载入期仅基线断言。截图 `build/verify_runtime/night_all/`。 | 直接 |
 | **实机：五模块全开 + 完整签约链路** | `night_all`：`ProCyclist_NegoDemo` 续约→Decathlon→重要车手→2 年→谈薪 400000/340000→签约(25000)→弹「提交，把合同交回吧。」→退出。存档：`0xAFF` 报价 0 行、team3 预算 11026000→11001000、`GAM_procyclist_data` 新增 25000、新合同 ID4 team3 340000 2029–2030 `iRole=4`、`fkIDnextcontract=4`；日志 `COMPLETED ACHIEVEMENT`。 | 直接 |
-| 实机：退出期断言 | `night_all` 退出时自动化「确定退出」被 `steamwebhelper.exe` 抢前台未点成，游戏仍退出保存；`DestroySystem END` 后多 1 条 `IsValidComponent ... will be deleted`。疑为退出时序工件，待正常确认退出复验。 | 未解决 |
+| 实机：退出期断言 | `night_all`/`night_all2` 三次自动运行在退出确认被其它程序抢前台后出现 `DestroySystem END` 后 1 条 `IsValidComponent ... will be deleted`；复验（`night_all2`）：点退出图标后**不点确认静置 30 s** 游戏保持运行且无该断言，与无 PCM26 Mod 基线一致（基线静置 100 s 亦不退出）。疑为前台被抢占下的自动化时序工件；正常手动退出未复现/未证。 | 未解决（低风险） |
 
 实机来源：`night_v14`/`night_v14b`（独立 `PCM26Nego_P.pak`，见 `build/research_notes/2027-01-01_nego_v14_实机E2E.md`）、`night_super`（双模块 `PCM26Super_P.pak`，截图在 `build/verify_runtime/night_super/`）与 `night_all`（五模块全开包，见 `build/research_notes/2027-01-01_night_all_五模块实机E2E.md`，截图在 `build/verify_runtime/night_all/`）；测试与构建日志在 `build/_utest_*.log`、`build/_super_*.log`。
 
@@ -45,5 +45,5 @@
 - [ ] 跨月、跨季复核草稿有效性、次年合同生效和挑战年度重置。
 - [x] `config_tweak` 实机写入并落盘（`night_all`：racePrime 3→2、sprints 3→1）
 - [ ] `skill_assist` / `training_assist` 单独实机（当前仅随五模块全开包加载未崩、未单独观测）
-- [ ] 正常确认退出复验 `night_all` 退出期 `IsValidComponent` 断言是否可复现
+- [ ] 正常手动（非自动化）退出复验 `IsValidComponent` 断言是否复现（自动化静置复验：不退出、无断言，与基线一致）
 - [ ] 将 nego 私有调用点（`emit_news`、预算扣款、奖金记录）迁移到共享服务层，保留处理器字节对照。
