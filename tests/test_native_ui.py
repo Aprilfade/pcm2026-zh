@@ -38,7 +38,8 @@ SITES = (SITE_SYS_COMP, SITE_SYS_BTN, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
 WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 177,
               205, 209, 210, 246, 248}
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
-                 490, 332, 371, 344, 322, 366, 482}
+                 490, 332, 371, 344, 322, 366, 482,
+                 1182, 1183, 1235}
 
 
 def _depths(body: bytes):
@@ -133,14 +134,17 @@ class NativeUITests(unittest.TestCase):
             validate_xml(mod.xml_text.replace(f'Name="{PAGE_BUTTON_NAME}"', 'Name="OtherPageBtn"'))
         # v0.4.0/v0.5.0 动态文案表：键齐全
         for key in ("prefix_rider", "sep", "suffix_age", "prefix_id",
-                    "prefix_age_begin", "prefix_team", "line5_rider",
-                    "line1_info", "line2_info", "line3_info", "line4_info", "line5_info",
+                    "prefix_season", "suffix_year", "prefix_age_begin",
+                    "prefix_body", "unit_cm", "unit_kg", "prefix_team", "line7_rider",
+                    "line1_info", "line2_info", "line3_info", "line4_info",
+                    "line5_info", "line6_info", "line7_info",
                     "btn_rider", "btn_info", "btn_tab7", "btn_tab0", "btn_page",
                     "msg_select", "msg_display"):
             self.assertIn(key, RIDER_TEXTS)
             self.assertTrue(RIDER_TEXTS[key].strip())
         for key in ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1",
-                    "page_btn_overview", "page_btn_detail"):
+                    "page_btn_overview", "page_btn_detail",
+                    "season_prefix", "season_mid"):
             self.assertIn(key, PAGE_DETAIL_TEXTS)
             self.assertTrue(PAGE_DETAIL_TEXTS[key].strip())
         self.assertEqual(RIDER_MODE_KEY, "pcm26_rider_mode")
@@ -232,7 +236,7 @@ class NativeUITests(unittest.TestCase):
             op = b[0]
             if op in (0x02, 0x03, 0x04, 0x05, 0x0B):
                 depth += 1
-            elif op in (0x01, 0x17, 0x15, 0x2A):  # 0x2A eq0: 2 入 1 出
+            elif op in (0x01, 0x17, 0x15, 0x2A, 0x1D):  # 0x2A eq: 2 入 1 出；0x1D cat: 2 入 1 出
                 depth -= 1
             elif op in (0x0F, 0x0D):
                 argc = struct.unpack_from("<H", b, 5)[0]
@@ -283,9 +287,9 @@ class NativeUITests(unittest.TestCase):
                  if b[0] == 0x0F]
         # 必须先 GetThis → slot[1] 再 GetData，否则 slot[1] 未初始化会 Crash CyaScript
         self.assertEqual(s_ext[:4], [EXT_GET_THIS, EXT_GET_DATA, 520, 52])
-        # 两种模式各 5 Caption + 1 按钮 → 12 组 ComponentFind/ReplaceLocalizationTag
-        self.assertEqual(s_ext.count(371), 12)
-        self.assertEqual(s_ext.count(332), 12)
+        # 两种模式各 7 Caption + 1 按钮 → 16 组 ComponentFind/ReplaceLocalizationTag
+        self.assertEqual(s_ext.count(371), 16)
+        self.assertEqual(s_ext.count(332), 16)
         s_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(sbody)
                    if b[0] == 0x0D]
         # 车手页分支：姓名 + 年龄 + 年初年龄 + 下赛季车队（说明页分支无取数）
@@ -335,12 +339,13 @@ class NativeUITests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<I", pbody, len(pbody) - 4)[0],
                          int(meta["trampolines"]["@trampoline/225ce3"]["base"], 16))
         for key in ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1",
-                    "page_btn_overview", "page_btn_detail"):
+                    "page_btn_overview", "page_btn_detail",
+                    "season_prefix", "season_mid"):
             self.assertIn(PAGE_DETAIL_TEXTS[key], texts.values())
-        # fill_captions 也绑定了独立页按钮行为
+        # fill_captions 动态读取赛季/我的车队，并绑定独立页按钮行为
         f_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(fbody)
                    if b[0] == 0x0D]
-        self.assertEqual(f_icall, [0x1B3FD1])
+        self.assertEqual(f_icall, [0x8AA91, 0x211E3F, 0x1B3FD1])
 
         # 生涯页子导航入口块：查找 XML 里声明的 PCM26_SubEntry → 写文案 → 绑到 SystemBar
         hbody = block_bytes("native_ui/header_submenu_entry")

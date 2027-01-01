@@ -57,6 +57,18 @@
     `Gui_Post('ButtonFitToText')` → `SetButtonBehavior(SystemBar, btn, 81)`；
     点击经 `MainMenuButtons_OnClickId` id 81 与系统栏入口 id 5 一样投递
     `DisplayDialBox(GetCurrentPage(), 0x7FFE)` 打开 PCM26 原生独立页。
+
+五、工具台与更多车手字段（v0.7.0）
+
+15. 独立页「工具台」页（mode 0）改为动态内容：`DateYMD_GetCurrentYear`（EXT 1235）
+    + `GetMySeasonTeamId`（ICALL 0x8AA91）+ `RetrieveTeamName`（ICALL 0x211E3F）
+    拼出「当前赛季：<年> 年 · 我的车队：<队名>」；mode 1 仍为实现细节页。
+16. 车手面板扩到 7 行：新增「当前赛季」——`DateYMD_GetCurrentYear`（EXT 1235）；
+    新增「身高体重」——`GameManager_GetSize`（EXT 1182）/`GameManager_GetWeight`
+    （EXT 1183）。面板 7 行：当前车手 / 车手 ID / 当前赛季 / 年初年龄 /
+    身高体重 / 下赛季车队 / 提示行。
+    （尝试过用 DB 查询链补「合同到期」：GLOBAL[10972] 链返回 0；页面 data[2] 与
+    GLOBAL[10973]/[10974] 作 Join 基对象会触发 Crash CyaScript，未采用。）
 """
 from __future__ import annotations
 
@@ -97,6 +109,10 @@ RIDER_CAPTIONS = (
      "交互：面板按钮经 TabRiders_OnClickId 钩子接管。"),
     ("PCM26_RiderLine5_Caption", "PCM26_RiderLine5_Tag",
      "说明：所有取数与跳转均调用原版脚本函数。"),
+    ("PCM26_RiderLine6_Caption", "PCM26_RiderLine6_Tag",
+     "交互：按钮 77 切页，78 原版提议，79 原版概览，80 独立工具台。"),
+    ("PCM26_RiderLine7_Caption", "PCM26_RiderLine7_Tag",
+     "更多字段：当前赛季 / 年初年龄 / 身高体重 / 下赛季车队。"),
     ("PCM26_RiderFoot_Caption", "PCM26_RiderFoot_Tag",
      "PCM26 原生 UI 实验 · 只读展示，不写入存档与业务数据。"),
 )
@@ -121,14 +137,21 @@ RIDER_TEXTS = {
     "sep": " · ",
     "suffix_age": " 岁",
     "prefix_id": "车手 ID：",
+    "prefix_season": "当前赛季：",
+    "suffix_year": " 年",
     "prefix_age_begin": "年初年龄：",
+    "prefix_body": "身高体重：",
+    "unit_cm": " cm · ",
+    "unit_kg": " kg",
     "prefix_team": "下赛季车队：",
-    "line5_rider": "数据读取自游戏原生车手库（只读）；切换左侧车手后重新进入本标签即可更新。",
+    "line7_rider": "数据读取自游戏原生车手库（只读）；切换左侧车手后重新进入本标签即可更新。",
     "line1_info": "原生 LocalTabs 第 9 个标签：标签按钮、面板显隐与材质均由原版 TabPanel 负责。",
     "line2_info": "入口：GeneratePageRiders 在第 8 个原版标签之后以 MultiRes_AddStrTab 追加本页。",
     "line3_info": "路由：TabRiders_OnSelectTab 拦截索引 8；TabRiders_OnClickId 拦截本页按钮点击。",
-    "line4_info": "交互：按钮 77 切换页面，78 打开原版「提议」标签，79 返回原版「概览」，80 打开 PCM26 独立页。",
-    "line5_info": "取数与跳转全部经由原版脚本函数，只读展示，不写入存档与业务数据。",
+    "line4_info": "交互：按钮 77 切换页面，78 打开原版「提议」标签，79 返回原版「概览」，80 打开 PCM26 工具台。",
+    "line5_info": "更多字段：当前赛季（DateYMD_GetCurrentYear）、年初年龄（0x8A5A6）、身高体重（EXT 1182/1183）。",
+    "line6_info": "取数与跳转全部经由原版脚本函数 / 只读 DB 查询，不写入存档与业务数据。",
+    "line7_info": "更多入口：系统栏第 6 按钮、生涯子导航「PCM26 实验」、车手面板按钮 80。",
     "btn_rider": "查看实现说明",
     "btn_info": "查看车手数据",
     "btn_tab7": "打开提议标签",
@@ -138,17 +161,19 @@ RIDER_TEXTS = {
     "msg_display": "DisplayDialBox",
 }
 
-# --- 独立页交互（v0.5.0） ---------------------------------------------------
+# --- 独立页交互（v0.5.0 / v0.7.0 工具台） ------------------------------------
 PAGE_BUTTON_NAME = "PCM26_PageButton"
 PAGE_CLICK_ID = 77
-PAGE_MODE_KEY = "pcm26_page_mode"          # 私有 env：0=概览页，1=实现细节页
+PAGE_MODE_KEY = "pcm26_page_mode"          # 私有 env：0=工具台，1=实现细节页
 PAGE_DETAIL_TEXTS = {
     "page_hero_1": "入口：header_System 第 6 个按钮 → click id 5 → DisplayDialBox(0x7FFE)",
     "page_detail_1": "路由：NewDialbox 拦截 0x7FFE → 原版 NewDialbox_OptionMenu 选用 PCM26NativePage.xml",
     "page_title_1": "交互：OptionMenu_OnClickId 入口钩子拦截 click id 77",
     "page_body_1": "本页由 cOptionMenu 驱动；点击按钮只重填 4 个 Caption，不写任何设置或存档。",
     "page_btn_overview": "查看实现细节",
-    "page_btn_detail": "返回概览页",
+    "page_btn_detail": "返回工具台",
+    "season_prefix": "当前赛季：",
+    "season_mid": " 年 · 我的车队：",
 }
 
 # --- 生涯页子导航新入口（v0.6.0） -------------------------------------------
@@ -176,6 +201,11 @@ ICALL_GET_COMPUTED_AGE = 0x9B58E       # GameTools.cnc GetComputedAge(riderId) -
 ICALL_GET_AGE_AT_BEGINNING = 0x8A5A6  # GetCyclistAgeAtBeginning(riderId) -> int（年初年龄）
 ICALL_GET_NEXT_SEASON_TEAM = 0x8A174   # GetCyclistNextSeasonTeam(riderId) -> str（下赛季车队名）
 ICALL_GET_CURRENT_PAGE = 0x43AD56      # GetCurrentPage() -> page（DisplayDialBox 第 3 参）
+ICALL_GET_MY_SEASON_TEAM_ID = 0x8AA91  # GetMySeasonTeamId() -> int（我的车队 id）
+ICALL_RETRIEVE_TEAM_NAME = 0x211E3F    # RetrieveTeamName(teamId) -> str（车队名）
+EXT_GET_SIZE = 1182           # GameManager_GetSize(riderId) -> int（身高 cm）
+EXT_GET_WEIGHT = 1183         # GameManager_GetWeight(riderId) -> int（体重 kg）
+EXT_GET_CURRENT_YEAR = 1235   # DateYMD_GetCurrentYear() -> int
 STR_HO_OPTION = 11049            # 'ho_option'
 STR_WINDOW_GROUP = 3266          # 'Window_Group'
 HIDDEN_STATE = "PCM26Hidden"
@@ -344,7 +374,7 @@ def validate_career_header_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.6.0"
+    version = "0.7.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -378,16 +408,16 @@ class NativeUIModule(Module):
         ctx.set_text(title_text, "PCM26 原生独立页")
         ctx.set_text(hero_name, "PCM26_Hero_Caption")
         ctx.set_text(hero_tag, "PCM26_Hero_Tag")
-        ctx.set_text(hero_text, "独立菜单入口 · 独立 dialbox · 不占用原版设置页")
+        ctx.set_text(hero_text, "PCM26 工具台 · 只读原生信息")
         ctx.set_text(detail_name, "PCM26_Detail_Caption")
         ctx.set_text(detail_tag, "PCM26_Detail_Tag")
         ctx.set_text(detail_text, "由系统栏新增原生按钮触发，沿用 Gui_CManager 与 BuildComponentFromFile 构建")
         ctx.set_text(bottom_name, "PCM26_Title_Caption")
         ctx.set_text(bottom_tag, "PCM26_Title_Tag")
-        ctx.set_text(bottom_text, "PCM26 原生页面 · 独立入口已接通")
+        ctx.set_text(bottom_text, "入口：系统栏第 6 按钮 / 生涯子导航「PCM26 实验」/ 车手面板按钮 80")
         ctx.set_text(body_name, "PCM26_Body_Caption")
         ctx.set_text(body_tag, "PCM26_Body_Tag")
-        ctx.set_text(body_text, "Gui_CManager + cOptionMenu 原生接口；页面按钮可切换概览与实现细节")
+        ctx.set_text(body_text, "页面按钮可在 工具台 与 实现细节 之间切换；数据取自原生 getter（只读）。")
         ctx.set_text(window_sid, "Window_Group")
         ctx.set_text(hidden_sid, HIDDEN_STATE)
 
@@ -415,6 +445,8 @@ class NativeUIModule(Module):
         r_l3_name, r_l3_tag = rider_caps[3][0], rider_caps[3][1]
         r_l4_name, r_l4_tag = rider_caps[4][0], rider_caps[4][1]
         r_l5_name, r_l5_tag = rider_caps[5][0], rider_caps[5][1]
+        r_l6_name, r_l6_tag = rider_caps[6][0], rider_caps[6][1]
+        r_l7_name, r_l7_tag = rider_caps[7][0], rider_caps[7][1]
 
         # --- v0.4.0/v0.5.0：动态文案 / 按钮 / 模式 env 字符串槽 --------------
         lit_keys = list(RIDER_TEXTS)
@@ -433,7 +465,7 @@ class NativeUIModule(Module):
          pg_hero1, pg_detail1, pg_title1, pg_body1,
          pg_btn_overview, pg_btn_detail,
          submenu_widget_sid, submenu_label_sid, submenu_fit_sid,
-         submenu_bar_sid) = ctx.alloc_pool(15)
+         submenu_bar_sid, pg_season_prefix, pg_season_mid) = ctx.alloc_pool(17)
         ctx.set_text(r_btn2_name, RIDER_BUTTON2_NAME)
         ctx.set_text(r_btn3_name, RIDER_BUTTON3_NAME)
         ctx.set_text(r_btn4_name, RIDER_BUTTON4_NAME)
@@ -443,6 +475,8 @@ class NativeUIModule(Module):
         ctx.set_text(submenu_label_sid, SUBMENU_LABEL)
         ctx.set_text(submenu_fit_sid, SUBMENU_MSG_FIT)
         ctx.set_text(submenu_bar_sid, SUBMENU_SYSTEMBAR)
+        ctx.set_text(pg_season_prefix, PAGE_DETAIL_TEXTS["season_prefix"])
+        ctx.set_text(pg_season_mid, PAGE_DETAIL_TEXTS["season_mid"])
         for sid, key in zip((pg_hero1, pg_detail1, pg_title1, pg_body1),
                             ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1")):
             ctx.set_text(sid, PAGE_DETAIL_TEXTS[key])
@@ -515,6 +549,45 @@ class NativeUIModule(Module):
         choice.label("skip")
         ctx.handler(ctx.hook_site(SITE_XML_CHOICE[0], SITE_XML_CHOICE[1], kind="wrap"), choice)
 
+        # --- v0.7.0 独立页工具台助手 -----------------------------------------
+        def fill_root_caption(a, name_sid, tag_sid, emit_text):
+            """根组件(slot[1]) 树内找 Caption → 写 Tag → ReplaceLocalizationTag。"""
+            a.frame(1)
+            a.string(name_sid)
+            a.call(EXT_COMPONENT_FIND, 2)
+            a.string(tag_sid)
+            emit_text(a)
+            a.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            a.pop()
+
+        def text_page_detail(a):
+            """当前赛季：<DateYMD_GetCurrentYear> 年 · 我的车队：<RetrieveTeamName(GetMySeasonTeamId())>"""
+            a.string(pg_season_prefix)
+            a.call(EXT_GET_CURRENT_YEAR, 0)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(pg_season_mid)
+            a.cat()
+            a.icall(ICALL_GET_MY_SEASON_TEAM_ID, 0)
+            a.icall(ICALL_RETRIEVE_TEAM_NAME, 1)
+            a.cat()
+
+        def set_page_btn(a, text_sid):
+            a.frame(1)
+            a.string(page_btn_name)
+            a.call(EXT_COMPONENT_FIND, 2)
+            a.string(r_btn_tag)
+            a.string(text_sid)
+            a.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            a.pop()
+
+        def render_page_overview(a):
+            fill_root_caption(a, hero_name, hero_tag, lambda x: x.string(hero_text))
+            fill_root_caption(a, detail_name, detail_tag, text_page_detail)
+            fill_root_caption(a, bottom_name, bottom_tag, lambda x: x.string(bottom_text))
+            fill_root_caption(a, body_name, body_tag, lambda x: x.string(body_text))
+            set_page_btn(a, pg_btn_overview)
+
         # 5) 标题本地化点：本路由改标题并填自定义 Caption；随后清标记
         fill = ctx.block("fill_captions")
         vm.if_eq(fill, lambda a: vm.env_get_int(a, route_sid), 1, "ours")
@@ -534,22 +607,8 @@ class NativeUIModule(Module):
         fill.pop()
         # 原版 0x2242C5 还有一条 `01 pop` 消费 ReplaceLocalizationTag 的返回值，
         # 因此这里不能提前 pop，否则会弹两次栈。
-        for name_sid, tag_sid, text_sid in captions:
-            fill.frame(1)
-            fill.string(name_sid)
-            fill.call(EXT_COMPONENT_FIND, 2)
-            fill.string(tag_sid)
-            fill.string(text_sid)
-            fill.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
-            fill.pop()
-        # v0.5.0：独立页交互按钮文案 + 原生行为绑定（host = 根组件 slot[1]）+ 模式归零
-        fill.frame(1)
-        fill.string(page_btn_name)
-        fill.call(EXT_COMPONENT_FIND, 2)
-        fill.string(r_btn_tag)
-        fill.string(pg_btn_overview)
-        fill.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
-        fill.pop()
+        render_page_overview(fill)
+        # v0.5.0：独立页交互按钮原生行为绑定（host = 根组件 slot[1]）+ 模式归零
         fill.frame(1)
         fill.frame(1)
         fill.string(page_btn_name)
@@ -600,6 +659,15 @@ class NativeUIModule(Module):
             a.cat()
 
         def text_rider_l3(a):
+            """当前赛季：DateYMD_GetCurrentYear()（EXT 1235）。"""
+            a.string(rider_lits["prefix_season"])
+            a.call(EXT_GET_CURRENT_YEAR, 0)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(rider_lits["suffix_year"])
+            a.cat()
+
+        def text_rider_l4(a):
             """年初年龄：GetCyclistAgeAtBeginning(riderId) -> int。"""
             a.string(rider_lits["prefix_age_begin"])
             push_rider_id(a)
@@ -609,7 +677,23 @@ class NativeUIModule(Module):
             a.string(rider_lits["suffix_age"])
             a.cat()
 
-        def text_rider_l4(a):
+        def text_rider_l5(a):
+            """身高体重：GameManager_GetSize / GameManager_GetWeight。"""
+            a.string(rider_lits["prefix_body"])
+            push_rider_id(a)
+            a.call(EXT_GET_SIZE, 1)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(rider_lits["unit_cm"])
+            a.cat()
+            push_rider_id(a)
+            a.call(EXT_GET_WEIGHT, 1)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(rider_lits["unit_kg"])
+            a.cat()
+
+        def text_rider_l6(a):
             """下赛季车队：GetCyclistNextSeasonTeam(riderId) -> str。"""
             a.string(rider_lits["prefix_team"])
             push_rider_id(a)
@@ -630,7 +714,9 @@ class NativeUIModule(Module):
             fill_caption(a, r_l2_name, r_l2_tag, text_rider_l2)
             fill_caption(a, r_l3_name, r_l3_tag, text_rider_l3)
             fill_caption(a, r_l4_name, r_l4_tag, text_rider_l4)
-            fill_caption(a, r_l5_name, r_l5_tag, lambda x: x.string(rider_lits["line5_rider"]))
+            fill_caption(a, r_l5_name, r_l5_tag, text_rider_l5)
+            fill_caption(a, r_l6_name, r_l6_tag, text_rider_l6)
+            fill_caption(a, r_l7_name, r_l7_tag, lambda x: x.string(rider_lits["line7_rider"]))
             set_button_text(a, "btn_rider")
 
         def render_info(a):
@@ -639,6 +725,8 @@ class NativeUIModule(Module):
             fill_caption(a, r_l3_name, r_l3_tag, lambda x: x.string(rider_lits["line3_info"]))
             fill_caption(a, r_l4_name, r_l4_tag, lambda x: x.string(rider_lits["line4_info"]))
             fill_caption(a, r_l5_name, r_l5_tag, lambda x: x.string(rider_lits["line5_info"]))
+            fill_caption(a, r_l6_name, r_l6_tag, lambda x: x.string(rider_lits["line6_info"]))
+            fill_caption(a, r_l7_name, r_l7_tag, lambda x: x.string(rider_lits["line7_info"]))
             set_button_text(a, "btn_info")
 
         # 6) GeneratePageRiders: 8 个原版标签注册完后追加第 9 个原生标签
@@ -787,15 +875,6 @@ class NativeUIModule(Module):
 
         # 9) OptionMenu_OnClickId: 独立页按钮 id 77 → 翻转 pcm26_page_mode → 重填 4 Caption
         #    原路径（-5/-4/-3 等原版按钮 id）经链尾重放 54 字节后回到 0x225D19。
-        def page_btn_text(a, text_sid):
-            a.frame(1)
-            a.string(page_btn_name)
-            a.call(EXT_COMPONENT_FIND, 2)
-            a.string(r_btn_tag)
-            a.string(text_sid)
-            a.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
-            a.pop()
-
         pclick = ctx.block("page_click")
         vm.if_eq(pclick, lambda a: a.val(0), PAGE_CLICK_ID, "ours")
         pclick.jmp_label("skip")
@@ -817,18 +896,10 @@ class NativeUIModule(Module):
             pclick.string(detail_sid)
             pclick.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
             pclick.pop()
-        page_btn_text(pclick, pg_btn_detail)
+        set_page_btn(pclick, pg_btn_detail)
         pclick.jmp_label("done")
         pclick.label("draw_overview")
-        for name_sid, tag_sid, text_sid in captions:
-            pclick.frame(1)
-            pclick.string(name_sid)
-            pclick.call(EXT_COMPONENT_FIND, 2)
-            pclick.string(tag_sid)
-            pclick.string(text_sid)
-            pclick.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
-            pclick.pop()
-        page_btn_text(pclick, pg_btn_overview)
+        render_page_overview(pclick)
         pclick.label("done")
         pclick.jmp(RET_PAGE_CLICK)
         pclick.label("skip")
