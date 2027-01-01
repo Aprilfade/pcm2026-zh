@@ -13,6 +13,8 @@
 | `skill_assist` | 0.1.0 | opt-in 原型 | 只读 PComp 校验 |
 | `training_assist` | 0.1.0 | opt-in 原型 | 训练排程字符串编解码与配置校验 |
 
+模块由 `supermod/modules/__init__.py` 的注册表集中登记（`DEFAULT_MODULES` / `registry()` / `create()` / `all_names()`）；`build_super.py` 查表加载。
+
 `build_super.py` 默认只构建前两个模块；`--module config_tweak|skill_assist|training_assist` 按需启用，`--module all` 构建全部五个模块（默认双模块 pak sha 仍为 `6746cd2e…80585d8`）。三个原型均不写库；启用后加入 `0x3330F8` 的 `wrap` 链，按模块 id 排序（challenge → config_tweak → skill_assist → training_assist）。
 
 ## 安装与卸载
