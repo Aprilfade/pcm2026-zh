@@ -451,7 +451,7 @@
 | 814 | `GameManager_fAbilityToStarValue` | 1 | 2 | M38,M44 |
 | 815 | `GameManager_fStarValueToAbility` | 2 | 1 | M44 |
 | 836 | `GameManager_StageDataList_GetVariant` | 2 | 5 | M36 |
-| 841 | `GameManager_fGetTeamEvalByRiderType` | 2 | 1 | M44 |
+| 841 | `GetIntArrayData` | 2 | 1 | M44 |
 | 856 | `GetSatisfaction` | 1 | 32 | M12,M45 |
 | 869 | `GameManager_GetCyclistTrainingFatigue` | 2 | 8 | M19,M23 |
 | 897 | `EquipmentsPreraceInit` | 1 | 1 | M45 |
@@ -461,7 +461,7 @@
 | 914 | `GameManager_PrepareStage` | 0 | 7 | M10,M34 |
 | 915 | `GameManager_DayTurn` | 1 | 17 | M12,M20,M21,M32 |
 | 918 | `GameManager_GetGlobalDifficultyLevel` | 0 | 2 | M43 |
-| 932 | `GameManager_GetRiderTypeScore` | 2 | 1 | M44 |
+| 932 | `fn_bRessourceManager_UpdateCdiFile` | 0 | 1 | M44 |
 | 955 | `GameManager_InviteTeams` | 3 | 16 | M32,M33,M36 |
 | 962 | `GameManager_ChangeInvitationState` | 3 | 29 | M32,M33,M36 |
 | 968 | `GameManager_IsValidSprintClassif` | 3 | 4 | M37 |
@@ -660,6 +660,8 @@
 | 1797 | `ProCyclistTriggers_GetFirstTriggerUp` | 0 | 6 | M45 |
 | 1798 | `ProCyclistTriggers_SetFlagDown` | 1 | 6 | M45 |
 | 1799 | `ProCyclistTriggers_GetValue` | 1 | 6 | M45 |
+
+> 更正（2026-12-31，按 `PCM.cxe` 内建 EXT 字典；来源 `vm_ext/index.json` 的 `corrections`）：841 原 M 报告误记作 `GameManager_fGetTeamEvalByRiderType`，实为 `GetIntArrayData`（`GameManager_fGetTeamEvalByRiderType` 是 886，参数 2，只在 N 批 N01-0023 出现）；932 原误记作 `GameManager_GetRiderTypeScore`（后者实为 997）。上表 841/932 两行已按字典改正。
 
 ---
 

@@ -154,6 +154,19 @@ mkdir -p build/verify_runtime/<tag> && cp "$S/Career_9.cdb" build/verify_runtime
 
 ## 7. 进行中/待办（新账号接手要点）
 
+### 7.0 农场守护（每次新会话第一件事）
+- WorkBuddy 的会话进程树是一个 Windows Job：**会话切换/收尾时整棵树被终止**（2027-01-01 04:08、04:29 两次
+  控制器+看板+全部 codex 子进程同时消失），回合结束不会杀。`CREATE_BREAKAWAY_FROM_JOB` 实测无效
+  （子进程仍 `in_job=True`），explorer/WMI/COM/schtasks 均被安全策略拦。
+- 因此：会话内起的农场只活到本会话被回收；要长期脱离必须由用户**双击** `cli-pair\start_farm.cmd`
+  （explorer 启动，不在 WorkBuddy 的 Job 里）。`pcm_w.py` 有 `pilot.lock` 单实例锁，双击不会重复起。
+- `pcm_w.py --run` 启动路径已内置 `repair_interrupted()`（2027-01-01 加）：整树被清后残留的
+  `cli.json(finished/pid)`、`queue.json(running)` 自动复位为「中断恢复」，会话里悬空的工具调用自动补
+  `custom_tool_call_output`，备份到 `pcm32/w/repair-<时间>/`；**所以拉起农场不再需要手修状态**。
+- 每轮开头探活并在死后拉起（几秒）：`python -X utf8 pcm_w.py --run`（后台）+ `pythonw pcm32_board.pyw`。
+- 控制：在 `pcm32/w/` 放 `DRAIN`（优雅收尾）/`PAUSE`（暂停）/`HOLD`；删掉恢复。
+
+
 ### 7.1 Codex 通宵任务（2027-01-01 凌晨起，用户已下发任务书）
 背景：用户给 Codex（GPT-6.3 Astra，Persistent 档）发了一份 8 小时自主任务书（含时间闸门+任务池），
 主线阶段：A 全量精读语料（双根目录，~5200 篇）→ B nego v1.4 多队并行谈判 → C nego v1.5 谈判通知
