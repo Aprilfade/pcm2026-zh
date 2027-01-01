@@ -1,6 +1,6 @@
-# PCM 2026 简体中文汉化 & 派蒙助手
+# PCM 2026 简体中文汉化 & 派蒙助手 & 原生 VM Mod
 
-《Pro Cycling Manager 2026》非官方简体中文补丁，附带一套「派蒙助手」（个人模式赛事悬浮窗、经理模式助手、赛事实时战术面板与一批存档/游戏性研究工具），以及新增的独立功能 Mod——**个人模式原生解约与合同谈判**（全部用游戏原生弹窗完成）。
+《Pro Cycling Manager 2026》非官方简体中文补丁，附带一套「派蒙助手」（个人模式赛事悬浮窗、经理模式助手、赛事实时战术面板与一批存档/游戏性研究工具），以及 **原生 VM Mod 体系**：个人模式解约与合同谈判（全部用游戏原生弹窗完成）、经理模式赛季挑战，与正在推进的**超级 Mod 融合框架**（单一载体、模块共存）。
 
 汉化只替换游戏内置的 **Dansk（丹麦语）** 文本列，英文与其他语言保持原样；不改存档、不破解、不绕过 DRM，请使用正版游戏。
 
@@ -8,7 +8,9 @@
 | --- | --- |
 | 汉化版本 | **v0.8.7-preview** |
 | 派蒙助手发布包 | **v2.11**（2026-12-07，见 Releases；本地 `dist/` 为构建归档，不进仓库） |
-| 原生解约与谈判 Mod | **v1.3.0**（独立功能 Mod，[专章说明](#独立新-mod个人模式原生解约与合同谈判-v130)，已实机验证） |
+| 原生解约与谈判 Mod | **v1.4.0**（[专章](#独立新-mod个人模式原生解约与合同谈判-v140)，Release `nego-v1.4.0`，已实机验证） |
+| 经理模式赛季挑战 Mod | **v2.0.0**（Release `challenge-v2.0.0`，已实机验证） |
+| 超级 Mod 融合框架 | **v0.1**（单一 `PCM.cxe` 载体，challenge + nego 双模块离线装配通过，待实机） |
 | 适配游戏 | Steam Build **27476508**（Windows x64） |
 | 译文 | 5435 / 5560（97.8%），125 条刻意保留原样 |
 | 字体 | 四档图集（sma / nor / big / 4k），1671 个汉字 |
@@ -18,12 +20,12 @@
 
 ---
 
-## 独立新 Mod：个人模式原生解约与合同谈判 v1.3.0
+## 独立新 Mod：个人模式原生解约与合同谈判 v1.4.0
 
 > 这是独立于汉化版本线的功能 Mod，**不装汉化也能用**（装了中文汉化会显示原生中文按钮与角色名）。与派蒙助手互不依赖，和汉化补丁、原装 `PCMAssets_P.pak` **可同装共存**（已实测）。
 
-- **GitHub Release**：<https://github.com/Aprilfade/pcm2026-zh/releases/tag/nego-v1.3.0>
-- **下载安装包**：在 Release 页面下载 `PCM26-Nego-Native-v1.3.0.zip`（**不要下载 Source code ZIP**）
+- **GitHub Release**：<https://github.com/Aprilfade/pcm2026-zh/releases/tag/nego-v1.4.0>
+- **下载安装包**：在 Release 页面下载 `PCM26-Nego-Native-v1.4.0.zip`（**不要下载 Source code ZIP**）
 - **完整功能与规则文档**：[`nego-mod/README.md`](nego-mod/README.md)
 
 ### 它能干什么（全部使用游戏原生弹窗，不弹任何外部窗口）
@@ -43,10 +45,12 @@
 | **旧合同关闭（v1.2）** | 签约时把旧 current 合同行 `gene_b_active_contract` 置 0 并把到期年收敛到当年，避免原生月薪/品牌估值双计 | 静态+实机签约验证 |
 | **谈崩扣兴趣并持久化** | 耐心归零破裂发拒信邮件；若该队在原生兴趣报价表中，其 `value_i_interest` **扣减 40 并写进存档**（实测 Lidl-Trek `179 → 139`），下次再找它谈更吃亏，不靠粗暴拉黑 | 已 sqlite 核对落盘 |
 | **一键安装/卸载与状态安全** | 读档自动清空谈判会话状态（挂钩脚本 `PrepareLoadGame`）；模态窗防叠窗，ESC 关窗后重进自动重置恢复；不劫持原生窗口回调；安装前严格校验 BuildID 与 pak SHA256 | 真实目录自动探测安装/卸载/重装通过 |
+| **多队并行续谈（v1.4.0）** | 草稿按「车手 + 车队」扫 `DYN_contract_cyclist_offer(0xAFF)` 全表定位，同一车手可并存多队草稿；选队后直接回到该队谈薪页，恢复年限/角色/耐心/月薪报价；谈崩与签约只清理精确匹配的行 | 实机：Decathlon 与 UAE 两份草稿并存、各自恢复互不覆盖 |
+| **次年签约读回修正（v1.4.0）** | 9 月签下次年生效合同时，原生把新合同挂在 `fkIDnextcontract(0xB8C)`、`0xB05` 仍指旧合同；改为在 `0xB05/0xB8C` 中找本队新合同行，工资/角色校准、扣签约费、签约费记录、删报价行、签约弹窗全部走完 | 实机：预算 11,026,000→11,001,000、记录行 25000、新合同 `iRole=4` 2029–2030、0xAFF 清零、0 新增 ASSERT |
 
 ### 快速安装与使用
 
-1. **完全退出游戏**（Steam 可保持开启），完整解压 `PCM26-Nego-Native-v1.3.0.zip` 到独立目录。
+1. **完全退出游戏**（Steam 可保持开启），完整解压 `PCM26-Nego-Native-v1.4.0.zip` 到独立目录。
 2. 双击 **`一键安装.bat`**（自动探测 Steam 游戏目录；也可 `.\install_nego.ps1 -GamePath "你的游戏路径"`）。
 3. 从 Steam 启动游戏进入个人模式 → **车手资料（概览）** → 点合同面板下方的黄色 **「解约」** 或 **「续约」**。
    - 原生四按钮从左到右固定为 **「取消 / 否 / 是 / 确定」**，每个窗口底部都有按钮图例。
@@ -56,9 +60,28 @@
 ### 兼容与安全提醒
 
 - **仅适配 Steam Build `27476508`**（游戏 `1.12.0.706`）；版本不符安装器会拒绝安装（字节码偏移固定，跨版本强装会崩）。
-- **会覆盖 VM 脚本 `PCM.cxe`**：不要和其他也覆盖 `PCM.cxe` 的脚本 mod（如旧 `~mods/PCM26VmPoc_P.pak`）同时放 `~mods`；安装器检测到旧测试包会提示，用 `-Force` 可备份隔离并在卸载时恢复。
+- **会覆盖 VM 脚本 `PCM.cxe`**：独立包 `PCM26Nego_P.pak` 与 `PCM26Challenge_P.pak` 互斥，一次只能装一个；也不要和其他覆盖 `PCM.cxe` 的脚本 mod（如旧 `~mods/PCM26VmPoc_P.pak`）同时放 `~mods`。安装器检测到旧测试包会提示，用 `-Force` 可备份隔离并在卸载时恢复。**超级 Mod 融合框架**的目标就是把两个模块装进同一个 pak 消除互斥（目前离线装配已通过，尚未实机）。
 - 与汉化补丁的区别：汉化不修改存档；本 Mod 是在游戏内执行原生数据库操作来解约/签约（和正常游戏内操作一样，**你点了确认并游戏存盘后才会写进存档**），不会在你没点按钮时后台偷改存档。试用建议先用克隆存档。
 - 仅限个人离线个人模式；非官方作品，游戏脚本派生内容权利归原厂商，详见 [`docs/RIGHTS_REVIEW.md`](docs/RIGHTS_REVIEW.md)。
+
+---
+
+## 独立新 Mod：经理模式原生赛季挑战 v2.0.0
+
+> 与汉化版本线独立，使用游戏原生弹窗与收件箱通知，实机验证通过（9 类挑战总额 10,100,000 与离线真值逐档吻合、0 ASSERT、未改存档）。
+
+- **GitHub Release**：<https://github.com/Aprilfade/pcm2026-zh/releases/tag/challenge-v2.0.0>
+- 挂钩 `New_Main_Page_Dashboard 0x3330F8`，9 类挑战 × 3 档累计奖励（预算 / 排名积分 / 世界排名 / 车队赛段胜 / 总成绩领骑 / 赛段前三 / 车手赛段胜 / 车手登台 / 总成绩黄衫）；12 月结算写预算，6 月发进度通知，年度哨兵防重发。
+- 预设 `easy / standard / hard` + 主题变体；`challenge-mod/simulate.py` 用真存档离线预演。详见 [`challenge-mod/README.md`](challenge-mod/README.md) 与 [`challenge-mod/CHANGELOG.md`](challenge-mod/CHANGELOG.md)。
+
+## 超级 Mod 融合框架（开发中）
+
+> 所有新 Mod 都做成框架的一个模块，共用单一 `PCM.cxe` 载体，不再产出互斥独立 pak。总纲见 [`HANDOVER.md`](HANDOVER.md) §5.3 与 [`supermod/README.md`](supermod/README.md)。
+
+- **模块注册表**：模块只声明 `build(ctx)`，由框架按模块 id 排序装配；`challenge` 与 `nego` v1.4.0 已接入。
+- **统一资源分配器**：环境键 / 字符串槽从 `clean_env_pool` 的**全局游标**切片（1218 槽），撞号不可能；两个旧 Mod 各自从池第 0 位取造成 67 个 env 键重叠的问题就此消失。
+- **钩子链与冲突检测**：`wrap` 型包裹钩子自动成链（链尾蹦床重放原指令）；`replace` 接管型独占；钩子/字节补丁区间重叠、原字节失配、字符串超长、线性解码错位、分支越界、函数序言被改，任一命中构建直接失败。
+- **当前状态**：`tests/test_supermod.py` 11 项 + 全量 **109 项单测全绿**；双模块 `PCM26Super_P.pak` 两次构建哈希一致（`6746cd2e…`），尚未上实机；共享服务层（收件箱 / 哨兵 / 预算写入）正在抽取。
 
 ---
 
@@ -241,10 +264,13 @@ resources.json                  游戏版本、文件哈希、补丁资源清单
 translations/zh-CN.json         译文（5435 条，按英文原文 SHA256 校验）
 tools/                          CDB 工具、pak 构建、字体图集、DLL 补丁、发布校验、派蒙助手
 paimon-assistant/               派蒙助手独立功能包（exe + runtime + tools + config + experimental）
-nego-mod/                       原生解约与合同谈判 VM Mod 构建源码、一键安装/卸载脚本与 Release 打包脚本
+nego-mod/                       个人模式原生解约与合同谈判 VM Mod（v1.4.0）源码、安装/卸载脚本与发布打包
+challenge-mod/                  经理模式原生赛季挑战 VM Mod（v2.0.0）源码、配置预设、离线模拟器与构建器
+supermod/                       超级 Mod 融合框架（单一载体、模块注册表、统一资源分配器、模块适配器）
+HANDOVER.md                     换账号/新会话交接文档（版本规则、测试要求、架构总纲、农场守护）
 dist/                           本地构建的派蒙助手发布包 v1.0 ~ v2.1（gitignore，走 Releases）
-tests/                          安装/卸载/回滚/恢复测试
-docs/                           安装、构建、适配、发布、国家队与游戏性研究
+tests/                          安装/卸载/回滚/恢复、VM 语义解释器、超级 Mod 装配测试
+docs/                           安装、构建、适配、发布、国家队与游戏性研究；lanes/ 与两份研究摘要
 ```
 
 仓库**不包含**游戏 DLL、数据库、纹理、字体文件、解压库或存档。
@@ -286,7 +312,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\New-Release.ps1 `
 ### 验证
 
 ```powershell
-# 单元测试（安装、重复安装、卸载、回滚、中断恢复）
+# 全量单元测试（安装/卸载/回滚/恢复 + VM 语义解释器 + 超级 Mod 装配，109 项）
+PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 -m unittest discover -s tests
+
+# 超级 Mod 双模块单一包（challenge + nego）
+PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 supermod/build_super.py --out build/super-dist
+
+# 原有单元测试（安装、重复安装、卸载、回滚、中断恢复）
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 
 # 发布包校验（zip 结构、脚本一致、pak 内容、非目标语言列、真实安装/卸载）
@@ -316,7 +348,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 - **实时战术面板的排名基于服务端车手数组**（约 117~122 人）；若突围集团不在该数组内，与真实领先者的差距可能被低估，请以游戏内集团时间差为准。
 - **AI 驾驶为实验功能**：按键注入已验证有效，但策略在真实体力限制与强 AI 对手下不稳定，可能越骑越差；内存侧指令字段会被游戏每帧覆盖，无法直接改写。
 - 派蒙助手读取的存档字段随游戏版本变化，换版本后部分功能可能需要重新适配。
-- **原生解约与谈判 Mod** 同样锁定 **Build 27476508**；谈判窗口按钮标签使用原生通用词条（确定/是/否/取消），具体动作含义以窗口底部图例为准。
+- **原生解约与谈判 Mod**、**经理模式赛季挑战 Mod** 均锁定 **Build 27476508**；谈判窗口按钮标签使用原生通用词条（确定/是/否/取消），具体动作含义以窗口底部图例为准。
+- **两个独立 VM Mod 包目前互斥**（同覆盖 `PCM.cxe`）；超级 Mod 融合框架已实现双模块单一载体离线装配，实机验收后再切为统一发布。
 
 ---
 
@@ -334,7 +367,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 | 文档 | 内容 |
 | --- | --- |
 | [paimon-assistant/README.md](paimon-assistant/README.md) | 派蒙助手功能、安装、目录与免责 |
-| [nego-mod/README.md](nego-mod/README.md) | 原生解约与合同谈判 Mod 的完整规则、安装卸载、构建与许可说明 |
+| [HANDOVER.md](HANDOVER.md) | 换账号交接、版本/测试硬规则、架构总纲、农场守护 |
+| [nego-mod/README.md](nego-mod/README.md) | 原生解约与合同谈判 Mod（v1.4.0）的完整规则、安装卸载、构建与许可说明 |
+| [challenge-mod/README.md](challenge-mod/README.md) | 经理模式原生赛季挑战 Mod（v2.0.0）使用与配置 |
+| [supermod/README.md](supermod/README.md) | 超级 Mod 融合框架设计、资源分配、钩子链与模块接入步骤 |
+| [docs/NATIVE_RESEARCH_DIGEST.md](docs/NATIVE_RESEARCH_DIGEST.md) | 原生机制研究总摘要（EXT 表、列号映射、坑与实机结论） |
+| [docs/RESEARCH_DIGEST_ALL.md](docs/RESEARCH_DIGEST_ALL.md) | 全量静态研究精编 |
 | [docs/INSTALL.md](docs/INSTALL.md) | 安装、卸载、恢复的完整步骤 |
 | [docs/BUILD.md](docs/BUILD.md) | 从源码构建 |
 | [docs/ADAPTING.md](docs/ADAPTING.md) | 游戏更新后的适配流程 |

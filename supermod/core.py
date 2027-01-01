@@ -184,6 +184,29 @@ class Context:
         self._meta()["blocks"].append(key)
         return a
 
+    def adopt(self, name: str, asm: Asm) -> Asm:
+        """登记一个由外部构建器创建的代码块。
+
+        外部块必须先登记才能作为处理器使用。这里不改写块体，尤其不会
+        自动追加链尾。`replace` 钩子可直接使用完整的外部处理器。
+        """
+        if not name:
+            raise BuildError("外部代码块必须有名称")
+        # External builders carry their own identical Asm class.  Accept the
+        # small protocol used by the assembler instead of requiring class
+        # identity with supermod.vm_asm.Asm.
+        if not isinstance(asm, Asm) and not (hasattr(asm, "finish") and hasattr(asm, "buf")):
+            raise BuildError("外部代码块必须是 Asm")
+        key = f"{self.module}/{name}"
+        if key in self.blocks:
+            raise BuildError(f"代码块重名: {key}")
+        if any(existing is asm for existing in self.blocks.values()):
+            raise BuildError("同一个外部 Asm 不能重复登记")
+        self.blocks[key] = asm
+        self._block_meta[key] = dict(module=self.module, name=name)
+        self._meta()["blocks"].append(key)
+        return asm
+
     def hook_site(self, offset: int, expect_hex: str, kind: str = "wrap") -> Site:
         if kind not in ("wrap", "replace"):
             raise BuildError(f"未知钩子类型 {kind}")
@@ -214,12 +237,8 @@ class Context:
         if key is None:
             if not name:
                 raise BuildError("外部 Asm 作为处理器时必须给 name")
+            self.adopt(name, blk)
             key = f"{self.module}/{name}"
-            if key in self.blocks:
-                raise BuildError(f"代码块重名: {key}")
-            self.blocks[key] = blk
-            self._block_meta[key] = dict(module=self.module, name=name)
-            self._meta()["blocks"].append(key)
         if key in site.handlers:
             raise BuildError(f"同一处理器重复挂接: {key}")
         if site.kind == "replace" and site.handlers:

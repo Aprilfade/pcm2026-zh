@@ -131,6 +131,82 @@ class SuperModTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", chk, off + 1)[0],
                              int(meta["blocks"]["demo_take/entry"]["base"], 16))
 
+    def test_adopt_external_asm_for_replace_does_not_add_tail(self):
+        class T(Module):
+            id = "demo_adopt"
+
+            def build(self, ctx):
+                site = ctx.hook_site(0x427CA4, "4899010000", kind="replace")
+                a = vm.Asm()
+                a.jmp(0x427CA9)
+                ctx.adopt("entry", a)
+                ctx.handler(site, a)
+
+        ctx = self._ctx()
+        m = T()
+        ctx.begin(m)
+        m.build(ctx)
+        ctx.end()
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = ctx.assemble(Path(tmp), version="test")
+            # The adopted block is emitted exactly as built. A replace hook
+            # must not receive the five-byte wrap-chain marker.
+            self.assertEqual(meta["blocks"]["demo_adopt/entry"]["size"], 5)
+            self.assertEqual(meta["hooks"]["0x427ca4"]["trampoline"], None)
+
+    def _build_modules(self, modules):
+        ctx = self._ctx()
+        for module in sorted(modules, key=lambda item: item.id):
+            ctx.begin(module)
+            module.build(ctx)
+            ctx.end()
+        return ctx
+
+    def test_challenge_nego_same_package_and_disjoint_pool(self):
+        from supermod.modules.challenge import ChallengeModule
+        from supermod.modules.nego import NegoModule
+
+        ctx = self._build_modules([ChallengeModule(), NegoModule()])
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = ctx.assemble(Path(tmp), version="test")
+
+        modules = {item["id"]: item for item in meta["modules"]}
+        self.assertEqual(set(modules), {"challenge", "nego"})
+        challenge_n = 78 + 5 * len(ChallengeModule().cfg["challenges"])
+        pool = clean_env_pool_all(self.image.info)
+        self.assertEqual(modules["challenge"]["sids"], pool[:challenge_n])
+        self.assertEqual(modules["nego"]["sids"], pool[challenge_n:challenge_n + 80])
+        self.assertTrue(set(modules["challenge"]["sids"]).isdisjoint(modules["nego"]["sids"]))
+
+        self.assertEqual(len(meta["hooks"]), 5)
+        self.assertEqual(meta["hooks"]["0x3330f8"]["chain"], ["challenge/on_dashboard"])
+        self.assertIsNotNone(meta["hooks"]["0x3330f8"]["trampoline"])
+        for off, name in (("0x427ca4", "start"), ("0x427e24", "dial"),
+                          ("0x4278fe", "combo"), ("0x1f9699", "on_load")):
+            hook = meta["hooks"][off]
+            self.assertEqual(hook["kind"], "replace")
+            self.assertEqual(hook["chain"], [f"nego/{name}"])
+            self.assertIsNone(hook["trampoline"])
+
+        self.assertEqual([p["offset"] for p in meta["patches"]],
+                         ["0x425d28", "0x426975", "0x4277b3", "0x4279c2", "0x4279d2"])
+        self.assertEqual(meta["patches"][-1]["length"], 0x427A32 - 0x4279D2)
+        self.assertEqual(meta["patches"][-1]["target"], "nego/layoff")
+        self.assertEqual(meta["patches"][-1]["pad"], "0x1")
+
+    def test_challenge_nego_build_is_deterministic(self):
+        from supermod.modules.challenge import ChallengeModule
+        from supermod.modules.nego import NegoModule
+
+        results = []
+        for _ in range(2):
+            ctx = self._build_modules([ChallengeModule(), NegoModule()])
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                meta = ctx.assemble(out, version="test")
+                results.append((meta["pak_sha256"], (out / "manifest.json").read_bytes()))
+        self.assertEqual(results[0], results[1])
+
     def test_replace_hook_second_owner_rejected(self):
         class T1(Module):
             id = "demo_t1"

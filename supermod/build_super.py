@@ -1,7 +1,7 @@
 """超级 Mod 构建入口：装配所有已接入模块，产出单一包 + manifest。
 
 用法：
-    python supermod/build_super.py --out build/super-dist [--module challenge] [--preset hard]
+    python supermod/build_super.py --out build/super-dist [--module challenge|nego] [--preset hard]
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def main():
     raw = args.chk.read_bytes()
     if hashlib.sha256(raw).hexdigest() != EXPECTED_CHK_SHA256:
         raise SystemExit("原版 Chk 哈希不符")
-    modules = load_modules(args.module or ["challenge"], args.preset)
+    modules = load_modules(args.module or ["challenge", "nego"], args.preset)
     image = ChkImage(raw)
     ctx = Context(image)
     for m in sorted(modules, key=lambda x: x.id):
