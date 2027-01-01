@@ -2271,3 +2271,36 @@ query(flag="rva_conflict"); query(clean=True); load()["stats"]
 2. 原生 908/ActiveContract 不会删除旧的 `fkIDnextcontract(0xB8C)` 预合同行；不先删会在 `Transfer.cnc(0215)` 报 `GetCyclistNewContractNextYear iNewContractsCount=2`。v1.3 在调 908 前按 v1.0 做法删旧预合同行。
 
 **v1.3 实机结果**：Decathlon 谈判月薪 340000×2 年 → 原生 908 签约 → 合同到期 2030、月薪 340000、下赛季 Decathlon CMA CGM Team，合同相关 ASSERT **0 条**（仅剩游戏原有的 DIRTY FIX / IconTourBehavior 噪音）；60 个离线测试全过；发布包 `build/releases/PCM26-Nego-Native-v1.3.0.zip`（sha `e151224f…`，pak sha `49bc04b5…`，11 张截图），已装在 `~mods`；存档未改动（hash `26a00f1a…`）。
+
+---
+
+## 18. 2027-01-01 W 路增量精编（295/295 EXT 参数槽 + 列/签约边界复核）
+
+> 全文 `docs/RESEARCH_DIGEST_20270101.md`（农场 W 路 3,899 篇逐车道精编：3,714 条去重结论 + 295 份 EXT 档案 + 119 张施工卡）。本节只收会改变主摘要结论或写法的条目；其余一律回全文查。
+
+### 18.1 EXT 参数槽覆盖与「压栈已对齐」冲突（**坑，先看这条**）
+
+- W04/W05/W12/W13 对 V 记录的 **295 个 EXT 全部**做了逐点参数槽档案（只读组 169 = W04 88 + W12 81；写型及比赛内组 126 = W05 89 + W13 37），无遗漏、无重复 EXT。
+- **EXT-295 汇总表里的「压栈已对齐」不可当调用前提**：逐点复核在 14 个只读 EXT 上推翻它——1092（13 点里仅 1 点一致，12 点不足 1）、1207（30 点里 28 点超 1）、280（21 点不足 1）、91（32 点不足 3）、81（22 点不足 1 / 12 点不足 2）、242（2 点均超 1）、236（1 点不足 1 / 1 点不足 2）、972（5 点异常）、1236（6 点异常）、1247（7 点异常）、1272（3 点异常）、1663（5 点超 1 / 10 点超 2）、1113（1 点超 2）、1137（14 点超 1 / 2 点超 2 / 2 点超 3）。这些差异点都标「前序未解」。
+- 4 个 EXT 源记载自相矛盾（未解决）：1270（参数记 1 但压栈 0 不足 1）、1306（无参与数字 1 并存）、1323、1605（调用例与调用点记录不能统一）。
+- 槽位类型至今只有 `tag4` / 未知 / 推断值 / 整数 / 浮点 / 字符串候选，**不足以定正式形参类型**；「压栈一致」只说明调用形态。写型组 126 个 EXT 的副作用**全部**标「未定」。
+
+### 18.2 列证据更新（列号/写者）
+
+- **iRole**：`DYN_contract_cyclist.iRole` = `0x90C`（2316），`T_DYN_contract_cyclist` 2123 行、取值 0–6、INTEGER。全 W 路（W01+W09 共 442 篇）**0 条确证直接读取**；读者候选只有两处（强推断）：`CMoralTrigger::fRoleCoef@0x23d360`（`0x23d3ef` 载 `[2821,2316,0,0]` → AddJoin → `0x23d498` GetIntData，按 0..6 七项跳转表分派、默认返回 1.0）与 `GetAverageMoraleInBus@0x372030`（`0x9FF`+`0x90C`+`0x901` × 7 次 ForRole）。反例：`DYN_contract_cyclist_offer.iRole`=`0xA08`（2568，存档列记录「未出现」）、`DYN_contract_cyclist.gene_i_hierarchy`=`0x910`（2320，相邻同型）、`STA_impact_moral.gene_strID_*`（名称不同）。
+- **兴趣列**：`DYN_procyclist_contract_offer.value_i_interest` = `0xDD04`（56580），INTEGER，表 12 行，样本 89/185/179；**写者仍未定位**。`DYN_contract_cyclist_offer` 各列（`0xA01` fkIDcyclist、`0xA02` fkIDteam、`0xA03` fkIDstatut（8=破裂）、`0xA04` finan_i_period_wage、`0xA05` gene_i_num_years、`0xA08` iRole、`0xA0C` iPatienceTries）列参考存在但存档列记录多标「未出现」。
+- **拒绝冷却**：`DYN_cyclist.iContract_refusal_cooldown` 为 INTEGER，8343 行样本全 0；只追到 `InterSeason@0x2d7c60` → `DecreaseRefusalCooldown@0x2d1550`（递减），无增加/初始化写入点。反例：`OnPropose` 只让 `iPatienceTries(0xA0C)` 读旧值 +1 写回，与冷却列分属不同表，不能把耐心计数当冷却。
+- **耐心上限**：`OnRefreshOfferStatus`/`OnRefreshValidate` 拿 `iPatienceTries` 与 EXT 802 返回的耐心上限比较，超限即破裂（补足 §16/N11 的递减侧）。
+- 其他：`DYN_cyclist.iContract_fidelity`=`0xB88`（2952）、`fkIDcontract_preference_preset`=`0xB89`（2953）；`DYN_career_precontract_cyclist`、`DYN_career_precontract_news` 在清单跳过的空表之列。
+
+### 18.3 签约/解约落盘边界（与 §16/§17 对照）
+
+- **建行/删行/同步的静态落点已核**：EXT 205 `DB_AddRow` 见于 `AcquireOfferId`、`CreateSlotInfo`；EXT 209 `DB_DeleteRow`、EXT 210 `DB_DeleteNow` 同见于「预合同表更新函数」；EXT 177 `Database_SendSynchronization` 见于报价获取与预合同表更新入口；EXT 1141 `GameManager_NotifyLoadGame` 有 5 处读档通知调用点（均未直接调合同激活或磁盘保存）；EXT 915 `GameManager_DayTurn` 仅 1 处日期推进点。
+- **落盘时点仍无直接证据**：599 篇里 541 篇为候选/未证；v1.0 只删预合同行不解除旧合同（与 §16「签约未清旧合同激活行」互证）；v1.2 起签约会失活旧合同并调结束年，仍未证明独立解约路径。
+- **0xB05 在校验层不一致**：W02 记录 `0xB05` 在存档列记录标「未出现」而列参考有同号（fkIDcontract）——与 v1.4.0 实机发现「EXT 908 后 0xB05 仍指旧合同、新合同行在 0xB8C」一致，读新行要以 0xB8C→0xB05 二选一（见 `build/research_notes/2027-01-01_nego_v14_实机E2E.md`）。
+- 合同表列号：`0x901` fkIDcyclist、`0x902` fkIDteam、`0x907` gene_b_active_contract（CDB 位打包布尔列）、`0x90C` iRole、`0x90D` iYearBegin、`0x90E` iYearEnd、`0x90F` fkIDprevteam、`0x910` gene_i_hierarchy、`0xB8C` fkIDnextcontract（ActiveContract 写入集合）、`DYN_team.value_i_budget`=`0x2C36`、`DYN_transfer` `0x3700/0x3702/0x3703/0x3705`、`GAM_config.gene_i_transfert`=`0x3B28`、`DYN_team_sponsor.value_i_budget`/`value_i_budget_next`=`0x10A05`/`0x10A08`。
+
+### 18.4 W 路噪声提示
+
+- 3,899 篇里篇级结论「确认型」只有 566 篇（14.5%），「候选/未证型」3,333 篇（85.5%）；单点类（point/case/candidate）2,392 篇（61.3%）几乎全是模板化「候选/未建立关系」。W08/W16（界面→EXT）、W14、W09、W10、W11 确认型为 **0**。
+- 可用的增量集中在：EXT 级 325 份（295 EXT 档案 + 施工卡种子）、施工卡 119 张、列/落盘边界的否定结论与反例。下一轮喂料/派单若追求密度，应少派单点复核，多派 EXT 级与施工卡级。
