@@ -1,0 +1,37 @@
+<PCM26RiderTab>
+    <Gui_CComponent>
+        <Size X="1590" Y="550" />
+        <Children>
+            <Gui_CCaption Name="PCM26_RiderTitle_Caption" Align="TopLeft" Font="bold_14" Tag="PCM26_RiderTitle_Tag">
+                <Position X="30" Y="24" />
+                <Size X="1100" Y="30" />
+                <TextColor ChartColor="LightYellow Dark" />
+            </Gui_CCaption>
+            <Gui_CBitmap Name="PCM26_RiderSep_Image">
+                <Position X="30" Y="58" />
+                <Size X="1520" Y="1" />
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="separator-1px-header" />
+            </Gui_CBitmap>
+            <Gui_CCaption Name="PCM26_RiderLine1_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_RiderLine1_Tag">
+                <Position X="30" Y="84" />
+                <Size X="1500" Y="24" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_RiderLine2_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_RiderLine2_Tag">
+                <Position X="30" Y="120" />
+                <Size X="1500" Y="24" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_RiderLine3_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_RiderLine3_Tag">
+                <Position X="30" Y="156" />
+                <Size X="1500" Y="24" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_RiderFoot_Caption" Align="TopLeft" Font="bold_14" Tag="PCM26_RiderFoot_Tag">
+                <Position X="30" Y="480" />
+                <Size X="1500" Y="28" />
+                <TextColor ChartColor="LightYellow Dark" />
+            </Gui_CCaption>
+        </Children>
+    </Gui_CComponent>
+</PCM26RiderTab>

@@ -1,4 +1,4 @@
-"""原生独立菜单入口 + GUI 页面模块离线测试（不跑游戏、不碰存档）。"""
+"""原生 GUI 扩展模块离线测试（不跑游戏、不碰存档）。"""
 from __future__ import annotations
 
 import struct
@@ -11,23 +11,46 @@ from supermod import vm_asm as vm
 from supermod.core import BuildError, ChkImage, Context, DEFAULT_CDKE
 from supermod.modules.native_ui import (
     ALLOWED_TAGS, CUSTOM_NAMES, ENTRY_CLICK_ID, ENTRY_COMPONENT,
-    HEADER_XML_PATH, OUR_DIALBOX_ID, REQUIRED_NAMES, SITE_MENU_CLICK,
-    SITE_NEW_DIALBOX, SITE_SYS_BTN, SITE_SYS_COMP, SITE_TITLE_CAPTIONS,
-    SITE_XML_CHOICE, XML_NAME, XML_PAK_PATH, NativeUIModule,
-    validate_header_xml, validate_xml,
+    EXT_BUILD_COMPONENT, EXT_GET_DATA, EXT_GET_THIS, HEADER_XML_PATH, OUR_DIALBOX_ID,
+    REQUIRED_NAMES, RET_RIDER_SELECT, RIDER_CAPTIONS, RIDER_TAB_INDEX,
+    RIDER_XML_NAME, RIDER_XML_PAK_PATH, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
+    SITE_RIDER_SELECT, SITE_RIDER_TAB, SITE_SYS_BTN, SITE_SYS_COMP,
+    SITE_TITLE_CAPTIONS, SITE_XML_CHOICE, XML_NAME, XML_PAK_PATH,
+    NativeUIModule, validate_header_xml, validate_rider_tab_xml, validate_xml,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 CHK = ROOT / "build" / "pcm_cxe_chk.bin"
 
 SITES = (SITE_SYS_COMP, SITE_SYS_BTN, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
-         SITE_XML_CHOICE, SITE_TITLE_CAPTIONS)
+         SITE_XML_CHOICE, SITE_TITLE_CAPTIONS, SITE_RIDER_TAB, SITE_RIDER_SELECT)
 
 # 业务数据写调用（519 仅写私有 env 路由标记，490 仅投递原生 Gui_Post）
 WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 177,
               205, 209, 210, 246, 248}
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
-                 490, 332, 371, 344}
+                 490, 332, 371, 344, 322, 366, 482}
+
+
+def _depths(body: bytes):
+    """线性走一遍指令，按已确认的操作码净栈差统计深度（不含分支汇合）。"""
+    depth = 0
+    min_depth = 0
+    for off, b in vm.decode_linear(body):
+        op = b[0]
+        if op in (0x02, 0x03, 0x04, 0x05, 0x0B):
+            depth += 1
+        elif op in (0x01, 0x17, 0x2A, 0x15):  # pop / store-local / eq0 / cond-jump
+            depth -= 1
+        elif op == 0x27:                       # elem-ref: 2 入 1 出
+            depth -= 1
+        elif op == 0x19:                       # store-elem: 2 出
+            depth -= 2
+        elif op in (0x0F, 0x0D):
+            argc = struct.unpack_from("<H", b, 5)[0]
+            depth += 1 - argc
+        min_depth = min(min_depth, depth)
+    return depth, min_depth
 
 
 class NativeUITests(unittest.TestCase):
@@ -52,10 +75,13 @@ class NativeUITests(unittest.TestCase):
         mod = NativeUIModule()
         root = validate_xml(mod.xml_text)
         self.assertEqual(root.tag, XML_NAME)
-        self.assertEqual(set(mod.pak_files()), {XML_PAK_PATH, HEADER_XML_PATH})
+        self.assertEqual(set(mod.pak_files()),
+                         {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH})
         for path, blob in mod.pak_files().items():
             self.assertNotIn(b"\r\n", blob)  # 跨平台 LF 归一
         validate_header_xml(mod.header_text)
+        rr = validate_rider_tab_xml(mod.rider_text)
+        self.assertEqual(rr.tag, RIDER_XML_NAME)
         bad = mod.xml_text.replace('Name="Window_Group"', 'Name="Renamed"')
         with self.assertRaises(BuildError):
             validate_xml(bad)
@@ -65,6 +91,18 @@ class NativeUITests(unittest.TestCase):
         bad3 = mod.header_text.replace(f'Name="{ENTRY_COMPONENT}"', 'Name="Renamed"')
         with self.assertRaises(BuildError):
             validate_header_xml(bad3)
+        # 车手标签面板：缺 Caption / 字体未登记 / 根标签不符都要被拒
+        cap_name = RIDER_CAPTIONS[0][0]
+        with self.assertRaises(BuildError):
+            validate_rider_tab_xml(mod.rider_text.replace(f'Name="{cap_name}"', 'Name="Renamed"'))
+        with self.assertRaises(BuildError):
+            validate_rider_tab_xml(mod.rider_text.replace('Font="regular_14"', 'Font="no_such_font"'))
+        with self.assertRaises(BuildError):
+            validate_rider_tab_xml(mod.rider_text.replace(RIDER_XML_NAME, "OtherRoot", 2))
+        for name, tag, text in RIDER_CAPTIONS:
+            self.assertIn(f'Name="{name}"', mod.rider_text)
+            self.assertIn(f'Tag="{tag}"', mod.rider_text)
+            self.assertTrue(text.strip())
         self.assertEqual(CUSTOM_NAMES["PCM26_Hero_Caption"], "PCM26_Hero_Tag")
         self.assertIn("Cancel_Button", REQUIRED_NAMES)
 
@@ -75,7 +113,7 @@ class NativeUITests(unittest.TestCase):
             self.assertEqual(code[off:off + len(b)], b, hex(off))
             self.assertEqual(code.count(b), 1, f"钩子窗口不唯一: 0x{off:x}")
 
-    def test_assemble_single_pak_with_two_xml_and_readonly_blocks(self):
+    def test_assemble_single_pak_with_three_xml_and_readonly_blocks(self):
         mod = NativeUIModule()
         ctx = self._build(mod)
         with tempfile.TemporaryDirectory() as tmp:
@@ -84,12 +122,16 @@ class NativeUITests(unittest.TestCase):
             pak_path = Path(tmp) / meta["pak_name"]
             files = vm.read_overlay(pak_path)
             modified = (Path(tmp) / "pcm_cxe_chk.modified.bin").read_bytes()
-        self.assertEqual(set(meta["extra_files"]), {XML_PAK_PATH, HEADER_XML_PATH})
-        self.assertEqual(set(files), {DEFAULT_CDKE, XML_PAK_PATH, HEADER_XML_PATH})
+        self.assertEqual(set(meta["extra_files"]),
+                         {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH})
+        self.assertEqual(set(files),
+                         {DEFAULT_CDKE, XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH})
         self.assertEqual(files[XML_PAK_PATH], mod.xml_text.encode("utf8"))
         self.assertEqual(files[HEADER_XML_PATH], mod.header_text.encode("utf8"))
+        self.assertEqual(files[RIDER_XML_PAK_PATH], mod.rider_text.encode("utf8"))
         self.assertEqual(set(meta["hooks"]), {"0x3ea1ce", "0x3ea335", "0x3ea9ae",
-                                              "0x434ab8", "0x224183", "0x2242a9"})
+                                              "0x434ab8", "0x224183", "0x2242a9",
+                                              "0x3b38ec", "0x3b5f0f"})
         self.assertTrue(all(h["kind"] == "wrap" for h in meta["hooks"].values()))
         self.assertTrue(all(h["trampoline"] for h in meta["hooks"].values()))
         # 条件钩子一律经 wrap 链尾重放原字节，绝不跳回被覆写的钩子入口
@@ -101,14 +143,20 @@ class NativeUITests(unittest.TestCase):
                 if b[0] in (0x14, 0x15):
                     self.assertNotIn(struct.unpack_from("<I", b, 1)[0], hook_offsets, (name, hex(off)))
 
+        def block_bytes(name):
+            entry = meta["blocks"][name]
+            base = int(entry["base"], 16)
+            return modified[vm.CODE_BASE + base:vm.CODE_BASE + base + entry["size"]]
+
         # xml_choice 命中本路由时压入自建 XML 名后跳回 0x224188
         choice = meta["blocks"]["native_ui/xml_choice"]
-        cbody = modified[vm.CODE_BASE + int(choice["base"], 16):
-                         vm.CODE_BASE + int(choice["base"], 16) + choice["size"]]
+        cbody = block_bytes("native_ui/xml_choice")
         texts = {s["sid"]: s["text"] for s in meta["modules"][0]["strings"]}
+        self.assertIn("PCM26RiderTab", texts.values())
         xml_sid = next(s for s, t in texts.items() if t == XML_NAME)
         self.assertIn(bytes([0x05]) + struct.pack("<I", xml_sid), cbody)
         self.assertIn(bytes([0x14]) + struct.pack("<I", 0x224188), cbody)
+        self.assertEqual(len(cbody), choice["size"])
 
         # 所有新代码块只调用白名单 EXT，不碰业务写调用
         for name, entry in meta["blocks"].items():
@@ -122,9 +170,7 @@ class NativeUITests(unittest.TestCase):
 
         # fill_captions：入口 [Title1_Caption 组件]（深度 1），退出仍为 1
         # （留给原版 0x2242C5 的 `01 pop` 消费 ReplaceLocalizationTag 的返回值）
-        fill = meta["blocks"]["native_ui/fill_captions"]
-        fbody = modified[vm.CODE_BASE + int(fill["base"], 16):
-                         vm.CODE_BASE + int(fill["base"], 16) + fill["size"]]
+        fbody = block_bytes("native_ui/fill_captions")
         depth = 1
         for off, b in vm.decode_linear(fbody):
             op = b[0]
@@ -140,15 +186,41 @@ class NativeUITests(unittest.TestCase):
         self.assertEqual(depth, 1, "fill_captions 应把标题替换的返回值留给原版 pop")
 
         # 系统栏两个 wrap 块精确复刻原版数组读写/SetButtonBehavior 结构
-        sc = meta["blocks"]["native_ui/sys_entry_component"]
-        sb = bytes(modified[vm.CODE_BASE + int(sc["base"], 16):
-                            vm.CODE_BASE + int(sc["base"], 16) + sc["size"]])
+        sb = block_bytes("native_ui/sys_entry_component")
         self.assertEqual(sb[:18], bytes.fromhex("0b01000000040100000405000000027f0000"))
+
+        # 车手标签：GeneratePageRiders 追加块栈平衡，收起时 0 深度进蹦床
+        abody = block_bytes("native_ui/rider_add_tab")
+        self.assertEqual(_depths(abody), (0, 0))
+        aops = [b[0] for _, b in vm.decode_linear(abody)]
+        self.assertEqual(aops.count(0x0F), 1 + len(RIDER_CAPTIONS) * 2 + 1)
+        a_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(abody)
+                 if b[0] == 0x0F]
+        self.assertEqual(a_ext[0], EXT_BUILD_COMPONENT)
+        self.assertEqual(a_ext[-1], 490)
+        # AddStrTab 投递前 5 个压栈：host / msg / caption / comp / key
+        self.assertEqual(a_ext.count(371), len(RIDER_CAPTIONS))
+        self.assertEqual(a_ext.count(332), len(RIDER_CAPTIONS))
+        # 末尾自动链尾跳转 + 在块内不跳回任何钩子入口
+        self.assertEqual(struct.unpack_from("<I", abody, len(abody) - 4)[0],
+                         int(meta["trampolines"]["@trampoline/3b38ec"]["base"], 16))
+
+        # OnSelectTab 分支块：栈平衡；拦截 index 8 后跳到原函数收尾
+        sbody = block_bytes("native_ui/rider_select_tab")
+        self.assertEqual(_depths(sbody), (0, 0))
+        self.assertIn(bytes([0x04]) + struct.pack("<I", RIDER_TAB_INDEX) + b"\x02\x7f\x00\x00",
+                      sbody)
+        self.assertIn(bytes([0x14]) + struct.pack("<I", RET_RIDER_SELECT), sbody)
+        s_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(sbody)
+                 if b[0] == 0x0F]
+        # 必须先 GetThis → slot[1] 再 GetData，否则 slot[1] 未初始化会 Crash CyaScript
+        self.assertEqual(s_ext, [EXT_GET_THIS, EXT_GET_DATA])
 
         # 独立入口常量与系统栏按钮一致
         self.assertEqual(ENTRY_CLICK_ID, 5)
         self.assertGreater(OUR_DIALBOX_ID, 0x7000)
         self.assertEqual(ENTRY_COMPONENT, "PCM26_Entry")
+        self.assertEqual(RIDER_TAB_INDEX, 8)
 
     def test_default_build_has_no_xml(self):
         ctx = Context(self.image)

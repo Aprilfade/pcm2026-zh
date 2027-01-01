@@ -1,6 +1,8 @@
-"""独立新菜单入口 + 原生 GUI 页面模块（显式启用，默认不装入）。
+"""原生 GUI 扩展模块（显式启用，默认不装入）。
 
 全部沿用游戏自己的原生实现，不改 DLL、不注册新 C++ 控件类、不写业务数据：
+
+一、独立新菜单入口 + 原生页面（v0.2.0）
 
 1. 覆写 `PCM/Content/Gui/Components/header_System.xml`，在系统栏新增原生
    `PCM26_Entry` 按钮（原版仅用 click id 0..4 与组件数组 0..4，5 空闲）。
@@ -13,6 +15,15 @@
 4. 页面由原生 `BuildComponentFromFile` → `SetInterface(root, 879)` →
    `cOptionMenu` → `Create_Popup_Background` 与原生默认/取消/保存按钮构建；
    隐藏 `Window_Group` 以区别于原版设置页的 5 个标签页。
+
+二、车手资料页原生扩展标签（v0.3.0）
+
+5. `GeneratePageRiders` 在原版 8 个标签（索引 0..7）注册完毕后追加第 9 个
+   原生标签：`BuildComponentFromFile('PCM26RiderTab')` 自建面板 +
+   `Gui_Post(data[12], 'MultiRes_AddStrTab', caption, panel, key)`，
+   由原生 TabPanel 负责标签按钮、挂载与显隐。
+6. 原版 `TabRiders_OnSelectTab` 带 `index < 8` 断言；索引 8 在入口被拦截，
+   只写 `data[10]=8` 后直接走原函数收尾，原版 0..7 路径经 wrap 链尾重放。
 """
 from __future__ import annotations
 
@@ -34,11 +45,33 @@ ENTRY_ARRAY_INDEX = 5
 OUR_DIALBOX_ID = 0x7FFE
 ROUTE_KEY = "pcm26_native_route"
 
+# --- 车手资料页扩展标签（v0.3.0） -------------------------------------------
+RIDER_XML_NAME = "PCM26RiderTab"
+RIDER_XML_PAK_PATH = f"PCM/Content/Gui/Components/{RIDER_XML_NAME}.xml"
+RIDER_XML_SOURCE = Path(__file__).resolve().parents[1] / "assets" / f"{RIDER_XML_NAME}.xml"
+RIDER_TAB_INDEX = 8          # 原版 8 个 LocalTab 为 0..7，追加在末尾
+RIDER_TAB_LABEL = "PCM26"
+RIDER_TAB_MSG = "MultiRes_AddStrTab"
+RIDER_CAPTIONS = (
+    ("PCM26_RiderTitle_Caption", "PCM26_RiderTitle_Tag", "PCM26 · 车手资料扩展页"),
+    ("PCM26_RiderLine1_Caption", "PCM26_RiderLine1_Tag",
+     "原生 LocalTabs 第 9 个标签，标签按钮与内容显隐均由原生 TabPanel 负责。"),
+    ("PCM26_RiderLine2_Caption", "PCM26_RiderLine2_Tag",
+     "入口：GeneratePageRiders 在原版 8 个标签之后追加本页。"),
+    ("PCM26_RiderLine3_Caption", "PCM26_RiderLine3_Tag",
+     "路由：TabRiders_OnSelectTab 拦截索引 8，原版 8 个标签保持不变。"),
+    ("PCM26_RiderFoot_Caption", "PCM26_RiderFoot_Tag",
+     "PCM26 原生 UI 实验 · 只读展示，不写入存档与业务数据。"),
+)
+
 # 已校验的 CHK 常量（Build 27476508，SHA-256 3a5c8b49…）
 EXT_COMPONENT_FIND = 371
 EXT_REPLACE_LOCALIZATION_TAG = 332
 EXT_SET_COMPONENT_VISUAL_STATE = 344
 EXT_GUI_POST = 490
+EXT_BUILD_COMPONENT = 322
+EXT_GET_DATA = 366
+EXT_GET_THIS = 482               # 0F E2 01 ... GetThis argc=0（TabRiders_OnSelectTab 入口同款）
 ICALL_SET_BUTTON_BEHAVIOR = 0x1B3FD1
 ICALL_NEW_DIALBOX_OPTION_MENU = 0x224163
 STR_HO_OPTION = 11049            # 'ho_option'
@@ -52,18 +85,29 @@ SITE_MENU_CLICK = (0x3EA9AE, "02000000000401000002052f0000040000002a15f8a93e00")
 SITE_NEW_DIALBOX = (0x434AB8, "0200000000040100000210300000040000002a15f94a43000b0300000004010000")
 SITE_XML_CHOICE = (0x224183, "05292b0000")
 SITE_TITLE_CAPTIONS = (0x2242A9, "052c2b00000233160000040000000f0e02000001000f4c0100000300")
+# GeneratePageRiders 第 8 个 AddLocaTab 之后、SetTabSize 之前：
+#   frame(3); imm(12); 27; 1b; STR 'SetTabSize'(5B)
+SITE_RIDER_TAB = (0x3B38EC, "0b0300000004010000040c000000027f0000271b058c0c0000")
+# TabRiders_OnSelectTab 入口（GetThis .. LOCAL[0] 压栈，止于断言比较之前）
+SITE_RIDER_SELECT = (
+    0x3B5F0F,
+    "0fe20100000000170100000004010000489e0200000201000000040100000f6e0100000100"
+    "17020000000401000048a0020000020000000004010000",
+)
 
 # 返回/继续地址
 RET_MENU_CLICK = 0x3EAC92
 RET_NEW_DIALBOX = 0x4355A2
 RET_XML_CHOICE = 0x224188
 RET_TITLE_CAPTIONS = 0x2242C5
+RET_RIDER_SELECT = 0x3B6069      # TabRiders_OnSelectTab 收尾：50; 11 03000000
 
 # XML 节点与属性白名单（取自原版组件模板）
-ALLOWED_TAGS = {
-    XML_NAME, "Gui_CComponent", "Gui_CBitmap", "Gui_CCaption", "Widget",
+BASE_TAGS = {
+    "Gui_CComponent", "Gui_CBitmap", "Gui_CCaption", "Widget",
     "Size", "Position", "Children", "States", "State", "TextColor", "Sprite",
 }
+ALLOWED_TAGS = BASE_TAGS | {XML_NAME, RIDER_XML_NAME}
 ALLOWED_FONTS = {"light_22", "regular_14", "bold_14"}
 ALLOWED_COLORS = {"White Light", "White Main", "White Secondary", "Black Dark", "Black Main", "LightYellow Dark"}
 ALLOWED_SPRITES = {
@@ -80,6 +124,26 @@ CUSTOM_NAMES = {
 }
 
 
+def _check_nodes(root: ET.Element) -> tuple[set[str], set[str]]:
+    """公共节点白名单检查，返回 (Name 集合, Tag 集合)。"""
+    names: set[str] = set()
+    tags: set[str] = set()
+    for node in root.iter():
+        if node.tag not in ALLOWED_TAGS:
+            raise BuildError(f"未登记 XML 节点: {node.tag}")
+        if "Name" in node.attrib:
+            names.add(node.attrib["Name"])
+        if "Tag" in node.attrib:
+            tags.add(node.attrib["Tag"])
+        if "Font" in node.attrib and node.attrib["Font"] not in ALLOWED_FONTS:
+            raise BuildError(f"未登记字体: {node.attrib['Font']}")
+        if "ChartColor" in node.attrib and node.attrib["ChartColor"] not in ALLOWED_COLORS:
+            raise BuildError(f"未登记颜色: {node.attrib['ChartColor']}")
+        if "SpriteName" in node.attrib and node.attrib["SpriteName"] not in ALLOWED_SPRITES:
+            raise BuildError(f"未登记精灵: {node.attrib['SpriteName']}")
+    return names, tags
+
+
 def validate_xml(text: str) -> ET.Element:
     """静态校验自建 XML 是否符合原版 GUI 描述约定。"""
     root = ET.fromstring(text)
@@ -94,27 +158,33 @@ def validate_xml(text: str) -> ET.Element:
     children = comp.find("Children")
     if children is None:
         raise BuildError("根组件缺少 Children")
-    names = set()
-    tags = set()
-    for node in root.iter():
-        if node.tag not in ALLOWED_TAGS:
-            raise BuildError(f"未登记 XML 节点: {node.tag}")
-        if "Name" in node.attrib:
-            names.add(node.attrib["Name"])
-        if "Tag" in node.attrib:
-            tags.add(node.attrib["Tag"])
-        if "Font" in node.attrib and node.attrib["Font"] not in ALLOWED_FONTS:
-            raise BuildError(f"未登记字体: {node.attrib['Font']}")
-        if "ChartColor" in node.attrib and node.attrib["ChartColor"] not in ALLOWED_COLORS:
-            raise BuildError(f"未登记颜色: {node.attrib['ChartColor']}")
-        if "SpriteName" in node.attrib and node.attrib["SpriteName"] not in ALLOWED_SPRITES:
-            raise BuildError(f"未登记精灵: {node.attrib['SpriteName']}")
+    names, tags = _check_nodes(root)
     missing = REQUIRED_NAMES - names
     if missing:
         raise BuildError(f"原生接口 879 必需的命名子节点缺失: {sorted(missing)}")
     for name, tag in CUSTOM_NAMES.items():
         if name not in names or tag not in tags:
             raise BuildError(f"自定义控件 {name}/{tag} 不完整")
+    return root
+
+
+def validate_rider_tab_xml(text: str) -> ET.Element:
+    """校验车手资料页扩展标签的自建面板 XML。"""
+    root = ET.fromstring(text)
+    if root.tag != RIDER_XML_NAME:
+        raise BuildError(f"XML 根标签应为 {RIDER_XML_NAME}: {root.tag}")
+    comp = root.find("Gui_CComponent")
+    if comp is None:
+        raise BuildError("缺少根 Gui_CComponent")
+    size = comp.find("Size")
+    if size is None or "X" not in size.attrib or "Y" not in size.attrib:
+        raise BuildError("标签面板缺少 Size X/Y")
+    if comp.find("Children") is None:
+        raise BuildError("标签面板缺少 Children")
+    names, tags = _check_nodes(root)
+    for name, tag, _text in RIDER_CAPTIONS:
+        if name not in names or tag not in tags:
+            raise BuildError(f"标签面板控件 {name}/{tag} 不完整")
     return root
 
 
@@ -132,19 +202,22 @@ def validate_header_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.2.0"
+    version = "0.3.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
         self.xml_text = XML_SOURCE.read_text("utf8").replace("\r\n", "\n")
         self.header_text = HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
+        self.rider_text = RIDER_XML_SOURCE.read_text("utf8").replace("\r\n", "\n")
         validate_xml(self.xml_text)
         validate_header_xml(self.header_text)
+        validate_rider_tab_xml(self.rider_text)
 
     def pak_files(self) -> dict[str, bytes]:
         return {
             XML_PAK_PATH: self.xml_text.encode("utf8"),
             HEADER_XML_PATH: self.header_text.encode("utf8"),
+            RIDER_XML_PAK_PATH: self.rider_text.encode("utf8"),
         }
 
     def build(self, ctx):
@@ -179,6 +252,28 @@ class NativeUIModule(Module):
             (bottom_name, bottom_tag, bottom_text),
             (body_name, body_tag, body_text),
         )
+
+        # --- 车手资料页扩展标签（v0.3.0）：新字符串槽 -------------------------
+        (rider_xml_sid, rider_msg_sid, rider_label_sid,
+         r_title_name, r_title_tag, r_title_text,
+         r_l1_name, r_l1_tag, r_l1_text,
+         r_l2_name, r_l2_tag, r_l2_text,
+         r_l3_name, r_l3_tag, r_l3_text,
+         r_foot_name, r_foot_tag, r_foot_text) = ctx.alloc_pool(18)
+        ctx.set_text(rider_xml_sid, RIDER_XML_NAME)
+        ctx.set_text(rider_msg_sid, RIDER_TAB_MSG)
+        ctx.set_text(rider_label_sid, RIDER_TAB_LABEL)
+        rider_caps = (
+            (r_title_name, r_title_tag, r_title_text),
+            (r_l1_name, r_l1_tag, r_l1_text),
+            (r_l2_name, r_l2_tag, r_l2_text),
+            (r_l3_name, r_l3_tag, r_l3_text),
+            (r_foot_name, r_foot_tag, r_foot_text),
+        )
+        for (name, tag, text), slots in zip(RIDER_CAPTIONS, rider_caps):
+            ctx.set_text(slots[0], name)
+            ctx.set_text(slots[1], tag)
+            ctx.set_text(slots[2], text)
 
         # 1) NewSystemHeader: 注册 PCM26_Entry 到数组 5，click id 5
         comp = ctx.block("sys_entry_component")
@@ -273,3 +368,51 @@ class NativeUIModule(Module):
         fill.jmp(RET_TITLE_CAPTIONS)
         fill.label("skip")
         ctx.handler(ctx.hook_site(SITE_TITLE_CAPTIONS[0], SITE_TITLE_CAPTIONS[1], kind="wrap"), fill)
+
+        # 6) GeneratePageRiders: 8 个原版标签注册完后追加第 9 个原生标签
+        #    comp = BuildComponentFromFile('PCM26RiderTab') → 填 Caption →
+        #    Gui_Post(data[12], 'MultiRes_AddStrTab', 'PCM26', comp, 'PCM26')
+        #    slot[1] 在原函数中未被使用，这里只作临时暂存。
+        addtab = ctx.block("rider_add_tab")
+        addtab.string(rider_xml_sid)
+        addtab.call(EXT_BUILD_COMPONENT, 1)
+        addtab.store(1)
+        for name_sid, tag_sid, text_sid in rider_caps:
+            addtab.frame(1)
+            addtab.string(name_sid)
+            addtab.call(EXT_COMPONENT_FIND, 2)
+            addtab.string(tag_sid)
+            addtab.string(text_sid)
+            addtab.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            addtab.pop()
+        addtab.frame(3)
+        addtab.imm(12)
+        addtab.raw(b"\x27\x1b")           # host = data[12] (TabPanel)
+        addtab.string(rider_msg_sid)      # 'MultiRes_AddStrTab'
+        addtab.string(rider_label_sid)    # 标签文字 'PCM26'
+        addtab.frame(1)                   # 自建面板组件
+        addtab.string(rider_label_sid)    # 标签 key
+        addtab.call(EXT_GUI_POST, 5)
+        addtab.pop()
+        ctx.handler(ctx.hook_site(SITE_RIDER_TAB[0], SITE_RIDER_TAB[1], kind="wrap"), addtab)
+
+        # 7) TabRiders_OnSelectTab: 索引 8 走自建标签分支；原版 0..7 经链尾重放
+        #    入口前两行被钩子覆盖前，slot[1]/slot[2] 尚未写入：
+        #    先 GetThis → slot[1]，再 GetData(slot[1]) → slot[2]，与原版 668/669 行等价。
+        sel = ctx.block("rider_select_tab")
+        vm.if_eq(sel, lambda a: a.val(0), RIDER_TAB_INDEX, "ours")
+        sel.jmp_label("skip")
+        sel.label("ours")
+        sel.call(EXT_GET_THIS, 0)
+        sel.store(1)
+        sel.val(1)
+        sel.call(EXT_GET_DATA, 1)         # data = GetData(GetThis())
+        sel.store(2)
+        sel.frame(2)
+        sel.imm(10)
+        sel.raw(b"\x27")                  # &data[10]
+        sel.imm(RIDER_TAB_INDEX)
+        sel.raw(b"\x19")                  # data[10] = 8
+        sel.jmp(RET_RIDER_SELECT)
+        sel.label("skip")
+        ctx.handler(ctx.hook_site(SITE_RIDER_SELECT[0], SITE_RIDER_SELECT[1], kind="wrap"), sel)
