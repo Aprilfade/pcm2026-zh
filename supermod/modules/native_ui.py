@@ -16,7 +16,7 @@
    `cOptionMenu` → `Create_Popup_Background` 与原生默认/取消/保存按钮构建；
    隐藏 `Window_Group` 以区别于原版设置页的 5 个标签页。
 
-二、车手资料页原生扩展标签（v0.3.0）
+二、车手资料页原生扩展标签（v0.3.0 / v0.4.0）
 
 5. `GeneratePageRiders` 在原版 8 个标签（索引 0..7）注册完毕后追加第 9 个
    原生标签：`BuildComponentFromFile('PCM26RiderTab')` 自建面板 +
@@ -24,6 +24,13 @@
    由原生 TabPanel 负责标签按钮、挂载与显隐。
 6. 原版 `TabRiders_OnSelectTab` 带 `index < 8` 断言；索引 8 在入口被拦截，
    只写 `data[10]=8` 后直接走原函数收尾，原版 0..7 路径经 wrap 链尾重放。
+7. v0.4.0 面板动态内容：选中第 9 个标签时读取 `data[0]`（车手 ID），
+   经原生 `GetCyclistFullName`（ICALL 0x99270）/`GetComputedAge`（ICALL 0x9B58E）
+   取姓名与年龄，用 `ReplaceLocalizationTag` 重填 5 个 Caption。
+8. v0.4.0 面板交互按钮：`PCM26RiderTab.xml` 内嵌原版 `_Button0` 控件
+   `PCM26_RiderButton`，`SetButtonBehavior(root, btn, 77)` 绑定；点击经页面
+   `TabRiders_OnClickId` 入口钩子拦截 id 77 → 切换私有 env 模式 → 重投
+   `Gui_Post(data[12], 'SelectTab', 8)` 回到 OnSelectTab 重绘（车手页 / 说明页）。
 """
 from __future__ import annotations
 
@@ -64,6 +71,25 @@ RIDER_CAPTIONS = (
      "PCM26 原生 UI 实验 · 只读展示，不写入存档与业务数据。"),
 )
 
+# --- 车手资料页动态内容 + 交互按钮（v0.4.0） --------------------------------
+RIDER_BUTTON_NAME = "PCM26_RiderButton"    # XML 内嵌 `_Button0` 控件名
+RIDER_BUTTON_TAG = "ButtonText_Tag"        # `_Button0` 模板文本 Tag
+RIDER_CLICK_ID = 77                        # 页面 click id 0/1/24 之外的空闲 id
+RIDER_MODE_KEY = "pcm26_rider_mode"        # 私有 env：0=车手页，1=说明页
+RIDER_TEXTS = {
+    "prefix_rider": "当前车手：",
+    "sep": " · ",
+    "suffix_age": " 岁",
+    "prefix_id": "车手 ID：",
+    "line3_rider": "数据读取自游戏原生车手库（只读）；切换左侧车手后重新进入本标签即可更新。",
+    "line1_info": "原生 LocalTabs 第 9 个标签：标签按钮、面板显隐与材质均由原版 TabPanel 负责。",
+    "line2_info": "入口：GeneratePageRiders 在第 8 个原版标签之后以 MultiRes_AddStrTab 追加本页。",
+    "line3_info": "路由：TabRiders_OnSelectTab 拦截索引 8；TabRiders_OnClickId 拦截本页按钮点击。",
+    "btn_rider": "查看实现说明",
+    "btn_info": "查看车手数据",
+    "msg_select": "SelectTab",
+}
+
 # 已校验的 CHK 常量（Build 27476508，SHA-256 3a5c8b49…）
 EXT_COMPONENT_FIND = 371
 EXT_REPLACE_LOCALIZATION_TAG = 332
@@ -74,6 +100,8 @@ EXT_GET_DATA = 366
 EXT_GET_THIS = 482               # 0F E2 01 ... GetThis argc=0（TabRiders_OnSelectTab 入口同款）
 ICALL_SET_BUTTON_BEHAVIOR = 0x1B3FD1
 ICALL_NEW_DIALBOX_OPTION_MENU = 0x224163
+ICALL_GET_CYCLIST_FULLNAME = 0x99270   # GameTools.cnc GetCyclistFullName(riderId) -> str
+ICALL_GET_COMPUTED_AGE = 0x9B58E       # GameTools.cnc GetComputedAge(riderId) -> int
 STR_HO_OPTION = 11049            # 'ho_option'
 STR_WINDOW_GROUP = 3266          # 'Window_Group'
 HIDDEN_STATE = "PCM26Hidden"
@@ -94,6 +122,12 @@ SITE_RIDER_SELECT = (
     "0fe20100000000170100000004010000489e0200000201000000040100000f6e0100000100"
     "17020000000401000048a0020000020000000004010000",
 )
+# TabRiders_OnClickId 入口（GetThis / GetData 之后、data 空值判断之前，60B 全码唯一）
+SITE_RIDER_CLICK = (
+    0x3B1DB4,
+    "0fe2010000000017010000000401000048270000000201000000040100000f6e0100000100"
+    "1702000000040100004829000000020200000004010000",
+)
 
 # 返回/继续地址
 RET_MENU_CLICK = 0x3EAC92
@@ -101,6 +135,7 @@ RET_NEW_DIALBOX = 0x4355A2
 RET_XML_CHOICE = 0x224188
 RET_TITLE_CAPTIONS = 0x2242C5
 RET_RIDER_SELECT = 0x3B6069      # TabRiders_OnSelectTab 收尾：50; 11 03000000
+RET_RIDER_CLICK = 0x3B1F77       # TabRiders_OnClickId 收尾：50; 11 04000000
 
 # XML 节点与属性白名单（取自原版组件模板）
 BASE_TAGS = {
@@ -185,6 +220,8 @@ def validate_rider_tab_xml(text: str) -> ET.Element:
     for name, tag, _text in RIDER_CAPTIONS:
         if name not in names or tag not in tags:
             raise BuildError(f"标签面板控件 {name}/{tag} 不完整")
+    if RIDER_BUTTON_NAME not in names:
+        raise BuildError(f"标签面板缺少交互按钮 {RIDER_BUTTON_NAME}")
     return root
 
 
@@ -202,7 +239,7 @@ def validate_header_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.3.0"
+    version = "0.4.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -274,6 +311,17 @@ class NativeUIModule(Module):
             ctx.set_text(slots[0], name)
             ctx.set_text(slots[1], tag)
             ctx.set_text(slots[2], text)
+
+        # --- v0.4.0：动态文案 / 按钮 / 模式 env 字符串槽 ---------------------
+        lit_keys = list(RIDER_TEXTS)
+        lit_sids = ctx.alloc_pool(len(lit_keys) + 3)
+        rider_lits = dict(zip(lit_keys, lit_sids))
+        r_btn_name, r_btn_tag, r_mode_key = lit_sids[-3:]
+        for key, text in RIDER_TEXTS.items():
+            ctx.set_text(rider_lits[key], text)
+        ctx.set_text(r_btn_name, RIDER_BUTTON_NAME)
+        ctx.set_text(r_btn_tag, RIDER_BUTTON_TAG)
+        ctx.set_text(r_mode_key, RIDER_MODE_KEY)
 
         # 1) NewSystemHeader: 注册 PCM26_Entry 到数组 5，click id 5
         comp = ctx.block("sys_entry_component")
@@ -369,6 +417,64 @@ class NativeUIModule(Module):
         fill.label("skip")
         ctx.handler(ctx.hook_site(SITE_TITLE_CAPTIONS[0], SITE_TITLE_CAPTIONS[1], kind="wrap"), fill)
 
+        # --- v0.4.0 车手页动态重绘助手 -------------------------------------
+        def push_rider_id(a):
+            """压入当前页面 data[0]（车手 ID）。data 位于 slot[2]。"""
+            a.frame(2)
+            a.imm(0)
+            a.raw(b"\x27\x1b")
+
+        def fill_caption(a, name_sid, tag_sid, emit_text):
+            """this( slot[1] ) 树内找 Caption → ReplaceLocalizationTag。"""
+            a.frame(1)
+            a.string(name_sid)
+            a.call(EXT_COMPONENT_FIND, 2)
+            a.string(tag_sid)
+            emit_text(a)
+            a.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            a.pop()
+
+        def text_rider_l1(a):
+            a.string(rider_lits["prefix_rider"])
+            push_rider_id(a)
+            a.icall(ICALL_GET_CYCLIST_FULLNAME, 1)
+            a.cat()
+            a.string(rider_lits["sep"])
+            a.cat()
+            push_rider_id(a)
+            a.icall(ICALL_GET_COMPUTED_AGE, 1)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(rider_lits["suffix_age"])
+            a.cat()
+
+        def text_rider_l2(a):
+            a.string(rider_lits["prefix_id"])
+            push_rider_id(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+
+        def set_button_text(a, text_key):
+            a.frame(1)
+            a.string(r_btn_name)
+            a.call(EXT_COMPONENT_FIND, 2)
+            a.string(r_btn_tag)
+            a.string(rider_lits[text_key])
+            a.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            a.pop()
+
+        def render_rider(a):
+            fill_caption(a, r_l1_name, r_l1_tag, text_rider_l1)
+            fill_caption(a, r_l2_name, r_l2_tag, text_rider_l2)
+            fill_caption(a, r_l3_name, r_l3_tag, lambda x: x.string(rider_lits["line3_rider"]))
+            set_button_text(a, "btn_rider")
+
+        def render_info(a):
+            fill_caption(a, r_l1_name, r_l1_tag, lambda x: x.string(rider_lits["line1_info"]))
+            fill_caption(a, r_l2_name, r_l2_tag, lambda x: x.string(rider_lits["line2_info"]))
+            fill_caption(a, r_l3_name, r_l3_tag, lambda x: x.string(rider_lits["line3_info"]))
+            set_button_text(a, "btn_info")
+
         # 6) GeneratePageRiders: 8 个原版标签注册完后追加第 9 个原生标签
         #    comp = BuildComponentFromFile('PCM26RiderTab') → 填 Caption →
         #    Gui_Post(data[12], 'MultiRes_AddStrTab', 'PCM26', comp, 'PCM26')
@@ -385,6 +491,22 @@ class NativeUIModule(Module):
             addtab.string(text_sid)
             addtab.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
             addtab.pop()
+        # v0.4.0：按钮默认文案 + 原生按钮行为（host = 根组件 slot[2]）+ 模式归零
+        addtab.frame(1)
+        addtab.string(r_btn_name)
+        addtab.call(EXT_COMPONENT_FIND, 2)
+        addtab.string(r_btn_tag)
+        addtab.string(rider_lits["btn_rider"])
+        addtab.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+        addtab.pop()
+        addtab.frame(2)                   # host = GeneratePageRiders 的根组件（slot[2]）
+        addtab.frame(1)
+        addtab.string(r_btn_name)
+        addtab.call(EXT_COMPONENT_FIND, 2)
+        addtab.imm(RIDER_CLICK_ID)
+        addtab.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
+        addtab.pop()
+        vm.env_set_int(addtab, r_mode_key, lambda a: a.imm(0))
         addtab.frame(3)
         addtab.imm(12)
         addtab.raw(b"\x27\x1b")           # host = data[12] (TabPanel)
@@ -399,6 +521,7 @@ class NativeUIModule(Module):
         # 7) TabRiders_OnSelectTab: 索引 8 走自建标签分支；原版 0..7 经链尾重放
         #    入口前两行被钩子覆盖前，slot[1]/slot[2] 尚未写入：
         #    先 GetThis → slot[1]，再 GetData(slot[1]) → slot[2]，与原版 668/669 行等价。
+        #    v0.4.0：随后按 env 模式重绘面板（0=车手数据页，1=实现说明页）。
         sel = ctx.block("rider_select_tab")
         vm.if_eq(sel, lambda a: a.val(0), RIDER_TAB_INDEX, "ours")
         sel.jmp_label("skip")
@@ -413,6 +536,40 @@ class NativeUIModule(Module):
         sel.raw(b"\x27")                  # &data[10]
         sel.imm(RIDER_TAB_INDEX)
         sel.raw(b"\x19")                  # data[10] = 8
+        vm.if_eq(sel, lambda a: vm.env_get_int(a, r_mode_key), 1, "mode_info")
+        render_rider(sel)
+        sel.jmp_label("rendered")
+        sel.label("mode_info")
+        render_info(sel)
+        sel.label("rendered")
         sel.jmp(RET_RIDER_SELECT)
         sel.label("skip")
         ctx.handler(ctx.hook_site(SITE_RIDER_SELECT[0], SITE_RIDER_SELECT[1], kind="wrap"), sel)
+
+        # 8) TabRiders_OnClickId: 自建按钮 click id 77 → 切换模式 → 重投 SelectTab(8)
+        #    原路径（id 0/1/24 等）经链尾重放原 60 字节后回到 0x3B1DF0。
+        rclick = ctx.block("rider_click")
+        vm.if_eq(rclick, lambda a: a.val(0), RIDER_CLICK_ID, "ours")
+        rclick.jmp_label("skip")
+        rclick.label("ours")
+        rclick.call(EXT_GET_THIS, 0)
+        rclick.store(1)
+        rclick.val(1)
+        rclick.call(EXT_GET_DATA, 1)      # data = GetData(GetThis())
+        rclick.store(2)
+        vm.if_eq(rclick, lambda a: vm.env_get_int(a, r_mode_key), 0, "to_info")
+        vm.env_set_int(rclick, r_mode_key, lambda a: a.imm(0))
+        rclick.jmp_label("toggled")
+        rclick.label("to_info")
+        vm.env_set_int(rclick, r_mode_key, lambda a: a.imm(1))
+        rclick.label("toggled")
+        rclick.frame(2)
+        rclick.imm(12)
+        rclick.raw(b"\x27\x1b")           # host = data[12] (TabPanel)
+        rclick.string(rider_lits["msg_select"])
+        rclick.imm(RIDER_TAB_INDEX)
+        rclick.call(EXT_GUI_POST, 3)
+        rclick.pop()
+        rclick.jmp(RET_RIDER_CLICK)
+        rclick.label("skip")
+        ctx.handler(ctx.hook_site(SITE_RIDER_CLICK[0], SITE_RIDER_CLICK[1], kind="wrap"), rclick)

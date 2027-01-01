@@ -27,6 +27,10 @@
                 <Size X="1500" Y="24" />
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
+            <Widget WidgetName="_Button0" Name="PCM26_RiderButton">
+                <Position X="30" Y="214" />
+                <Size X="240" Y="32" />
+            </Widget>
             <Gui_CCaption Name="PCM26_RiderFoot_Caption" Align="TopLeft" Font="bold_14" Tag="PCM26_RiderFoot_Tag">
                 <Position X="30" Y="480" />
                 <Size X="1500" Y="28" />
