@@ -1,4 +1,5 @@
 """超级 Mod 融合框架：资源分配、钩子链、冲突检测、确定性装配、challenge 模块等价性。"""
+import ast
 import hashlib
 import json
 import struct
@@ -6,6 +7,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -13,7 +16,7 @@ if str(ROOT) not in sys.path:
 
 from supermod.core import (BuildError, ChkImage, Context, EXPECTED_CHK_SHA256, Module,
                            clean_env_pool_all)
-from supermod import vm_asm as vm
+from supermod import services, vm_asm as vm
 
 CHK_PATH = ROOT / "build" / "pcm_cxe_chk.bin"
 HOOK = 0x3330F8
@@ -31,6 +34,120 @@ def _tiny_block(ctx, name):
     vm.env_get_int(a, key)
     a.pop()
     return a
+
+
+class ServiceTests(unittest.TestCase):
+    """Execute isolated snippets without a local Chk or career data."""
+
+    def setUp(self):
+        if __package__:
+            from .test_challenge_vm import MockVM, load_mock_db
+        else:
+            from test_challenge_vm import MockVM, load_mock_db
+
+        self.info = SimpleNamespace(global_count=0, get_string=lambda sid: f"s{sid}",
+                                    col_global=lambda col: None)
+        self.db = load_mock_db(None)
+        self.db["GAM_procyclist_data"]["idcol"] = None  # MockVM assigns one-based IDs
+        self.machine = MockVM(b"", 0, self.db, self.info, month=7, year=2026)
+
+    def _run(self, emit, *args, **kwargs):
+        a = vm.Asm()
+        emit(a, self.info, *args, **kwargs)
+        a.jmp(vm.CODE_LEN)
+        self.machine.code = a.finish(0)
+        arity = {50: 1, 52: 1, 177: 1, 205: 3, 218: 2, 236: 3, 239: 3,
+                 246: 4, 248: 4, 519: 2, 520: 1, 1234: 0}
+        for _, insn in vm.decode_linear(self.machine.code):
+            if insn[0] == 0x0F:
+                ext, argc = struct.unpack_from("<IH", insn, 1)
+                self.assertEqual(argc, arity[ext], f"EXT {ext}")
+
+        marker = object()
+        self.machine.stack = [marker]
+        with patch.object(self.machine, "_ext", wraps=self.machine._ext) as calls:
+            self.machine.run(max_steps=500, stop_at=vm.CODE_LEN)
+        self.assertEqual(self.machine.stack, [marker])
+        return [(ext, values) for (ext, values), _ in calls.call_args_list
+                if ext not in (50, 52, 519, 520)]
+
+    def test_news_row(self):
+        self.db["DYN_news"]["rows"].append({})
+        args = (11, lambda a: a.imm(101), lambda a: a.imm(202))
+        calls = self._run(services.news_row, *args)
+        self.assertEqual(self.machine.env["s11"], "2")
+        self.assertEqual(calls, [
+            (205, ["DB", 0x17FF, 1]),
+            (218, ["DB", 0x170B]), (246, [1, 1, 2, 101]),
+            (218, ["DB", 0x170C]), (246, [1, 1, 2, 202]),
+            (218, ["DB", 0x1703]), (246, [1, 1, 2, 6]),
+            (218, ["DB", 0x1705]), (1234, []), (246, [1, 1, 2, 20260701]),
+        ])
+        self._run(services.news_row, *args, news_type=9)
+        self.assertEqual(self.db["DYN_news"]["rows"][-1]["fkIDnews_type"], 9)
+
+    def test_news_tag(self):
+        args = (lambda a: a.imm(42), 12, lambda a: a.string(13))
+        self.assertEqual(self._run(services.news_tag, *args, bit=3), [
+            (205, ["DB", 0x18FF, 1]),
+            (218, ["DB", 0x1801]), (246, [1, 1, 1, 42]),
+            (218, ["DB", 0x1802]), (248, [1, 1, 1, "s12"]),
+            (218, ["DB", 0x1803]), (248, [1, 1, 1, "s13"]),
+            (218, ["DB", 0x1804]), (246, [1, 1, 1, 3]),
+        ])
+        self._run(services.news_tag, *args, tag_sid=14)
+        self.assertEqual(self.machine.env["s14"], "2")
+        self.assertEqual(self.db["DYN_news_tag"]["rows"][-1]["bit"], 0)
+
+    def test_sentinel_create_then_reuse(self):
+        rows = self.db["GAM_procyclist_data"]["rows"]
+        rows.append({"CONSTANT": "other", "value": 1})
+        self.assertEqual(self._run(services.sentinel_find, 21, 22, 23), [
+            (218, ["DB", 0xCB01]), (236, [1, 1, "s22"]),
+        ])
+        self.assertEqual(self.machine.env, {"s21": "0", "s23": "0"})
+        self.assertEqual(self._run(services.sentinel_write, 22, lambda a: a.imm(2026), 23), [
+            (205, ["DB", 0xCBFF, 1]),
+            (218, ["DB", 0xCB01]), (248, [1, 1, 2, "s22"]),
+            (218, ["DB", 0xCB02]), (246, [1, 1, 2, 2026]),
+        ])
+        self.assertEqual(self.machine.env["s23"], "2")
+        self.machine.env.clear()
+        self._run(services.sentinel_find, 21, 22, 23)
+        self.assertEqual(self.machine.env, {"s21": "2", "s23": "2"})
+        self.assertEqual(self._run(services.sentinel_write, 22, lambda a: a.imm(2027), 23), [
+            (218, ["DB", 0xCB02]), (246, [1, 1, 2, 2027]),
+        ])
+        self.assertEqual(rows, [{"CONSTANT": "other", "value": 1}, {"CONSTANT": "s22", "value": 2027}])
+
+    def test_sentinel_skip_current(self):
+        def guarded(a, info, year):
+            done = a.ulabel("done")
+            services.sentinel_skip_current(a, info, 23, lambda x: x.imm(year), done)
+            services.db_sync(a)
+            a.label(done)
+
+        self.assertEqual(self._run(guarded, 2026), [(177, ["DB"])])
+        self.machine.env["s23"] = "1"
+        self.db["GAM_procyclist_data"]["rows"].append({"value": 2026})
+        read = [(218, ["DB", 0xCB02]), (239, [1, 1, 1])]
+        self.assertEqual(self._run(guarded, 2026), read)
+        self.assertEqual(self._run(guarded, 2027), read + [(177, ["DB"])])
+
+    def test_budget_set_and_sync(self):
+        self.db["DYN_team"]["rows"].append({"IDteam": 41})
+        calls = self._run(services.budget_set, lambda a: a.imm(41), lambda a: a.imm(7654))
+        self.assertEqual(calls, [
+            (218, ["DB", 0x2C36]), (246, [1, 1, 41, 7654]), (177, ["DB"]),
+        ])
+
+    def test_modules_do_not_redeclare_service_ids(self):
+        reserved = {0x17FF, 0x170B, 0x170C, 0x1703, 0x1705, 0x18FF, 0x1801, 0x1802,
+                    0x1803, 0x1804, 0xCBFF, 0xCB01, 0xCB02, 0x2C36}
+        for path in (ROOT / "supermod" / "modules").rglob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text("utf8"))):
+                if isinstance(node, ast.Constant) and isinstance(node.value, int):
+                    self.assertNotIn(node.value, reserved, f"{path.name}:{node.lineno}: use services")
 
 
 @unittest.skipUnless(CHK_PATH.exists(), "needs local pcm_cxe_chk.bin")
@@ -166,7 +283,12 @@ class SuperModTests(unittest.TestCase):
         from supermod.modules.challenge import ChallengeModule
         from supermod.modules.nego import NegoModule
 
+        expected = {"news_row": 2, "news_tag": 2, "sentinel_find": 2,
+                    "sentinel_write": 2, "budget_set": 1}
+        spies = {name: self.enterContext(patch.object(services, name, wraps=getattr(services, name)))
+                 for name in expected}
         ctx = self._build_modules([ChallengeModule(), NegoModule()])
+        self.assertEqual({name: spy.call_count for name, spy in spies.items()}, expected)
         with tempfile.TemporaryDirectory() as tmp:
             meta = ctx.assemble(Path(tmp), version="test")
 
@@ -204,7 +326,9 @@ class SuperModTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp)
                 meta = ctx.assemble(out, version="test")
-                results.append((meta["pak_sha256"], (out / "manifest.json").read_bytes()))
+                sha = hashlib.sha256((out / meta["pak_name"]).read_bytes()).hexdigest()
+                self.assertEqual(sha, meta["pak_sha256"])
+                results.append((sha, (out / "manifest.json").read_bytes()))
         self.assertEqual(results[0], results[1])
 
     def test_replace_hook_second_owner_rejected(self):
