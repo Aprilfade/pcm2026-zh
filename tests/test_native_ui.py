@@ -11,8 +11,11 @@ from supermod import vm_asm as vm
 from supermod.core import BuildError, ChkImage, Context, DEFAULT_CDKE
 from supermod.modules.native_ui import (
     ALLOWED_TAGS, CAREER_HEADER_XML_PATH, CUSTOM_NAMES, ENTRY_CLICK_ID, ENTRY_COMPONENT,
-    EXT_BUILD_COMPONENT, EXT_GET_DATA, EXT_GET_THIS, HEADER_XML_PATH, OUR_DIALBOX_ID,
-    PAGE_BUTTON_NAME, PAGE_CLICK_ID, PAGE_DETAIL_TEXTS, PAGE_MODE_KEY,
+    EXT_BUILD_COMPONENT, EXT_GET_DATA, EXT_GET_THIS, HEADER_XML_PATH,
+    MULTI_HEADER_XML_PATH, OUR_DIALBOX_ID,
+    PAGE_BUTTON_NAME, PAGE_CLICK_ID, PAGE_DATE_CAPTION, PAGE_DATE_TAG,
+    PAGE_DETAIL_TEXTS, PAGE_JUMP_BUTTONS, PAGE_MODE_KEY, PAGE_WALLET_CAPTION,
+    PAGE_WALLET_TAG,
     REQUIRED_NAMES, RET_PAGE_CLICK, RET_RIDER_CLICK, RET_RIDER_SELECT,
     RIDER_BUTTON2_NAME, RIDER_BUTTON3_NAME, RIDER_BUTTON4_NAME, RIDER_BUTTON_NAME,
     RIDER_BUTTON_NAMES, RIDER_CAPTIONS, RIDER_CLICK_ID, RIDER_CLICK_ID_OVERVIEW,
@@ -24,7 +27,8 @@ from supermod.modules.native_ui import (
     SITE_SYS_BTN, SITE_SYS_COMP, SITE_TITLE_CAPTIONS, SITE_XML_CHOICE,
     SUBMENU_CLICK_ID, SUBMENU_LABEL, SUBMENU_SYSTEMBAR, SUBMENU_WIDGET,
     XML_NAME, XML_PAK_PATH, NativeUIModule, validate_career_header_xml,
-    validate_header_xml, validate_rider_tab_xml, validate_xml,
+    validate_header_xml, validate_multiplayer_header_xml,
+    validate_rider_tab_xml, validate_xml,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +43,7 @@ WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 177,
               205, 209, 210, 246, 248}
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
                  490, 332, 371, 344, 322, 366, 482,
-                 1182, 1183, 1235}
+                 1182, 1183, 1235, 1236, 1237}
 
 
 def _depths(body: bytes):
@@ -50,7 +54,7 @@ def _depths(body: bytes):
         op = b[0]
         if op in (0x02, 0x03, 0x04, 0x05, 0x0B):
             depth += 1
-        elif op in (0x01, 0x17, 0x2A, 0x15):  # pop / store-local / eq0 / cond-jump
+        elif op in (0x01, 0x17, 0x2A, 0x15, 0x36):  # pop / store / eq / cond-jump / ge(2入1出)
             depth -= 1
         elif op == 0x1D:                       # cat: 2 入 1 出
             depth -= 1
@@ -89,13 +93,22 @@ class NativeUITests(unittest.TestCase):
         self.assertEqual(root.tag, XML_NAME)
         self.assertEqual(set(mod.pak_files()),
                          {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
-                          CAREER_HEADER_XML_PATH})
+                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH})
         for path, blob in mod.pak_files().items():
             self.assertNotIn(b"\r\n", blob)  # 跨平台 LF 归一
         validate_header_xml(mod.header_text)
         validate_career_header_xml(mod.career_text)
+        validate_multiplayer_header_xml(mod.multi_text)
         self.assertIn(f'WidgetName="header_SubMenuButton" Name="{SUBMENU_WIDGET}"',
                       mod.career_text)
+        self.assertIn(f'WidgetName="header_SubMenuButton" Name="{SUBMENU_WIDGET}"',
+                      mod.multi_text)
+        with self.assertRaises(BuildError):
+            validate_multiplayer_header_xml(mod.multi_text.replace(
+                f'Name="{SUBMENU_WIDGET}"', 'Name="Renamed"'))
+        with self.assertRaises(BuildError):
+            validate_multiplayer_header_xml(mod.multi_text.replace(
+                'header-multiplayer', 'other-header'))
         with self.assertRaises(BuildError):
             validate_career_header_xml(mod.career_text.replace(
                 f'Name="{SUBMENU_WIDGET}"', 'Name="Renamed"'))
@@ -135,7 +148,8 @@ class NativeUITests(unittest.TestCase):
         # v0.4.0/v0.5.0 动态文案表：键齐全
         for key in ("prefix_rider", "sep", "suffix_age", "prefix_id",
                     "prefix_season", "suffix_year", "prefix_age_begin",
-                    "prefix_body", "unit_cm", "unit_kg", "prefix_team", "line7_rider",
+                    "prefix_body", "unit_cm", "unit_kg", "prefix_team",
+                    "line7_rider",
                     "line1_info", "line2_info", "line3_info", "line4_info",
                     "line5_info", "line6_info", "line7_info",
                     "btn_rider", "btn_info", "btn_tab7", "btn_tab0", "btn_page",
@@ -144,9 +158,28 @@ class NativeUITests(unittest.TestCase):
             self.assertTrue(RIDER_TEXTS[key].strip())
         for key in ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1",
                     "page_btn_overview", "page_btn_detail",
-                    "season_prefix", "season_mid"):
+                    "season_prefix", "season_mid", "date_prefix", "date_mid1",
+                    "date_mid2", "date_suffix", "wallet_prefix", "date_info",
+                    "wallet_info", "msg_subpage",
+                    "btn_jump_home", "btn_jump_infra", "btn_jump_sponsor",
+                    "btn_jump_finance", "btn_jump_nation"):
             self.assertIn(key, PAGE_DETAIL_TEXTS)
             self.assertTrue(PAGE_DETAIL_TEXTS[key].strip())
+        self.assertIn(f'Name="{PAGE_DATE_CAPTION}"', mod.xml_text)
+        self.assertIn(f'Tag="{PAGE_DATE_TAG}"', mod.xml_text)
+        # 控件 Name 不得重复（v0.8.0 踩过重复声明 JumpHomeButton 的坑）
+        with self.assertRaises(BuildError):
+            validate_xml(mod.xml_text.replace(
+                '<Widget WidgetName="_Button0" Name="PCM26_JumpInfraButton">',
+                '<Widget WidgetName="_Button0" Name="PCM26_JumpHomeButton">'))
+        self.assertIn(f'Name="{PAGE_WALLET_CAPTION}"', mod.xml_text)
+        self.assertIn(f'Tag="{PAGE_WALLET_TAG}"', mod.xml_text)
+        for btn_name, _cid, _gslot, _key in PAGE_JUMP_BUTTONS:
+            self.assertIn(f'WidgetName="_Button0" Name="{btn_name}"', mod.xml_text)
+        # 5 个跨页跳转按钮 click id 78..82 + 目标全局槽来自 NewSubPage 分派表
+        self.assertEqual([(c, g) for _n, c, g, _k in PAGE_JUMP_BUTTONS],
+                         [(78, 12248), (79, 12263), (80, 12264), (81, 12268), (82, 12273)])
+        self.assertIn(f'Name="{PAGE_DATE_CAPTION}"', mod.xml_text)
         self.assertEqual(RIDER_MODE_KEY, "pcm26_rider_mode")
         self.assertEqual(PAGE_MODE_KEY, "pcm26_page_mode")
         self.assertEqual(PAGE_CLICK_ID, 77)
@@ -180,14 +213,15 @@ class NativeUITests(unittest.TestCase):
             modified = (Path(tmp) / "pcm_cxe_chk.modified.bin").read_bytes()
         self.assertEqual(set(meta["extra_files"]),
                          {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
-                          CAREER_HEADER_XML_PATH})
+                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH})
         self.assertEqual(set(files),
                          {DEFAULT_CDKE, XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
-                          CAREER_HEADER_XML_PATH})
+                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH})
         self.assertEqual(files[XML_PAK_PATH], mod.xml_text.encode("utf8"))
         self.assertEqual(files[HEADER_XML_PATH], mod.header_text.encode("utf8"))
         self.assertEqual(files[RIDER_XML_PAK_PATH], mod.rider_text.encode("utf8"))
         self.assertEqual(files[CAREER_HEADER_XML_PATH], mod.career_text.encode("utf8"))
+        self.assertEqual(files[MULTI_HEADER_XML_PATH], mod.multi_text.encode("utf8"))
         self.assertEqual(set(meta["hooks"]), {"0x3ea1ce", "0x3ea335", "0x3ea9ae",
                                               "0x434ab8", "0x224183", "0x2242a9",
                                               "0x3b38ec", "0x3b5f0f", "0x3b1db4",
@@ -236,7 +270,7 @@ class NativeUITests(unittest.TestCase):
             op = b[0]
             if op in (0x02, 0x03, 0x04, 0x05, 0x0B):
                 depth += 1
-            elif op in (0x01, 0x17, 0x15, 0x2A, 0x1D):  # 0x2A eq: 2 入 1 出；0x1D cat: 2 入 1 出
+            elif op in (0x01, 0x17, 0x15, 0x2A, 0x36, 0x1D):  # 0x2A eq / 0x36 ge: 2 入 1 出；0x1D cat: 2 入 1 出
                 depth -= 1
             elif op in (0x0F, 0x0D):
                 argc = struct.unpack_from("<H", b, 5)[0]
@@ -333,19 +367,36 @@ class NativeUITests(unittest.TestCase):
         p_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(pbody)
                  if b[0] == 0x0F]
         self.assertEqual(p_ext[:4], [520, 52, 50, 519])
-        # 两个分支各 4 Caption + 1 按钮文案 → 10 组 ComponentFind/ReplaceLocalizationTag
-        self.assertEqual(p_ext.count(371), 10)
-        self.assertEqual(p_ext.count(332), 10)
+        # 两个分支各 7 处替换（细节：4+日期+余额+按钮；工具台：6+按钮）→ 14 组
+        self.assertEqual(p_ext.count(371), 14)
+        self.assertEqual(p_ext.count(332), 14)
+        for _bn, click_id, gslot, _key in PAGE_JUMP_BUTTONS:
+            self.assertIn(bytes([0x04]) + struct.pack("<I", click_id) + b"\x02\x7f\x00\x00",
+                          pbody)
+            self.assertIn(bytes([0x02]) + struct.pack("<I", gslot) + b"\x04\x00\x00\x00",
+                          pbody)
+        self.assertIn(PAGE_DETAIL_TEXTS["msg_subpage"], texts.values())
         self.assertEqual(struct.unpack_from("<I", pbody, len(pbody) - 4)[0],
                          int(meta["trampolines"]["@trampoline/225ce3"]["base"], 16))
         for key in ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1",
                     "page_btn_overview", "page_btn_detail",
-                    "season_prefix", "season_mid"):
+                    "season_prefix", "season_mid", "date_prefix", "date_mid1",
+                    "date_mid2", "date_suffix", "wallet_prefix", "date_info",
+                    "wallet_info"):
             self.assertIn(PAGE_DETAIL_TEXTS[key], texts.values())
-        # fill_captions 动态读取赛季/我的车队，并绑定独立页按钮行为
+        # fill_captions 动态读取赛季/我的车队/日期/余额，并绑定 1+5 个按钮行为
+        f_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(fbody)
+                 if b[0] == 0x0F]
+        for ext_id in (1235, 1236, 1237):
+            self.assertIn(ext_id, f_ext)
         f_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(fbody)
                    if b[0] == 0x0D]
-        self.assertEqual(f_icall, [0x8AA91, 0x211E3F, 0x1B3FD1])
+        self.assertEqual(f_icall,
+                         [0x8AA91, 0x8AA91, 0x211E3F, 0x8AA91, 0x2C8A19] + [0x1B3FD1] * 6)
+        # 非生涯上下文守卫：if_ge(GetMySeasonTeamId(), 1) 与 GLOBAL[10972]==0 守卫
+        self.assertIn(bytes([0x02]) + struct.pack("<I", 10972) + b"\x04\x00\x00\x00", fbody)
+        self.assertIn(PAGE_DETAIL_TEXTS["no_team"], texts.values())
+        self.assertIn(PAGE_DETAIL_TEXTS["no_wallet"], texts.values())
 
         # 生涯页子导航入口块：查找 XML 里声明的 PCM26_SubEntry → 写文案 → 绑到 SystemBar
         hbody = block_bytes("native_ui/header_submenu_entry")

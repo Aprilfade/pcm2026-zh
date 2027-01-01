@@ -67,8 +67,22 @@
     新增「身高体重」——`GameManager_GetSize`（EXT 1182）/`GameManager_GetWeight`
     （EXT 1183）。面板 7 行：当前车手 / 车手 ID / 当前赛季 / 年初年龄 /
     身高体重 / 下赛季车队 / 提示行。
-    （尝试过用 DB 查询链补「合同到期」：GLOBAL[10972] 链返回 0；页面 data[2] 与
-    GLOBAL[10973]/[10974] 作 Join 基对象会触发 Crash CyaScript，未采用。）
+六、工具台动态信息 / 跨页跳转 / 合同到期 / 多人头部入口（v0.8.0）
+
+17. 工具台补 2 行动态信息：`当前日期：<DateYMD_GetCurrentYear/Month/Day>`
+    （EXT 1235 / 1236 / 1237）与 `车队余额：<BilanFinance_iGetCurrentBalance>`
+    （ICALL 0x2C8A19，只读 DB 查询）。
+18. 工具台新增 5 个跨页跳转按钮（`PCM26_Jump*Button`，click id 78..82）：
+    `Gui_Post(GLOBAL[12357], 'DisplaySubPage', GLOBAL[12248/12263/12264/12268/12273])`
+    跳生涯主页 / 设施 / 赞助商 / 财务 / 国家队（全局常量来自 `NewSubPage` 分派表）。
+19. 合同到期（本轮未落地，留待后续）：`GetCyclistContractYearEnd` 对当前车手返回 0；
+    `TabRiders_TopPanel_OnSetRiderId` 的 `data[2]` 基对象不可从页面取得
+    （页面 data[2] 为 0，`GetData(data[8])` 触发 Crash CyaScript），
+    说明该处理器在当前构建里不是合同显示的实际入口；面板维持 7 行，不加假数据。
+20. 新增 `header-multiplayer.xml` 覆写：在 `Submenus` 之后声明同款
+    `PCM26_SubEntry` 子导航 Widget，与生涯页共用 `PageHeader_BuildGameHeader`
+    钩子；`header-default` 页面的 `header_System` 系统栏入口由既有
+    `NewSystemHeader` 两个钩子自动生效（无需额外 XML）。
 """
 from __future__ import annotations
 
@@ -174,7 +188,36 @@ PAGE_DETAIL_TEXTS = {
     "page_btn_detail": "返回工具台",
     "season_prefix": "当前赛季：",
     "season_mid": " 年 · 我的车队：",
+    "no_team": "未进入生涯模式",
+    "no_wallet": "—",
+    "date_prefix": "当前日期：",
+    "date_mid1": " 年 ",
+    "date_mid2": " 月 ",
+    "date_suffix": " 日",
+    "wallet_prefix": "车队余额：",
+    "date_info": "日期：DateYMD_GetCurrentYear / Month / Day（EXT 1235 / 1236 / 1237）",
+    "wallet_info": "余额：BilanFinance_iGetCurrentBalance（ICALL 0x2C8A19，只读 DB 查询）",
+    "btn_jump_home": "生涯主页",
+    "btn_jump_infra": "设施",
+    "btn_jump_sponsor": "赞助商",
+    "btn_jump_finance": "财务",
+    "btn_jump_nation": "国家队",
+    "msg_subpage": "DisplaySubPage",
 }
+
+# --- 工具台跨页跳转按钮（v0.8.0） ------------------------------------------
+# click id -> (Widget 名, 目标全局槽, 文案键)；全局槽取值来自 NewSubPage 分派表
+PAGE_JUMP_BUTTONS = (
+    ("PCM26_JumpHomeButton", 78, 12248, "btn_jump_home"),     # New_Main_Page_Dashboard
+    ("PCM26_JumpInfraButton", 79, 12263, "btn_jump_infra"),   # New_Main_Page_Infrastructure
+    ("PCM26_JumpSponsorButton", 80, 12264, "btn_jump_sponsor"),  # New_Main_Page_Sponsors
+    ("PCM26_JumpFinanceButton", 81, 12268, "btn_jump_finance"),  # New_Main_Page_BilanFinancier
+    ("PCM26_JumpNationButton", 82, 12273, "btn_jump_nation"),  # New_Main_Page_SelectNatTeam
+)
+PAGE_DATE_CAPTION = "PCM26_Date_Caption"
+PAGE_DATE_TAG = "PCM26_Date_Tag"
+PAGE_WALLET_CAPTION = "PCM26_Wallet_Caption"
+PAGE_WALLET_TAG = "PCM26_Wallet_Tag"
 
 # --- 生涯页子导航新入口（v0.6.0） -------------------------------------------
 CAREER_HEADER_XML_PATH = "PCM/Content/Gui/Components/header-career-procyclist.xml"
@@ -185,6 +228,10 @@ SUBMENU_LABEL = "PCM26 实验"
 SUBMENU_MSG_FIT = "ButtonFitToText"
 SUBMENU_SYSTEMBAR = "SystemBar"
 SUBMENU_CLICK_ID = 81
+
+# --- 多人头部新入口（v0.8.0） ------------------------------------------------
+MULTI_HEADER_XML_PATH = "PCM/Content/Gui/Components/header-multiplayer.xml"
+MULTI_HEADER_SOURCE = Path(__file__).resolve().parents[1] / "assets" / "header-multiplayer.xml"
 
 # 已校验的 CHK 常量（Build 27476508，SHA-256 3a5c8b49…）
 EXT_COMPONENT_FIND = 371
@@ -206,6 +253,10 @@ ICALL_RETRIEVE_TEAM_NAME = 0x211E3F    # RetrieveTeamName(teamId) -> str（车�
 EXT_GET_SIZE = 1182           # GameManager_GetSize(riderId) -> int（身高 cm）
 EXT_GET_WEIGHT = 1183         # GameManager_GetWeight(riderId) -> int（体重 kg）
 EXT_GET_CURRENT_YEAR = 1235   # DateYMD_GetCurrentYear() -> int
+EXT_GET_CURRENT_MONTH = 1236  # DateYMD_GetCurrentMonth() -> int
+EXT_GET_CURRENT_DAY = 1237    # DateYMD_GetCurrentDay() -> int
+ICALL_GET_CURRENT_BALANCE = 0x2C8A19  # BilanFinance_iGetCurrentBalance() -> int（只读）
+DB_GLOBAL_SLOT = 10972        # GLOBAL[10972]：DB 根对象（运行时变量，非生涯可能为 0）
 STR_HO_OPTION = 11049            # 'ho_option'
 STR_WINDOW_GROUP = 3266          # 'Window_Group'
 HIDDEN_STATE = "PCM26Hidden"
@@ -272,6 +323,8 @@ CUSTOM_NAMES = {
     "PCM26_Detail_Caption": "PCM26_Detail_Tag",
     "PCM26_Title_Caption": "PCM26_Title_Tag",
     "PCM26_Body_Caption": "PCM26_Body_Tag",
+    PAGE_DATE_CAPTION: PAGE_DATE_TAG,
+    PAGE_WALLET_CAPTION: PAGE_WALLET_TAG,
 }
 
 
@@ -283,6 +336,8 @@ def _check_nodes(root: ET.Element) -> tuple[set[str], set[str]]:
         if node.tag not in ALLOWED_TAGS:
             raise BuildError(f"未登记 XML 节点: {node.tag}")
         if "Name" in node.attrib:
+            if node.attrib["Name"] in names:
+                raise BuildError(f"XML 控件 Name 重复: {node.attrib['Name']}")
             names.add(node.attrib["Name"])
         if "Tag" in node.attrib:
             tags.add(node.attrib["Tag"])
@@ -318,6 +373,9 @@ def validate_xml(text: str) -> ET.Element:
             raise BuildError(f"自定义控件 {name}/{tag} 不完整")
     if PAGE_BUTTON_NAME not in names:
         raise BuildError(f"独立页缺少交互按钮 {PAGE_BUTTON_NAME}")
+    for btn_name, _cid, _gslot, _key in PAGE_JUMP_BUTTONS:
+        if btn_name not in names:
+            raise BuildError(f"独立页缺少跳转按钮 {btn_name}")
     return root
 
 
@@ -372,9 +430,25 @@ def validate_career_header_xml(text: str) -> ET.Element:
     return root
 
 
+def validate_multiplayer_header_xml(text: str) -> ET.Element:
+    """校验覆写的多人头部 XML：保留 SystemBar/Submenus，追加 PCM26_SubEntry。"""
+    root = ET.fromstring(text)
+    if root.tag != "header-multiplayer":
+        raise BuildError(f"多人头部 XML 根标签应为 header-multiplayer: {root.tag}")
+    names = {n.attrib["Name"] for n in root.iter() if "Name" in n.attrib}
+    required = {"SystemBar", "Submenus", SUBMENU_WIDGET}
+    if not required <= names:
+        raise BuildError(f"多人头部缺少必需节点: {sorted(required - names)}")
+    widget = next((n for n in root.iter("Widget")
+                   if n.attrib.get("Name") == SUBMENU_WIDGET), None)
+    if widget is None or widget.attrib.get("WidgetName") != SUBMENU_TEMPLATE:
+        raise BuildError(f"{SUBMENU_WIDGET} 应使用 {SUBMENU_TEMPLATE} 模板")
+    return root
+
+
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.7.0"
+    version = "0.8.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -382,10 +456,12 @@ class NativeUIModule(Module):
         self.header_text = HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
         self.rider_text = RIDER_XML_SOURCE.read_text("utf8").replace("\r\n", "\n")
         self.career_text = CAREER_HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
+        self.multi_text = MULTI_HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
         validate_xml(self.xml_text)
         validate_header_xml(self.header_text)
         validate_rider_tab_xml(self.rider_text)
         validate_career_header_xml(self.career_text)
+        validate_multiplayer_header_xml(self.multi_text)
 
     def pak_files(self) -> dict[str, bytes]:
         return {
@@ -393,6 +469,7 @@ class NativeUIModule(Module):
             HEADER_XML_PATH: self.header_text.encode("utf8"),
             RIDER_XML_PAK_PATH: self.rider_text.encode("utf8"),
             CAREER_HEADER_XML_PATH: self.career_text.encode("utf8"),
+            MULTI_HEADER_XML_PATH: self.multi_text.encode("utf8"),
         }
 
     def build(self, ctx):
@@ -484,6 +561,29 @@ class NativeUIModule(Module):
         ctx.set_text(pg_btn_overview, PAGE_DETAIL_TEXTS["page_btn_overview"])
         ctx.set_text(pg_btn_detail, PAGE_DETAIL_TEXTS["page_btn_detail"])
 
+        # --- v0.8.0：工具台日期/余额/跨页跳转字符串槽 --------------------------
+        (pd_date_name, pd_date_tag, pd_wallet_name, pd_wallet_tag,
+         pd_date_pre, pd_date_m1, pd_date_m2, pd_date_suf, pd_wallet_pre,
+         pd_date_info, pd_wallet_info, pd_msg_subpage,
+         pd_no_team, pd_no_wallet) = ctx.alloc_pool(14)
+        ctx.set_text(pd_date_name, PAGE_DATE_CAPTION)
+        ctx.set_text(pd_date_tag, PAGE_DATE_TAG)
+        ctx.set_text(pd_wallet_name, PAGE_WALLET_CAPTION)
+        ctx.set_text(pd_wallet_tag, PAGE_WALLET_TAG)
+        for sid, key in ((pd_date_pre, "date_prefix"), (pd_date_m1, "date_mid1"),
+                         (pd_date_m2, "date_mid2"), (pd_date_suf, "date_suffix"),
+                         (pd_wallet_pre, "wallet_prefix"), (pd_date_info, "date_info"),
+                         (pd_wallet_info, "wallet_info"), (pd_msg_subpage, "msg_subpage"),
+                         (pd_no_team, "no_team"), (pd_no_wallet, "no_wallet")):
+            ctx.set_text(sid, PAGE_DETAIL_TEXTS[key])
+        jump_sids = ctx.alloc_pool(len(PAGE_JUMP_BUTTONS) * 2)
+        jump_btns = []
+        for i, (btn_name, click_id, gslot, label_key) in enumerate(PAGE_JUMP_BUTTONS):
+            name_sid, label_sid = jump_sids[i * 2], jump_sids[i * 2 + 1]
+            ctx.set_text(name_sid, btn_name)
+            ctx.set_text(label_sid, PAGE_DETAIL_TEXTS[label_key])
+            jump_btns.append((name_sid, click_id, gslot, label_sid))
+
         # 1) NewSystemHeader: 注册 PCM26_Entry 到数组 5，click id 5
         comp = ctx.block("sys_entry_component")
         comp.frame(1)
@@ -561,16 +661,70 @@ class NativeUIModule(Module):
             a.pop()
 
         def text_page_detail(a):
-            """当前赛季：<DateYMD_GetCurrentYear> 年 · 我的车队：<RetrieveTeamName(GetMySeasonTeamId())>"""
+            """当前赛季：<年> 年 · 我的车队：<RetrieveTeamName(id)>（非生涯/无队伍时显示占位）。
+
+            多人/主菜单等非生涯上下文里 GetMySeasonTeamId() 不是有效队伍 id，
+            直接调 RetrieveTeamName 会 Crash CyaScript（v0.8.0 实机踩坑），
+            因此先用 if_ge(id, 1) 守卫，失败显示「未进入生涯模式」。
+            """
             a.string(pg_season_prefix)
             a.call(EXT_GET_CURRENT_YEAR, 0)
             a.call(vm.EXT_ITOA, 1)
             a.cat()
             a.string(pg_season_mid)
             a.cat()
+            vm.if_ge(a, lambda x: x.icall(ICALL_GET_MY_SEASON_TEAM_ID, 0),
+                     lambda x: x.imm(1), "has_team")
+            a.string(pd_no_team)
+            a.cat()
+            a.jmp_label("team_done")
+            a.label("has_team")
             a.icall(ICALL_GET_MY_SEASON_TEAM_ID, 0)
             a.icall(ICALL_RETRIEVE_TEAM_NAME, 1)
             a.cat()
+            a.label("team_done")
+
+        def text_page_date(a):
+            """当前日期：<年> 年 <月> 月 <日> 日（EXT 1235 / 1236 / 1237）。"""
+            a.string(pd_date_pre)
+            a.call(EXT_GET_CURRENT_YEAR, 0)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(pd_date_m1)
+            a.cat()
+            a.call(EXT_GET_CURRENT_MONTH, 0)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(pd_date_m2)
+            a.cat()
+            a.call(EXT_GET_CURRENT_DAY, 0)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(pd_date_suf)
+            a.cat()
+
+        def text_page_wallet(a):
+            """车队余额：BilanFinance_iGetCurrentBalance()（只读 DB 查询）。
+
+            非生涯上下文（多人 / 主菜单）没有经理 DB：GetMySeasonTeamId() < 1 或
+            GLOBAL[10972] == 0 时显示占位，避免 Join 空 DB 崩溃。
+            """
+            a.string(pd_wallet_pre)
+            vm.if_ge(a, lambda x: x.icall(ICALL_GET_MY_SEASON_TEAM_ID, 0),
+                     lambda x: x.imm(1), "wallet_team_ok")
+            a.string(pd_no_wallet)
+            a.cat()
+            a.jmp_label("wallet_done")
+            a.label("wallet_team_ok")
+            vm.if_eq(a, lambda x: x.glob(DB_GLOBAL_SLOT), 0, "wallet_no_db")
+            a.icall(ICALL_GET_CURRENT_BALANCE, 0)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.jmp_label("wallet_done")
+            a.label("wallet_no_db")
+            a.string(pd_no_wallet)
+            a.cat()
+            a.label("wallet_done")
 
         def set_page_btn(a, text_sid):
             a.frame(1)
@@ -584,6 +738,8 @@ class NativeUIModule(Module):
         def render_page_overview(a):
             fill_root_caption(a, hero_name, hero_tag, lambda x: x.string(hero_text))
             fill_root_caption(a, detail_name, detail_tag, text_page_detail)
+            fill_root_caption(a, pd_date_name, pd_date_tag, text_page_date)
+            fill_root_caption(a, pd_wallet_name, pd_wallet_tag, text_page_wallet)
             fill_root_caption(a, bottom_name, bottom_tag, lambda x: x.string(bottom_text))
             fill_root_caption(a, body_name, body_tag, lambda x: x.string(body_text))
             set_page_btn(a, pg_btn_overview)
@@ -616,6 +772,22 @@ class NativeUIModule(Module):
         fill.imm(PAGE_CLICK_ID)
         fill.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
         fill.pop()
+        # v0.8.0：5 个跨页跳转按钮 → 写文案 + 绑定 click id 78..82
+        for btn_name_sid, click_id, _gslot, label_sid in jump_btns:
+            fill.frame(1)
+            fill.string(btn_name_sid)
+            fill.call(EXT_COMPONENT_FIND, 2)
+            fill.string(r_btn_tag)
+            fill.string(label_sid)
+            fill.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            fill.pop()
+            fill.frame(1)
+            fill.frame(1)
+            fill.string(btn_name_sid)
+            fill.call(EXT_COMPONENT_FIND, 2)
+            fill.imm(click_id)
+            fill.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
+            fill.pop()
         vm.env_set_int(fill, page_mode_key, lambda a: a.imm(0))
         fill.jmp(RET_TITLE_CAPTIONS)
         fill.label("skip")
@@ -877,6 +1049,8 @@ class NativeUIModule(Module):
         #    原路径（-5/-4/-3 等原版按钮 id）经链尾重放 54 字节后回到 0x225D19。
         pclick = ctx.block("page_click")
         vm.if_eq(pclick, lambda a: a.val(0), PAGE_CLICK_ID, "ours")
+        for _btn_name_sid, click_id, _gslot, _label_sid in jump_btns:
+            vm.if_eq(pclick, lambda a: a.val(0), click_id, f"jump_{click_id}")
         pclick.jmp_label("skip")
         pclick.label("ours")
         vm.if_eq(pclick, lambda a: vm.env_get_int(a, page_mode_key), 0, "to_detail")
@@ -896,12 +1070,22 @@ class NativeUIModule(Module):
             pclick.string(detail_sid)
             pclick.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
             pclick.pop()
+        fill_root_caption(pclick, pd_date_name, pd_date_tag, lambda x: x.string(pd_date_info))
+        fill_root_caption(pclick, pd_wallet_name, pd_wallet_tag, lambda x: x.string(pd_wallet_info))
         set_page_btn(pclick, pg_btn_detail)
         pclick.jmp_label("done")
         pclick.label("draw_overview")
         render_page_overview(pclick)
         pclick.label("done")
         pclick.jmp(RET_PAGE_CLICK)
+        for _btn_name_sid, click_id, gslot, _label_sid in jump_btns:
+            pclick.label(f"jump_{click_id}")
+            pclick.glob(12357)
+            pclick.string(pd_msg_subpage)
+            pclick.glob(gslot)
+            pclick.call(EXT_GUI_POST, 3)
+            pclick.pop()
+            pclick.jmp(RET_PAGE_CLICK)
         pclick.label("skip")
         ctx.handler(ctx.hook_site(SITE_PAGE_CLICK[0], SITE_PAGE_CLICK[1], kind="wrap"), pclick)
 
