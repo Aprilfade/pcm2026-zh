@@ -18,7 +18,7 @@ from vm_asm import (
     Asm, ChkInfo, CODE_BASE, CODE_LEN, CODE_PTR_BASE_ORIG, CODE_PTR_FIELD,
     CODE_LEN_FIELD, CHK_FILE_LEN_FIELD, GLOB_DB, GLOB_ONE, GLOB_ZERO,
     EXT_ITOA, EXT_DB_ADD_ROW, EXT_DB_DELETE_ROW, EXT_DB_DELETE_NOW,
-    EXT_DB_IS_KEY, EXT_JOIN, EXT_JOIN_I_FIND, EXT_JOIN_I_GET, EXT_DB_SYNC,
+    EXT_DB_IS_KEY, EXT_JOIN, EXT_JOIN_GET_ROW, EXT_JOIN_I_FIND, EXT_JOIN_I_GET, EXT_DB_SYNC,
     EXT_GUI_POST, EXT_GET_THIS, EXT_LOCALIZE,
     EXT_DATE_YMD_CURRENT_DATE, EXT_DATE_YMD_CURRENT_YEAR, EXT_TIME_GET_MS,
     ICALL_ROLE_NAME, ROLE_IDLOCS, ROLE_MIN_POWER, STR_SET_RIDER_ID,
@@ -39,6 +39,8 @@ BODY_DIAL_FALLBACK = 0x427E29
 BODY_LOAD_CONTINUE = 0x1F969E  # PrepareLoadGame hook at 0x1F9699 + 5
 
 MAGIC_PARAM = 77777
+EXT_JOIN_GET_NUM_ROWS = 221
+VERSION = "1.4.0"
 
 # v1.1: read-only EXT used for negotiation context (arg signatures verified statically)
 EXT_GET_DIFFICULTY = 918    # GameManager_GetGlobalDifficultyLevel argc=0 -> int (native PageFooter uses itoa on it)
@@ -69,6 +71,7 @@ OFFER_STATUS_SIGN = 4          # native 0xAFF status that drives Contract_SetOff
 COL_TEAM_BUDGET = 0x2C36
 COL_TEAM_NAME = 0x2C01
 CY_POWER_COLS = [0xB22, 0xB25, 0xB2E, 0xB34, 0xB43]
+T_CONTRACT = 0x9FF
 COL_C_FK_CYCLIST = 0x901
 COL_C_FK_TEAM = 0x902
 COL_C_WAGE = 0x904
@@ -444,12 +447,14 @@ def emit_clean_layoff_body(a: Asm, ctx: Ctx):
 
 def emit_news(a: Asm, ctx: Ctx, title_id: int, body_id: int):
     info = ctx.info
+    done = a.ulabel("news_done")
     a.glob(GLOB_DB)
     a.imm(0x17FF)
     a.glob(GLOB_ONE)
     a.call(EXT_DB_ADD_ROW, 3)
     a.store(2)
     KN = lambda a: a.val(2)
+    if_lt(a, KN, lambda x: x.imm(1), done)
     si_col(a, info, 0x170B, KN, lambda a: a.imm(title_id))
     si_col(a, info, 0x170C, KN, lambda a: a.imm(body_id))
     si_col(a, info, 0x1703, KN, lambda a: a.imm(6))
@@ -462,6 +467,7 @@ def emit_news(a: Asm, ctx: Ctx, title_id: int, body_id: int):
         a.call(EXT_DB_ADD_ROW, 3)
         a.store(1)
         KT = lambda a: a.val(1)
+        if_lt(a, KT, lambda x: x.imm(1), done)
         si_col(a, info, 0x1801, KT, KN)
         sz_col(a, info, 0x1802, KT, lambda a: a.string(name_sid))
         sz_col(a, info, 0x1803, KT, val_fn)
@@ -471,6 +477,7 @@ def emit_news(a: Asm, ctx: Ctx, title_id: int, body_id: int):
     tag(0x839, lambda a: (rider(a), a.call(EXT_ITOA, 1)), 3)
     tag(0x83A, lambda a: (cjoin(a, info, 0xB02), a.glob(GLOB_ONE), rider(a), a.call(241, 3)), 1)
     tag(0x83B, lambda a: (cjoin(a, info, 0xB01), a.glob(GLOB_ONE), rider(a), a.call(241, 3)), 1)
+    a.label(done)
 
 
 # --- diagnostic build ---
@@ -720,10 +727,10 @@ def emit_init_negotiation(a: Asm, ctx: Ctx):
             ctx.g("K_PCAP")(a2)
             a2.add()
     pcap_skip = a.ulabel("pcap_skip")
-    if_ge(a, lambda a2: a2.imm(1), ctx.g("K_PCAP"), pcap_skip)
+    if_lt(a, ctx.g("K_PCAP"), lambda a2: a2.imm(1), pcap_skip)
     env_set_int(a, ctx.k["K_TMP"], emit_pcap_budget)
     pcap_ok = a.ulabel("pcap_ok")
-    if_ge(a, ctx.g("K_PAT"), ctx.g("K_TMP"), pcap_ok)
+    if_ge(a, ctx.g("K_TMP"), ctx.g("K_PAT"), pcap_ok)
     env_set_int(a, ctx.k["K_PAT"], ctx.g("K_TMP"))
     a.label(pcap_ok)
     a.label(pcap_skip)
@@ -760,14 +767,17 @@ def emit_mood_header(a: Asm, ctx: Ctx, offer_key: str, ask_key: str):
     a.label(l_end)
 
 
-def emit_show_salary(a: Asm, ctx: Ctx, end_label: str):
-    ag_l, after_ag = a.ulabel("ag_now"), a.ulabel("after_ag")
-    if_ge(a, ctx.g("K_TOFF"), ctx.g("K_PASK"), ag_l)
-    a.jmp_label(after_ag)
-    a.label(ag_l)
+def emit_save_salary_round(a: Asm, ctx: Ctx):
+    """Settle an accepted ask before saving the bid that the player will see."""
+    after_ag = a.ulabel("after_ag")
+    if_lt(a, ctx.g("K_TOFF"), ctx.g("K_PASK"), after_ag)
     env_set_int(a, ctx.k["K_TOFF"], ctx.g("K_PASK"))
     env_set_int(a, ctx.k["K_MOOD"], lambda a: a.imm(0))
     a.label(after_ag)
+    emit_draft_save(a, ctx, "K_TOFF")
+
+
+def emit_show_salary(a: Asm, ctx: Ctx, end_label: str):
     env_set_int(a, ctx.k["K_STEP"], lambda a: a.imm(4))
 
     def txt(a):
@@ -845,32 +855,50 @@ def emit_join_ifind_team(a: Asm, ctx: Ctx):
     a.call(EXT_JOIN_I_FIND, 3)
 
 
-def emit_draft_find_any(a: Asm, ctx: Ctx):
-    """Push row id of the offer row whose fkIDcyclist == rider (0 if none)."""
-    cjoin(a, ctx.info, COL_OC_CYCLIST)
-    a.glob(GLOB_ONE)
-    ctx.g("K_RIDER")(a)
-    a.call(EXT_JOIN_I_FIND, 3)
+def emit_require_key(a: Asm, table: int, row, miss: str):
+    if_lt(a, row, lambda x: x.imm(1), miss)
+    a.glob(GLOB_DB)
+    a.imm(table)
+    row(a)
+    a.call(EXT_DB_IS_KEY, 3)
+    a.jfalse(miss)
 
 
-def emit_draft_find_row(a: Asm, ctx: Ctx):
-    """K_TMP2 = found 0xAFF row id, normalized to 0 when Join_iFind returns 0/-1."""
-    env_set_int(a, ctx.k["K_TMP2"], lambda a2: emit_draft_find_any(a2, ctx))
-    ok = a.ulabel("dfrow_ok")
-    if_ge(a, ctx.g("K_TMP2"), lambda a2: a2.imm(1), ok)
-    env_set_int(a, ctx.k["K_TMP2"], lambda a2: a2.imm(0))
-    a.label(ok)
+def emit_check_offer(a: Asm, ctx: Ctx, status: int, miss: str):
+    row = ctx.g("K_TMP2")
+    if status == OFFER_STATUS_SIGN:
+        env_set_int(a, ctx.k["K_TMP2"], ctx.g("K_OFF"))
+        emit_require_key(a, T_OFFER_ROW, row, miss)
+    else:
+        if_lt(a, row, lambda x: x.imm(1), miss)
+    if_ne(a, lambda x: ji(x, ctx.info, COL_OC_STATUS, row), status, miss)
+    if_ne_emit(a, lambda x: ji(x, ctx.info, COL_OC_CYCLIST, row), ctx.g("K_RIDER"), miss)
+    if_ne_emit(a, lambda x: ji(x, ctx.info, COL_OC_TEAM, row), ctx.g("K_TEAM"), miss)
 
 
 def emit_draft_find_valid(a: Asm, ctx: Ctx):
-    """K_TMP2 = draft offer row id (status == OFFER_STATUS_DRAFT) else 0."""
-    emit_draft_find_row(a, ctx)
-    done = a.ulabel("dfv_done")
-    if_eq(a, ctx.g("K_TMP2"), 0, done)
-    nxt = a.ulabel("dfv_nxt")
-    if_ne(a, lambda a2: ji(a2, ctx.info, COL_OC_STATUS, ctx.g("K_TMP2")), OFFER_STATUS_DRAFT, nxt)
+    """Resolve one mod draft by rider and team, never a native offer or a row index."""
+    top, nxt, missing, done = [a.ulabel('draft_' + k) for k in ('scan', 'next', 'miss', 'done')]
+    env_set_int(a, ctx.k['K_ROWS'], lambda x: (cjoin(x, ctx.info, T_OFFER_ROW),
+                                               x.call(EXT_JOIN_GET_NUM_ROWS, 1)))
+    env_set_int(a, ctx.k['K_LOOPK'], lambda x: x.imm(0))
+    a.label(top)
+    if_ge(a, ctx.g('K_LOOPK'), ctx.g('K_ROWS'), missing)
+
+    def key(x):
+        # Chk 0x1beb97: Join_GetRow(join, index, 0, 1), unlike Join_iGet's order.
+        cjoin(x, ctx.info, T_OFFER_ROW)
+        ctx.g('K_LOOPK')(x)
+        x.glob(GLOB_ZERO)
+        x.glob(GLOB_ONE)
+        x.call(EXT_JOIN_GET_ROW, 4)
+    env_set_int(a, ctx.k['K_TMP2'], key)
+    emit_check_offer(a, ctx, OFFER_STATUS_DRAFT, nxt)
     a.jmp_label(done)
     a.label(nxt)
+    emit_add_env_int(a, ctx, 'K_LOOPK', lambda x: x.imm(1))
+    a.jmp_label(top)
+    a.label(missing)
     env_set_int(a, ctx.k["K_TMP2"], lambda a2: a2.imm(0))
     a.label(done)
 
@@ -878,10 +906,12 @@ def emit_draft_find_valid(a: Asm, ctx: Ctx):
 def emit_draft_save(a: Asm, ctx: Ctx, wage_key: str, status: int = OFFER_STATUS_DRAFT):
     """Upsert the offer row used as draft (status 9) or native sign input (status 4)."""
     info = ctx.info
-    emit_draft_find_row(a, ctx)
+    emit_draft_find_valid(a, ctx)
     env_set_int(a, ctx.k["K_OFF"], ctx.g("K_TMP2"))
-    have = a.ulabel("draft_have")
+    have, added, done = [a.ulabel("draft_" + k) for k in ("have", "added", "done")]
     if_ne(a, ctx.g("K_OFF"), 0, have)
+    # A failed count cannot establish that this rider/team has no existing draft.
+    if_lt(a, ctx.g("K_ROWS"), lambda x: x.imm(0), done)
 
     def _add(a2):
         a2.glob(GLOB_DB)
@@ -889,6 +919,10 @@ def emit_draft_save(a: Asm, ctx: Ctx, wage_key: str, status: int = OFFER_STATUS_
         a2.glob(GLOB_ONE)
         a2.call(EXT_DB_ADD_ROW, 3)
     env_set_int(a, ctx.k["K_OFF"], _add)
+    if_ge(a, ctx.g("K_OFF"), lambda x: x.imm(1), added)
+    env_set_int(a, ctx.k["K_OFF"], lambda x: x.imm(0))
+    a.jmp_label(done)
+    a.label(added)
     si_col(a, info, COL_OC_CYCLIST, ctx.g("K_OFF"), ctx.g("K_RIDER"))
     a.label(have)
     si_col(a, info, COL_OC_STATUS, ctx.g("K_OFF"), lambda a2, s=status: a2.imm(s))
@@ -901,13 +935,17 @@ def emit_draft_save(a: Asm, ctx: Ctx, wage_key: str, status: int = OFFER_STATUS_
     a.glob(GLOB_DB)
     a.call(EXT_DB_SYNC, 1)
     a.pop()
+    a.label(done)
 
 
-def emit_draft_delete(a: Asm, ctx: Ctx):
-    """Delete the mod-owned offer row regardless of its current status."""
-    emit_draft_find_row(a, ctx)
+def emit_draft_delete(a: Asm, ctx: Ctx, *, signed=False):
+    """Only the exact row just passed to EXT 908 may be deleted in state 4."""
     done = a.ulabel("dd_done")
-    if_eq(a, ctx.g("K_TMP2"), 0, done)
+    if signed:
+        emit_check_offer(a, ctx, OFFER_STATUS_SIGN, done)
+    else:
+        emit_draft_find_valid(a, ctx)
+        if_eq(a, ctx.g("K_TMP2"), 0, done)
     a.glob(GLOB_DB)
     a.imm(T_OFFER_ROW)
     a.glob(GLOB_ONE)
@@ -921,8 +959,8 @@ def emit_draft_delete(a: Asm, ctx: Ctx):
     a.glob(GLOB_DB)
     a.call(EXT_DB_SYNC, 1)
     a.pop()
-    env_set_int(a, ctx.k["K_OFF"], lambda a2: a2.imm(0))
     a.label(done)
+    env_set_int(a, ctx.k["K_OFF"], lambda a2: a2.imm(0))
 
 
 def emit_collapse(a: Asm, ctx: Ctx, end_label: str):
@@ -932,7 +970,7 @@ def emit_collapse(a: Asm, ctx: Ctx, end_label: str):
     env_set_int(a, ctx.k["K_TMP2"], lambda a: emit_join_ifind_team(a, ctx))
 
     skip_db = a.ulabel("skip_int_db")
-    if_eq(a, ctx.g("K_TMP2"), 0, skip_db)
+    if_lt(a, ctx.g("K_TMP2"), lambda x: x.imm(1), skip_db)
     if_ne_emit(a, lambda a2: ji(a2, info, COL_O_FKTEAM, ctx.g("K_TMP2")), ctx.g("K_TEAM"), skip_db)
     env_set_int(a, ctx.k["K_INT"], lambda a2: ji(a2, info, COL_O_INTEREST, ctx.g("K_TMP2")))
     env_set_int(a, ctx.k["K_INT"], lambda a2: (ctx.g("K_INT")(a2), a2.imm(40), a2.sub()))
@@ -942,13 +980,12 @@ def emit_collapse(a: Asm, ctx: Ctx, end_label: str):
     a.label(i_ok)
     si_col(a, info, COL_O_INTEREST, ctx.g("K_TMP2"), ctx.g("K_INT"))
     emit_store_cur_interest(a, ctx)
-    # v1.1: remember the rejection (team + game date) so the same team cools down
-    env_set_int(a, ctx.k["K_REJT"], ctx.g("K_TEAM"))
-    env_set_int(a, ctx.k["K_REJD"], lambda a: a.call(EXT_DATE_YMD_CURRENT_DATE, 0))
     a.glob(GLOB_DB)
     a.call(EXT_DB_SYNC, 1)
     a.pop()
     a.label(skip_db)
+    env_set_int(a, ctx.k["K_REJT"], ctx.g("K_TEAM"))
+    env_set_int(a, ctx.k["K_REJD"], lambda a: a.call(EXT_DATE_YMD_CURRENT_DATE, 0))
 
     env_set_int(a, ctx.k["K_STEP"], lambda a: a.imm(0))
     emit_news(a, ctx, 18147, 10039)
@@ -986,11 +1023,19 @@ def emit_sign(a: Asm, ctx: Ctx, end_label: str):
     rider = ctx.g("K_RIDER")
     team = ctx.g("K_TEAM")
 
+    def require_rider_contract(row, miss):
+        emit_require_key(a, T_CONTRACT, row, miss)
+        if_ne_emit(a, lambda x: ji(x, info, COL_C_FK_CYCLIST, row), rider, miss)
+
+    # Reserve the exact offer before making any changes to existing contracts.
+    emit_draft_save(a, ctx, "K_SAL", status=OFFER_STATUS_SIGN)
+    emit_check_offer(a, ctx, OFFER_STATUS_SIGN, end_label)
+
     # v1.2: close the rider's current contract row (deactivate + trim end year to this year)
     # so native payroll/brand-eval queries don't count both old and new contract.
     env_set_int(a, ctx.k["K_TMP"], lambda a2: ji(a2, info, 0xB05, rider))
     no_old = a.ulabel("sign_no_old")
-    if_eq(a, ctx.g("K_TMP"), 0, no_old)
+    require_rider_contract(ctx.g("K_TMP"), no_old)
     si_col(a, info, COL_C_ACTIVE, ctx.g("K_TMP"), lambda a2: a2.glob(GLOB_ZERO))
     env_set_int(a, ctx.k["K_TMP2"], lambda a2: (
         ji(a2, info, COL_C_YEND, ctx.g("K_TMP")), a2.call(EXT_DATE_YMD_CURRENT_YEAR, 0), a2.sub()))
@@ -1005,7 +1050,7 @@ def emit_sign(a: Asm, ctx: Ctx, end_label: str):
     # not delete it, and leaving it triggers "GetCyclistNewContractNextYear iNewContractsCount=2".
     env_set_int(a, ctx.k["K_TMP2"], lambda a2: ji(a2, info, 0xB8C, rider))
     no_next = a.ulabel("sign_no_next")
-    if_eq(a, ctx.g("K_TMP2"), 0, no_next)
+    require_rider_contract(ctx.g("K_TMP2"), no_next)
     a.glob(GLOB_DB); a.glob(0x35B); a.glob(GLOB_ONE); ctx.g("K_TMP2")(a); a.call(EXT_DB_DELETE_ROW, 4); a.pop()
     a.glob(GLOB_DB); a.glob(0x35B); a.call(EXT_DB_DELETE_NOW, 2); a.pop()
     a.glob(GLOB_DB); a.call(EXT_DB_SYNC, 1); a.pop()
@@ -1015,20 +1060,35 @@ def emit_sign(a: Asm, ctx: Ctx, end_label: str):
     # status 4, then call EXT 908 GameManager_SignContract(offerRowId) -> native
     # GameProcess_Contract::SignContract 0x2d4a80 (creates 0x9FF row, calls ActiveContract
     # 0x2d2d50 to set active/0xB05/0xB04/0xB8C, achievements, team evaluation).
-    emit_draft_save(a, ctx, "K_SAL", status=OFFER_STATUS_SIGN)
     ctx.g("K_OFF")(a)
     a.call(EXT_SIGN_CONTRACT, 1)
     a.pop()
-    # ActiveContract stores the new contract row id in rider.fkIDcontract (0xB05);
-    # ensure our negotiated wage and role survive native grid-salary defaults.
-    env_set_int(a, ctx.k["K_CKEY"], lambda a2: ji(a2, info, 0xB05, rider))
+    # EXT 908 may schedule next season without replacing the current contract.
+    # Check the newly populated next slot first, even on a same-team renewal.
+    current, found = a.ulabel("sign_current"), a.ulabel("sign_found")
     ck = ctx.g("K_CKEY")
+
+    def read_signed_contract(pointer, miss):
+        env_set_int(a, ctx.k["K_CKEY"], lambda x: ji(x, info, pointer, rider))
+        require_rider_contract(ck, miss)
+        if_ne_emit(a, lambda x: ji(x, info, COL_C_FK_TEAM, ck), team, miss)
+
+    read_signed_contract(0xB8C, current)
+    a.jmp_label(found)  # a future contract need not be active yet
+    a.label(current)
+    read_signed_contract(0xB05, end_label)
+    if_eq(a, lambda x: ji(x, info, COL_C_ACTIVE, ck), 0, end_label)
+    a.label(found)
     si_col(a, info, COL_C_WAGE, ck, ctx.g("K_SAL"))
     si_col(a, info, COL_C_ROLE, ck, ctx.g("K_ROLE"))
+    # Keep the current user team until a scheduled transfer takes effect.
+    skip_binding = a.ulabel("sign_skip_binding")
+    if_ne_emit(a, lambda x: ji(x, info, 0xB04, rider), team, skip_binding)
     # NOTE: EXT 1166 TransferValidation is manager-mode only -- personal-mode procyclist
     # is not flagged "available for transfer" and calling it asserts in Process_Transfer.cpp.
     a.glob(GLOB_DB); a.glob(0x697); a.call(EXT_JOIN, 2)
     a.glob(GLOB_ONE); a.imm(1); team(a); a.call(246, 4); a.pop()
+    a.label(skip_binding)
 
     # bonus deduction on team budget (when nonzero) + GAM_procyclist_data record row
     env_set_int(a, ctx.k["K_TMP2"], lambda a2: ji(a2, info, COL_TEAM_BUDGET, team))
@@ -1045,12 +1105,15 @@ def emit_sign(a: Asm, ctx: Ctx, end_label: str):
     def new_proc_data_row(a2):
         a2.glob(GLOB_DB); a2.imm(T_PROC_DATA); a2.glob(GLOB_ONE); a2.call(EXT_DB_ADD_ROW, 3)
     env_set_int(a, ctx.k["K_TMP2"], new_proc_data_row)
+    skip_record = a.ulabel("skip_bonus_record")
+    if_lt(a, ctx.g("K_TMP2"), lambda x: x.imm(1), skip_record)
     sz_col(a, info, COL_PD_CONST, ctx.g("K_TMP2"), lambda a2: a2.string(ctx.bonus_const_sid))
     si_col(a, info, COL_PD_VALUE, ctx.g("K_TMP2"), ctx.g("K_BON"))
+    a.label(skip_record)
 
     a.glob(GLOB_DB); a.call(EXT_DB_SYNC, 1); a.pop()
     # v1.2: signing consumes the draft offer row
-    emit_draft_delete(a, ctx)
+    emit_draft_delete(a, ctx, signed=True)
     # v1.1: signing clears any rejection cooldown record
     env_set_int(a, ctx.k["K_REJT"], lambda a2: a2.imm(0))
     env_set_int(a, ctx.k["K_REJD"], lambda a2: a2.imm(0))
@@ -1234,6 +1297,23 @@ def build_combo_dispatcher(ctx: Ctx):
     emit_show_cooldown(a, ctx, end)
     a.jmp_label(end)
     a.label(not_in_cd)
+    fresh = a.ulabel('new_negotiation')
+    emit_draft_find_valid(a, ctx)
+    env_set_int(a, ctx.k["K_OFF"], ctx.g("K_TMP2"))
+    if_eq(a, ctx.g('K_TMP2'), 0, fresh)
+    for key, col in [('K_YEARS', COL_OC_YEARS), ('K_ROLE', COL_OC_ROLE)]:
+        env_set_int(a, ctx.k[key], lambda x: ji(x, ctx.info, col, ctx.g('K_TMP2')))
+    emit_init_negotiation(a, ctx)
+    for key, col in [('K_PAT', COL_OC_PATIENCE), ('K_TOFF', COL_OC_WAGE)]:
+        env_set_int(a, ctx.k[key], lambda x: ji(x, ctx.info, col, ctx.g('K_TMP2')))
+    # Only the team's bid is stored. A lower recomputed ask must not cut that bid.
+    ask_ok = a.ulabel("resume_ask_ok")
+    if_ge(a, ctx.g("K_PASK"), ctx.g("K_TOFF"), ask_ok)
+    env_set_int(a, ctx.k["K_PASK"], ctx.g("K_TOFF"))
+    a.label(ask_ok)
+    emit_show_salary(a, ctx, end)
+    a.jmp_label(end)
+    a.label(fresh)
     emit_show_role(a, ctx, end)
     a.jmp_label(end)
     a.label(lbl[ACT_BACK_TEAM])
@@ -1332,7 +1412,7 @@ def build_combo_dispatcher(ctx: Ctx):
     emit_collapse(a, ctx, end)
     a.label(keep30)
     a.label(a30_agree)
-    emit_draft_save(a, ctx, "K_TOFF")
+    emit_save_salary_round(a, ctx)
     emit_show_salary(a, ctx, end)
     a.jmp_label(end)
 
@@ -1354,7 +1434,7 @@ def build_combo_dispatcher(ctx: Ctx):
     a.label(p_ok)
     env_set_int(a, ctx.k["K_MOOD"], lambda a: a.imm(0))
     a.label(ag31)
-    emit_draft_save(a, ctx, "K_TOFF")
+    emit_save_salary_round(a, ctx)
     emit_show_salary(a, ctx, end)
     a.jmp_label(end)
 
@@ -1442,6 +1522,7 @@ def build_full_blocks(ctx: Ctx):
     a = Asm()
     env_set_int(a, ctx.k["K_STEP"], lambda a: a.imm(0))
     env_set_int(a, ctx.k["K_TEAM"], lambda a: a.imm(0))
+    env_set_int(a, ctx.k["K_OFF"], lambda a: a.imm(0))
     env_set_int(a, ctx.k["K_RIDER"], lambda a: a.elem(2, 0))
     env_set_int(a, ctx.k["K_YEARS"], lambda a: a.imm(2))
     env_set_int(a, ctx.k["K_ROLE"], lambda a: a.imm(4))
@@ -1453,31 +1534,8 @@ def build_full_blocks(ctx: Ctx):
     emit_build_candidates(a, ctx)
 
     end = a.ulabel("start_end")
-    to_team = a.ulabel("start_to_team")
-    # v1.2: resume a saved draft negotiation stored in DYN_contract_cyclist_offer
-    emit_draft_find_valid(a, ctx)
-    if_eq(a, ctx.g("K_TMP2"), 0, to_team)
-    env_set_int(a, ctx.k["K_TMP"], lambda a2: ji(a2, ctx.info, COL_OC_TEAM, ctx.g("K_TMP2")))
-    if_lt(a, ctx.g("K_TMP"), lambda a2: a2.imm(1), to_team)
-    found_idx = a.ulabel("draft_found")
-    for idx in range(MAX_CANDS):
-        nxt = a.ulabel("dci_nxt")
-        if_ne_emit(a, ctx.g("K_TMP"), lambda a2, idx=idx: env_get_int(a2, ctx.k[f"K_TID{idx}"]), nxt)
-        env_set_int(a, ctx.k["K_CAND"], lambda a2, idx=idx: a2.imm(idx))
-        a.jmp_label(found_idx)
-        a.label(nxt)
-    a.jmp_label(to_team)
-    a.label(found_idx)
-    emit_sync_cur_cand(a, ctx)
-    env_set_int(a, ctx.k["K_YEARS"], lambda a2: ji(a2, ctx.info, COL_OC_YEARS, ctx.g("K_TMP2")))
-    env_set_int(a, ctx.k["K_ROLE"], lambda a2: ji(a2, ctx.info, COL_OC_ROLE, ctx.g("K_TMP2")))
-    emit_init_negotiation(a, ctx)
-    env_set_int(a, ctx.k["K_PAT"], lambda a2: ji(a2, ctx.info, COL_OC_PATIENCE, ctx.g("K_TMP2")))
-    env_set_int(a, ctx.k["K_TOFF"], lambda a2: ji(a2, ctx.info, COL_OC_WAGE, ctx.g("K_TMP2")))
-    env_set_int(a, ctx.k["K_MOOD"], lambda a2: a2.imm(0))
-    emit_show_salary(a, ctx, end)
-    a.jmp_label(end)
-    a.label(to_team)
+    # The selected team is part of the key, so resume only after ACT_TEAM_OK.
+    if_eq(a, ctx.g('K_NCAND'), 0, end)
     emit_show_team(a, ctx, end)
     a.label(end)
     a.jmp(EPILOGUE_ONCLICK)
@@ -1619,6 +1677,10 @@ def make_context(info: ChkInfo) -> Ctx:
     keys["K_WDEM"] = pool[63]
     keys["K_PCAP"] = pool[64]
     keys["K_OFF"] = pool[65]
+    keys["K_ROWS"] = pool[66]
+    slots = [*keys.values(), space_sid, bonus_const_sid]
+    if len({info.get_string(s).casefold() for s in slots}) != len(slots):
+        raise ValueError("Negotiation environment keys and string literals must be distinct")
     return Ctx(info, keys, space_sid, bonus_const_sid)
 
 
@@ -1647,7 +1709,7 @@ def main():
             (0x1F9699, "481b000000", "on_load"),
         ]
         assemble_pak(ctx, blocks, hooks, out_dir, "PCM26Nego_P.pak", True, extra_meta={
-            "version": "1.3.0",
+            "version": VERSION,
             "mod_name": "PCM26 个人模式原生解约与合同谈判",
             "role_idlocs": ROLE_IDLOCS,
             "role_min_power": ROLE_MIN_POWER,

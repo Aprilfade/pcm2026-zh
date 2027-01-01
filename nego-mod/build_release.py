@@ -8,9 +8,10 @@ import shutil
 import zipfile
 from pathlib import Path
 
+from build_nego_mod import VERSION
+
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.0"
-TAG = "nego-v1.3.0"
+TAG = f"nego-v{VERSION}"
 PKG_DIRNAME = f"PCM26-Nego-Native-v{VERSION}"
 
 
@@ -18,7 +19,8 @@ def build_release(out_dir: Path, dist_dir: Path, assets_dir: Path, clean_stage: 
     manifest_src = dist_dir / "manifest.json"
     pak_src = dist_dir / "PCM26Nego_P.pak"
     m = json.loads(manifest_src.read_text(encoding="utf-8"))
-    m["version"] = VERSION
+    if m.get("version") != VERSION:
+        raise SystemExit(f"Expected nego-mod {VERSION}, got manifest version {m.get('version')!r}")
     if hashlib.sha256(pak_src.read_bytes()).hexdigest() != m["pak_sha256"]:
         raise SystemExit("manifest pak_sha256 does not match build/nego-dist/PCM26Nego_P.pak")
 

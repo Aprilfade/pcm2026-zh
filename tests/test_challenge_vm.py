@@ -136,7 +136,7 @@ class MockVM:
         return -1
 
     # -- execution -------------------------------------------------------
-    def run(self, max_steps: int = 2_000_000) -> None:
+    def run(self, max_steps: int = 2_000_000, *, stop_at: int = bcm.HOOK_CONTINUE) -> None:
         off = self.entry
         steps = 0
         while steps < max_steps:
@@ -176,6 +176,10 @@ class MockVM:
             elif op == 0x20:  # sub
                 r = self.stack.pop(); l = self.stack.pop()
                 self.stack.append(int(l) - int(r))
+            elif op == 0x27 and self.code[nxt] == 0x1B:  # Asm.elem: index + dereference
+                idx = self.stack.pop()
+                self.stack.append(self.stack.pop()[idx])
+                nxt += 1
             elif op == 0x2A:  # eq: pop2 -> bool
                 r = self.stack.pop(); l = self.stack.pop()
                 self.stack.append(1 if l == r else 0)
@@ -192,24 +196,25 @@ class MockVM:
                 t = struct.unpack_from("<I", b, 1)[0]
                 if self.stack.pop():
                     nxt = t
-            elif op == 0x0F:
-                ext = struct.unpack_from("<I", b, 1)[0]
+            elif op in (0x0D, 0x0F):
                 argc = struct.unpack_from("<H", b, 5)[0]
                 args = self.stack[-argc:] if argc else []
                 if argc:
                     del self.stack[-argc:]
-                ret = self._ext(ext, args)
+                ret = self._ext(u32, args) if op == 0x0F else self._icall(u32, args)
                 if ret is not None:
                     self.stack.append(ret)
-                if ext == 218:  # Join: args handled inside _ext
-                    nxt = nxt
             elif op in (0x48, 0x4A, 0x4B):
                 pass
             else:
                 raise AssertionError(f"unsupported opcode {op:#x} at {off:#x}")
-            if op == 0x14 and nxt == bcm.HOOK_CONTINUE:
+            if op == 0x14 and nxt == stop_at:
                 return  # tail jump back into the game function
             off = nxt
+        raise AssertionError(f"VM exceeded {max_steps} steps at {off:#x}")
+
+    def _icall(self, target: int, args: list):
+        raise AssertionError(f"unmocked internal call {target:#x}")
 
     def _ext(self, ext: int, a: list):
         if ext == 218:      # Join(db, col)

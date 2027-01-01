@@ -8,6 +8,7 @@ import ast
 import hashlib
 import json
 import re
+import runpy
 import struct
 import sys
 import tempfile
@@ -106,6 +107,17 @@ def abstract_stack_check(modified_chk: bytes, appended_bases: dict[str, int]):
 
 
 class TestReleaseScriptFiles(unittest.TestCase):
+    def test_release_cannot_relabel_an_older_pak(self):
+        import build_nego_mod as bnm
+
+        release = runpy.run_path(str(NEGO_DIR / "build_release.py"))
+        self.assertEqual(release["TAG"], f"nego-v{bnm.VERSION}")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "manifest.json").write_text('{"version":"0.0.0"}', encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "manifest version"):
+                release["build_release"](root, root, root)
+
     def test_ps1_bom_and_bat_ascii(self):
         for name in ("install_nego.ps1", "uninstall_nego.ps1"):
             raw = (NEGO_DIR / name).read_bytes()
@@ -165,7 +177,7 @@ class TestFullBuilderOffline(unittest.TestCase):
             with contextlib.redirect_stdout(_buf):
                 meta = bnm.assemble_pak(
                     ctx, blocks, hooks, out_dir, "PCM26Nego_P.pak", True,
-                    extra_meta={"version": "1.0.0"},
+                    extra_meta={"version": bnm.VERSION},
                 )
             pak = out_dir / "PCM26Nego_P.pak"
             self.assertTrue(pak.exists())
@@ -195,6 +207,9 @@ class TestFullBuilderOffline(unittest.TestCase):
             self.assertIn((990, 1), ext_calls, "wage demand EXT 990 must be called with argc=1")
             self.assertIn((802, 1), ext_calls, "patience count EXT 802 must be called with argc=1")
             self.assertIn((908, 1), ext_calls, "native SignContract EXT 908 must be called with offerRowId")
+            self.assertIn((221, 1), ext_calls, "draft scan must read the join row count")
+            self.assertIn((233, 4), ext_calls, "draft scan must resolve row keys by index")
+            self.assertNotIn(1166, {ext for ext, _ in ext_calls})
             for off, b in rows:
                 if b[0] in (0x14, 0x15, 0x16):
                     self.assertIn(struct.unpack_from("<I", b, 1)[0], row_map)

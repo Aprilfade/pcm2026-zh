@@ -49,7 +49,7 @@
 
 1. **选车队**（最多 16 支，自动去重）：
    - 来源：当前所在队（若在职）→ 原生 `DYN_procyclist_contract_offer` 兴趣报价表里的意向车队（读取真实 `value_i_interest` 兴趣值与预算）→ 扩充的 24 支世巡/职业队静态池（预算列为 0 时使用合理兜底预算）。
-   - 按钮：「确定」选定此队进入角色谈判；「是」下一支；「否」上一支；「取消」退出。
+   - 按钮：「确定」选定此队，首次谈判进入角色页；「是」下一支；「否」上一支；「取消」退出。
 2. **角色定位**（7 档原生角色名，直接写入合同 `iRole`）：
    - 档位与能力（5 项主属性之和）门槛：
      - 0 绝对主将（门槛 435）、1 绝对冲刺主将（门槛 420）、2 主将（门槛 405）、3 冲刺手（门槛 380）、4 重要车手（门槛 340）、5 强力副将（无门槛）、6 副将（无门槛）。
@@ -82,6 +82,14 @@
   - 冷却用游戏内日期计算（EXT 1251 `DateYMD_DiffInDay` + 1234 `GetCurrentDate`）；**冷却记录只存在本局运行内，读档会清空**（兴趣 −40 才是写库落盘的，两者独立）；
   - 与某队谈成签约后，冷却记录一并清除。
 
+### v1.4.0 多队并行续谈（已实机验证 2027-01-01）
+
+- 点「续约」先选队。选定有草稿的车队后，直接回到该队的谈薪页，恢复合同年限、角色、剩余耐心和车队月薪报价。个人要价和签约费会重新计算。
+- 同一车手可以同时保留多支车队的草稿（草稿按「车手 + 车队」定位，扫 0xAFF 全表而非单键 Find）。谈薪页点「取消」后，可以重新点「续约」换队；实测 Decathlon 与 UAE 两份草稿并存、各自恢复互不覆盖。
+- 谈崩只清除本队草稿，签约只清理本次交给原生签约接口的报价行（状态 4、车手与车队都精确匹配才删）。
+- **签约读回修正**：9 月签下「次年生效」合同时原生把新合同挂在 `fkIDnextcontract(0xB8C)`、`0xB05` 仍指旧合同；v1.4.0 改为在 `0xB05/0xB8C` 里找属于本队的新合同行，后续工资/角色校准、扣签约费、签约费记录行、删报价行、签约通知全部走完（实测：预算 11,026,000→11,001,000、`GAM_procyclist_data` 新增 25000 记录、新合同 `iRole=4` 2029–2030、0xAFF 报价行清零、弹「提交，把合同交回吧。」）。
+- 旧版 v1.3.0 的单份草稿行为不再保留（升到 v1.4.0 后旧存档里的状态 9 草稿行会被新逻辑按队识别）。
+
 ### v1.3 新增：签约改走原生链
 
 - **EXT 908 原生签约**：谈妥后把最终车队/月薪/年限/角色写入 `DYN_contract_cyclist_offer`(0xAFF) 并置原生状态 4，再调 `GameManager_SignContract(offerRowId)` → 原生 `GameProcess_Contract::SignContract 0x2d4a80` 创建 `DYN_contract_cyclist` 行、`ActiveContract 0x2d2d50` 置 active 与车手合同指针、成就与车队评估全部走原生；随后按 `0xB05` 回读新合同行校准谈妥月薪/角色；
@@ -92,7 +100,7 @@
 ### v1.2 新增：原生工资诉求、耐心上限与 0xAFF 草稿续谈
 
 - **工资诉求锚**：选队页/薪资页新增 `薪资: N`，来自原生只读 EXT 990 `GameManager_GetCyclistWageDemand(车手ID)`（实机测得当前档 247000），并作为成交价下限；原生谈判次数上限 EXT 802 `GameManager_GetCyclistContractPatienceCount(车手ID)` 限制初始耐心 ≤ 次数×20；
-- **原生报价草稿**：谈判进度写入原生 `DYN_contract_cyclist_offer`(0xAFF) 的 mod 专用状态 9（不占用原生 4..8 枚举），存车队/角色/年限/月薪/耐心；「取消」或读档后再次点「续约」直接恢复到上次谈价页，谈崩与签约时自动删行；
+- **原生报价草稿**：谈判进度写入原生 `DYN_contract_cyclist_offer`(0xAFF) 的 mod 专用状态 9（不占用原生 4..8 枚举），存车队/角色/年限/月薪/耐心，供取消或读档后续谈。
 - **旧合同关闭**：签约时把旧 current 合同行 `gene_b_active_contract` 置 0、到期年收敛到当年，避免原生月薪汇总把新旧合同双计。
 
 ### 签约后实际落盘内容（已通过 sqlite 导出核对）
@@ -117,8 +125,8 @@
 # 2. 构建生成 ~mods 覆盖 pak 到 build/nego-dist/（含 manifest.json）
 .\.venv\Scripts\python.exe nego-mod\build_nego_mod.py
 
-# 3. 离线静态/栈平衡/pak 回读测试
-.\.venv\Scripts\python.exe -m unittest tests.test_nego_mod -v
+# 3. 离线静态、栈平衡、pak 回读和 VM 谈判流程测试
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p "test_nego*.py" -v
 
 # 4. 打 Release zip（输出到 build/releases/）
 .\.venv\Scripts\python.exe nego-mod\build_release.py
