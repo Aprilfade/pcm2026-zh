@@ -84,14 +84,15 @@
 - **共享服务层**：`supermod/services.py` 统一收件箱（`news_row`/`news_tag`）、年度哨兵（`sentinel_*`）、预算写入（`budget_set`）与 `db_sync`；challenge 模块已迁移，nego 仍有 3 处私有调用点待迁。
 - **当前状态**：全量 **195 项单测**通过（含 127 种模块组合构建、nego 独立构建器逐字节等价对照、安装器 PowerShell 中文路径演练）；默认双模块 `PCM26Super_P.pak`（`6746cd2e…80585d8`）多次构建一致；**实机 E2E 已通过**（`night_super`：经理模式仪表盘 + 个人模式多队续谈草稿恢复并落盘，0 新增 ASSERT）；本地单一发布包 `PCM26-Super-Mod-v0.1.0.zip` 已生成（`c1f5f764…`），**尚未发布 GitHub Release**。
 
-### 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页扩展标签（native_ui v0.5.0，未发布）
+### 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页扩展标签 / 生涯子导航入口（native_ui v0.6.0，未发布）
 
 - **独立新菜单入口**：覆写 `header_System.xml` 在系统栏新增第 6 个原生按钮 `PCM26_Entry`（click id 5），点击后以自定义 dialbox 常量 `0x7FFE` 投递原生 `DisplayDialBox`，由 `NewDialbox` 路由到本模块自己的 `PCM26NativePage.xml`；原版设置按钮（id 1 → dialbox 7）与设置页完全不受影响。
 - **原生页面**：仍由原生 `BuildComponentFromFile` → `SetInterface(root, 879)` → `cOptionMenu` → `Create_Popup_Background` 构建，原版 5 标签页容器 `Window_Group` 以 `SetComponentVisualState` 隐藏，只展示本模块文案与原生默认 / 取消 / 保存按钮；v0.5.0 起页面自带原生按钮 `PCM26_PageButton`，经 `OptionMenu_OnClickId` 入口钩子切换「概览 ↔ 实现细节」两页文案。
 - **车手资料页第 9 个原生标签（v0.3.0）**：在 `GeneratePageRiders` 注册完原版 8 个标签后用原生 `MultiRes_AddStrTab` 追加索引 8 的「PCM26」标签，内容面板为自建原生组件 `PCM26RiderTab.xml`；`TabRiders_OnSelectTab` 入口钩子拦截索引 8（先 `GetThis` 再 `GetData`，写 `data[10]=8` 后跳原函数收尾 `0x3B6069`）绕开 `index < 8` 断言，原版 0–7 走蹦床重放。标签按钮、面板显隐/材质与焦点全部由原版 `TabPanel` 负责。
 - **动态数据 + 可点击按钮（v0.4.0 / v0.5.0）**：选中第 9 个标签时读 `data[0]` 车手 ID，调原版 `GetCyclistFullName`（`0x99270`）/`GetComputedAge`（`0x9B58E`）/`GetCyclistAgeAtBeginning`（`0x8A5A6`）/`GetCyclistNextSeasonTeam`（`0x8A174`）把「当前车手 · 年龄」「车手 ID」「年初年龄」「下赛季车队」填进面板，切车手/切回标签自动重绘；面板内嵌 4 个原版 `_Button0`，`TabRiders_OnClickId` 入口钩子按 id 分流：77 切换车手页/说明页、78 打开原版「提议」标签、79 返回原版「概览」标签、80 以 `DisplayDialBox` 直接弹出 PCM26 独立页。
-- 共 **10 个 `wrap` 钩子（3821B）**、3 份 XML（`PCM26NativePage.xml` / `PCM26RiderTab.xml` / `header_System.xml`），不改 DLL、不改存档，默认构建与 `--module all` 均不含该实验模块；最终实验包 sha256 `2b260946…3e14781`。
-- 仅在 `--module native_ui` 显式启用时装入单包 `PCM26Super_P.pak`；Build 27476508 实机确认：独立入口可打开 / 取消 / 重复打开、原版设置页照常；车手资料页出现第 9 个「PCM26」标签、动态字段与 4 个按钮联动正常、独立页按钮可切页、切车手与切子页重建后不重复且按钮仍可用、全程无 `Crash CyaScript`；存档与 `~mods` 按 SHA-256 完整还原。详见 [`native-ui/README.md`](native-ui/README.md)。
+- **生涯页子导航新入口（v0.6.0）**：覆写 `header-career-procyclist.xml`，在子导航栏「国家队」右侧声明第 6 个按钮 `PCM26_SubEntry`（复用原生 `header_SubMenuButton` 模板）；`PageHeader_BuildGameHeader` 钩子写入文案「PCM26 实验」并 `SetButtonBehavior(SystemBar, btn, 81)`，点击经 `MainMenuButtons_OnClickId` 以 `DisplayDialBox(GetCurrentPage(), 0x7FFE)` 打开 PCM26 独立页；所有生涯子页（生涯主页 / 设施 / 赞助商 / 财务 / 国家队）共享该入口。
+- 共 **11 个 `wrap` 钩子（4041B）**、4 份 XML（`PCM26NativePage.xml` / `PCM26RiderTab.xml` / `header-career-procyclist.xml` / `header_System.xml`），不改 DLL、不改存档，默认构建与 `--module all` 均不含该实验模块；最终实验包 sha256 `c6a36b31…096c1f5`。
+- 仅在 `--module native_ui` 显式启用时装入单包 `PCM26Super_P.pak`；Build 27476508 实机确认：独立入口可打开 / 取消 / 重复打开、原版设置页照常；车手资料页出现第 9 个「PCM26」标签、动态字段与 4 个按钮联动正常、独立页按钮可切页；生涯页子导航「PCM26 实验」可点开独立页、原版设施/生涯主页切换照常；切车手与切子页重建后不重复且按钮仍可用、全程无 `Crash CyaScript`；存档与 `~mods` 按 SHA-256 完整还原。详见 [`native-ui/README.md`](native-ui/README.md)。
 
 ---
 
@@ -384,7 +385,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 | [nego-mod/README.md](nego-mod/README.md) | 原生解约与合同谈判 Mod（v1.4.0）的完整规则、安装卸载、构建与许可说明 |
 | [challenge-mod/README.md](challenge-mod/README.md) | 经理模式原生赛季挑战 Mod（v2.0.0）使用与配置 |
 | [supermod/README.md](supermod/README.md) | 超级 Mod 融合框架设计、资源分配、钩子链与模块接入步骤 |
-| [native-ui/README.md](native-ui/README.md) | 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页第 9 个原生标签（动态字段 + 4 按钮联动 + 独立页交互）：XML 模板、10 钩子实现、实机验证与限制 |
+| [native-ui/README.md](native-ui/README.md) | 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页第 9 个原生标签 / 生涯子导航第 6 项：XML 模板、11 钩子实现、实机验证与限制 |
 | [supermod/AUTHORING.md](supermod/AUTHORING.md) | 新模块作者指南（Module / ctx / 钩子 / 服务层 / 证据纪律 / 测试模板） |
 | [supermod/RELEASE_NOTES.md](supermod/RELEASE_NOTES.md) | 超级 Mod v0.1.0 发布说明（未发布） |
 | [supermod/CHANGELOG.md](supermod/CHANGELOG.md) | supermod 版本历史（v0.1.0，未发布） |

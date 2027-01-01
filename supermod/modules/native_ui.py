@@ -46,6 +46,17 @@
 12. `OptionMenu_OnClickId` 入口钩子拦截 id 77：翻转 `pcm26_page_mode` 后重填
     4 个自定义 Caption 与按钮文案（概览页 ↔ 实现细节页），随后跳原函数收尾
     `0x2262CF`；其余 id 经 wrap 链尾重放原指令。
+
+四、生涯页子导航新入口（v0.6.0）
+
+13. 覆写 `PCM/Content/Gui/Components/header-career-procyclist.xml`，在 `Submenus`
+    容器之后声明一个原生 Widget：`<Widget WidgetName="header_SubMenuButton"
+    Name="PCM26_SubEntry">`，位置 `(452, 72)`（「国家队」按钮右侧）。
+14. `PageHeader_BuildGameHeader` 在 `Submenus` 写入 `slot[5]` 之后（`0x3F2D72`）：
+    `ComponentFind(root, 'PCM26_SubEntry')` → 写文案「PCM26 实验」→
+    `Gui_Post('ButtonFitToText')` → `SetButtonBehavior(SystemBar, btn, 81)`；
+    点击经 `MainMenuButtons_OnClickId` id 81 与系统栏入口 id 5 一样投递
+    `DisplayDialBox(GetCurrentPage(), 0x7FFE)` 打开 PCM26 原生独立页。
 """
 from __future__ import annotations
 
@@ -140,6 +151,16 @@ PAGE_DETAIL_TEXTS = {
     "page_btn_detail": "返回概览页",
 }
 
+# --- 生涯页子导航新入口（v0.6.0） -------------------------------------------
+CAREER_HEADER_XML_PATH = "PCM/Content/Gui/Components/header-career-procyclist.xml"
+CAREER_HEADER_SOURCE = Path(__file__).resolve().parents[1] / "assets" / "header-career-procyclist.xml"
+SUBMENU_WIDGET = "PCM26_SubEntry"
+SUBMENU_TEMPLATE = "header_SubMenuButton"
+SUBMENU_LABEL = "PCM26 实验"
+SUBMENU_MSG_FIT = "ButtonFitToText"
+SUBMENU_SYSTEMBAR = "SystemBar"
+SUBMENU_CLICK_ID = 81
+
 # 已校验的 CHK 常量（Build 27476508，SHA-256 3a5c8b49…）
 EXT_COMPONENT_FIND = 371
 EXT_REPLACE_LOCALIZATION_TAG = 332
@@ -186,6 +207,11 @@ SITE_PAGE_CLICK = (
     0x225CE3,
     "0201000000040100000f6e010000010017020000000401000048280100000200000000"
     "0401000002dd300000040000002a15fb5d2200",
+)
+# PageHeader_BuildGameHeader: 'Submenus' → slot[5] 写入之后（0x3F2D72 起 26B 全码唯一）
+SITE_HEADER_SUB = (
+    0x3F2D72,
+    "0205000000040100000fc9010000010028170600000004010000",
 )
 
 # 返回/继续地址
@@ -300,24 +326,43 @@ def validate_header_xml(text: str) -> ET.Element:
     return root
 
 
+def validate_career_header_xml(text: str) -> ET.Element:
+    """校验覆写的生涯页头部 XML：保留原 5 个子导航按钮容器，追加 PCM26_SubEntry。"""
+    root = ET.fromstring(text)
+    if root.tag != "header-career-procyclist":
+        raise BuildError(f"生涯页头部 XML 根标签应为 header-career-procyclist: {root.tag}")
+    names = {n.attrib["Name"] for n in root.iter() if "Name" in n.attrib}
+    required = {"SystemBar", "Submenus", "Interruption", SUBMENU_WIDGET}
+    if not required <= names:
+        raise BuildError(f"生涯页头部缺少必需节点: {sorted(required - names)}")
+    widget = next((n for n in root.iter("Widget")
+                   if n.attrib.get("Name") == SUBMENU_WIDGET), None)
+    if widget is None or widget.attrib.get("WidgetName") != SUBMENU_TEMPLATE:
+        raise BuildError(f"{SUBMENU_WIDGET} 应使用 {SUBMENU_TEMPLATE} 模板")
+    return root
+
+
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.5.0"
+    version = "0.6.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
         self.xml_text = XML_SOURCE.read_text("utf8").replace("\r\n", "\n")
         self.header_text = HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
         self.rider_text = RIDER_XML_SOURCE.read_text("utf8").replace("\r\n", "\n")
+        self.career_text = CAREER_HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
         validate_xml(self.xml_text)
         validate_header_xml(self.header_text)
         validate_rider_tab_xml(self.rider_text)
+        validate_career_header_xml(self.career_text)
 
     def pak_files(self) -> dict[str, bytes]:
         return {
             XML_PAK_PATH: self.xml_text.encode("utf8"),
             HEADER_XML_PATH: self.header_text.encode("utf8"),
             RIDER_XML_PAK_PATH: self.rider_text.encode("utf8"),
+            CAREER_HEADER_XML_PATH: self.career_text.encode("utf8"),
         }
 
     def build(self, ctx):
@@ -386,12 +431,18 @@ class NativeUIModule(Module):
         (r_btn2_name, r_btn3_name, r_btn4_name,
          page_btn_name, page_mode_key,
          pg_hero1, pg_detail1, pg_title1, pg_body1,
-         pg_btn_overview, pg_btn_detail) = ctx.alloc_pool(11)
+         pg_btn_overview, pg_btn_detail,
+         submenu_widget_sid, submenu_label_sid, submenu_fit_sid,
+         submenu_bar_sid) = ctx.alloc_pool(15)
         ctx.set_text(r_btn2_name, RIDER_BUTTON2_NAME)
         ctx.set_text(r_btn3_name, RIDER_BUTTON3_NAME)
         ctx.set_text(r_btn4_name, RIDER_BUTTON4_NAME)
         ctx.set_text(page_btn_name, PAGE_BUTTON_NAME)
         ctx.set_text(page_mode_key, PAGE_MODE_KEY)
+        ctx.set_text(submenu_widget_sid, SUBMENU_WIDGET)
+        ctx.set_text(submenu_label_sid, SUBMENU_LABEL)
+        ctx.set_text(submenu_fit_sid, SUBMENU_MSG_FIT)
+        ctx.set_text(submenu_bar_sid, SUBMENU_SYSTEMBAR)
         for sid, key in zip((pg_hero1, pg_detail1, pg_title1, pg_body1),
                             ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1")):
             ctx.set_text(sid, PAGE_DETAIL_TEXTS[key])
@@ -420,10 +471,12 @@ class NativeUIModule(Module):
         btn.pop()
         ctx.handler(ctx.hook_site(SITE_SYS_BTN[0], SITE_SYS_BTN[1], kind="wrap"), btn)
 
-        # 2) MainMenuButtons_OnClickId: id 5 → DisplayDialBox(page, 0x7FFE)
+        # 2) MainMenuButtons_OnClickId: id 5（系统栏按钮）或 id 81（生涯子导航按钮）
+        #    → DisplayDialBox(GetCurrentPage(), 0x7FFE)
         #    非本模块路径自然落入 wrap 链尾蹦床，重放原 24 字节（绝不跳回被覆写的钩子入口）
         click = ctx.block("menu_entry_click")
         vm.if_eq(click, lambda a: a.val(0), ENTRY_CLICK_ID, "ours")
+        vm.if_eq(click, lambda a: a.val(0), SUBMENU_CLICK_ID, "ours")
         click.jmp_label("skip")  # 交由链尾重放
         click.label("ours")
         click.glob(12357)
@@ -780,3 +833,32 @@ class NativeUIModule(Module):
         pclick.jmp(RET_PAGE_CLICK)
         pclick.label("skip")
         ctx.handler(ctx.hook_site(SITE_PAGE_CLICK[0], SITE_PAGE_CLICK[1], kind="wrap"), pclick)
+
+        # 10) PageHeader_BuildGameHeader: 绑定子导航新入口 PCM26_SubEntry
+        #     该 Widget 声明在我们覆写的 header-career-procyclist.xml 中（452,72），
+        #     由原版模板 header_SubMenuButton 实例化，天然可命中；这里只写文案并绑定
+        #     行为到 SystemBar（interface 781 → MainMenuButtons_OnClickId id 81）。
+        hsub = ctx.block("header_submenu_entry")
+        hsub.frame(3)                     # header-career-procyclist 根组件
+        hsub.string(submenu_widget_sid)
+        hsub.call(EXT_COMPONENT_FIND, 2)
+        hsub.store(9)
+        vm.if_eq(hsub, lambda a: a.frame(9), 0, "skip")   # 非生涯头部（如多人）无此 Widget
+        hsub.frame(9)
+        hsub.string(r_btn_tag)
+        hsub.string(submenu_label_sid)
+        hsub.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+        hsub.pop()
+        hsub.frame(9)
+        hsub.string(submenu_fit_sid)
+        hsub.call(EXT_GUI_POST, 2)
+        hsub.pop()
+        hsub.frame(3)
+        hsub.string(submenu_bar_sid)
+        hsub.call(EXT_COMPONENT_FIND, 2)  # host = SystemBar
+        hsub.frame(9)
+        hsub.imm(SUBMENU_CLICK_ID)
+        hsub.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
+        hsub.pop()
+        hsub.label("skip")
+        ctx.handler(ctx.hook_site(SITE_HEADER_SUB[0], SITE_HEADER_SUB[1], kind="wrap"), hsub)

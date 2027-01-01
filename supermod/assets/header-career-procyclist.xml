@@ -1,0 +1,47 @@
+<header-career-procyclist>
+    <Gui_CComponent>
+        <Size X="1920" Y="102" />
+        <Children>
+            <Widget WidgetName="header_System" Name="SystemBar">
+                <Size X="1920" Y="30" />
+            </Widget>
+            <Gui_CComponent Name="NavBar">
+                <Position X="0" Y="30" />
+                <Size X="1920" Y="40" />
+                <Children>
+                    <Widget WidgetName="header_NavCommon" Name="NavCommon">
+                        <Size X="1920" Y="40" />
+                    </Widget>
+                    <Widget WidgetName="header_DateNextDay" Name="DateNextDay">
+                        <Position X="1354" Y="0" />
+                        <Size X="570" Y="40" />
+                    </Widget>
+                    <Widget WidgetName="header_HistoryPanel" Name="HistoryPanel">
+                        <Position X="10" Y="0" />
+                        <Size X="100" Y="40" />
+                        <States>
+                            <State StateName="ShowHistoryPanel" Hide="0" />
+                            <State StateName="HideHistoryPanel" Hide="1" />
+                        </States>
+                    </Widget>
+                    <Widget WidgetName="header-career-procyclist_MenuPanel" Name="MenuPanel">
+                        <Position X="107" Y="0" />
+                        <Size X="270" Y="40" />
+                    </Widget>
+                </Children>
+            </Gui_CComponent>
+            <Gui_CComponent Name="Submenus">
+                <Position X="117" Y="72" />
+                <Size X="1580" Y="30" />
+            </Gui_CComponent>
+            <Widget WidgetName="header_SubMenuButton" Name="PCM26_SubEntry">
+                <Position X="452" Y="72" />
+                <Size X="100" Y="30" />
+            </Widget>
+            <Widget WidgetName="_Button2" Name="Interruption">
+                <Position X="1700" Y="72" />
+                <Size X="200" Y="30" />
+            </Widget>
+        </Children>
+    </Gui_CComponent>
+</header-career-procyclist>

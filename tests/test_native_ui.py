@@ -10,7 +10,7 @@ from supermod import modules as reg
 from supermod import vm_asm as vm
 from supermod.core import BuildError, ChkImage, Context, DEFAULT_CDKE
 from supermod.modules.native_ui import (
-    ALLOWED_TAGS, CUSTOM_NAMES, ENTRY_CLICK_ID, ENTRY_COMPONENT,
+    ALLOWED_TAGS, CAREER_HEADER_XML_PATH, CUSTOM_NAMES, ENTRY_CLICK_ID, ENTRY_COMPONENT,
     EXT_BUILD_COMPONENT, EXT_GET_DATA, EXT_GET_THIS, HEADER_XML_PATH, OUR_DIALBOX_ID,
     PAGE_BUTTON_NAME, PAGE_CLICK_ID, PAGE_DETAIL_TEXTS, PAGE_MODE_KEY,
     REQUIRED_NAMES, RET_PAGE_CLICK, RET_RIDER_CLICK, RET_RIDER_SELECT,
@@ -20,10 +20,11 @@ from supermod.modules.native_ui import (
     RIDER_ORIGINAL_TAB_CONTRACT, RIDER_ORIGINAL_TAB_OVERVIEW, RIDER_TAB_INDEX,
     RIDER_TEXTS, RIDER_XML_NAME, RIDER_XML_PAK_PATH, SITE_MENU_CLICK,
     SITE_NEW_DIALBOX, SITE_PAGE_CLICK, SITE_RIDER_CLICK,
-    SITE_RIDER_SELECT, SITE_RIDER_TAB, SITE_SYS_BTN, SITE_SYS_COMP,
-    SITE_TITLE_CAPTIONS, SITE_XML_CHOICE, XML_NAME, XML_PAK_PATH,
-    NativeUIModule, validate_header_xml,
-    validate_rider_tab_xml, validate_xml,
+    SITE_RIDER_SELECT, SITE_RIDER_TAB, SITE_HEADER_SUB,
+    SITE_SYS_BTN, SITE_SYS_COMP, SITE_TITLE_CAPTIONS, SITE_XML_CHOICE,
+    SUBMENU_CLICK_ID, SUBMENU_LABEL, SUBMENU_SYSTEMBAR, SUBMENU_WIDGET,
+    XML_NAME, XML_PAK_PATH, NativeUIModule, validate_career_header_xml,
+    validate_header_xml, validate_rider_tab_xml, validate_xml,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ CHK = ROOT / "build" / "pcm_cxe_chk.bin"
 
 SITES = (SITE_SYS_COMP, SITE_SYS_BTN, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
          SITE_XML_CHOICE, SITE_TITLE_CAPTIONS, SITE_RIDER_TAB, SITE_RIDER_SELECT,
-         SITE_RIDER_CLICK, SITE_PAGE_CLICK)
+         SITE_RIDER_CLICK, SITE_PAGE_CLICK, SITE_HEADER_SUB)
 
 # 业务数据写调用（519 仅写私有 env 路由标记，490 仅投递原生 Gui_Post）
 WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 177,
@@ -86,10 +87,20 @@ class NativeUITests(unittest.TestCase):
         root = validate_xml(mod.xml_text)
         self.assertEqual(root.tag, XML_NAME)
         self.assertEqual(set(mod.pak_files()),
-                         {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH})
+                         {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
+                          CAREER_HEADER_XML_PATH})
         for path, blob in mod.pak_files().items():
             self.assertNotIn(b"\r\n", blob)  # 跨平台 LF 归一
         validate_header_xml(mod.header_text)
+        validate_career_header_xml(mod.career_text)
+        self.assertIn(f'WidgetName="header_SubMenuButton" Name="{SUBMENU_WIDGET}"',
+                      mod.career_text)
+        with self.assertRaises(BuildError):
+            validate_career_header_xml(mod.career_text.replace(
+                f'Name="{SUBMENU_WIDGET}"', 'Name="Renamed"'))
+        with self.assertRaises(BuildError):
+            validate_career_header_xml(mod.career_text.replace(
+                'WidgetName="header_SubMenuButton"', 'WidgetName="_Button0"'))
         rr = validate_rider_tab_xml(mod.rider_text)
         self.assertEqual(rr.tag, RIDER_XML_NAME)
         bad = mod.xml_text.replace('Name="Window_Group"', 'Name="Renamed"')
@@ -164,16 +175,19 @@ class NativeUITests(unittest.TestCase):
             files = vm.read_overlay(pak_path)
             modified = (Path(tmp) / "pcm_cxe_chk.modified.bin").read_bytes()
         self.assertEqual(set(meta["extra_files"]),
-                         {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH})
+                         {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
+                          CAREER_HEADER_XML_PATH})
         self.assertEqual(set(files),
-                         {DEFAULT_CDKE, XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH})
+                         {DEFAULT_CDKE, XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
+                          CAREER_HEADER_XML_PATH})
         self.assertEqual(files[XML_PAK_PATH], mod.xml_text.encode("utf8"))
         self.assertEqual(files[HEADER_XML_PATH], mod.header_text.encode("utf8"))
         self.assertEqual(files[RIDER_XML_PAK_PATH], mod.rider_text.encode("utf8"))
+        self.assertEqual(files[CAREER_HEADER_XML_PATH], mod.career_text.encode("utf8"))
         self.assertEqual(set(meta["hooks"]), {"0x3ea1ce", "0x3ea335", "0x3ea9ae",
                                               "0x434ab8", "0x224183", "0x2242a9",
                                               "0x3b38ec", "0x3b5f0f", "0x3b1db4",
-                                              "0x225ce3"})
+                                              "0x225ce3", "0x3f2d72"})
         self.assertTrue(all(h["kind"] == "wrap" for h in meta["hooks"].values()))
         self.assertTrue(all(h["trampoline"] for h in meta["hooks"].values()))
         # 条件钩子一律经 wrap 链尾重放原字节，绝不跳回被覆写的钩子入口
@@ -327,6 +341,30 @@ class NativeUITests(unittest.TestCase):
         f_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(fbody)
                    if b[0] == 0x0D]
         self.assertEqual(f_icall, [0x1B3FD1])
+
+        # 生涯页子导航入口块：查找 XML 里声明的 PCM26_SubEntry → 写文案 → 绑到 SystemBar
+        hbody = block_bytes("native_ui/header_submenu_entry")
+        self.assertEqual(_depths(hbody), (0, 0))
+        h_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(hbody)
+                 if b[0] == 0x0F]
+        self.assertEqual(h_ext, [371, 332, 490, 371])
+        h_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(hbody)
+                   if b[0] == 0x0D]
+        self.assertEqual(h_icall, [0x1B3FD1])
+        self.assertIn(bytes([0x04]) + struct.pack("<I", SUBMENU_CLICK_ID) + b"\x02\x7f\x00\x00",
+                      hbody)
+        # 非生涯头部（找不到 Widget）时直接跳链尾，不对空组件调方法
+        self.assertIn(bytes([0x15]), hbody)
+        for val in (SUBMENU_WIDGET, SUBMENU_SYSTEMBAR, SUBMENU_LABEL, "ButtonFitToText"):
+            self.assertIn(val, texts.values())
+        self.assertEqual(struct.unpack_from("<I", hbody, len(hbody) - 4)[0],
+                         int(meta["trampolines"]["@trampoline/3f2d72"]["base"], 16))
+
+        # 系统栏入口点击块同时识别 id 5 与子导航 id 81
+        mbody = block_bytes("native_ui/menu_entry_click")
+        self.assertEqual(_depths(mbody), (0, 0))
+        self.assertIn(bytes([0x04]) + struct.pack("<I", SUBMENU_CLICK_ID) + b"\x02\x7f\x00\x00",
+                      mbody)
 
         # 独立入口常量与系统栏按钮一致
         self.assertEqual(ENTRY_CLICK_ID, 5)
