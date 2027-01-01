@@ -62,7 +62,7 @@ class RiderRadarBuildTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<BI", self.code, jump), (0x14, trampoline))
         self.assertEqual(self.code[trampoline:trampoline + 10], bytes.fromhex("4aaf38000014fd303300"))
 
-    def test_five_rider_queries_write_only_private_env_keys(self):
+    def test_five_rider_queries_and_message_box(self):
         module = next(m for m in self.meta["modules"] if m["id"] == "rider_radar")
         self.assertEqual(module["patches"], [])
         self.assertEqual(module["blocks"], ["rider_radar/on_dashboard"])
@@ -78,7 +78,17 @@ class RiderRadarBuildTests(unittest.TestCase):
                 pos += 7
             self.assertEqual(self.code[pos], 0x01)
             pos += 1
-        self.assertEqual(pos, tail)
+        ops = [op for _, op in vm.decode_linear(self.code[pos:tail])]
+        posts = [op for op in ops if op.startswith(struct.pack("<BI", 0x0F, vm.EXT_GUI_POST))]
+        self.assertEqual(posts, [struct.pack("<BIH", 0x0F, vm.EXT_GUI_POST, n) for n in (4, 5)])
+        self.assertNotIn(struct.pack("<BI", 0x05, vm.STR_SET_RIDER_ID), ops)
+        self.assertEqual(ops.count(struct.pack("<BI", 0x05, vm.STR_NL)), 4)
+        self.assertEqual(ops.count(struct.pack("<BI", 0x05, vm.STR_COLON)), 5)
+        reads = [i for i, op in enumerate(ops) if op == struct.pack("<BIH", 0x0F, vm.EXT_GET_ENV, 1)]
+        for i, sid in zip(reads, module["sids"], strict=True):
+            self.assertEqual(ops[i - 1], struct.pack("<BI", 0x05, sid))
+            self.assertEqual(ops[i + 1], struct.pack("<BIH", 0x0F, vm.EXT_ATOI, 1))
+            self.assertEqual(ops[i + 2], struct.pack("<BIH", 0x0F, vm.EXT_ITOA, 1))
 
     def test_deterministic_rebuild(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,19 +105,19 @@ class RiderRadarConfigTests(unittest.TestCase):
         self.assertNotIn("rider_radar", DEFAULT_MODULES)
         module = create("rider_radar")
         self.assertIsInstance(module, RiderRadarModule)
-        self.assertEqual((module.rider_id, module.enabled), (5159, 1))
+        self.assertEqual((module.rider_id, module.enabled, module.show), (5159, 1, 1))
 
     def test_disabled_allocates_nothing(self):
-        self.path.write_text('{"rider_id": 1, "enabled": 0}', encoding="utf-8")
+        self.path.write_text('{"rider_id": 1, "enabled": 0, "show": 1}', encoding="utf-8")
         ctx = Mock()
         RiderRadarModule(self.path).build(ctx)
         self.assertEqual(ctx.mock_calls, [])
 
     def test_invalid_values_rejected(self):
-        for field, bounds in (("rider_id", (0, -1, 2**32)), ("enabled", (-1, 2))):
+        for field, bounds in (("rider_id", (0, -1, 2**32)), ("enabled", (-1, 2)), ("show", (-1, 2))):
             for value in (*bounds, True, False, 1.0, "1", None, [], {}):
                 with self.subTest(field=field, value=value):
-                    data = {"rider_id": 5159, "enabled": 1}
+                    data = {"rider_id": 5159, "enabled": 1, "show": 1}
                     data[field] = value
                     self.path.write_text(json.dumps(data), encoding="utf-8")
                     with self.assertRaises(BuildError):
@@ -117,10 +127,25 @@ class RiderRadarConfigTests(unittest.TestCase):
         with self.assertRaises(BuildError):
             RiderRadarModule(self.path)
         for text in ("{", "[]", "{}", "null", '{"rider_id": 1}', '{"enabled": 1}',
-                     '{"rider_id": 1, "enabled": 1, "extra": 0}',
-                     '{"rider_id": 1, "rider_id": 2, "enabled": 1}',
-                     '{"rider_id": 1, "enabled": 0, "enabled": 1}'):
+                     '{"rider_id": 1, "enabled": 1}',
+                     '{"rider_id": 1, "enabled": 1, "show": 1, "extra": 0}',
+                     '{"rider_id": 1, "rider_id": 2, "enabled": 1, "show": 1}',
+                     '{"rider_id": 1, "enabled": 0, "enabled": 1, "show": 1}',
+                     '{"rider_id": 1, "enabled": 1, "show": 1, "show": 0}'):
             with self.subTest(text=text):
                 self.path.write_text(text, encoding="utf-8")
                 with self.assertRaises(BuildError):
                     load_config(self.path)
+
+    def test_show_zero_does_not_emit_gui_post(self):
+        self.path.write_text('{"rider_id": 5159, "enabled": 1, "show": 0}', encoding="utf-8")
+        ctx = Mock()
+        ctx.alloc_pool.return_value = list(range(5))
+        ctx.block.return_value = vm.Asm()
+        RiderRadarModule(self.path).build(ctx)
+        ctx.set_text.assert_not_called()
+        ops = vm.decode_linear(ctx.block.return_value.finish(0))
+        calls = [struct.unpack_from("<I", op, 1)[0] for _, op in ops if op[0] == 0x0F]
+        self.assertEqual(calls.count(vm.EXT_SET_ENV), 5)
+        self.assertNotIn(vm.EXT_GET_ENV, calls)
+        self.assertNotIn(vm.EXT_GUI_POST, calls)

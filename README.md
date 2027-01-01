@@ -10,7 +10,7 @@
 | 派蒙助手发布包 | **v2.11**（2026-12-07，见 Releases；本地 `dist/` 为构建归档，不进仓库） |
 | 原生解约与谈判 Mod | **v1.4.0**（[专章](#独立新-mod个人模式原生解约与合同谈判-v140)，Release `nego-v1.4.0`，已实机验证） |
 | 经理模式赛季挑战 Mod | **v2.0.0**（Release `challenge-v2.0.0`，已实机验证） |
-| 超级 Mod 融合框架 | **v0.1**（默认 challenge + nego，另有 4 个可选原型；离线 185 项单测与双模块实机 E2E 通过；单一发布包已打包，尚未发布 GitHub Release） |
+| 超级 Mod 融合框架 | **v0.1**（默认 challenge + nego，另有 5 个可选原型；离线 195 项单测与双模块实机 E2E 通过；单一发布包已打包，尚未发布 GitHub Release） |
 | 适配游戏 | Steam Build **27476508**（Windows x64） |
 | 译文 | 5435 / 5560（97.8%），125 条刻意保留原样 |
 | 字体 | 四档图集（sma / nor / big / 4k），1671 个汉字 |
@@ -78,11 +78,11 @@
 
 > 所有新 Mod 都做成框架的一个模块，共用单一 `PCM.cxe` 载体，不再产出互斥独立 pak。总纲见 [`HANDOVER.md`](HANDOVER.md) §5.3、[`supermod/README.md`](supermod/README.md) 与 [`supermod/AUTHORING.md`](supermod/AUTHORING.md)。
 
-- **模块注册表**：模块只声明 `build(ctx)`，登记在 `supermod/modules/__init__.py`，框架按模块 id 排序装配。默认包 = `challenge` v2.0.0 + `nego` v1.4.0；另有 4 个 opt-in 原型（`config_tweak` 0.1.0 校验 `GAM_config` 6 个已核实整数列、`skill_assist` 0.1.0 只读 PComp 校验、`training_assist` 0.1.0 训练排程字符串编解码校验、`rider_radar` 0.1.0 只读 5 个车手状态 EXT 快照），除 `config_tweak` 外均不写库，用 `--module <名字>` 或 `--module all` 启用。
+- **模块注册表**：模块只声明 `build(ctx)`，登记在 `supermod/modules/__init__.py`，框架按模块 id 排序装配。默认包 = `challenge` v2.0.0 + `nego` v1.4.0；另有 5 个 opt-in 原型（`config_tweak` 0.1.0 校验 `GAM_config` 6 个已核实整数列、`skill_assist` 0.1.0 只读 PComp 校验、`training_assist` 0.1.0 训练排程字符串编解码校验、`rider_radar` 0.1.0 只读 5 个车手状态 EXT 并弹原生消息框显示、`rider_edit` 0.1.0 写 `DYN_cyclist` 5 对属性当前值/上限），`config_tweak`/`rider_edit` 写库、其余只读，用 `--module <名字>` 或 `--module all` 启用。
 - **统一资源分配器**：环境键 / 字符串槽从 `clean_env_pool` 的**全局游标**切片（1218 槽），撞号不可能；两个旧 Mod 各自从池第 0 位取造成 67 个 env 键重叠的问题就此消失。
 - **钩子链与冲突检测**：`wrap` 型包裹钩子自动成链（链尾蹦床重放原指令，`0x3330F8` 最多四环 challenge → config_tweak → skill_assist → training_assist）；`replace` 接管型独占（nego 的 4 个入口）；钩子/字节补丁区间重叠、原字节失配、字符串超长、线性解码错位、分支越界、函数序言被改，任一命中构建直接失败。
 - **共享服务层**：`supermod/services.py` 统一收件箱（`news_row`/`news_tag`）、年度哨兵（`sentinel_*`）、预算写入（`budget_set`）与 `db_sync`；challenge 模块已迁移，nego 仍有 3 处私有调用点待迁。
-- **当前状态**：全量 **185 项单测**通过（含 63 种模块组合构建、nego 独立构建器逐字节等价对照、安装器 PowerShell 中文路径演练）；默认双模块 `PCM26Super_P.pak`（`6746cd2e…80585d8`）多次构建一致；**实机 E2E 已通过**（`night_super`：经理模式仪表盘 + 个人模式多队续谈草稿恢复并落盘，0 新增 ASSERT）；本地单一发布包 `PCM26-Super-Mod-v0.1.0.zip` 已生成（`c1f5f764…`），**尚未发布 GitHub Release**。
+- **当前状态**：全量 **195 项单测**通过（含 127 种模块组合构建、nego 独立构建器逐字节等价对照、安装器 PowerShell 中文路径演练）；默认双模块 `PCM26Super_P.pak`（`6746cd2e…80585d8`）多次构建一致；**实机 E2E 已通过**（`night_super`：经理模式仪表盘 + 个人模式多队续谈草稿恢复并落盘，0 新增 ASSERT）；本地单一发布包 `PCM26-Super-Mod-v0.1.0.zip` 已生成（`c1f5f764…`），**尚未发布 GitHub Release**。
 
 ---
 
@@ -313,7 +313,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\New-Release.ps1 `
 ### 验证
 
 ```powershell
-# 全量单元测试（安装/卸载/回滚/恢复 + VM 语义解释器 + 超级 Mod 装配/注册表/组合矩阵，185 项）
+# 全量单元测试（安装/卸载/回滚/恢复 + VM 语义解释器 + 超级 Mod 装配/注册表/组合矩阵，195 项）
 PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 -m unittest discover -s tests
 
 # 超级 Mod 单一包（默认 challenge + nego）
@@ -353,7 +353,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 - **AI 驾驶为实验功能**：按键注入已验证有效，但策略在真实体力限制与强 AI 对手下不稳定，可能越骑越差；内存侧指令字段会被游戏每帧覆盖，无法直接改写。
 - 派蒙助手读取的存档字段随游戏版本变化，换版本后部分功能可能需要重新适配。
 - **原生解约与谈判 Mod**、**经理模式赛季挑战 Mod** 均锁定 **Build 27476508**；谈判窗口按钮标签使用原生通用词条（确定/是/否/取消），具体动作含义以窗口底部图例为准。
-- **两个独立 VM Mod 包目前互斥**（同覆盖 `PCM.cxe`）；**超级 Mod 融合框架 v0.1** 已通过双模块（challenge + nego）离线装配与实机 E2E，并已离线验证 6 个模块 63 种组合，但单一发布包尚未发布 GitHub Release；4 个 opt-in 原型（`config_tweak` / `skill_assist` / `training_assist` / `rider_radar`）尚未实机验证；nego 仍有 3 处私有调用点未迁共享服务层。
+- **两个独立 VM Mod 包目前互斥**（同覆盖 `PCM.cxe`）；**超级 Mod 融合框架 v0.1** 已通过双模块（challenge + nego）离线装配与实机 E2E，并已离线验证 7 个模块 127 种组合，但单一发布包尚未发布 GitHub Release；5 个 opt-in 原型（`config_tweak` / `skill_assist` / `training_assist` / `rider_radar` / `rider_edit`）尚未实机验证；nego 仍有 3 处私有调用点未迁共享服务层。
 
 ---
 

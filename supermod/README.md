@@ -12,11 +12,12 @@
 | `config_tweak` | 0.1.0 | opt-in 原型 | 校验 `GAM_config` 的 6 个整数列 |
 | `skill_assist` | 0.1.0 | opt-in 原型 | 只读 PComp 校验 |
 | `training_assist` | 0.1.0 | opt-in 原型 | 训练排程字符串编解码与配置校验 |
-| `rider_radar` | 0.1.0 | opt-in 原型 | 只读 5 个车手状态 EXT（疲劳/新鲜度/士气/人气/满意），写私有 env 键 |
+| `rider_radar` | 0.1.0 | opt-in 原型 | 只读 5 个车手状态 EXT（疲劳/新鲜度/士气/人气/满意），写私有 env 键；`show=1` 弹原生消息框显示 |
+| `rider_edit` | 0.1.0 | opt-in 原型 | 把配置车手的 5 属性当前值/上限（`charac_i_*`/`limit_i_*`）写为 0..85 |
 
 模块由 `supermod/modules/__init__.py` 的注册表集中登记（`DEFAULT_MODULES` / `registry()` / `create()` / `all_names()`）；`build_super.py` 查表加载。
 
-`build_super.py` 默认只构建前两个模块；`--module config_tweak|skill_assist|training_assist|rider_radar` 按需启用，`--module all` 构建全部六个模块（默认双模块 pak sha 仍为 `6746cd2e…80585d8`）。四个原型均不写库；启用后加入 `0x3330F8` 的 `wrap` 链，按模块 id 排序（challenge → config_tweak → rider_radar → skill_assist → training_assist）。
+`build_super.py` 默认只构建前两个模块；`--module config_tweak|skill_assist|training_assist|rider_radar|rider_edit` 按需启用，`--module all` 构建全部七个模块（默认双模块 pak sha 仍为 `6746cd2e…80585d8`）。启用后加入 `0x3330F8` 的 `wrap` 链，按模块 id 排序（challenge → config_tweak → rider_edit → rider_radar → skill_assist → training_assist）。其中 `config_tweak` 写 `GAM_config`、`rider_edit` 写 `DYN_cyclist` 属性，其余只读。
 
 ## 安装与卸载
 

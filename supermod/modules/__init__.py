@@ -11,6 +11,7 @@ def registry() -> dict:
     from .challenge import ChallengeModule
     from .config_tweak import ConfigTweakModule
     from .nego import NegoModule
+    from .rider_edit import RiderEditModule
     from .rider_radar import RiderRadarModule
     from .skill_assist import SkillAssistModule
     from .training_assist import TrainingAssistModule
@@ -22,6 +23,7 @@ def registry() -> dict:
         "skill_assist": SkillAssistModule,
         "training_assist": TrainingAssistModule,
         "rider_radar": RiderRadarModule,
+        "rider_edit": RiderEditModule,
     }
 
 

@@ -8,7 +8,7 @@
 超级 Mod = **一个 `PCM26Super_P.pak`**（覆盖 VM 脚本 `PCM.cxe`），取代互斥的独立包。
 
 - **默认包**（`build_super.py` 默认）：`challenge` v2.0.0（经理模式赛季挑战）+ `nego` v1.4.0（个人模式解约与合同谈判）。
-- **opt-in 原型**（默认包不含，需 `--module` 启用；四个中仅 `config_tweak` 写 `GAM_config`，其余只读）：`config_tweak`、`skill_assist`、`training_assist`、`rider_radar`。
+- **opt-in 原型**（默认包不含，需 `--module` 启用；`config_tweak` 写 `GAM_config`、`rider_edit` 写 `DYN_cyclist` 属性，其余只读）：`config_tweak`、`skill_assist`、`training_assist`、`rider_radar`、`rider_edit`。
 - 默认双模块 pak 的 SHA-256 为 `6746cd2ea319739b8a917a49f99dbec1b1e2d0d629d2f3483860a03dd80585d8`（多次构建一致）。
 
 ## 2. 安装 / 卸载
@@ -20,7 +20,7 @@
 
 注意：不要与其它覆盖 `PCM.cxe` 的脚本 Mod（如旧 `PCM26VmPoc_P.pak`）同时放进 `~mods`。
 
-## 3. 四个 opt-in 模块怎么用
+## 3. 五个 opt-in 模块怎么用
 
 共同点：在 `supermod/<模块名>.json` 改配置 → 用 `--module <名字>` 重新构建 → 把新的 `PCM26Super_P.pak` 放进 `~mods`。启用后在 `New_Main_Page_Dashboard` 的 `0x3330F8` `wrap` 钩子触发（进生涯/经理主页时；按模块 id 排序串成链）。
 
@@ -29,7 +29,8 @@
 | `config_tweak` | `supermod/config_tweak.json` | 把 `GAM_config`（表 `0x3BFF`）第 0 行的整数列改为指定档位（仅当值不同才写），随后 `DB_SYNC` | **是**（唯一写库的 opt-in） | 已验（见 §4） |
 | `skill_assist` | `supermod/skill_assist.json`：`{"snapshot_pcomp": 0/1}` | 个人车手单人模式（`IsInProCyclistSoloMode`）下把 `EXT 1271 GetProCyclistPcomp` 结果写入私有 env 键 | 否（只读） | 未单独验 |
 | `training_assist` | `supermod/training_assist.json`：`{"program": "B0000I0"}` | 校验排程编码合法，把总槽数写入私有 env 键 | 否（不写 `0xDA08`） | 未单独验 |
-| `rider_radar` | `supermod/rider_radar.json`：`{"rider_id": 5159, "enabled": 1}` | 对配置的车手 ID 调 5 个只读 EXT（`1145` 疲劳 / `1147` 新鲜度 / `1287` 士气 / `1034` 人气 / `856` 满意），结果写入 5 个私有 env 键 | 否（只读） | 未验（参数是车手 ID 属**假设**） |
+| `rider_radar` | `supermod/rider_radar.json`：`{"rider_id": 5159, "enabled": 1, "show": 1}` | 对配置的车手 ID 调 5 个只读 EXT（`1145` 疲劳 / `1147` 新鲜度 / `1287` 士气 / `1034` 人气 / `856` 满意），结果写入 5 个私有 env 键；`show=1` 时再弹原生消息框显示 5 个数值 | 否（只读） | 未验（参数是车手 ID 属**假设**） |
+| `rider_edit` | `supermod/rider_edit.json`：`{"rider_id": 5159, "charac_i_plain": 85, "limit_i_plain": 85}`（或数组多车手） | 进生涯主页时对配置车手按主键写 `DYN_cyclist` 的 `charac_i_*`（当前值）/`limit_i_*`（上限），值 0..85，不同才写，末尾 `DB_SYNC` | **是**（写车手属性列） | 未验 |
 
 ### config_tweak
 
@@ -56,8 +57,13 @@
 
 ### rider_radar
 
-- 配置 `rider_id`（正整数）+ `enabled`（0/1），`enabled=0` 时不占槽不挂钩。
+- 配置 `rider_id`（正整数）+ `enabled`（0/1）+ `show`（0/1；默认 1）。`enabled=0` 时不占槽不挂钩；`show=0` 只写环境键不弹框；`show=1` 在仪表盘写完后弹一个原生消息框（标签：疲劳/新鲜度/士气/人气/满意度）。
 - [直接] EXT 1145/1147/1287/1034 的编号与 argc=1 来自 `docs/NATIVE_RESEARCH_DIGEST.md` §3.2；[假设] 参数是车手 ID；[未解决] `856` 属经营类、`1034` 的返回是否适合按整数读，进游戏前需要确认。只读不写库。
+
+### rider_edit
+
+- 可配置 5 对列（列名↔选择器）：`charac_i_plain` `0xB22` / `limit_i_plain` `0xB24`、`charac_i_mountain` `0xB25` / `limit_i_mountain` `0xB27`、`charac_i_timetrial` `0xB2E` / `limit_i_timetrial` `0xB30`、`charac_i_sprint` `0xB34` / `limit_i_sprint` `0xB36`、`charac_i_hill` `0xB43` / `limit_i_hill` `0xB45`；值 0..85（先写上限、再写当前值）；浮点潜力 `0xBA1` 不写。
+- 行键：`IDcyclist`（`key` 模式 Join，`global[0x282]=1`），对不存在的车手行不创建。证据与未解决项见 `docs/NATIVE_RIDER_EDIT.md`。写后 `DB_SYNC`；**未解决**：车手资料页是否即时刷新（可能需重开车手页）。
 
 ### training_assist
 
@@ -77,7 +83,7 @@ PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 supermod/build_super.py --out buil
 ... --preset easy|standard|hard  --version 0.1.0  --pak-name PCM26Super_P.pak
 ```
 
-注册表在 `supermod/modules/__init__.py`（`DEFAULT_MODULES` / `registry()` / `create()` / `all_names()`）；`--module all` = challenge + nego + config_tweak + skill_assist + training_assist + rider_radar（六模块）。注意：`build/super-all-dist/PCM26Super_P.pak` 的 SHA-256 `102e1046…c4f` 是**加 `rider_radar` 之前的五模块旧包**，换模块后需重新构建。
+注册表在 `supermod/modules/__init__.py`（`DEFAULT_MODULES` / `registry()` / `create()` / `all_names()`）；`--module all` = challenge + nego + config_tweak + rider_edit + rider_radar + skill_assist + training_assist（七模块）。注意：`build/super-all-dist/PCM26Super_P.pak` 的 SHA-256 `102e1046…c4f` 是**加 `rider_radar`/`rider_edit` 之前的旧包**，换模块后需重新构建。
 
 ## 5. 实机验证清单（维护者照做）
 
@@ -105,7 +111,7 @@ PYTHONUTF8=1 .venv/Scripts/python.exe -X utf8 supermod/build_super.py --out buil
 
 ## 6. 已知限制
 
-- 四个 opt-in 原型中，`skill_assist` / `training_assist` / `rider_radar` 尚未单独实机；`config_tweak` 仅验过默认配置两列。`rider_radar` 的 EXT 参数语义是假设，上机前先确认。
+- 五个 opt-in 原型中，`skill_assist` / `training_assist` / `rider_radar` / `rider_edit` 尚未实机；`config_tweak` 仅验过默认配置两列。`rider_radar` 的 EXT 参数语义是假设、`rider_edit` 的行键是强推断，上机前先确认。
 - `config_tweak` 浮点列（`gene_f_*`）未解决、被拒绝；`training_assist`/`skill_assist` 未做任何写库。
 - nego 仍有 3 处私有调用点未迁共享服务层（`emit_news`、签约预算扣款、奖金记录）。
 - 尚未发布 GitHub Release；发布前建议补完「正常确认退出复验」与「opt-in 四原型各自实机」。

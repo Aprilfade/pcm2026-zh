@@ -8,7 +8,7 @@ from supermod import build_super, modules
 from supermod.core import ChkImage, Context, DEFAULT_PAK
 
 CHK = Path(__file__).resolve().parents[1] / "build" / "pcm_cxe_chk.bin"
-ALL_IDS = ("challenge", "nego", "config_tweak", "skill_assist", "training_assist", "rider_radar")
+ALL_IDS = ("challenge", "nego", "config_tweak", "skill_assist", "training_assist", "rider_radar", "rider_edit")
 
 
 class RegistryTests(unittest.TestCase):
@@ -55,6 +55,7 @@ class RegistryBuildTests(unittest.TestCase):
         self.assertEqual(meta["hooks"]["0x3330f8"]["chain"], [
             "challenge/on_dashboard",
             "config_tweak/on_dashboard",
+            "rider_edit/on_dashboard",
             "rider_radar/on_dashboard",
             "skill_assist/on_dashboard",
             "training_assist/on_dashboard",
