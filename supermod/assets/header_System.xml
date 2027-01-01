@@ -1,0 +1,152 @@
+<header_System>
+    <Gui_CComponent>
+        <Size X="1920" Y="30" />
+        <Children>
+            <Gui_CBitmap Name="Background_Image">
+                <Size X="1920" Y="30" />
+                <Color ChartColor="Black Main" />
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="white" />
+            </Gui_CBitmap>
+            <Gui_CBitmap Name="BackgroundDecor" >
+                <Sprite Single="1" Mapkit="" SpriteName=".\gui\Single\image\img_table_deco_f5.tga" />
+            </Gui_CBitmap>
+            <Gui_CCaption Name="ProfileName_Caption" Align="Right" Font="regular_14" Tag="ProfileName_Tag">
+                <Position X="1200" Y="-1" />
+                <Size X="460" Y="30" />
+                <States>
+                    <State StateName="ShowSystemBar" Hide="0" />
+                    <State StateName="HideSystemBar" Hide="1" />
+					<State StateName="HidePreference" PosX="1240" />
+					<State StateName="ShowPreference" PosX="1200" />
+                </States>
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Gui_CBitmap Name="Home">
+                <Position X="1720" Y="5" />
+                <States>
+                    <State StateName="Normal" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-home-n" />
+                    </State>
+                    <State StateName="Hovered" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-home-h" />
+                    </State>
+                    <State StateName="Pressed" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-home-p" />
+                    </State>
+                    <State StateName="Disabled" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-home-d" />
+                    </State>
+                    <State StateName="ShowSystemBar" Hide="0" />
+                    <State StateName="HideSystemBar" Hide="1" />
+					<State StateName="HidePreference" PosX="1760" />
+					<State StateName="ShowPreference" PosX="1720" />
+                </States>
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-home-n" />
+            </Gui_CBitmap>
+            <Gui_CBitmap Name="GameConfig">
+                <Position X="1760" Y="5" />
+                <Size X="20" Y="20" />
+                <States>
+                    <State StateName="Normal" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-n" />
+                    </State>
+                    <State StateName="Hovered" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-h" />
+                    </State>
+                    <State StateName="Pressed" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-p" />
+                    </State>
+                    <State StateName="Disabled" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-d" />
+                    </State>
+                    <State StateName="ShowSystemBar" Hide="0" />
+                    <State StateName="HideSystemBar" Hide="1" />
+					<State StateName="HidePreference" Hide="1" />
+					<State StateName="ShowPreference" Hide="0" />
+                </States>
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-n" />
+            </Gui_CBitmap>
+            <Gui_CBitmap Name="Settings">
+                <Position X="1800" Y="5" />
+                <States>
+                    <State StateName="Normal" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-settings-n" />
+                    </State>
+                    <State StateName="Hovered" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-settings-h" />
+                    </State>
+                    <State StateName="Pressed" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-settings-p" />
+                    </State>
+                    <State StateName="Disabled" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-settings-d" />
+                    </State>
+                    <State StateName="ShowSystemBar" Hide="0" />
+                    <State StateName="HideSystemBar" Hide="1" />
+                </States>
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-settings-n" />
+            </Gui_CBitmap>
+            <Gui_CBitmap Name="Help">
+                <Position X="1840" Y="5" />
+                <States>
+                    <State StateName="Normal" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-help-n" />
+                    </State>
+                    <State StateName="Hovered" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-help-h" />
+                    </State>
+                    <State StateName="Pressed" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-help-p" />
+                    </State>
+                    <State StateName="Disabled" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-help-d" />
+                    </State>
+                    <State StateName="ShowSystemBar" Hide="0" />
+                    <State StateName="HideSystemBar" Hide="1" />
+                </States>
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-help-n" />
+            </Gui_CBitmap>
+            <Gui_CBitmap Name="Quit">
+                <Position X="1880" Y="5" />
+                <States>
+                    <State StateName="Normal" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-quit-n" />
+                    </State>
+                    <State StateName="Hovered" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-quit-h" />
+                    </State>
+                    <State StateName="Pressed" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-quit-p" />
+                    </State>
+                    <State StateName="Disabled" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-quit-d" />
+                    </State>
+                    <State StateName="ShowSystemBar" Hide="0" />
+                    <State StateName="HideSystemBar" Hide="1" />
+                </States>
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-quit-n" />
+            </Gui_CBitmap>
+            <Gui_CBitmap Name="PCM26_Entry">
+                <Position X="1680" Y="5" />
+                <Size X="20" Y="20" />
+                <States>
+                    <State StateName="Normal" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-n" />
+                    </State>
+                    <State StateName="Hovered" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-h" />
+                    </State>
+                    <State StateName="Pressed" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-p" />
+                    </State>
+                    <State StateName="Disabled" Hide="0">
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-d" />
+                    </State>
+                    <State StateName="ShowSystemBar" Hide="0" />
+                    <State StateName="HideSystemBar" Hide="1" />
+                </States>
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="btn-system-preferences-n" />
+            </Gui_CBitmap>
+        </Children>
+    </Gui_CComponent>
+</header_System>

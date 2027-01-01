@@ -14,19 +14,21 @@
             <Gui_CComponent Name="Window_Group">
                 <Position X="0" Y="50" />
                 <Size X="1189" Y="640" />
+                <States>
+                    <State StateName="Normal" Hide="0" />
+                    <State StateName="PCM26Hidden" Hide="1" />
+                </States>
             </Gui_CComponent>
-            <Widget WidgetName="_Button0" Name="Default_Button">
-                <Position X="580" Y="710" />
-                <Size X="210" Y="30" />
-            </Widget>
-            <Widget WidgetName="_Button0" Name="Cancel_Button">
-                <Position X="800" Y="710" />
-                <Size X="160" Y="30" />
-            </Widget>
-            <Widget WidgetName="_Button1" Name="Save_Button">
-                <Position X="970" Y="710" />
-                <Size X="210" Y="30" />
-            </Widget>
+            <Gui_CCaption Name="PCM26_Hero_Caption" Align="TopLeft" Font="bold_14" Tag="PCM26_Hero_Tag">
+                <Position X="40" Y="120" />
+                <Size X="1120" Y="40" />
+                <TextColor ChartColor="LightYellow Dark" />
+            </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_Detail_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_Detail_Tag">
+                <Position X="40" Y="175" />
+                <Size X="1120" Y="80" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
             <Gui_CBitmap Name="PCM26_Separator_Image">
                 <Position X="20" Y="760" />
                 <Size X="1160" Y="1" />
@@ -42,6 +44,18 @@
                 <Size X="1160" Y="70" />
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
+            <Widget WidgetName="_Button0" Name="Default_Button">
+                <Position X="580" Y="710" />
+                <Size X="210" Y="30" />
+            </Widget>
+            <Widget WidgetName="_Button0" Name="Cancel_Button">
+                <Position X="800" Y="710" />
+                <Size X="160" Y="30" />
+            </Widget>
+            <Widget WidgetName="_Button1" Name="Save_Button">
+                <Position X="970" Y="710" />
+                <Size X="210" Y="30" />
+            </Widget>
         </Children>
     </Gui_CComponent>
 </PCM26NativePage>
