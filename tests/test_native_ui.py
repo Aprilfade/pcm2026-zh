@@ -29,7 +29,9 @@ from supermod.modules.native_ui import (
     XML_NAME, XML_PAK_PATH, NativeUIModule, validate_career_header_xml,
     validate_header_xml, validate_multiplayer_header_xml,
     validate_rider_tab_xml, validate_xml,
-    NEGO_BUTTON_NAME, NEGO_CLICK_ID, NEGO_ENV_KEYS, NEGO_PAGE_MODE, NEGO_TEXTS,
+    DB_COL_OFFER_CYCLIST, DB_COL_OFFER_STATUS,
+    NEGO_BUTTON_NAME, NEGO_BUTTON_SIGNED_LABEL, NEGO_CLICK_ID, NEGO_ENV_KEYS,
+    NEGO_PAGE_MODE, NEGO_TEXTS,
     RET_CONTRACT_CLICK, SITE_CONTRACT_BIND, SITE_CONTRACT_CLICK, validate_contract_xml,
 )
 
@@ -553,6 +555,19 @@ class NativeUITests(unittest.TestCase):
         self.assertIn(990, cc_ext)      # 工资诉求
         self.assertIn(802, cc_ext)      # 耐心
         self.assertIn(490, cc_ext)      # Gui_Post DisplayDialBox
+        # v0.9.2 P0 重复签约拦截：Join(0xA01) + Join_iFind + Join(0xA03) + Join_iGet，
+        # 命中 status=4 时把按钮文案改成「该车手已签约」并直接返回，不弹谈判桌
+        self.assertEqual(cc_ext.count(218), 2)
+        self.assertEqual(cc_ext.count(235), 1)
+        self.assertEqual(cc_ext.count(239), 1)
+        self.assertEqual(cc_ext.count(371), 2)
+        self.assertEqual(cc_ext.count(332), 2)
+        for col in (DB_COL_OFFER_CYCLIST, DB_COL_OFFER_STATUS):
+            self.assertIn(bytes([0x04]) + struct.pack("<I", col) + b"\x02\x7f\x00\x00",
+                          cclick_body)
+        self.assertIn(bytes([0x04]) + struct.pack("<I", 4) + b"\x02\x7f\x00\x00",
+                      cclick_body)
+        self.assertIn(NEGO_BUTTON_SIGNED_LABEL, texts.values())
         cc_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cclick_body)
                     if b[0] == 0x0D]
         self.assertEqual(cc_icall, [0x43AD56])   # GetCurrentPage
@@ -563,7 +578,8 @@ class NativeUITests(unittest.TestCase):
                          int(meta["trampolines"]["@trampoline/3a3664"]["base"], 16))
         # 谈判文案 / env 键字面量进字符串槽
         for key in ("nego_title", "nego_msg0", "nego_msg1", "nego_msg2", "nego_msg3",
-                    "nego_msg4", "nego_msg5", "btn_submit", "btn_sign", "btn_signed",
+                    "nego_msg4", "nego_msg5", "nego_signed_hint", "btn_submit",
+                    "btn_sign", "btn_signed",
                     "btn_wage_down", "btn_wage_up",
                     "btn_years_down", "btn_years_up", "btn_role_next"):
             self.assertIn(NEGO_TEXTS[key], texts.values())

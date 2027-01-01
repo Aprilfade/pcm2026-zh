@@ -258,6 +258,7 @@ CONTRACT_XML_SOURCE = Path(__file__).resolve().parents[1] / "assets" / f"{CONTRA
 NEGO_BUTTON_NAME = "PCM26_NegoButton"
 NEGO_BUTTON_TAG = "ButtonText_Tag"
 NEGO_BUTTON_LABEL = "PCM26 还价"
+NEGO_BUTTON_SIGNED_LABEL = "该车手已签约"   # v0.9.2 P0：已签约(status=4)时拒绝再开谈判桌
 NEGO_CLICK_ID = 82
 NEGO_PAGE_MODE = 2          # page_mode 的第三态：续约谈判桌
 
@@ -292,6 +293,7 @@ NEGO_TEXTS = {
     "nego_msg3": "谈判破裂：对方失去耐心。",
     "nego_msg4": "已签约落盘：合同已写入存档。",
     "nego_msg5": "签约失败：未能创建或写入报价行。",
+    "nego_signed_hint": NEGO_BUTTON_SIGNED_LABEL,
     "nego_ask": "对方要价：",
     "nego_pat": " · 诚意还剩：",
     "nego_round_unit": " 回合",
@@ -579,7 +581,7 @@ def validate_contract_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.9.1"
+    version = "0.9.2"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -1724,7 +1726,9 @@ class NativeUIModule(Module):
         cbind.label("skip")
         ctx.handler(ctx.hook_site(SITE_CONTRACT_BIND[0], SITE_CONTRACT_BIND[1], kind="wrap"), cbind)
 
-        # 12) TabRiders_ContractPanel_OnClickId: click id 82 → 初始化谈判态并弹独立页
+        # 12) TabRiders_ContractPanel_OnClickId: click id 82 →
+        #     先查 0xAFF 报价行状态，已签约（0xA03 == 4）则拒绝再开谈判桌并把
+        #     按钮文案改为「该车手已签约」（P0 防重复 SignContract）；否则初始化谈判态弹独立页。
         cclick = ctx.block("contract_nego_click")
         vm.if_eq(cclick, lambda a: a.val(0), NEGO_CLICK_ID, "ours")
         cclick.jmp_label("skip")
@@ -1739,6 +1743,47 @@ class NativeUIModule(Module):
             x.frame(2)
             x.imm(0)
             x.raw(b"\x27\x1b")
+
+        def set_nego_button_text(x, text_sid):
+            """this(slot[1]) 树内找 PCM26_NegoButton → 写按钮文案。"""
+            x.frame(1)
+            x.string(nego_btn_name_sid)
+            x.call(EXT_COMPONENT_FIND, 2)
+            x.string(nego_btn_tag_sid)
+            x.string(text_sid)
+            x.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            x.pop()
+
+        def emit_offer_id(x):
+            x.glob(DB_ROOT_SLOT)
+            x.imm(DB_COL_OFFER_CYCLIST)
+            x.call(EXT_JOIN, 2)
+            x.imm(1)
+            emit_data_rider(x)
+            x.call(EXT_JOIN_I_FIND, 3)      # 未命中 -1，无 Join 0，命中 >=1
+
+        def emit_offer_status(x):
+            x.glob(DB_ROOT_SLOT)
+            x.imm(DB_COL_OFFER_STATUS)
+            x.call(EXT_JOIN, 2)
+            x.imm(1)
+            x.val(0)                         # slot[0] = offerId（id 已判定，可复用）
+            x.call(EXT_JOIN_I_GET, 3)
+
+        # header_arg=3 → 帧内仅 slot 0..2 可用，复用 slot[0] 存 offerId，不越界
+        emit_offer_id(cclick)
+        cclick.store(0)
+        vm.if_ge(cclick, lambda a: a.val(0), lambda a: a.imm(1), "chk_status")
+        cclick.jmp_label("open_nego")
+        cclick.label("chk_status")
+        vm.if_eq(cclick, emit_offer_status, 4, "already_signed")
+        cclick.jmp_label("open_nego")
+        cclick.label("already_signed")
+        set_nego_button_text(cclick, nego_lit["nego_signed_hint"])
+        cclick.jmp(RET_CONTRACT_CLICK)
+        cclick.label("open_nego")
+        # 还原按钮文案，避免同一面板实例上一位已签约车手留下的提示残留
+        set_nego_button_text(cclick, nego_btn_label_sid)
 
         vm.env_set_int(cclick, nego_keys["pcm26_nego_rider"], emit_data_rider)
         vm.env_set_int(cclick, page_mode_key, lambda a: a.imm(NEGO_PAGE_MODE))
