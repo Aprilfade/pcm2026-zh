@@ -10,7 +10,7 @@ from supermod import build_super, vm_asm as vm
 from supermod.core import ChkImage, Context, DEFAULT_CDKE, DEFAULT_PAK
 
 CHK = Path(__file__).resolve().parents[1] / "build" / "pcm_cxe_chk.bin"
-ALL_IDS = ["challenge", "config_tweak", "nego", "skill_assist", "training_assist"]
+ALL_IDS = ["challenge", "config_tweak", "nego", "rider_radar", "skill_assist", "training_assist"]
 DEFAULT_SHA256 = "6746cd2ea319739b8a917a49f99dbec1b1e2d0d629d2f3483860a03dd80585d8"
 
 
@@ -53,6 +53,7 @@ class AllModulesTests(unittest.TestCase):
         self.assertEqual(hook["chain"], [
             "challenge/on_dashboard",
             "config_tweak/on_dashboard",
+            "rider_radar/on_dashboard",
             "skill_assist/on_dashboard",
             "training_assist/on_dashboard",
         ])

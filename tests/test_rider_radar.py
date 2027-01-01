@@ -1,0 +1,126 @@
+"""Offline checks for the opt-in rider radar and dashboard wrap chain."""
+import json
+import struct
+import tempfile
+import unittest
+from itertools import combinations
+from pathlib import Path
+from unittest.mock import Mock
+
+from supermod import vm_asm as vm
+from supermod.core import BuildError, ChkImage, Context, DEFAULT_CDKE, DEFAULT_PAK
+from supermod.modules import DEFAULT_MODULES, create
+from supermod.modules.challenge import ChallengeModule
+from supermod.modules.nego import NegoModule
+from supermod.modules.rider_radar import RiderRadarModule, load_config
+
+CHK = Path(__file__).resolve().parents[1] / "build" / "pcm_cxe_chk.bin"
+
+
+def _build(image, out):
+    ctx = Context(image)
+    for module in (ChallengeModule(), NegoModule(), RiderRadarModule()):
+        ctx.begin(module)
+        module.build(ctx)
+        ctx.end()
+    ctx.assemble(out, version="test")
+    return json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+
+
+@unittest.skipUnless(CHK.is_file(), "needs local pcm_cxe_chk.bin")
+class RiderRadarBuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        cls.image = ChkImage(CHK.read_bytes())
+        cls.meta = _build(cls.image, cls.out)
+        cls.overlay = vm.read_overlay(cls.out / DEFAULT_PAK)
+        cls.code = vm.unwrap_cxe(cls.overlay[DEFAULT_CDKE])[vm.CODE_BASE:]
+
+    def test_three_modules_in_one_pak_with_disjoint_pools(self):
+        self.assertEqual(list(self.out.glob("*.pak")), [self.out / DEFAULT_PAK])
+        self.assertEqual(list(self.overlay), [DEFAULT_CDKE])
+        pools = {m["id"]: set(m["sids"]) for m in self.meta["modules"]}
+        self.assertEqual(set(pools), {"challenge", "nego", "rider_radar"})
+        self.assertEqual(len(pools["rider_radar"]), 5)
+        for left, right in combinations(pools, 2):
+            with self.subTest(left=left, right=right):
+                self.assertTrue(pools[left] and pools[right])
+                self.assertTrue(pools[left].isdisjoint(pools[right]))
+
+    def test_dashboard_wrap_chain_and_trampoline(self):
+        hook = self.meta["hooks"]["0x3330f8"]
+        self.assertEqual(hook["kind"], "wrap")
+        self.assertEqual(hook["chain"], ["challenge/on_dashboard", "rider_radar/on_dashboard"])
+        jump = 0x3330F8
+        for name in hook["chain"]:
+            block = self.meta["blocks"][name]
+            base = int(block["base"], 16)
+            self.assertEqual(struct.unpack_from("<BI", self.code, jump), (0x14, base))
+            jump = base + block["size"] - 5
+        trampoline = int(hook["trampoline"], 16)
+        self.assertEqual(struct.unpack_from("<BI", self.code, jump), (0x14, trampoline))
+        self.assertEqual(self.code[trampoline:trampoline + 10], bytes.fromhex("4aaf38000014fd303300"))
+
+    def test_five_rider_queries_write_only_private_env_keys(self):
+        module = next(m for m in self.meta["modules"] if m["id"] == "rider_radar")
+        self.assertEqual(module["patches"], [])
+        self.assertEqual(module["blocks"], ["rider_radar/on_dashboard"])
+        block = self.meta["blocks"]["rider_radar/on_dashboard"]
+        pos = int(block["base"], 16)
+        tail = pos + block["size"] - 5
+        for sid, ext in zip(module["sids"], (1145, 1147, 1287, 1034, 856), strict=True):
+            self.assertEqual(struct.unpack_from("<BI", self.code, pos), (0x05, sid))
+            self.assertEqual(struct.unpack_from("<BII", self.code, pos + 5), (0x04, 5159, 0x7F02))
+            pos += 14
+            for call, argc in ((ext, 1), (vm.EXT_ITOA, 1), (vm.EXT_SET_ENV, 2)):
+                self.assertEqual(struct.unpack_from("<BIH", self.code, pos), (0x0F, call, argc))
+                pos += 7
+            self.assertEqual(self.code[pos], 0x01)
+            pos += 1
+        self.assertEqual(pos, tail)
+
+    def test_deterministic_rebuild(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            self.assertEqual(_build(self.image, out), self.meta)
+            self.assertEqual((out / DEFAULT_PAK).read_bytes(), (self.out / DEFAULT_PAK).read_bytes())
+
+
+class RiderRadarConfigTests(unittest.TestCase):
+    def setUp(self):
+        self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "config.json"
+
+    def test_registered_opt_in_defaults(self):
+        self.assertNotIn("rider_radar", DEFAULT_MODULES)
+        module = create("rider_radar")
+        self.assertIsInstance(module, RiderRadarModule)
+        self.assertEqual((module.rider_id, module.enabled), (5159, 1))
+
+    def test_disabled_allocates_nothing(self):
+        self.path.write_text('{"rider_id": 1, "enabled": 0}', encoding="utf-8")
+        ctx = Mock()
+        RiderRadarModule(self.path).build(ctx)
+        self.assertEqual(ctx.mock_calls, [])
+
+    def test_invalid_values_rejected(self):
+        for field, bounds in (("rider_id", (0, -1, 2**32)), ("enabled", (-1, 2))):
+            for value in (*bounds, True, False, 1.0, "1", None, [], {}):
+                with self.subTest(field=field, value=value):
+                    data = {"rider_id": 5159, "enabled": 1}
+                    data[field] = value
+                    self.path.write_text(json.dumps(data), encoding="utf-8")
+                    with self.assertRaises(BuildError):
+                        load_config(self.path)
+
+    def test_invalid_file_or_fields_rejected(self):
+        with self.assertRaises(BuildError):
+            RiderRadarModule(self.path)
+        for text in ("{", "[]", "{}", "null", '{"rider_id": 1}', '{"enabled": 1}',
+                     '{"rider_id": 1, "enabled": 1, "extra": 0}',
+                     '{"rider_id": 1, "rider_id": 2, "enabled": 1}',
+                     '{"rider_id": 1, "enabled": 0, "enabled": 1}'):
+            with self.subTest(text=text):
+                self.path.write_text(text, encoding="utf-8")
+                with self.assertRaises(BuildError):
+                    load_config(self.path)

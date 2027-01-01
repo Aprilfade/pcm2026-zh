@@ -8,7 +8,7 @@ from supermod.build_super import load_modules
 from supermod.core import ChkImage, Context
 
 CHK = Path(__file__).resolve().parents[1] / "build" / "pcm_cxe_chk.bin"
-ALL_IDS = ["challenge", "config_tweak", "nego", "skill_assist", "training_assist"]
+ALL_IDS = ["challenge", "config_tweak", "nego", "rider_radar", "skill_assist", "training_assist"]
 
 
 @unittest.skipUnless(CHK.is_file(), "needs local pcm_cxe_chk.bin")
