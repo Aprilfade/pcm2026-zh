@@ -1,0 +1,47 @@
+<PCM26NativePage>
+    <Gui_CComponent>
+        <Size X="1200" Y="900" />
+        <Children>
+            <Gui_CBitmap Name="Settings_Image">
+                <Position X="20" Y="7" />
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="icon-premenu-settings" />
+            </Gui_CBitmap>
+            <Gui_CCaption Name="Title1_Caption" Align="Center" Font="light_22" Tag="Title1_Tag">
+                <Position X="50" Y="0" />
+                <Size X="1100" Y="42" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Gui_CComponent Name="Window_Group">
+                <Position X="0" Y="50" />
+                <Size X="1189" Y="640" />
+            </Gui_CComponent>
+            <Widget WidgetName="_Button0" Name="Default_Button">
+                <Position X="580" Y="710" />
+                <Size X="210" Y="30" />
+            </Widget>
+            <Widget WidgetName="_Button0" Name="Cancel_Button">
+                <Position X="800" Y="710" />
+                <Size X="160" Y="30" />
+            </Widget>
+            <Widget WidgetName="_Button1" Name="Save_Button">
+                <Position X="970" Y="710" />
+                <Size X="210" Y="30" />
+            </Widget>
+            <Gui_CBitmap Name="PCM26_Separator_Image">
+                <Position X="20" Y="760" />
+                <Size X="1160" Y="1" />
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="separator-1px-header" />
+            </Gui_CBitmap>
+            <Gui_CCaption Name="PCM26_Title_Caption" Align="TopLeft" Font="bold_14" Tag="PCM26_Title_Tag">
+                <Position X="20" Y="775" />
+                <Size X="1160" Y="30" />
+                <TextColor ChartColor="LightYellow Dark" />
+            </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_Body_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_Body_Tag">
+                <Position X="20" Y="810" />
+                <Size X="1160" Y="70" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+        </Children>
+    </Gui_CComponent>
+</PCM26NativePage>

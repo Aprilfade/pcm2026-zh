@@ -1,0 +1,15 @@
+CHK SHA-256 OK: 3a5c8b49ecdc35830886f4d56d00854c1730343e26b8d8b0012e7a6f5c53648b
+函数 OptionMenu_NewTabAccessibility VM 0x22984F / CHK 0x31ABCF .. 0x31AD45
+脚本来源: E:\Jenkins\workspace\Cyc26\PCMBuild\Prj\PCM\ThirdParty\Core\dev/Scripts/dialboxes/OptionMenu/OptionMenu.cnc (line 1072)
+标题构造+挂载整块 VM 0x2298BD-0x2298EB (46B) CHK 0x31AC3D-0x31AC6B 全代码唯一性命中=1
+短锚点 VM 0x2298C2-0x2298DB (25B) CHK 0x31AC42-0x31AC5B 全代码唯一性命中=1
+栈深核对 VM 0x2298BD: 期望 0, 模拟 0
+栈深核对 VM 0x2298EC: 期望 0, 模拟 0
+栈深核对 VM 0x229972: 期望 0, 模拟 0
+栈深核对 VM 0x2299A6: 期望 0, 模拟 0
+审计调用数=25 白名单外=0
+本地化 ID 19072 (global 0x87d): ('Daltonism', '色盲')
+本地化 ID 4594 (global 0x1665): ('GlobalConfig', '画质预设')
+本地化 ID 4604 (global 0x1661): ('Details', '细节')
+本地化 ID 1677 (global 0x196e): ('Difficulte', '难度')
+本地化 ID 1047 (global 0x1a63): ('Preferences', '偏好')

@@ -2,8 +2,8 @@
 
 用法：
     python supermod/build_super.py --out build/super-dist [--module NAME ...] [--preset hard]
-    --module 可重复：challenge、nego（默认这两项）、config_tweak、skill_assist、training_assist。
-    --module all 启用全部五个模块。
+    --module 可重复：challenge、nego（默认这两项）、config_tweak、skill_assist、training_assist、
+    rider_radar、rider_edit；native_ui 为实验性原生 GUI 页面，仅显式选中时装入，不进 all。
 """
 from __future__ import annotations
 
@@ -54,7 +54,17 @@ def main():
         ctx.begin(m)
         m.build(ctx)
         ctx.end()
-    meta = ctx.assemble(args.out, version=args.version, pak_name=args.pak_name)
+    extra_files: dict[str, bytes] = {}
+    for m in modules:
+        getter = getattr(m, "pak_files", None)
+        if getter is None:
+            continue
+        for path, blob in getter().items():
+            if path in extra_files and extra_files[path] != blob:
+                raise SystemExit(f"多个模块提供不同内容的附加资源: {path}")
+            extra_files[path] = blob
+    meta = ctx.assemble(args.out, version=args.version, pak_name=args.pak_name,
+                        extra_files=extra_files)
     print(json.dumps({k: meta[k] for k in ("pak_name", "pak_sha256", "version", "appended_bytes",
                                            "hooks", "patches")}, indent=2, ensure_ascii=False))
 

@@ -281,7 +281,8 @@ class Context:
 
     # ---- assembly ----------------------------------------------------------
     def assemble(self, out_dir: Path, version: str = "0.1.0", pak_name: str = DEFAULT_PAK,
-                 module_list: list[str] | None = None) -> dict:
+                 module_list: list[str] | None = None,
+                 extra_files: dict[str, bytes] | None = None) -> dict:
         image = self.image
         original = image.data
         modified = bytearray(original)
@@ -341,8 +342,11 @@ class Context:
 
         # 5) 写钩子与补丁
         for site in self.sites.values():
+            jump = bytes([0x14]) + struct.pack("<I", bases[site.handlers[0]])
+            if len(jump) > len(site.expect):
+                raise BuildError(f"钩子 0x{site.offset:x} 空间不足")
             code[site.offset:site.offset + len(site.expect)] = (
-                bytes([0x14]) + struct.pack("<I", bases[site.handlers[0]]))
+                jump + bytes([0x01]) * (len(site.expect) - len(jump)))
         for p in self.patches:
             if p["kind"] == "bytes":
                 raw = bytes.fromhex(p["new"])
@@ -398,9 +402,19 @@ class Context:
         (out_dir / "pcm_cxe_chk.modified.bin").write_bytes(bytes(out))
         cxe = wrap_cxe(bytes(out), 9)
         pak_path = out_dir / pak_name
-        pak_sha = build_pak(pak_path, {DEFAULT_CDKE: cxe})
-        if read_overlay(pak_path)[DEFAULT_CDKE] != cxe:
+        pak_files = {DEFAULT_CDKE: cxe}
+        if extra_files:
+            for name, blob in extra_files.items():
+                if name == DEFAULT_CDKE or not name.startswith("PCM/Content/"):
+                    raise BuildError(f"非法附加资源路径: {name}")
+                pak_files[name] = blob
+        pak_sha = build_pak(pak_path, pak_files)
+        overlay = read_overlay(pak_path)
+        if overlay[DEFAULT_CDKE] != cxe:
             raise BuildError("pak 回读不一致")
+        for name, blob in (extra_files or {}).items():
+            if overlay.get(name) != blob:
+                raise BuildError(f"附加资源回读不一致: {name}")
         mods = module_list or list(self.module_meta)
         meta = {
             "pak_name": pak_name,
@@ -412,6 +426,7 @@ class Context:
             "modified_chk_sha256": hashlib.sha256(bytes(out)).hexdigest(),
             "supported_steam_buildid": SUPPORTED_STEAM_BUILDID,
             "insns": len(rows),
+            "extra_files": sorted(extra_files or {}),
             "blocks": {k: dict(base=hex(bases[k]), size=sizes[k]) for k in order},
             "trampolines": {k: dict(base=hex(bases[k]), site=hex(self.sites[int(k.split('/')[1], 16)].offset))
                             for k in tramp_order},

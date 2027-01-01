@@ -1,6 +1,8 @@
 """内置模块：由现有独立构建器适配而来。"""
 
 DEFAULT_MODULES = ("challenge", "nego")
+# 实验性原生 GUI 页面模块：只允许 --module native_ui 显式启用，不进 all
+EXPERIMENTAL_MODULES = ("native_ui",)
 
 
 class UnknownModuleError(KeyError):
@@ -10,6 +12,7 @@ class UnknownModuleError(KeyError):
 def registry() -> dict:
     from .challenge import ChallengeModule
     from .config_tweak import ConfigTweakModule
+    from .native_ui import NativeUIModule
     from .nego import NegoModule
     from .rider_edit import RiderEditModule
     from .rider_radar import RiderRadarModule
@@ -20,6 +23,7 @@ def registry() -> dict:
         "challenge": lambda preset=None: ChallengeModule(preset=preset),
         "nego": NegoModule,
         "config_tweak": ConfigTweakModule,
+        "native_ui": NativeUIModule,
         "skill_assist": SkillAssistModule,
         "training_assist": TrainingAssistModule,
         "rider_radar": RiderRadarModule,
@@ -35,4 +39,4 @@ def create(name: str, preset: str | None = None):
 
 
 def all_names() -> tuple[str, ...]:
-    return tuple(registry())
+    return tuple(n for n in registry() if n not in EXPERIMENTAL_MODULES)
