@@ -12,11 +12,17 @@ from supermod.core import BuildError, ChkImage, Context, DEFAULT_CDKE
 from supermod.modules.native_ui import (
     ALLOWED_TAGS, CUSTOM_NAMES, ENTRY_CLICK_ID, ENTRY_COMPONENT,
     EXT_BUILD_COMPONENT, EXT_GET_DATA, EXT_GET_THIS, HEADER_XML_PATH, OUR_DIALBOX_ID,
-    REQUIRED_NAMES, RET_RIDER_CLICK, RET_RIDER_SELECT, RIDER_BUTTON_NAME, RIDER_CAPTIONS,
-    RIDER_CLICK_ID, RIDER_MODE_KEY, RIDER_TAB_INDEX, RIDER_TEXTS, RIDER_XML_NAME,
-    RIDER_XML_PAK_PATH, SITE_MENU_CLICK, SITE_NEW_DIALBOX, SITE_RIDER_CLICK,
-    SITE_RIDER_SELECT, SITE_RIDER_TAB, SITE_SYS_BTN, SITE_SYS_COMP, SITE_TITLE_CAPTIONS,
-    SITE_XML_CHOICE, XML_NAME, XML_PAK_PATH, NativeUIModule, validate_header_xml,
+    PAGE_BUTTON_NAME, PAGE_CLICK_ID, PAGE_DETAIL_TEXTS, PAGE_MODE_KEY,
+    REQUIRED_NAMES, RET_PAGE_CLICK, RET_RIDER_CLICK, RET_RIDER_SELECT,
+    RIDER_BUTTON2_NAME, RIDER_BUTTON3_NAME, RIDER_BUTTON4_NAME, RIDER_BUTTON_NAME,
+    RIDER_BUTTON_NAMES, RIDER_CAPTIONS, RIDER_CLICK_ID, RIDER_CLICK_ID_OVERVIEW,
+    RIDER_CLICK_ID_PAGE, RIDER_CLICK_ID_TAB7, RIDER_MODE_KEY,
+    RIDER_ORIGINAL_TAB_CONTRACT, RIDER_ORIGINAL_TAB_OVERVIEW, RIDER_TAB_INDEX,
+    RIDER_TEXTS, RIDER_XML_NAME, RIDER_XML_PAK_PATH, SITE_MENU_CLICK,
+    SITE_NEW_DIALBOX, SITE_PAGE_CLICK, SITE_RIDER_CLICK,
+    SITE_RIDER_SELECT, SITE_RIDER_TAB, SITE_SYS_BTN, SITE_SYS_COMP,
+    SITE_TITLE_CAPTIONS, SITE_XML_CHOICE, XML_NAME, XML_PAK_PATH,
+    NativeUIModule, validate_header_xml,
     validate_rider_tab_xml, validate_xml,
 )
 
@@ -25,7 +31,7 @@ CHK = ROOT / "build" / "pcm_cxe_chk.bin"
 
 SITES = (SITE_SYS_COMP, SITE_SYS_BTN, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
          SITE_XML_CHOICE, SITE_TITLE_CAPTIONS, SITE_RIDER_TAB, SITE_RIDER_SELECT,
-         SITE_RIDER_CLICK)
+         SITE_RIDER_CLICK, SITE_PAGE_CLICK)
 
 # 业务数据写调用（519 仅写私有 env 路由标记，490 仅投递原生 Gui_Post）
 WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 177,
@@ -109,15 +115,35 @@ class NativeUITests(unittest.TestCase):
             self.assertIn(f'Name="{name}"', mod.rider_text)
             self.assertIn(f'Tag="{tag}"', mod.rider_text)
             self.assertTrue(text.strip())
-        self.assertIn(f'WidgetName="_Button0" Name="{RIDER_BUTTON_NAME}"', mod.rider_text)
-        # v0.4.0 动态文案表：键齐全，且每个字面量都已分配字符串槽
-        for key in ("prefix_rider", "sep", "suffix_age", "prefix_id", "line3_rider",
-                    "line1_info", "line2_info", "line3_info", "btn_rider", "btn_info",
-                    "msg_select"):
+        for btn_name in RIDER_BUTTON_NAMES:
+            self.assertIn(f'WidgetName="_Button0" Name="{btn_name}"', mod.rider_text)
+        self.assertIn(f'WidgetName="_Button0" Name="{PAGE_BUTTON_NAME}"', mod.xml_text)
+        with self.assertRaises(BuildError):
+            validate_xml(mod.xml_text.replace(f'Name="{PAGE_BUTTON_NAME}"', 'Name="OtherPageBtn"'))
+        # v0.4.0/v0.5.0 动态文案表：键齐全
+        for key in ("prefix_rider", "sep", "suffix_age", "prefix_id",
+                    "prefix_age_begin", "prefix_team", "line5_rider",
+                    "line1_info", "line2_info", "line3_info", "line4_info", "line5_info",
+                    "btn_rider", "btn_info", "btn_tab7", "btn_tab0", "btn_page",
+                    "msg_select", "msg_display"):
             self.assertIn(key, RIDER_TEXTS)
             self.assertTrue(RIDER_TEXTS[key].strip())
+        for key in ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1",
+                    "page_btn_overview", "page_btn_detail"):
+            self.assertIn(key, PAGE_DETAIL_TEXTS)
+            self.assertTrue(PAGE_DETAIL_TEXTS[key].strip())
         self.assertEqual(RIDER_MODE_KEY, "pcm26_rider_mode")
+        self.assertEqual(PAGE_MODE_KEY, "pcm26_page_mode")
+        self.assertEqual(PAGE_CLICK_ID, 77)
         self.assertEqual(RIDER_CLICK_ID, 77)
+        self.assertEqual(RIDER_CLICK_ID_TAB7, 78)
+        self.assertEqual(RIDER_CLICK_ID_OVERVIEW, 79)
+        self.assertEqual(RIDER_CLICK_ID_PAGE, 80)
+        self.assertEqual(RIDER_ORIGINAL_TAB_CONTRACT, 7)
+        self.assertEqual(RIDER_ORIGINAL_TAB_OVERVIEW, 0)
+        self.assertEqual((RIDER_BUTTON2_NAME, RIDER_BUTTON3_NAME, RIDER_BUTTON4_NAME),
+                         ("PCM26_RiderTabButton", "PCM26_RiderOverviewButton",
+                          "PCM26_RiderPageButton"))
         self.assertEqual(CUSTOM_NAMES["PCM26_Hero_Caption"], "PCM26_Hero_Tag")
         self.assertIn("Cancel_Button", REQUIRED_NAMES)
 
@@ -146,7 +172,8 @@ class NativeUITests(unittest.TestCase):
         self.assertEqual(files[RIDER_XML_PAK_PATH], mod.rider_text.encode("utf8"))
         self.assertEqual(set(meta["hooks"]), {"0x3ea1ce", "0x3ea335", "0x3ea9ae",
                                               "0x434ab8", "0x224183", "0x2242a9",
-                                              "0x3b38ec", "0x3b5f0f", "0x3b1db4"})
+                                              "0x3b38ec", "0x3b5f0f", "0x3b1db4",
+                                              "0x225ce3"})
         self.assertTrue(all(h["kind"] == "wrap" for h in meta["hooks"].values()))
         self.assertTrue(all(h["trampoline"] for h in meta["hooks"].values()))
         # 条件钩子一律经 wrap 链尾重放原字节，绝不跳回被覆写的钩子入口
@@ -208,19 +235,26 @@ class NativeUITests(unittest.TestCase):
         abody = block_bytes("native_ui/rider_add_tab")
         self.assertEqual(_depths(abody), (0, 0))
         aops = [b[0] for _, b in vm.decode_linear(abody)]
-        # 5 Caption + 按钮文案 2 次 + 按钮行为前再次查找按钮，外加 env 归零(2) 与 Gui_Post(1)
-        self.assertEqual(aops.count(0x0F), 1 + len(RIDER_CAPTIONS) * 2 + 3 + 2 + 1)
+        # 7 Caption + 4 按钮文案 + 4 次行为绑定查找；外加 BuildComponent、env 归零(2)、Gui_Post(1)
+        n_btn = len(RIDER_BUTTON_NAMES)
+        self.assertEqual(n_btn, 4)
+        self.assertEqual(aops.count(0x0F),
+                         1 + len(RIDER_CAPTIONS) * 2 + n_btn * 2 + n_btn + 2 + 1)
         a_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(abody)
                  if b[0] == 0x0F]
         self.assertEqual(a_ext[0], EXT_BUILD_COMPONENT)
         self.assertEqual(a_ext[-1], 490)
         # AddStrTab 投递前 5 个压栈：host / msg / caption / comp / key
-        self.assertEqual(a_ext.count(371), len(RIDER_CAPTIONS) + 2)
-        self.assertEqual(a_ext.count(332), len(RIDER_CAPTIONS) + 1)
-        # v0.4.0：按钮行为绑定（ICALL SetButtonBehavior）一次
+        self.assertEqual(a_ext.count(371), len(RIDER_CAPTIONS) + n_btn * 2)
+        self.assertEqual(a_ext.count(332), len(RIDER_CAPTIONS) + n_btn)
+        # v0.4.0/v0.5.0：4 个按钮各自 SetButtonBehavior
         a_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(abody)
                    if b[0] == 0x0D]
-        self.assertEqual(a_icall, [0x1B3FD1])
+        self.assertEqual(a_icall, [0x1B3FD1] * n_btn)
+        # 4 个自建 click id 均已进代码块
+        for cid in (RIDER_CLICK_ID, RIDER_CLICK_ID_TAB7,
+                    RIDER_CLICK_ID_OVERVIEW, RIDER_CLICK_ID_PAGE):
+            self.assertIn(bytes([0x04]) + struct.pack("<I", cid), abody)
         # 末尾自动链尾跳转 + 在块内不跳回任何钩子入口
         self.assertEqual(struct.unpack_from("<I", abody, len(abody) - 4)[0],
                          int(meta["trampolines"]["@trampoline/3b38ec"]["base"], 16))
@@ -235,31 +269,64 @@ class NativeUITests(unittest.TestCase):
                  if b[0] == 0x0F]
         # 必须先 GetThis → slot[1] 再 GetData，否则 slot[1] 未初始化会 Crash CyaScript
         self.assertEqual(s_ext[:4], [EXT_GET_THIS, EXT_GET_DATA, 520, 52])
-        # 两种模式各 3 Caption + 1 按钮 → 8 组 ComponentFind/ReplaceLocalizationTag
-        self.assertEqual(s_ext.count(371), 8)
-        self.assertEqual(s_ext.count(332), 8)
+        # 两种模式各 5 Caption + 1 按钮 → 12 组 ComponentFind/ReplaceLocalizationTag
+        self.assertEqual(s_ext.count(371), 12)
+        self.assertEqual(s_ext.count(332), 12)
         s_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(sbody)
                    if b[0] == 0x0D]
-        # 车手页分支调用原生 GetCyclistFullName + GetComputedAge（说明页分支无取数）
-        self.assertEqual(s_icall, [0x99270, 0x9B58E])
+        # 车手页分支：姓名 + 年龄 + 年初年龄 + 下赛季车队（说明页分支无取数）
+        self.assertEqual(s_icall, [0x99270, 0x9B58E, 0x8A5A6, 0x8A174])
         # 动态文案字面量已进字符串槽
-        for key in ("prefix_rider", "suffix_age", "prefix_id", "btn_rider", "btn_info"):
+        for key in ("prefix_rider", "suffix_age", "prefix_id", "prefix_age_begin",
+                    "prefix_team", "btn_rider", "btn_info",
+                    "btn_tab7", "btn_tab0", "btn_page", "msg_display"):
             self.assertIn(RIDER_TEXTS[key], texts.values())
 
-        # TabRiders_OnClickId 分支块：id 77 → 切换模式并重投 SelectTab(8)
+        # TabRiders_OnClickId 分支块：id 77..80；78/79 投 SelectTab(7/0)；80 投 DisplayDialBox
         cbody2 = block_bytes("native_ui/rider_click")
         self.assertEqual(_depths(cbody2), (0, 0))
-        self.assertIn(bytes([0x04]) + struct.pack("<I", RIDER_CLICK_ID) + b"\x02\x7f\x00\x00",
-                      cbody2)
-        self.assertIn(bytes([0x04]) + struct.pack("<I", RIDER_TAB_INDEX) + b"\x02\x7f\x00\x00",
-                      cbody2)
+        for cid in (RIDER_CLICK_ID, RIDER_CLICK_ID_TAB7,
+                    RIDER_CLICK_ID_OVERVIEW, RIDER_CLICK_ID_PAGE):
+            self.assertIn(bytes([0x04]) + struct.pack("<I", cid) + b"\x02\x7f\x00\x00",
+                          cbody2)
+        for idx in (RIDER_TAB_INDEX, RIDER_ORIGINAL_TAB_CONTRACT,
+                    RIDER_ORIGINAL_TAB_OVERVIEW):
+            self.assertIn(bytes([0x04]) + struct.pack("<I", idx) + b"\x02\x7f\x00\x00",
+                          cbody2)
         self.assertIn(bytes([0x14]) + struct.pack("<I", RET_RIDER_CLICK), cbody2)
         c_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cbody2)
                  if b[0] == 0x0F]
-        self.assertEqual(c_ext, [EXT_GET_THIS, EXT_GET_DATA, 520, 52, 50, 519,
-                                 50, 519, 490])
+        self.assertEqual(c_ext, [EXT_GET_THIS, EXT_GET_DATA, 520, 52, 50, 519, 50, 519, 490,
+                                 EXT_GET_THIS, EXT_GET_DATA, 490,
+                                 EXT_GET_THIS, EXT_GET_DATA, 490,
+                                 490])
+        c_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cbody2)
+                   if b[0] == 0x0D]
+        self.assertEqual(c_icall, [0x43AD56])
         self.assertEqual(struct.unpack_from("<I", cbody2, len(cbody2) - 4)[0],
                          int(meta["trampolines"]["@trampoline/3b1db4"]["base"], 16))
+
+        # OptionMenu_OnClickId 分支块：独立页 id 77 切换模式并重填 4 Caption
+        pbody = block_bytes("native_ui/page_click")
+        self.assertEqual(_depths(pbody), (0, 0))
+        self.assertIn(bytes([0x04]) + struct.pack("<I", PAGE_CLICK_ID) + b"\x02\x7f\x00\x00",
+                      pbody)
+        self.assertIn(bytes([0x14]) + struct.pack("<I", RET_PAGE_CLICK), pbody)
+        p_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(pbody)
+                 if b[0] == 0x0F]
+        self.assertEqual(p_ext[:4], [520, 52, 50, 519])
+        # 两个分支各 4 Caption + 1 按钮文案 → 10 组 ComponentFind/ReplaceLocalizationTag
+        self.assertEqual(p_ext.count(371), 10)
+        self.assertEqual(p_ext.count(332), 10)
+        self.assertEqual(struct.unpack_from("<I", pbody, len(pbody) - 4)[0],
+                         int(meta["trampolines"]["@trampoline/225ce3"]["base"], 16))
+        for key in ("page_hero_1", "page_detail_1", "page_title_1", "page_body_1",
+                    "page_btn_overview", "page_btn_detail"):
+            self.assertIn(PAGE_DETAIL_TEXTS[key], texts.values())
+        # fill_captions 也绑定了独立页按钮行为
+        f_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(fbody)
+                   if b[0] == 0x0D]
+        self.assertEqual(f_icall, [0x1B3FD1])
 
         # 独立入口常量与系统栏按钮一致
         self.assertEqual(ENTRY_CLICK_ID, 5)

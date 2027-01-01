@@ -44,6 +44,10 @@
                 <Size X="1160" Y="70" />
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
+            <Widget WidgetName="_Button0" Name="PCM26_PageButton">
+                <Position X="40" Y="290" />
+                <Size X="260" Y="32" />
+            </Widget>
             <Widget WidgetName="_Button0" Name="Default_Button">
                 <Position X="580" Y="710" />
                 <Size X="210" Y="30" />

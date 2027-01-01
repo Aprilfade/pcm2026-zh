@@ -18,17 +18,39 @@
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
             <Gui_CCaption Name="PCM26_RiderLine2_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_RiderLine2_Tag">
-                <Position X="30" Y="120" />
+                <Position X="30" Y="116" />
                 <Size X="1500" Y="24" />
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
             <Gui_CCaption Name="PCM26_RiderLine3_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_RiderLine3_Tag">
-                <Position X="30" Y="156" />
+                <Position X="30" Y="148" />
+                <Size X="1500" Y="24" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_RiderLine4_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_RiderLine4_Tag">
+                <Position X="30" Y="180" />
+                <Size X="1500" Y="24" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_RiderLine5_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_RiderLine5_Tag">
+                <Position X="30" Y="212" />
                 <Size X="1500" Y="24" />
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
             <Widget WidgetName="_Button0" Name="PCM26_RiderButton">
-                <Position X="30" Y="214" />
+                <Position X="30" Y="264" />
+                <Size X="240" Y="32" />
+            </Widget>
+            <Widget WidgetName="_Button0" Name="PCM26_RiderTabButton">
+                <Position X="290" Y="264" />
+                <Size X="240" Y="32" />
+            </Widget>
+            <Widget WidgetName="_Button0" Name="PCM26_RiderOverviewButton">
+                <Position X="550" Y="264" />
+                <Size X="240" Y="32" />
+            </Widget>
+            <Widget WidgetName="_Button0" Name="PCM26_RiderPageButton">
+                <Position X="810" Y="264" />
                 <Size X="240" Y="32" />
             </Widget>
             <Gui_CCaption Name="PCM26_RiderFoot_Caption" Align="TopLeft" Font="bold_14" Tag="PCM26_RiderFoot_Tag">
