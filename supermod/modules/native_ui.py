@@ -83,6 +83,19 @@
     `PCM26_SubEntry` 子导航 Widget，与生涯页共用 `PageHeader_BuildGameHeader`
     钩子；`header-default` 页面的 `header_System` 系统栏入口由既有
     `NewSystemHeader` 两个钩子自动生效（无需额外 XML）。
+
+七、谈判桌「签约落盘」（v0.9.1）
+
+21. 谈判桌成交（state=1）后主按钮改文案为「PCM26 签约落盘」，再点一次即按
+    原生 `TabRiders_ContractPanel_OnPropose` 的写库方式落盘：
+    - `Join_iFind(Join(GLOBAL[10974], 0xA01), 1, rider)` 查既有报价行，
+      没有则 `AcquireOfferId(rider)`（ICALL 0x3A5BEC）建行；
+    - `Join_iSet` 写 `0xA04` 工资 / `0xA05` 年限 / `0xA0D` 角色 / `0xA08`
+      日期（`DateYMD_GetCurrentDate` EXT 1234，与原生 OnPropose 完全一致）；
+    - `Contract_SetOfferStatus(offerId, 5)`（对方接受）→ `(offerId, 4)`：
+      原生 `SetOfferStatus` 内部调 `GameManager_SignContract`（EXT 908）与
+      `GameManager_TransferValidation`（EXT 1166），合同进入存档。
+    - 签约后 state=3，调参按钮锁定；msg 4=签约成功、5=报价行创建失败。
 """
 from __future__ import annotations
 
@@ -258,8 +271,8 @@ NEGO_ENV_KEYS = (
     "pcm26_nego_role",    # 我方角色 0..6
     "pcm26_nego_tries",   # 剩余回合（耐心计数）
     "pcm26_nego_step",    # 每回合让价步长（€/月）
-    "pcm26_nego_state",   # 0=进行中 1=对方接受 2=谈崩
-    "pcm26_nego_msg",     # 最近提示码：0 待报价 1 被拒还价 2 接受 3 谈崩
+    "pcm26_nego_state",   # 0=进行中 1=对方接受 2=谈崩 3=已签约落盘
+    "pcm26_nego_msg",     # 提示码：0 待报价 1 被拒还价 2 接受 3 谈崩 4 已签约 5 写入失败
     "pcm26_nego_bonus",   # 年限/角色综合估值加成（±step）
 )
 NEGO_PROBE_KEYS = ()
@@ -270,13 +283,15 @@ NEGO_TEXTS = {
     "suffix_age": " 岁",
     "id_pre": "（ID ",
     "id_suf": "）",
-    "nego_hint": "工资/年限/角色都会影响对方估值；每次提交消耗 1 回合诚意，综合估值达到要价即成交。",
-    "nego_body": "本页是 PCM26 谈判桌：还价与诚意只在本次对话有效，不改存档；谈妥后回原版面板按同条件点【报价】提交签约。",
+    "nego_hint": "工资/年限/角色都会影响对方估值；每次提交消耗 1 回合诚意，综合估值达到要价即成交；成交后再点主按钮签约落盘。",
+    "nego_body": "PCM26 谈判桌：成交后主按钮变「签约落盘」，按谈妥条件写报价行并调用原生 SignContract 签约。",
     "nego_bonus": " · 综合加成 ",
     "nego_msg0": "等待你的报价。",
     "nego_msg1": "对方不接受，已还价。",
-    "nego_msg2": "对方接受了这个报价。",
+    "nego_msg2": "对方接受了这个报价：再点一次主按钮即可签约写入存档。",
     "nego_msg3": "谈判破裂：对方失去耐心。",
+    "nego_msg4": "已签约落盘：合同已写入存档。",
+    "nego_msg5": "签约失败：未能创建或写入报价行。",
     "nego_ask": "对方要价：",
     "nego_pat": " · 诚意还剩：",
     "nego_round_unit": " 回合",
@@ -287,6 +302,8 @@ NEGO_TEXTS = {
     "nego_role": " · 角色 ",
     "nego_resp": "对方回应：",
     "btn_submit": "提交报价",
+    "btn_sign": "签约落盘",
+    "btn_signed": "已签约",
     "btn_wage_down": "工资 -",
     "btn_wage_up": "工资 +",
     "btn_years_down": "年限 -1",
@@ -316,7 +333,7 @@ EXT_GET_WEIGHT = 1183         # GameManager_GetWeight(riderId) -> int（体重 k
 EXT_GET_CURRENT_YEAR = 1235   # DateYMD_GetCurrentYear() -> int
 EXT_GET_CURRENT_MONTH = 1236  # DateYMD_GetCurrentMonth() -> int
 EXT_GET_CURRENT_DAY = 1237    # DateYMD_GetCurrentDay() -> int
-EXT_DATE_CURRENT = 1234       # DateYMD_GetCurrentDate() -> int（原生报价行 0xA0D 同款）
+EXT_DATE_CURRENT = 1234       # DateYMD_GetCurrentDate() -> int（原生报价行 0xA08 同款）
 EXT_FTOI = 44                 # ftoi(float) -> int
 EXT_GET_CONTRACT_WISHES = 801  # GameManager_GetCyclistContractWishes(riderId, criterion) -> float
 EXT_GET_CONTRACT_PATIENCE = 802  # GameManager_GetCyclistContractPatienceCount(riderId) -> int
@@ -325,16 +342,19 @@ EXT_JOIN = 218                # Join(DB, col) -> handle
 EXT_JOIN_I_FIND = 235         # Join_iFind(handle, 1, value) -> row id or 0
 EXT_JOIN_I_GET = 239          # Join_iGet(handle, 1, key) -> int
 EXT_JOIN_I_SET = 246          # Join_iSet(handle, 1, key, value)
-ICALL_CONTRACT_SET_STATUS = 0x3A593E  # Contract_SetOfferStatus(riderId, status) → 4 时原生 SignContract
+ICALL_CONTRACT_SET_STATUS = 0x3A593E  # Contract_SetOfferStatus(offerId, status) → 4 时原生 SignContract
+ICALL_ACQUIRE_OFFER_ID = 0x3A5BEC     # AcquireOfferId(riderId) -> offerId（在 0xAFF 建行并初始化）
+EXT_DB_SYNC = 177                     # Database_SendSynchronization(GLOBAL[10974])（写库后同步）
 ICALL_GET_CONTRACT_ROLE_NAME = 0x3A6CF4  # GetContractRoleName(role) -> 本地化角色名
-DB_COL_OFFER_CYCLIST = 0xA01
-DB_COL_OFFER_TEAM = 0xA02
-DB_COL_OFFER_STATUS = 0xA03
-DB_COL_OFFER_WAGE = 0xA04
-DB_COL_OFFER_YEARS = 0xA05
-DB_COL_OFFER_ROLE = 0xA08
-DB_COL_OFFER_PATIENCE = 0xA0C
-DB_COL_OFFER_DATE = 0xA0D
+# 0xAFF DYN_contract_cyclist_offer 列位（按 OnPropose 写库顺序与 PDB 表结构核对）
+DB_COL_OFFER_CYCLIST = 0xA01       # fkIDcyclist
+DB_COL_OFFER_TEAM = 0xA02          # fkIDteam
+DB_COL_OFFER_STATUS = 0xA03        # statut（4=已签约 5=对方接受 6=新建 8=被拒）
+DB_COL_OFFER_WAGE = 0xA04          # wage
+DB_COL_OFFER_YEARS = 0xA05         # num_years
+DB_COL_OFFER_DATE = 0xA08          # date_resolve（OnPropose 写当前日期）
+DB_COL_OFFER_PATIENCE = 0xA0C      # patience
+DB_COL_OFFER_ROLE = 0xA0D          # iRole（新建行 42 为未报价哨兵）
 ICALL_GET_CURRENT_BALANCE = 0x2C8A19  # BilanFinance_iGetCurrentBalance() -> int（只读）
 DB_GLOBAL_SLOT = 10972        # GLOBAL[10972]：生涯状态相关对象（余额守卫沿用 v0.8 实测）
 DB_ROOT_SLOT = 10974          # GLOBAL[10974]：DB 根对象（原生 Join(DB, col) 的基对象）
@@ -559,7 +579,7 @@ def validate_contract_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.9.0"
+    version = "0.9.1"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -936,22 +956,29 @@ class NativeUIModule(Module):
             vm.env_set_int(a, nego_keys["pcm26_nego_bonus"], lambda x: x.imm(0))
 
         def emit_compute_bonus(a):
-            """按当前年限/角色重算综合加成（±step）。"""
+            """按当前年限/角色重算综合加成（±step）。
+
+            注意：本函数会在 page_click 块内展开两次（sub_open 与 nego_redraw），
+            标签必须用 ulabel 生成唯一名；固定名会被后一次 label() 覆盖，导致
+            前一次展开里的 jmp 全部解析到后一份副本上（v0.9.0 曾踩此坑）。
+            """
+            rneg, rdone = a.ulabel("cb_rneg"), a.ulabel("cb_rdone")
+            yneg, ydone = a.ulabel("cb_yneg"), a.ulabel("cb_ydone")
             emit_bonus_reset(a)
-            vm.if_ge(a, nego_get("pcm26_nego_role"), lambda x: x.imm(5), "cb_rneg")
-            vm.if_ge(a, nego_get("pcm26_nego_role"), lambda x: x.imm(4), "cb_rdone")
+            vm.if_ge(a, nego_get("pcm26_nego_role"), lambda x: x.imm(5), rneg)
+            vm.if_ge(a, nego_get("pcm26_nego_role"), lambda x: x.imm(4), rdone)
             emit_bonus_add(a, 1)
-            a.jmp_label("cb_rdone")
-            a.label("cb_rneg")
+            a.jmp_label(rdone)
+            a.label(rneg)
             emit_bonus_add(a, -1)
-            a.label("cb_rdone")
-            vm.if_ge(a, nego_get("pcm26_nego_years"), lambda x: x.imm(4), "cb_yneg")
-            vm.if_ge(a, nego_get("pcm26_nego_years"), lambda x: x.imm(3), "cb_ydone")
+            a.label(rdone)
+            vm.if_ge(a, nego_get("pcm26_nego_years"), lambda x: x.imm(4), yneg)
+            vm.if_ge(a, nego_get("pcm26_nego_years"), lambda x: x.imm(3), ydone)
             emit_bonus_add(a, 1)
-            a.jmp_label("cb_ydone")
-            a.label("cb_yneg")
+            a.jmp_label(ydone)
+            a.label(yneg)
             emit_bonus_add(a, -1)
-            a.label("cb_ydone")
+            a.label(ydone)
 
         def emit_wage_plus_bonus(a):
             nego_get("pcm26_nego_wage")(a)
@@ -966,6 +993,75 @@ class NativeUIModule(Module):
             a.label(ok)
             vm.env_set_int(a, nego_keys["pcm26_nego_state"], lambda x: x.imm(0))
             vm.env_set_int(a, nego_keys["pcm26_nego_msg"], lambda x: x.imm(0))
+            a.label(done)
+
+        def guard_signed(a):
+            """已签约落盘（state=3）后锁定调参：改条件按钮只重绘，不再改数。"""
+            vm.if_eq(a, nego_get("pcm26_nego_state"), 3, "nego_redraw")
+
+        def emit_sign_contract(a):
+            """成交后落盘（v0.9.1）：复刻原生 OnPropose 写库 + 原生 SetOfferStatus 签约。
+
+            1) offerId = Join_iFind(Join(GLOBAL[10974], 0xA01), 1, rider)；
+               没有既有报价行则 AcquireOfferId(rider)（ICALL 0x3A5BEC）建行。
+            2) Join_iSet 写 0xA04 工资 / 0xA05 年限 / 0xA0D 角色 / 0xA08 日期
+               （DateYMD_GetCurrentDate，与原生 OnPropose 完全同列同源）。
+            3) Contract_SetOfferStatus(offerId, 5) 对方接受 →
+               Contract_SetOfferStatus(offerId, 4)：原生内部 GameManager_SignContract
+               + GameManager_TransferValidation，合同进入存档。
+            成功 state=3 / msg=4；建行失败 msg=5（状态保持，可重试）。
+            """
+            have, fail, done = a.ulabel("sg_have"), a.ulabel("sg_fail"), a.ulabel("sg_done")
+            a.glob(DB_ROOT_SLOT)
+            a.imm(DB_COL_OFFER_CYCLIST)
+            a.call(EXT_JOIN, 2)
+            a.imm(1)
+            nego_get("pcm26_nego_rider")(a)
+            a.call(EXT_JOIN_I_FIND, 3)        # 未命中返回 -1；无 Join 返回 0；行 ID >= 1
+            a.store(3)                        # slot[3] = 既有/新建报价行 ID
+            # 注意：0x0B frame(n) 压的是槽位引用，0x02 val(n) 才是槽内数值；
+            # 传给 EXT/ICALL 做整数键必须用 val(n)。
+            vm.if_ge(a, lambda x: x.val(3), lambda x: x.imm(1), have)
+            nego_get("pcm26_nego_rider")(a)
+            a.icall(ICALL_ACQUIRE_OFFER_ID, 1)
+            a.store(3)
+            vm.if_lt(a, lambda x: x.val(3), lambda x: x.imm(1), fail)
+            a.label(have)
+            for col, key in ((DB_COL_OFFER_WAGE, "pcm26_nego_wage"),
+                             (DB_COL_OFFER_YEARS, "pcm26_nego_years"),
+                             (DB_COL_OFFER_ROLE, "pcm26_nego_role")):
+                a.glob(DB_ROOT_SLOT)
+                a.imm(col)
+                a.call(EXT_JOIN, 2)
+                a.imm(1)
+                a.val(3)
+                nego_get(key)(a)
+                a.call(EXT_JOIN_I_SET, 4)
+                a.pop()
+            a.glob(DB_ROOT_SLOT)
+            a.imm(DB_COL_OFFER_DATE)
+            a.call(EXT_JOIN, 2)
+            a.imm(1)
+            a.val(3)
+            a.call(EXT_DATE_CURRENT, 0)
+            a.call(EXT_JOIN_I_SET, 4)
+            a.pop()
+            a.val(3)
+            a.imm(5)
+            a.icall(ICALL_CONTRACT_SET_STATUS, 2)
+            a.pop()
+            a.val(3)
+            a.imm(4)
+            a.icall(ICALL_CONTRACT_SET_STATUS, 2)
+            a.pop()
+            a.glob(DB_ROOT_SLOT)              # 写后同步（同 AcquireOfferId 尾部）
+            a.call(EXT_DB_SYNC, 1)
+            a.pop()
+            vm.env_set_int(a, nego_keys["pcm26_nego_state"], lambda x: x.imm(3))
+            vm.env_set_int(a, nego_keys["pcm26_nego_msg"], lambda x: x.imm(4))
+            a.jmp_label(done)
+            a.label(fail)
+            vm.env_set_int(a, nego_keys["pcm26_nego_msg"], lambda x: x.imm(5))
             a.label(done)
 
         def text_nego_hero(a):
@@ -1030,10 +1126,13 @@ class NativeUIModule(Module):
         def text_nego_resp_line(a):
             a.string(nego_lit["nego_resp"])
             l1, l2, l3 = a.ulabel("rp1"), a.ulabel("rp2"), a.ulabel("rp3")
+            l4, l5 = a.ulabel("rp4"), a.ulabel("rp5")
             done = a.ulabel("rpd")
             vm.if_eq(a, nego_get("pcm26_nego_msg"), 1, l1)
             vm.if_eq(a, nego_get("pcm26_nego_msg"), 2, l2)
             vm.if_eq(a, nego_get("pcm26_nego_msg"), 3, l3)
+            vm.if_eq(a, nego_get("pcm26_nego_msg"), 4, l4)
+            vm.if_eq(a, nego_get("pcm26_nego_msg"), 5, l5)
             a.string(nego_lit["nego_msg0"])
             a.jmp_label(done)
             a.label(l1)
@@ -1044,6 +1143,12 @@ class NativeUIModule(Module):
             a.jmp_label(done)
             a.label(l3)
             a.string(nego_lit["nego_msg3"])
+            a.jmp_label(done)
+            a.label(l4)
+            a.string(nego_lit["nego_msg4"])
+            a.jmp_label(done)
+            a.label(l5)
+            a.string(nego_lit["nego_msg5"])
             a.label(done)
             a.cat()
 
@@ -1082,7 +1187,19 @@ class NativeUIModule(Module):
                 set_btn_label(a, btn_name_sid, label_sid)
 
         def label_nego_buttons(a):
+            # 主按钮三态文案：state=1 可签约 → 「签约落盘」；state=3 已签约 → 「已签约」；
+            # 其余（0 进行中 / 2 谈崩）→ 「提交报价」。
+            l_sign, l_signed, l_done = a.ulabel("lb_sg"), a.ulabel("lb_sd"), a.ulabel("lb_dn")
+            vm.if_eq(a, nego_get("pcm26_nego_state"), 1, l_sign)
+            vm.if_eq(a, nego_get("pcm26_nego_state"), 3, l_signed)
             set_btn_label(a, page_btn_name, nego_lit["btn_submit"])
+            a.jmp_label(l_done)
+            a.label(l_sign)
+            set_btn_label(a, page_btn_name, nego_lit["btn_sign"])
+            a.jmp_label(l_done)
+            a.label(l_signed)
+            set_btn_label(a, page_btn_name, nego_lit["btn_signed"])
+            a.label(l_done)
             keys = ("btn_wage_down", "btn_wage_up", "btn_years_down",
                     "btn_years_up", "btn_role_next")
             for (btn_name_sid, _cid, _gs, _ls), key in zip(jump_btns, keys):
@@ -1466,6 +1583,7 @@ class NativeUIModule(Module):
         pclick.jmp_label("skip")
 
         pclick.label("nego_wage_down")
+        guard_signed(pclick)
         reopen_if_accepted(pclick)
         vm.if_ge(pclick, emit_wage_minus_step, nego_get("pcm26_nego_floor"), "wd_do")
         vm.env_set_int(pclick, nego_keys["pcm26_nego_wage"], nego_get("pcm26_nego_floor"))
@@ -1475,6 +1593,7 @@ class NativeUIModule(Module):
         pclick.jmp_label("nego_redraw")
 
         pclick.label("nego_wage_up")
+        guard_signed(pclick)
         reopen_if_accepted(pclick)
         vm.if_ge(pclick, nego_get("pcm26_nego_ask"), emit_wage_plus_step, "wu_do")
         vm.env_set_int(pclick, nego_keys["pcm26_nego_wage"], nego_get("pcm26_nego_ask"))
@@ -1484,6 +1603,7 @@ class NativeUIModule(Module):
         pclick.jmp_label("nego_redraw")
 
         pclick.label("nego_years_down")
+        guard_signed(pclick)
         reopen_if_accepted(pclick)
         vm.if_ge(pclick, nego_get("pcm26_nego_years"), lambda a: a.imm(2), "yd_do")
         pclick.jmp_label("nego_redraw")
@@ -1493,6 +1613,7 @@ class NativeUIModule(Module):
         pclick.jmp_label("nego_redraw")
 
         pclick.label("nego_years_up")
+        guard_signed(pclick)
         reopen_if_accepted(pclick)
         vm.if_lt(pclick, nego_get("pcm26_nego_years"), lambda a: a.imm(5), "yu_do")
         pclick.jmp_label("nego_redraw")
@@ -1502,6 +1623,7 @@ class NativeUIModule(Module):
         pclick.jmp_label("nego_redraw")
 
         pclick.label("nego_role_next")
+        guard_signed(pclick)
         reopen_if_accepted(pclick)
         vm.if_lt(pclick, nego_get("pcm26_nego_role"), lambda a: a.imm(6), "rn_do")
         vm.env_set_int(pclick, nego_keys["pcm26_nego_role"], lambda a: a.imm(0))
@@ -1513,6 +1635,7 @@ class NativeUIModule(Module):
 
         pclick.label("nego_submit")
         vm.if_eq(pclick, nego_get("pcm26_nego_state"), 0, "sub_open")
+        vm.if_eq(pclick, nego_get("pcm26_nego_state"), 1, "nego_sign")
         pclick.jmp_label("nego_redraw")
         pclick.label("sub_open")
         emit_compute_bonus(pclick)
@@ -1537,6 +1660,9 @@ class NativeUIModule(Module):
         pclick.label("sub_collapse")
         vm.env_set_int(pclick, nego_keys["pcm26_nego_state"], lambda a: a.imm(2))
         vm.env_set_int(pclick, nego_keys["pcm26_nego_msg"], lambda a: a.imm(3))
+        pclick.jmp_label("nego_redraw")
+        pclick.label("nego_sign")
+        emit_sign_contract(pclick)
         pclick.jmp_label("nego_redraw")
         pclick.label("nego_redraw")
         emit_compute_bonus(pclick)

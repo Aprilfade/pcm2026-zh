@@ -42,12 +42,14 @@ SITES = (SITE_SYS_COMP, SITE_SYS_BTN, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
          SITE_CONTRACT_BIND, SITE_CONTRACT_CLICK)
 
 # 业务数据写调用（519 仅写私有 env 路由标记，490 仅投递原生 Gui_Post）
-WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 177,
-              205, 209, 210, 246, 248}
+# v0.9.1：签约落盘在 page_click 内用 Join_iSet(246) 写 0xAFF 报价行，
+# 这是唯一允许的写 EXT；其余块仍严格只读。
+WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW,
+              205, 209, 210, 248}
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
                  490, 332, 371, 344, 322, 366, 482,
                  1182, 1183, 1235, 1236, 1237,
-                 44, 801, 802, 990, 1234, 218, 235, 239}
+                 44, 801, 802, 990, 1234, 218, 235, 239, 246, 177}
 
 
 def _depths(body: bytes):
@@ -335,15 +337,21 @@ class NativeUITests(unittest.TestCase):
         self.assertIn(bytes([0x14]) + struct.pack("<I", 0x224188), cbody)
         self.assertEqual(len(cbody), choice["size"])
 
-        # 所有新代码块只调用白名单 EXT，不碰业务写调用
+        # 所有新代码块只调用白名单 EXT；业务写调用一律禁止，
+        # 唯一例外是 page_click 的签约落盘：Join_iSet(246) 写报价行 + Database_SendSynchronization(177)
+        write_users = {}
         for name, entry in meta["blocks"].items():
             base = int(entry["base"], 16)
             body = modified[vm.CODE_BASE + base:vm.CODE_BASE + base + entry["size"]]
             for off, b in vm.decode_linear(body):
                 if b[0] == 0x0F:
                     idx = struct.unpack_from("<I", b, 1)[0]
-                    self.assertNotIn(idx, WRITE_EXTS, name)
+                    if idx in (246, 177):
+                        write_users.setdefault(name, set()).add(idx)
+                    else:
+                        self.assertNotIn(idx, WRITE_EXTS, name)
                     self.assertIn(idx, READONLY_EXTS, (name, idx))
+        self.assertEqual(write_users, {"native_ui/page_click": {246, 177}})
 
         # fill_captions：入口 [Title1_Caption 组件]（深度 1），退出仍为 1
         # （留给原版 0x2242C5 的 `01 pop` 消费 ReplaceLocalizationTag 的返回值）
@@ -445,6 +453,23 @@ class NativeUITests(unittest.TestCase):
                  if b[0] == 0x0F]
         self.assertEqual(p_ext[:2], [520, 52])   # 入口先读 page_mode env
         self.assertIn(519, p_ext)                # 谈判桌各动作写回 env
+        # v0.9.1 签约落盘：5 次 Join（查行/4 列写）、1 次 Join_iFind、4 次 Join_iSet、1 次当前日期
+        self.assertEqual(p_ext.count(218), 5)
+        self.assertEqual(p_ext.count(235), 1)
+        self.assertEqual(p_ext.count(246), 4)
+        self.assertEqual(p_ext.count(1234), 1)
+        self.assertEqual(p_ext.count(177), 1)   # 写后同步
+        p_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(pbody)
+                   if b[0] == 0x0D]
+        self.assertEqual(p_icall.count(0x3A5BEC), 1)   # AcquireOfferId
+        self.assertEqual(p_icall.count(0x3A593E), 2)   # SetOfferStatus 5 → 4（原生 SignContract）
+        self.assertIn(bytes([0x04]) + struct.pack("<I", 5) + b"\x02\x7f\x00\x00", pbody)
+        self.assertIn(bytes([0x04]) + struct.pack("<I", 4) + b"\x02\x7f\x00\x00", pbody)
+        # 报价行列号与原生 OnPropose 对齐：0xA04 工资 / 0xA05 年限 / 0xA0D 角色 / 0xA08 日期
+        for col in (0xA04, 0xA05, 0xA0D, 0xA08):
+            self.assertIn(bytes([0x04]) + struct.pack("<I", col) + b"\x02\x7f\x00\x00", pbody)
+        # 0xA01 只作为 Join_iFind 的查找列出现一次（不直接改写户籍列）
+        self.assertEqual(pbody.count(bytes([0x04]) + struct.pack("<I", 0xA01) + b"\x02\x7f\x00\x00"), 1)
         # 工具台 / 细节 / 谈判桌三条渲染路径都在：ComponentFind / Replace 计数放宽为范围
         self.assertGreaterEqual(p_ext.count(371), 26)
         self.assertGreaterEqual(p_ext.count(332), 26)
@@ -538,7 +563,8 @@ class NativeUITests(unittest.TestCase):
                          int(meta["trampolines"]["@trampoline/3a3664"]["base"], 16))
         # 谈判文案 / env 键字面量进字符串槽
         for key in ("nego_title", "nego_msg0", "nego_msg1", "nego_msg2", "nego_msg3",
-                    "btn_submit", "btn_wage_down", "btn_wage_up",
+                    "nego_msg4", "nego_msg5", "btn_submit", "btn_sign", "btn_signed",
+                    "btn_wage_down", "btn_wage_up",
                     "btn_years_down", "btn_years_up", "btn_role_next"):
             self.assertIn(NEGO_TEXTS[key], texts.values())
         for key in NEGO_ENV_KEYS:
@@ -555,6 +581,23 @@ class NativeUITests(unittest.TestCase):
         self.assertGreater(OUR_DIALBOX_ID, 0x7000)
         self.assertEqual(ENTRY_COMPONENT, "PCM26_Entry")
         self.assertEqual(RIDER_TAB_INDEX, 8)
+
+    def test_no_duplicate_asm_labels(self):
+        """同一代码块内不得有同名标签：Asm.label 会覆盖，导致前一次展开的 jmp 落到后一份副本。"""
+        seen = []
+        orig = vm.Asm.label
+
+        def label(self, name):
+            if name in self.labels:
+                seen.append(name)
+            return orig(self, name)
+
+        vm.Asm.label = label
+        try:
+            self._build(NativeUIModule())
+        finally:
+            vm.Asm.label = orig
+        self.assertEqual(seen, [])
 
     def test_default_build_has_no_xml(self):
         ctx = Context(self.image)
