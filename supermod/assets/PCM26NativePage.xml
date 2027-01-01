@@ -11,6 +11,11 @@
                 <Size X="1100" Y="42" />
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
+            <Gui_CBitmap Name="PCM26_TopSep_Image">
+                <Position X="20" Y="64" />
+                <Size X="1160" Y="1" />
+                <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="separator-1px-header" />
+            </Gui_CBitmap>
             <Gui_CComponent Name="Window_Group">
                 <Position X="0" Y="50" />
                 <Size X="1189" Y="640" />
@@ -34,10 +39,10 @@
                 <Size X="1120" Y="28" />
                 <TextColor ChartColor="White Light" />
             </Gui_CCaption>
-            <Gui_CCaption Name="PCM26_Wallet_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_Wallet_Tag">
+            <Gui_CCaption Name="PCM26_Wallet_Caption" Align="TopLeft" Font="bold_14" Tag="PCM26_Wallet_Tag">
                 <Position X="40" Y="298" />
                 <Size X="1120" Y="28" />
-                <TextColor ChartColor="White Light" />
+                <TextColor ChartColor="LightYellow Dark" />
             </Gui_CCaption>
             <Gui_CBitmap Name="PCM26_Separator_Image">
                 <Position X="20" Y="760" />

@@ -1,0 +1,175 @@
+<sp_career_world_riders_contract>
+    <Gui_CComponent>
+        <Size X="1590" Y="550" />
+        <Children>
+            <Gui_CComponent Name="StartContract_Group" Hidden="1">
+                <Position X="20" Y="15" />
+                <Size X="980" Y="550" />
+                <Children>
+                    <Gui_CCaption Name="Desc_Caption" Hidden="1" Align="TopLeft" Font="bold_14" Tag="Desc_Tag">
+                        <Size X="1170" Y="29" />
+                        <States>
+                            <State StateName="Hide" Hide="1" />
+                            <State StateName="Show" Hide="0" />
+                        </States>
+                        <TextColor ChartColor="White Main" />
+                    </Gui_CCaption>
+                    <Widget WidgetName="_Button0" Name="ButtonValidation">
+                        <Position X="0" Y="45" />
+                        <Size X="180" Y="29" />
+                    </Widget>
+                    <Widget WidgetName="_DossierPhaseInformation" Name="DApts" Hidden="1">
+                        <Position X="0" Y="85" />
+                        <Size X="320" Y="50" />
+                        <States>
+                            <State StateName="Hide" Hide="1" />
+                            <State StateName="Show" Hide="0" />
+                        </States>
+                    </Widget>
+                    <Gui_CBitmap Name="Warning_Image" Hidden="1">
+                        <States>
+                            <State StateName="Hide" Hide="1" />
+                            <State StateName="Show" Hide="0" />
+                        </States>
+                        <Sprite Single="0" Mapkit=".\gui\Manager.xml" SpriteName="icon-warning" />
+                    </Gui_CBitmap>
+                    <Gui_CCaption Name="Warning_Caption" Hidden="1" Align="Left" Font="regular_14" Tag="Warning_Tag">
+                        <Position X="30" Y="0" />
+                        <Size X="1144" Y="20" />
+                        <States>
+                            <State StateName="Hide" Hide="1" />
+                            <State StateName="Show" Hide="0" />
+                        </States>
+                        <TextColor ChartColor="White Light" />
+                    </Gui_CCaption>
+                </Children>
+                <States>
+                    <State StateName="Hide" Hide="1" />
+                    <State StateName="Show" Hide="0" />
+                </States>
+            </Gui_CComponent>
+            <Gui_CComponent Name="DiscussContract_Group">
+                <Position X="20" Y="15" />
+                <Size X="960" Y="535" />
+                <Children>
+                    <Gui_CCaption Name="StartIn_Caption" Align="TopLeft" Font="regular_14" Tag="StartIn_Tag">
+                        <Size X="960" Y="20" />
+                        <TextColor ChartColor="White Light" />
+                    </Gui_CCaption>
+                    <Gui_CCaption Name="Preference_Caption" Align="TopLeft" Font="bold_14" Tag="Preference_Tag">
+                        <Position X="0" Y="50" />
+                        <Size X="210" Y="20" />
+                        <TextColor ChartColor="White Main" />
+                    </Gui_CCaption>
+                    <Gui_CCaption Name="PreferenceValue_Caption" Align="TopLeft" Font="regular_14" Tag="PreferenceValue_Tag">
+                        <Position X="210" Y="50" />
+                        <Size X="750" Y="20" />
+                        <TextColor ChartColor="White Light" />
+                    </Gui_CCaption>
+                    <Gui_CComponent Name="Criterion0_Group">
+                        <Position X="0" Y="95" />
+                        <Size X="960" Y="30" />
+                        <Children>
+                            <Widget WidgetName="_IconFeedback" Name="Feedback">
+                                <Position X="0" Y="5" />
+                                <Size X="20" Y="20" />
+                            </Widget>
+                            <Gui_CCaption Name="Title_Caption" Align="Left" Font="bold_14" Tag="Title_Tag">
+                                <Position X="30" Y="0" />
+                                <Size X="180" Y="30" />
+                                <TextColor ChartColor="White Main" />
+                            </Gui_CCaption>
+                            <Gui_CCaption Name="Value_Caption" Align="Left" Font="regular_14" Tag="Value_Tag">
+                                <Position X="210" Y="0" />
+                                <Size X="750" Y="30" />
+                                <TextColor ChartColor="White Light" />
+                            </Gui_CCaption>
+                        </Children>
+                    </Gui_CComponent>
+                    <Gui_CComponent Name="Criterion1_Group">
+                        <Position X="0" Y="135" />
+                        <Size X="960" Y="30" />
+                        <Children>
+                            <Widget WidgetName="_IconFeedback" Name="Feedback">
+                                <Position X="0" Y="5" />
+                                <Size X="20" Y="20" />
+                            </Widget>
+                            <Gui_CCaption Name="Title_Caption" Align="Left" Font="bold_14" Tag="Title_Tag">
+                                <Position X="30" Y="0" />
+                                <Size X="180" Y="30" />
+                                <TextColor ChartColor="White Main" />
+                            </Gui_CCaption>
+                            <Gui_CComponent Name="Selector_Group">
+                                <Position X="210" Y="0" />
+                                <Size X="240" Y="30" />
+                            </Gui_CComponent>
+                        </Children>
+                    </Gui_CComponent>
+                    <Gui_CComponent Name="Criterion2_Group">
+                        <Position X="0" Y="175" />
+                        <Size X="960" Y="30" />
+                        <Children>
+                            <Widget WidgetName="_IconFeedback" Name="Feedback">
+                                <Position X="0" Y="5" />
+                                <Size X="20" Y="20" />
+                            </Widget>
+                            <Gui_CCaption Name="Title_Caption" Align="Left" Font="bold_14" Tag="Title_Tag">
+                                <Position X="30" Y="0" />
+                                <Size X="180" Y="30" />
+                                <TextColor ChartColor="White Main" />
+                            </Gui_CCaption>
+                            <Gui_CComponent Name="Selector_Group">
+                                <Position X="210" Y="0" />
+                                <Size X="240" Y="30" />
+                            </Gui_CComponent>
+                            <Gui_CCaption Name="Optional_Caption" Align="Left" Font="regular_14" Tag="Optional_Tag">
+                                <Position X="470" Y="0" />
+                                <Size X="490" Y="30" />
+                                <TextColor ChartColor="White Main" />
+                            </Gui_CCaption>
+                        </Children>
+                    </Gui_CComponent>
+                    <Gui_CComponent Name="Criterion3_Group">
+                        <Position X="0" Y="215" />
+                        <Size X="960" Y="30" />
+                        <Children>
+                            <Widget WidgetName="_IconFeedback" Name="Feedback">
+                                <Position X="0" Y="5" />
+                                <Size X="20" Y="20" />
+                            </Widget>
+                            <Gui_CCaption Name="Title_Caption" Align="Left" Font="bold_14" Tag="Title_Tag">
+                                <Position X="30" Y="0" />
+                                <Size X="180" Y="30" />
+                                <TextColor ChartColor="White Main" />
+                            </Gui_CCaption>
+                            <Gui_CComponent Name="Selector_Group">
+                                <Position X="210" Y="0" />
+                                <Size X="240" Y="30" />
+                            </Gui_CComponent>
+                        </Children>
+                    </Gui_CComponent>
+                    <Widget WidgetName="sp_career_world_riders_contract_negotiationBar" Name="NegotiationBar">
+                        <Position X="0" Y="265" />
+                        <Size X="960" Y="240" />
+                    </Widget>
+                    <Widget WidgetName="_Button0" Name="PCM26_NegoButton">
+                        <Position X="720" Y="475" />
+                        <Size X="120" Y="30" />
+                    </Widget>
+                    <Widget WidgetName="_Button0" Name="ProposeButton">
+                        <Position X="850" Y="475" />
+                        <Size X="110" Y="30" />
+                    </Widget>
+                </Children>
+                <States>
+                    <State StateName="Show" Hide="0" />
+                    <State StateName="Hide" Hide="1" />
+                </States>
+            </Gui_CComponent>
+            <Widget WidgetName="sp_career_world_riders_contract_infoSituation" Name="InfoSituation">
+                <Position X="1000" Y="20" />
+                <Size X="570" Y="490" />
+            </Widget>
+        </Children>
+    </Gui_CComponent>
+</sp_career_world_riders_contract>

@@ -233,6 +233,67 @@ SUBMENU_CLICK_ID = 81
 MULTI_HEADER_XML_PATH = "PCM/Content/Gui/Components/header-multiplayer.xml"
 MULTI_HEADER_SOURCE = Path(__file__).resolve().parents[1] / "assets" / "header-multiplayer.xml"
 
+# --- 合同续约谈判增强（v0.9.0） ----------------------------------------------
+# 入口：覆盖 sp_career_world_riders_contract.xml，在 ProposeButton 左侧加一个
+# 原生 `_Button0` 控件 PCM26_NegoButton；New_TabRiders_ContractPanel 里把它
+# 绑到 root（interface 730 → TabRiders_ContractPanel_OnClickId）的 click id 82。
+# 点击后把页面模式置 2 并弹既有 0x7FFE 独立页；独立页复用 PCM26NativePage.xml，
+# 在「谈判桌」模式下重绘 6 个 Caption 并把 6 个按钮改作谈判操作。
+CONTRACT_XML_NAME = "sp_career_world_riders_contract"
+CONTRACT_XML_PATH = f"PCM/Content/Gui/Components/{CONTRACT_XML_NAME}.xml"
+CONTRACT_XML_SOURCE = Path(__file__).resolve().parents[1] / "assets" / f"{CONTRACT_XML_NAME}.xml"
+NEGO_BUTTON_NAME = "PCM26_NegoButton"
+NEGO_BUTTON_TAG = "ButtonText_Tag"
+NEGO_BUTTON_LABEL = "PCM26 还价"
+NEGO_CLICK_ID = 82
+NEGO_PAGE_MODE = 2          # page_mode 的第三态：续约谈判桌
+
+# 谈判状态（全部存私有 env，仅本次运行有效）
+NEGO_ENV_KEYS = (
+    "pcm26_nego_rider",   # 当前车手 ID
+    "pcm26_nego_ask",     # 对方当前要价（€/月）
+    "pcm26_nego_floor",   # 我方最低出价（对方心理底线）
+    "pcm26_nego_wage",    # 我方当前报价（€/月）
+    "pcm26_nego_years",   # 我方年限 1..5
+    "pcm26_nego_role",    # 我方角色 0..6
+    "pcm26_nego_tries",   # 剩余回合（耐心计数）
+    "pcm26_nego_step",    # 每回合让价步长（€/月）
+    "pcm26_nego_state",   # 0=进行中 1=对方接受 2=谈崩
+    "pcm26_nego_msg",     # 最近提示码：0 待报价 1 被拒还价 2 接受 3 谈崩
+    "pcm26_nego_bonus",   # 年限/角色综合估值加成（±step）
+)
+NEGO_PROBE_KEYS = ()
+NEGO_TEXTS = {
+    "nego_title": "PCM26 续约谈判",
+    "k_prefix": "车手：",
+    "sep": " · ",
+    "suffix_age": " 岁",
+    "id_pre": "（ID ",
+    "id_suf": "）",
+    "nego_hint": "工资/年限/角色都会影响对方估值；每次提交消耗 1 回合诚意，综合估值达到要价即成交。",
+    "nego_body": "本页是 PCM26 谈判桌：还价与诚意只在本次对话有效，不改存档；谈妥后回原版面板按同条件点【报价】提交签约。",
+    "nego_bonus": " · 综合加成 ",
+    "nego_msg0": "等待你的报价。",
+    "nego_msg1": "对方不接受，已还价。",
+    "nego_msg2": "对方接受了这个报价。",
+    "nego_msg3": "谈判破裂：对方失去耐心。",
+    "nego_ask": "对方要价：",
+    "nego_pat": " · 诚意还剩：",
+    "nego_round_unit": " 回合",
+    "nego_offer": "我方报价：",
+    "nego_eur": " €/月",
+    "nego_years": " · 年限 ",
+    "nego_year_unit": " 年",
+    "nego_role": " · 角色 ",
+    "nego_resp": "对方回应：",
+    "btn_submit": "提交报价",
+    "btn_wage_down": "工资 -",
+    "btn_wage_up": "工资 +",
+    "btn_years_down": "年限 -1",
+    "btn_years_up": "年限 +1",
+    "btn_role_next": "换角色",
+}
+
 # 已校验的 CHK 常量（Build 27476508，SHA-256 3a5c8b49…）
 EXT_COMPONENT_FIND = 371
 EXT_REPLACE_LOCALIZATION_TAG = 332
@@ -255,8 +316,28 @@ EXT_GET_WEIGHT = 1183         # GameManager_GetWeight(riderId) -> int（体重 k
 EXT_GET_CURRENT_YEAR = 1235   # DateYMD_GetCurrentYear() -> int
 EXT_GET_CURRENT_MONTH = 1236  # DateYMD_GetCurrentMonth() -> int
 EXT_GET_CURRENT_DAY = 1237    # DateYMD_GetCurrentDay() -> int
+EXT_DATE_CURRENT = 1234       # DateYMD_GetCurrentDate() -> int（原生报价行 0xA0D 同款）
+EXT_FTOI = 44                 # ftoi(float) -> int
+EXT_GET_CONTRACT_WISHES = 801  # GameManager_GetCyclistContractWishes(riderId, criterion) -> float
+EXT_GET_CONTRACT_PATIENCE = 802  # GameManager_GetCyclistContractPatienceCount(riderId) -> int
+EXT_GET_WAGE_DEMAND = 990     # GameManager_GetCyclistWageDemand(riderId) -> int（原生薪资诉求）
+EXT_JOIN = 218                # Join(DB, col) -> handle
+EXT_JOIN_I_FIND = 235         # Join_iFind(handle, 1, value) -> row id or 0
+EXT_JOIN_I_GET = 239          # Join_iGet(handle, 1, key) -> int
+EXT_JOIN_I_SET = 246          # Join_iSet(handle, 1, key, value)
+ICALL_CONTRACT_SET_STATUS = 0x3A593E  # Contract_SetOfferStatus(riderId, status) → 4 时原生 SignContract
+ICALL_GET_CONTRACT_ROLE_NAME = 0x3A6CF4  # GetContractRoleName(role) -> 本地化角色名
+DB_COL_OFFER_CYCLIST = 0xA01
+DB_COL_OFFER_TEAM = 0xA02
+DB_COL_OFFER_STATUS = 0xA03
+DB_COL_OFFER_WAGE = 0xA04
+DB_COL_OFFER_YEARS = 0xA05
+DB_COL_OFFER_ROLE = 0xA08
+DB_COL_OFFER_PATIENCE = 0xA0C
+DB_COL_OFFER_DATE = 0xA0D
 ICALL_GET_CURRENT_BALANCE = 0x2C8A19  # BilanFinance_iGetCurrentBalance() -> int（只读）
-DB_GLOBAL_SLOT = 10972        # GLOBAL[10972]：DB 根对象（运行时变量，非生涯可能为 0）
+DB_GLOBAL_SLOT = 10972        # GLOBAL[10972]：生涯状态相关对象（余额守卫沿用 v0.8 实测）
+DB_ROOT_SLOT = 10974          # GLOBAL[10974]：DB 根对象（原生 Join(DB, col) 的基对象）
 STR_HO_OPTION = 11049            # 'ho_option'
 STR_WINDOW_GROUP = 3266          # 'Window_Group'
 HIDDEN_STATE = "PCM26Hidden"
@@ -294,6 +375,18 @@ SITE_HEADER_SUB = (
     0x3F2D72,
     "0205000000040100000fc9010000010028170600000004010000",
 )
+# New_TabRiders_ContractPanel: ProposeButton 绑定存储之后（0x3A2931 起 54B 全码唯一）
+SITE_CONTRACT_BIND = (
+    0x3A2931,
+    "48680000000b0200000004010000040c000000027f0000271b05b71400000248"
+    "0d0000040000000f0e02000001000f4c010000030001",
+)
+# TabRiders_ContractPanel_OnClickId 入口（GetThis .. data 取得，0x3A3664 起 51B 全码唯一）
+SITE_CONTRACT_CLICK = (
+    0x3A3664,
+    "0fe2010000000017010000000401000048120100000201000000040100000f6e"
+    "01000001001702000000040100004814010000",
+)
 
 # 返回/继续地址
 RET_MENU_CLICK = 0x3EAC92
@@ -303,6 +396,7 @@ RET_TITLE_CAPTIONS = 0x2242C5
 RET_RIDER_SELECT = 0x3B6069      # TabRiders_OnSelectTab 收尾：50; 11 03000000
 RET_RIDER_CLICK = 0x3B1F77       # TabRiders_OnClickId 收尾：50; 11 04000000
 RET_PAGE_CLICK = 0x2262CF        # OptionMenu_OnClickId 收尾：50; 11 09000000
+RET_CONTRACT_CLICK = 0x3A38BB    # TabRiders_ContractPanel_OnClickId 收尾：50; 11 04000000
 
 # XML 节点与属性白名单（取自原版组件模板）
 BASE_TAGS = {
@@ -446,9 +540,26 @@ def validate_multiplayer_header_xml(text: str) -> ET.Element:
     return root
 
 
+def validate_contract_xml(text: str) -> ET.Element:
+    """校验覆写的合同面板 XML：保留原版节点，DiscussContract_Group 内多一个 PCM26 按钮。"""
+    root = ET.fromstring(text)
+    if root.tag != CONTRACT_XML_NAME:
+        raise BuildError(f"合同面板 XML 根标签应为 {CONTRACT_XML_NAME}: {root.tag}")
+    names = {n.attrib["Name"] for n in root.iter() if "Name" in n.attrib}
+    required = {"StartContract_Group", "DiscussContract_Group", "InfoSituation",
+                "ProposeButton", NEGO_BUTTON_NAME}
+    if not required <= names:
+        raise BuildError(f"合同面板缺少必需节点: {sorted(required - names)}")
+    btn = next((n for n in root.iter("Widget")
+                if n.attrib.get("Name") == NEGO_BUTTON_NAME), None)
+    if btn is None or btn.attrib.get("WidgetName") != "_Button0":
+        raise BuildError(f"{NEGO_BUTTON_NAME} 应使用 _Button0 模板")
+    return root
+
+
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.8.0"
+    version = "0.9.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -457,11 +568,13 @@ class NativeUIModule(Module):
         self.rider_text = RIDER_XML_SOURCE.read_text("utf8").replace("\r\n", "\n")
         self.career_text = CAREER_HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
         self.multi_text = MULTI_HEADER_SOURCE.read_text("utf8").replace("\r\n", "\n")
+        self.contract_text = CONTRACT_XML_SOURCE.read_text("utf8").replace("\r\n", "\n")
         validate_xml(self.xml_text)
         validate_header_xml(self.header_text)
         validate_rider_tab_xml(self.rider_text)
         validate_career_header_xml(self.career_text)
         validate_multiplayer_header_xml(self.multi_text)
+        validate_contract_xml(self.contract_text)
 
     def pak_files(self) -> dict[str, bytes]:
         return {
@@ -470,6 +583,7 @@ class NativeUIModule(Module):
             RIDER_XML_PAK_PATH: self.rider_text.encode("utf8"),
             CAREER_HEADER_XML_PATH: self.career_text.encode("utf8"),
             MULTI_HEADER_XML_PATH: self.multi_text.encode("utf8"),
+            CONTRACT_XML_PATH: self.contract_text.encode("utf8"),
         }
 
     def build(self, ctx):
@@ -584,6 +698,22 @@ class NativeUIModule(Module):
             ctx.set_text(label_sid, PAGE_DETAIL_TEXTS[label_key])
             jump_btns.append((name_sid, click_id, gslot, label_sid))
 
+        # --- v0.9.0：续约谈判字符串槽 ---------------------------------------
+        (nego_btn_name_sid, nego_btn_tag_sid, nego_btn_label_sid,
+         nego_title_sid) = ctx.alloc_pool(4)
+        ctx.set_text(nego_btn_name_sid, NEGO_BUTTON_NAME)
+        ctx.set_text(nego_btn_tag_sid, NEGO_BUTTON_TAG)
+        ctx.set_text(nego_btn_label_sid, NEGO_BUTTON_LABEL)
+        ctx.set_text(nego_title_sid, NEGO_TEXTS["nego_title"])
+        nego_key_sids = ctx.alloc_pool(len(NEGO_ENV_KEYS))
+        nego_keys = dict(zip(NEGO_ENV_KEYS, nego_key_sids))
+        for key, sid in nego_keys.items():
+            ctx.set_text(sid, key)
+        nego_lit_list = ctx.alloc_pool(len(NEGO_TEXTS))
+        nego_lit = dict(zip(NEGO_TEXTS, nego_lit_list))
+        for key, sid in nego_lit.items():
+            ctx.set_text(sid, NEGO_TEXTS[key])
+
         # 1) NewSystemHeader: 注册 PCM26_Entry 到数组 5，click id 5
         comp = ctx.block("sys_entry_component")
         comp.frame(1)
@@ -613,6 +743,7 @@ class NativeUIModule(Module):
         vm.if_eq(click, lambda a: a.val(0), SUBMENU_CLICK_ID, "ours")
         click.jmp_label("skip")  # 交由链尾重放
         click.label("ours")
+        vm.env_set_int(click, page_mode_key, lambda a: a.imm(0))
         click.glob(12357)
         click.string(vm.STR_DISPLAY_DIALBOX)
         click.val(2)
@@ -744,6 +875,229 @@ class NativeUIModule(Module):
             fill_root_caption(a, body_name, body_tag, lambda x: x.string(body_text))
             set_page_btn(a, pg_btn_overview)
 
+        # --- v0.9.0 续约谈判助手 ----------------------------------------------
+        def nego_get(key):
+            """返回 emit 函数：压入谈判 env 整数。"""
+            sid = nego_keys[key]
+            return lambda a: vm.env_get_int(a, sid)
+
+        def emit_step(a):
+            """按当前要价档位压入让价步长（€/月）。"""
+            end = a.ulabel("step_end")
+            for th, stp in ((200000, 5000), (60000, 2000), (20000, 1000), (5000, 500)):
+                nxt = a.ulabel("step_nxt")
+                vm.if_lt(a, nego_get("pcm26_nego_ask"), lambda x, t=th: x.imm(t), nxt)
+                a.imm(stp)
+                a.jmp_label(end)
+                a.label(nxt)
+            a.imm(100)
+            a.label(end)
+
+        def emit_sub_step(a, base_key, op):
+            nego_get(base_key)(a)
+            emit_step(a)
+            if op == "sub":
+                a.sub()
+            else:
+                a.add()
+
+        def emit_floor(a):
+            """floor = max(ask - 4*step, 0)（无乘除，四连减）。"""
+            zero_l, end_l = a.ulabel("flr0"), a.ulabel("flre")
+
+            def four_step(x):
+                emit_step(x)
+                for _ in range(3):
+                    emit_step(x)
+                    x.add()
+
+            vm.if_lt(a, nego_get("pcm26_nego_ask"), four_step, zero_l)
+            nego_get("pcm26_nego_ask")(a)
+            for _ in range(4):
+                emit_step(a)
+                a.sub()
+            a.jmp_label(end_l)
+            a.label(zero_l)
+            a.imm(0)
+            a.label(end_l)
+
+        def emit_bonus_add(a, sign):
+            def emit(x):
+                nego_get("pcm26_nego_bonus")(x)
+                emit_step(x)
+                if sign > 0:
+                    x.add()
+                else:
+                    x.sub()
+
+            vm.env_set_int(a, nego_keys["pcm26_nego_bonus"], emit)
+
+        def emit_bonus_reset(a):
+            vm.env_set_int(a, nego_keys["pcm26_nego_bonus"], lambda x: x.imm(0))
+
+        def emit_compute_bonus(a):
+            """按当前年限/角色重算综合加成（±step）。"""
+            emit_bonus_reset(a)
+            vm.if_ge(a, nego_get("pcm26_nego_role"), lambda x: x.imm(5), "cb_rneg")
+            vm.if_ge(a, nego_get("pcm26_nego_role"), lambda x: x.imm(4), "cb_rdone")
+            emit_bonus_add(a, 1)
+            a.jmp_label("cb_rdone")
+            a.label("cb_rneg")
+            emit_bonus_add(a, -1)
+            a.label("cb_rdone")
+            vm.if_ge(a, nego_get("pcm26_nego_years"), lambda x: x.imm(4), "cb_yneg")
+            vm.if_ge(a, nego_get("pcm26_nego_years"), lambda x: x.imm(3), "cb_ydone")
+            emit_bonus_add(a, 1)
+            a.jmp_label("cb_ydone")
+            a.label("cb_yneg")
+            emit_bonus_add(a, -1)
+            a.label("cb_ydone")
+
+        def emit_wage_plus_bonus(a):
+            nego_get("pcm26_nego_wage")(a)
+            nego_get("pcm26_nego_bonus")(a)
+            a.add()
+
+        def reopen_if_accepted(a):
+            """已成交后再改条件：作废成交态，回到可提交状态。"""
+            ok, done = a.ulabel("ra_ok"), a.ulabel("ra_done")
+            vm.if_eq(a, nego_get("pcm26_nego_state"), 1, ok)
+            a.jmp_label(done)
+            a.label(ok)
+            vm.env_set_int(a, nego_keys["pcm26_nego_state"], lambda x: x.imm(0))
+            vm.env_set_int(a, nego_keys["pcm26_nego_msg"], lambda x: x.imm(0))
+            a.label(done)
+
+        def text_nego_hero(a):
+            a.string(nego_lit["k_prefix"])
+            nego_get("pcm26_nego_rider")(a)
+            a.icall(ICALL_GET_CYCLIST_FULLNAME, 1)
+            a.cat()
+            a.string(nego_lit["sep"])
+            a.cat()
+            nego_get("pcm26_nego_rider")(a)
+            a.icall(ICALL_GET_COMPUTED_AGE, 1)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(nego_lit["suffix_age"])
+            a.cat()
+            a.string(nego_lit["id_pre"])
+            a.cat()
+            nego_get("pcm26_nego_rider")(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(nego_lit["id_suf"])
+            a.cat()
+
+        def text_nego_ask_line(a):
+            a.string(nego_lit["nego_ask"])
+            nego_get("pcm26_nego_ask")(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(nego_lit["nego_pat"])
+            a.cat()
+            nego_get("pcm26_nego_tries")(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(nego_lit["nego_round_unit"])
+            a.cat()
+
+        def text_nego_offer_line(a):
+            a.string(nego_lit["nego_offer"])
+            nego_get("pcm26_nego_wage")(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(nego_lit["nego_eur"])
+            a.cat()
+            a.string(nego_lit["nego_years"])
+            a.cat()
+            nego_get("pcm26_nego_years")(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(nego_lit["nego_year_unit"])
+            a.cat()
+            a.string(nego_lit["nego_role"])
+            a.cat()
+            nego_get("pcm26_nego_role")(a)
+            a.icall(ICALL_GET_CONTRACT_ROLE_NAME, 1)
+            a.cat()
+            a.string(nego_lit["nego_bonus"])
+            a.cat()
+            nego_get("pcm26_nego_bonus")(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+
+        def text_nego_resp_line(a):
+            a.string(nego_lit["nego_resp"])
+            l1, l2, l3 = a.ulabel("rp1"), a.ulabel("rp2"), a.ulabel("rp3")
+            done = a.ulabel("rpd")
+            vm.if_eq(a, nego_get("pcm26_nego_msg"), 1, l1)
+            vm.if_eq(a, nego_get("pcm26_nego_msg"), 2, l2)
+            vm.if_eq(a, nego_get("pcm26_nego_msg"), 3, l3)
+            a.string(nego_lit["nego_msg0"])
+            a.jmp_label(done)
+            a.label(l1)
+            a.string(nego_lit["nego_msg1"])
+            a.jmp_label(done)
+            a.label(l2)
+            a.string(nego_lit["nego_msg2"])
+            a.jmp_label(done)
+            a.label(l3)
+            a.string(nego_lit["nego_msg3"])
+            a.label(done)
+            a.cat()
+
+        def text_nego_probe(a):
+            a.string(nego_lit["nego_body"])
+
+        def set_btn_label(a, name_sid, text_sid):
+            a.frame(1)
+            a.string(name_sid)
+            a.call(EXT_COMPONENT_FIND, 2)
+            a.string(r_btn_tag)
+            a.string(text_sid)
+            a.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+            a.pop()
+
+        def bind_page_buttons(a):
+            """在页面根组件（slot[1]）上绑定 6 个按钮行为（77 + 78..82）。"""
+            a.frame(1)
+            a.frame(1)
+            a.string(page_btn_name)
+            a.call(EXT_COMPONENT_FIND, 2)
+            a.imm(PAGE_CLICK_ID)
+            a.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
+            a.pop()
+            for btn_name_sid, click_id, _gslot, _label_sid in jump_btns:
+                a.frame(1)
+                a.frame(1)
+                a.string(btn_name_sid)
+                a.call(EXT_COMPONENT_FIND, 2)
+                a.imm(click_id)
+                a.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
+                a.pop()
+
+        def label_tool_buttons(a):
+            for btn_name_sid, _cid, _gs, label_sid in jump_btns:
+                set_btn_label(a, btn_name_sid, label_sid)
+
+        def label_nego_buttons(a):
+            set_btn_label(a, page_btn_name, nego_lit["btn_submit"])
+            keys = ("btn_wage_down", "btn_wage_up", "btn_years_down",
+                    "btn_years_up", "btn_role_next")
+            for (btn_name_sid, _cid, _gs, _ls), key in zip(jump_btns, keys):
+                set_btn_label(a, btn_name_sid, nego_lit[key])
+
+        def render_nego(a):
+            fill_root_caption(a, hero_name, hero_tag, text_nego_hero)
+            fill_root_caption(a, detail_name, detail_tag, text_nego_ask_line)
+            fill_root_caption(a, pd_date_name, pd_date_tag, text_nego_offer_line)
+            fill_root_caption(a, pd_wallet_name, pd_wallet_tag, text_nego_resp_line)
+            fill_root_caption(a, bottom_name, bottom_tag,
+                              lambda x: x.string(nego_lit["nego_hint"]))
+            fill_root_caption(a, body_name, body_tag, text_nego_probe)
+            label_nego_buttons(a)
+
         # 5) 标题本地化点：本路由改标题并填自定义 Caption；随后清标记
         fill = ctx.block("fill_captions")
         vm.if_eq(fill, lambda a: vm.env_get_int(a, route_sid), 1, "ours")
@@ -751,7 +1105,12 @@ class NativeUIModule(Module):
         fill.label("ours")
         vm.env_set_int(fill, route_sid, lambda a: a.imm(0))
         fill.string(11052)                # 'Title1_Tag'，与 0x2242A9 原指令一致
+        vm.if_eq(fill, lambda a: vm.env_get_int(a, page_mode_key), NEGO_PAGE_MODE, "t_nego")
         fill.string(title_text)
+        fill.jmp_label("t_done")
+        fill.label("t_nego")
+        fill.string(nego_title_sid)
+        fill.label("t_done")
         fill.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
         # 原生接口 879 要求的 Window_Group（原版 5 标签页容器）切到隐藏状态，
         # 页面只展示本模块自己的 Caption；隐藏状态在 XML 的 States 中声明。
@@ -761,34 +1120,18 @@ class NativeUIModule(Module):
         fill.string(hidden_sid)
         fill.call(EXT_SET_COMPONENT_VISUAL_STATE, 2)
         fill.pop()
-        # 原版 0x2242C5 还有一条 `01 pop` 消费 ReplaceLocalizationTag 的返回值，
-        # 因此这里不能提前 pop，否则会弹两次栈。
+        # v0.9.0：谈判桌模式（page_mode==2，由合同面板 PCM26 还价按钮预置）
+        vm.if_eq(fill, lambda a: vm.env_get_int(a, page_mode_key), NEGO_PAGE_MODE, "nego")
+        # 原版 0x2242C5 还有一条 `01 pop` 消费标题 ReplaceLocalizationTag 的返回值，
+        # 该返回值在整个分支里一直留在栈底，最后交给 RET_TITLE_CAPTIONS 的 pop。
         render_page_overview(fill)
-        # v0.5.0：独立页交互按钮原生行为绑定（host = 根组件 slot[1]）+ 模式归零
-        fill.frame(1)
-        fill.frame(1)
-        fill.string(page_btn_name)
-        fill.call(EXT_COMPONENT_FIND, 2)
-        fill.imm(PAGE_CLICK_ID)
-        fill.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
-        fill.pop()
-        # v0.8.0：5 个跨页跳转按钮 → 写文案 + 绑定 click id 78..82
-        for btn_name_sid, click_id, _gslot, label_sid in jump_btns:
-            fill.frame(1)
-            fill.string(btn_name_sid)
-            fill.call(EXT_COMPONENT_FIND, 2)
-            fill.string(r_btn_tag)
-            fill.string(label_sid)
-            fill.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
-            fill.pop()
-            fill.frame(1)
-            fill.frame(1)
-            fill.string(btn_name_sid)
-            fill.call(EXT_COMPONENT_FIND, 2)
-            fill.imm(click_id)
-            fill.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
-            fill.pop()
+        label_tool_buttons(fill)
+        bind_page_buttons(fill)
         vm.env_set_int(fill, page_mode_key, lambda a: a.imm(0))
+        fill.jmp(RET_TITLE_CAPTIONS)
+        fill.label("nego")
+        render_nego(fill)
+        bind_page_buttons(fill)
         fill.jmp(RET_TITLE_CAPTIONS)
         fill.label("skip")
         ctx.handler(ctx.hook_site(SITE_TITLE_CAPTIONS[0], SITE_TITLE_CAPTIONS[1], kind="wrap"), fill)
@@ -1034,6 +1377,7 @@ class NativeUIModule(Module):
         post_select_tab(rclick, RIDER_ORIGINAL_TAB_OVERVIEW)
 
         rclick.label("page")
+        vm.env_set_int(rclick, page_mode_key, lambda a: a.imm(0))
         rclick.glob(12357)
         rclick.string(rider_lits["msg_display"])
         rclick.icall(ICALL_GET_CURRENT_PAGE, 0)
@@ -1048,6 +1392,7 @@ class NativeUIModule(Module):
         # 9) OptionMenu_OnClickId: 独立页按钮 id 77 → 翻转 pcm26_page_mode → 重填 4 Caption
         #    原路径（-5/-4/-3 等原版按钮 id）经链尾重放 54 字节后回到 0x225D19。
         pclick = ctx.block("page_click")
+        vm.if_eq(pclick, lambda a: vm.env_get_int(a, page_mode_key), NEGO_PAGE_MODE, "nego")
         vm.if_eq(pclick, lambda a: a.val(0), PAGE_CLICK_ID, "ours")
         for _btn_name_sid, click_id, _gslot, _label_sid in jump_btns:
             vm.if_eq(pclick, lambda a: a.val(0), click_id, f"jump_{click_id}")
@@ -1086,6 +1431,118 @@ class NativeUIModule(Module):
             pclick.call(EXT_GUI_POST, 3)
             pclick.pop()
             pclick.jmp(RET_PAGE_CLICK)
+
+        # --- v0.9.0 谈判桌模式点击分发（page_mode==2） ------------------------
+        def emit_wage_minus_step(x):
+            emit_sub_step(x, "pcm26_nego_wage", "sub")
+
+        def emit_wage_plus_step(x):
+            emit_sub_step(x, "pcm26_nego_wage", "add")
+
+        def emit_ask_minus_step(x):
+            emit_sub_step(x, "pcm26_nego_ask", "sub")
+
+        def emit_dec(x, key):
+            nego_get(key)(x)
+            x.imm(1)
+            x.sub()
+
+        def emit_inc(x, key):
+            nego_get(key)(x)
+            x.imm(1)
+            x.add()
+
+        pclick.label("nego")
+        pclick.call(EXT_GET_THIS, 0)
+        pclick.store(1)
+        vm.if_eq(pclick, lambda a: a.val(0), PAGE_CLICK_ID, "nego_submit")
+        vm.if_eq(pclick, lambda a: a.val(0), 78, "nego_wage_down")
+        vm.if_eq(pclick, lambda a: a.val(0), 79, "nego_wage_up")
+        vm.if_eq(pclick, lambda a: a.val(0), 80, "nego_years_down")
+        vm.if_eq(pclick, lambda a: a.val(0), 81, "nego_years_up")
+        vm.if_eq(pclick, lambda a: a.val(0), 82, "nego_role_next")
+        # 其它按钮（原版取消 / 保存等）：退出谈判模式后交还原版处理
+        vm.env_set_int(pclick, page_mode_key, lambda a: a.imm(0))
+        pclick.jmp_label("skip")
+
+        pclick.label("nego_wage_down")
+        reopen_if_accepted(pclick)
+        vm.if_ge(pclick, emit_wage_minus_step, nego_get("pcm26_nego_floor"), "wd_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_wage"], nego_get("pcm26_nego_floor"))
+        pclick.jmp_label("nego_redraw")
+        pclick.label("wd_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_wage"], emit_wage_minus_step)
+        pclick.jmp_label("nego_redraw")
+
+        pclick.label("nego_wage_up")
+        reopen_if_accepted(pclick)
+        vm.if_ge(pclick, nego_get("pcm26_nego_ask"), emit_wage_plus_step, "wu_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_wage"], nego_get("pcm26_nego_ask"))
+        pclick.jmp_label("nego_redraw")
+        pclick.label("wu_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_wage"], emit_wage_plus_step)
+        pclick.jmp_label("nego_redraw")
+
+        pclick.label("nego_years_down")
+        reopen_if_accepted(pclick)
+        vm.if_ge(pclick, nego_get("pcm26_nego_years"), lambda a: a.imm(2), "yd_do")
+        pclick.jmp_label("nego_redraw")
+        pclick.label("yd_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_years"],
+                       lambda a: emit_dec(a, "pcm26_nego_years"))
+        pclick.jmp_label("nego_redraw")
+
+        pclick.label("nego_years_up")
+        reopen_if_accepted(pclick)
+        vm.if_lt(pclick, nego_get("pcm26_nego_years"), lambda a: a.imm(5), "yu_do")
+        pclick.jmp_label("nego_redraw")
+        pclick.label("yu_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_years"],
+                       lambda a: emit_inc(a, "pcm26_nego_years"))
+        pclick.jmp_label("nego_redraw")
+
+        pclick.label("nego_role_next")
+        reopen_if_accepted(pclick)
+        vm.if_lt(pclick, nego_get("pcm26_nego_role"), lambda a: a.imm(6), "rn_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_role"], lambda a: a.imm(0))
+        pclick.jmp_label("nego_redraw")
+        pclick.label("rn_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_role"],
+                       lambda a: emit_inc(a, "pcm26_nego_role"))
+        pclick.jmp_label("nego_redraw")
+
+        pclick.label("nego_submit")
+        vm.if_eq(pclick, nego_get("pcm26_nego_state"), 0, "sub_open")
+        pclick.jmp_label("nego_redraw")
+        pclick.label("sub_open")
+        emit_compute_bonus(pclick)
+        vm.if_ge(pclick, emit_wage_plus_bonus, nego_get("pcm26_nego_ask"), "sub_accept")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_tries"],
+                       lambda a: emit_dec(a, "pcm26_nego_tries"))
+        vm.if_lt(pclick, nego_get("pcm26_nego_tries"), lambda a: a.imm(1), "sub_collapse")
+        # 对方让一步：ask = max(ask - step, floor)
+        vm.if_ge(pclick, emit_ask_minus_step, nego_get("pcm26_nego_floor"), "cnt_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_ask"], nego_get("pcm26_nego_floor"))
+        pclick.jmp_label("cnt_done")
+        pclick.label("cnt_do")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_ask"], emit_ask_minus_step)
+        pclick.label("cnt_done")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_msg"], lambda a: a.imm(1))
+        vm.if_ge(pclick, emit_wage_plus_bonus, nego_get("pcm26_nego_ask"), "sub_accept")
+        pclick.jmp_label("nego_redraw")
+        pclick.label("sub_accept")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_state"], lambda a: a.imm(1))
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_msg"], lambda a: a.imm(2))
+        pclick.jmp_label("nego_redraw")
+        pclick.label("sub_collapse")
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_state"], lambda a: a.imm(2))
+        vm.env_set_int(pclick, nego_keys["pcm26_nego_msg"], lambda a: a.imm(3))
+        pclick.jmp_label("nego_redraw")
+        pclick.label("nego_redraw")
+        emit_compute_bonus(pclick)
+        render_nego(pclick)
+        pclick.jmp(RET_PAGE_CLICK)
+
         pclick.label("skip")
         ctx.handler(ctx.hook_site(SITE_PAGE_CLICK[0], SITE_PAGE_CLICK[1], kind="wrap"), pclick)
 
@@ -1117,3 +1574,67 @@ class NativeUIModule(Module):
         hsub.pop()
         hsub.label("skip")
         ctx.handler(ctx.hook_site(SITE_HEADER_SUB[0], SITE_HEADER_SUB[1], kind="wrap"), hsub)
+
+        # 11) New_TabRiders_ContractPanel: 把 PCM26 还价按钮绑到合同面板 click id 82
+        #     （host = 合同面板根组件 slot[1]，原版 ProposeButton 同款绑定方式）
+        cbind = ctx.block("contract_nego_bind")
+
+        def emit_nego_button(x):
+            x.frame(1)
+            x.string(nego_btn_name_sid)
+            x.call(EXT_COMPONENT_FIND, 2)
+
+        vm.if_eq(cbind, emit_nego_button, 0, "skip")
+        cbind.frame(1)                    # host = 合同面板根组件（slot[1]）
+        emit_nego_button(cbind)
+        cbind.imm(NEGO_CLICK_ID)
+        cbind.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
+        cbind.pop()
+        emit_nego_button(cbind)
+        cbind.string(nego_btn_tag_sid)
+        cbind.string(nego_btn_label_sid)
+        cbind.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
+        cbind.pop()
+        cbind.label("skip")
+        ctx.handler(ctx.hook_site(SITE_CONTRACT_BIND[0], SITE_CONTRACT_BIND[1], kind="wrap"), cbind)
+
+        # 12) TabRiders_ContractPanel_OnClickId: click id 82 → 初始化谈判态并弹独立页
+        cclick = ctx.block("contract_nego_click")
+        vm.if_eq(cclick, lambda a: a.val(0), NEGO_CLICK_ID, "ours")
+        cclick.jmp_label("skip")
+        cclick.label("ours")
+        cclick.call(EXT_GET_THIS, 0)
+        cclick.store(1)
+        cclick.val(1)
+        cclick.call(EXT_GET_DATA, 1)
+        cclick.store(2)
+
+        def emit_data_rider(x):
+            x.frame(2)
+            x.imm(0)
+            x.raw(b"\x27\x1b")
+
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_rider"], emit_data_rider)
+        vm.env_set_int(cclick, page_mode_key, lambda a: a.imm(NEGO_PAGE_MODE))
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_ask"],
+                       lambda a: (nego_get("pcm26_nego_rider")(a),
+                                  a.call(EXT_GET_WAGE_DEMAND, 1)))
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_tries"],
+                       lambda a: (nego_get("pcm26_nego_rider")(a),
+                                  a.call(EXT_GET_CONTRACT_PATIENCE, 1)))
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_floor"], emit_floor)
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_wage"], nego_get("pcm26_nego_ask"))
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_years"], lambda a: a.imm(2))
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_role"], lambda a: a.imm(4))
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_state"], lambda a: a.imm(0))
+        vm.env_set_int(cclick, nego_keys["pcm26_nego_msg"], lambda a: a.imm(0))
+        emit_compute_bonus(cclick)
+        cclick.glob(12357)
+        cclick.string(rider_lits["msg_display"])
+        cclick.icall(ICALL_GET_CURRENT_PAGE, 0)
+        cclick.imm(OUR_DIALBOX_ID)
+        cclick.call(EXT_GUI_POST, 4)
+        cclick.pop()
+        cclick.jmp(RET_CONTRACT_CLICK)
+        cclick.label("skip")
+        ctx.handler(ctx.hook_site(SITE_CONTRACT_CLICK[0], SITE_CONTRACT_CLICK[1], kind="wrap"), cclick)

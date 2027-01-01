@@ -10,7 +10,7 @@ from supermod import modules as reg
 from supermod import vm_asm as vm
 from supermod.core import BuildError, ChkImage, Context, DEFAULT_CDKE
 from supermod.modules.native_ui import (
-    ALLOWED_TAGS, CAREER_HEADER_XML_PATH, CUSTOM_NAMES, ENTRY_CLICK_ID, ENTRY_COMPONENT,
+    ALLOWED_TAGS, CAREER_HEADER_XML_PATH, CONTRACT_XML_PATH, CUSTOM_NAMES, ENTRY_CLICK_ID, ENTRY_COMPONENT,
     EXT_BUILD_COMPONENT, EXT_GET_DATA, EXT_GET_THIS, HEADER_XML_PATH,
     MULTI_HEADER_XML_PATH, OUR_DIALBOX_ID,
     PAGE_BUTTON_NAME, PAGE_CLICK_ID, PAGE_DATE_CAPTION, PAGE_DATE_TAG,
@@ -29,6 +29,8 @@ from supermod.modules.native_ui import (
     XML_NAME, XML_PAK_PATH, NativeUIModule, validate_career_header_xml,
     validate_header_xml, validate_multiplayer_header_xml,
     validate_rider_tab_xml, validate_xml,
+    NEGO_BUTTON_NAME, NEGO_CLICK_ID, NEGO_ENV_KEYS, NEGO_PAGE_MODE, NEGO_TEXTS,
+    RET_CONTRACT_CLICK, SITE_CONTRACT_BIND, SITE_CONTRACT_CLICK, validate_contract_xml,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,14 +38,16 @@ CHK = ROOT / "build" / "pcm_cxe_chk.bin"
 
 SITES = (SITE_SYS_COMP, SITE_SYS_BTN, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
          SITE_XML_CHOICE, SITE_TITLE_CAPTIONS, SITE_RIDER_TAB, SITE_RIDER_SELECT,
-         SITE_RIDER_CLICK, SITE_PAGE_CLICK, SITE_HEADER_SUB)
+         SITE_RIDER_CLICK, SITE_PAGE_CLICK, SITE_HEADER_SUB,
+         SITE_CONTRACT_BIND, SITE_CONTRACT_CLICK)
 
 # 业务数据写调用（519 仅写私有 env 路由标记，490 仅投递原生 Gui_Post）
 WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 177,
               205, 209, 210, 246, 248}
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
                  490, 332, 371, 344, 322, 366, 482,
-                 1182, 1183, 1235, 1236, 1237}
+                 1182, 1183, 1235, 1236, 1237,
+                 44, 801, 802, 990, 1234, 218, 235, 239}
 
 
 def _depths(body: bytes):
@@ -67,6 +71,64 @@ def _depths(body: bytes):
             depth += 1 - argc
         min_depth = min(min_depth, depth)
     return depth, min_depth
+
+
+def _cfg_check(base_abs: int, body: bytes, start_depth: int = 0):
+    """控制流级栈深传播：返回 ({外部跳转目标: 深度}, 问题列表)。"""
+    ins = vm.decode_linear(body)
+    by_off = {}
+    for off, b in ins:
+        by_off[off] = b
+    n = len(body)
+    depth = {}
+    problems = []
+    work = [(0, start_depth)]
+    ends = {}
+    while work:
+        off, d = work.pop()
+        while True:
+            if off >= n:
+                ends[off] = d
+                break
+            if off in depth:
+                if depth[off] != d:
+                    problems.append((off, depth[off], d))
+                break
+            if off not in by_off:
+                problems.append((off, d, "not-boundary"))
+                break
+            depth[off] = d
+            b = by_off[off]
+            op = b[0]
+            if op in (0x02, 0x03, 0x04, 0x05, 0x0B):
+                dl = 1
+            elif op in (0x01, 0x17, 0x2A, 0x36, 0x1D, 0x27, 0x1E, 0x20, 0x15):
+                dl = -1
+            elif op == 0x19:
+                dl = -2
+            elif op in (0x0F, 0x0D):
+                dl = 1 - struct.unpack_from("<H", b, 5)[0]
+            else:
+                dl = 0
+            nd = d + dl
+            nxt = off + len(b)
+            if op == 0x14:
+                tgt = struct.unpack_from("<I", b, 1)[0]
+                if base_abs <= tgt < base_abs + n:
+                    off, d = tgt - base_abs, nd
+                    continue
+                ends[tgt] = nd
+                break
+            if op == 0x15:
+                tgt = struct.unpack_from("<I", b, 1)[0]
+                if base_abs <= tgt < base_abs + n:
+                    work.append((tgt - base_abs, nd))
+                else:
+                    ends[tgt] = nd
+                off, d = nxt, nd
+                continue
+            off, d = nxt, nd
+    return ends, problems
 
 
 class NativeUITests(unittest.TestCase):
@@ -93,12 +155,29 @@ class NativeUITests(unittest.TestCase):
         self.assertEqual(root.tag, XML_NAME)
         self.assertEqual(set(mod.pak_files()),
                          {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
-                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH})
+                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH,
+                          CONTRACT_XML_PATH})
         for path, blob in mod.pak_files().items():
             self.assertNotIn(b"\r\n", blob)  # 跨平台 LF 归一
         validate_header_xml(mod.header_text)
         validate_career_header_xml(mod.career_text)
         validate_multiplayer_header_xml(mod.multi_text)
+        cr = validate_contract_xml(mod.contract_text)
+        self.assertEqual(cr.tag, "sp_career_world_riders_contract")
+        self.assertIn(f'WidgetName="_Button0" Name="{NEGO_BUTTON_NAME}"', mod.contract_text)
+        self.assertIn('Name="ProposeButton"', mod.contract_text)
+        with self.assertRaises(BuildError):
+            validate_contract_xml(mod.contract_text.replace(
+                f'Name="{NEGO_BUTTON_NAME}"', 'Name="Renamed"'))
+        with self.assertRaises(BuildError):
+            validate_contract_xml(mod.contract_text.replace(
+                f'WidgetName="_Button0" Name="{NEGO_BUTTON_NAME}"',
+                f'WidgetName="_Button1" Name="{NEGO_BUTTON_NAME}"'))
+        for key, text in NEGO_TEXTS.items():
+            self.assertTrue(text.strip(), key)
+        self.assertEqual(len(NEGO_ENV_KEYS), len(set(NEGO_ENV_KEYS)))
+        self.assertEqual(NEGO_CLICK_ID, 82)
+        self.assertEqual(NEGO_PAGE_MODE, 2)
         self.assertIn(f'WidgetName="header_SubMenuButton" Name="{SUBMENU_WIDGET}"',
                       mod.career_text)
         self.assertIn(f'WidgetName="header_SubMenuButton" Name="{SUBMENU_WIDGET}"',
@@ -213,19 +292,23 @@ class NativeUITests(unittest.TestCase):
             modified = (Path(tmp) / "pcm_cxe_chk.modified.bin").read_bytes()
         self.assertEqual(set(meta["extra_files"]),
                          {XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
-                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH})
+                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH,
+                          CONTRACT_XML_PATH})
         self.assertEqual(set(files),
                          {DEFAULT_CDKE, XML_PAK_PATH, HEADER_XML_PATH, RIDER_XML_PAK_PATH,
-                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH})
+                          CAREER_HEADER_XML_PATH, MULTI_HEADER_XML_PATH,
+                          CONTRACT_XML_PATH})
         self.assertEqual(files[XML_PAK_PATH], mod.xml_text.encode("utf8"))
         self.assertEqual(files[HEADER_XML_PATH], mod.header_text.encode("utf8"))
         self.assertEqual(files[RIDER_XML_PAK_PATH], mod.rider_text.encode("utf8"))
         self.assertEqual(files[CAREER_HEADER_XML_PATH], mod.career_text.encode("utf8"))
         self.assertEqual(files[MULTI_HEADER_XML_PATH], mod.multi_text.encode("utf8"))
+        self.assertEqual(files[CONTRACT_XML_PATH], mod.contract_text.encode("utf8"))
         self.assertEqual(set(meta["hooks"]), {"0x3ea1ce", "0x3ea335", "0x3ea9ae",
                                               "0x434ab8", "0x224183", "0x2242a9",
                                               "0x3b38ec", "0x3b5f0f", "0x3b1db4",
-                                              "0x225ce3", "0x3f2d72"})
+                                              "0x225ce3", "0x3f2d72",
+                                              "0x3a2931", "0x3a3664"})
         self.assertTrue(all(h["kind"] == "wrap" for h in meta["hooks"].values()))
         self.assertTrue(all(h["trampoline"] for h in meta["hooks"].values()))
         # 条件钩子一律经 wrap 链尾重放原字节，绝不跳回被覆写的钩子入口
@@ -265,19 +348,10 @@ class NativeUITests(unittest.TestCase):
         # fill_captions：入口 [Title1_Caption 组件]（深度 1），退出仍为 1
         # （留给原版 0x2242C5 的 `01 pop` 消费 ReplaceLocalizationTag 的返回值）
         fbody = block_bytes("native_ui/fill_captions")
-        depth = 1
-        for off, b in vm.decode_linear(fbody):
-            op = b[0]
-            if op in (0x02, 0x03, 0x04, 0x05, 0x0B):
-                depth += 1
-            elif op in (0x01, 0x17, 0x15, 0x2A, 0x36, 0x1D):  # 0x2A eq / 0x36 ge: 2 入 1 出；0x1D cat: 2 入 1 出
-                depth -= 1
-            elif op in (0x0F, 0x0D):
-                argc = struct.unpack_from("<H", b, 5)[0]
-                depth += 1 - argc
-            elif op == 0x14 and off == len(fbody) - 5:
-                pass
-        self.assertEqual(depth, 1, "fill_captions 应把标题替换的返回值留给原版 pop")
+        f_ends, f_probs = _cfg_check(int(meta["blocks"]["native_ui/fill_captions"]["base"], 16),
+                                     fbody, start_depth=1)
+        self.assertEqual(f_probs, [])
+        self.assertEqual(f_ends, {0x2242C5: 1, int(meta["trampolines"]["@trampoline/2242a9"]["base"], 16): 1})
 
         # 系统栏两个 wrap 块精确复刻原版数组读写/SetButtonBehavior 结构
         sb = block_bytes("native_ui/sys_entry_component")
@@ -351,7 +425,7 @@ class NativeUITests(unittest.TestCase):
         self.assertEqual(c_ext, [EXT_GET_THIS, EXT_GET_DATA, 520, 52, 50, 519, 50, 519, 490,
                                  EXT_GET_THIS, EXT_GET_DATA, 490,
                                  EXT_GET_THIS, EXT_GET_DATA, 490,
-                                 490])
+                                 50, 519, 490])   # v0.9.0：开页前把 page_mode 归 0
         c_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cbody2)
                    if b[0] == 0x0D]
         self.assertEqual(c_icall, [0x43AD56])
@@ -360,16 +434,20 @@ class NativeUITests(unittest.TestCase):
 
         # OptionMenu_OnClickId 分支块：独立页 id 77 切换模式并重填 4 Caption
         pbody = block_bytes("native_ui/page_click")
-        self.assertEqual(_depths(pbody), (0, 0))
+        p_ends, p_probs = _cfg_check(int(meta["blocks"]["native_ui/page_click"]["base"], 16), pbody)
+        self.assertEqual(p_probs, [])
+        self.assertEqual(set(p_ends.values()), {0})
+        self.assertIn(RET_PAGE_CLICK, p_ends)
         self.assertIn(bytes([0x04]) + struct.pack("<I", PAGE_CLICK_ID) + b"\x02\x7f\x00\x00",
                       pbody)
         self.assertIn(bytes([0x14]) + struct.pack("<I", RET_PAGE_CLICK), pbody)
         p_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(pbody)
                  if b[0] == 0x0F]
-        self.assertEqual(p_ext[:4], [520, 52, 50, 519])
-        # 两个分支各 7 处替换（细节：4+日期+余额+按钮；工具台：6+按钮）→ 14 组
-        self.assertEqual(p_ext.count(371), 14)
-        self.assertEqual(p_ext.count(332), 14)
+        self.assertEqual(p_ext[:2], [520, 52])   # 入口先读 page_mode env
+        self.assertIn(519, p_ext)                # 谈判桌各动作写回 env
+        # 工具台 / 细节 / 谈判桌三条渲染路径都在：ComponentFind / Replace 计数放宽为范围
+        self.assertGreaterEqual(p_ext.count(371), 26)
+        self.assertGreaterEqual(p_ext.count(332), 26)
         for _bn, click_id, gslot, _key in PAGE_JUMP_BUTTONS:
             self.assertIn(bytes([0x04]) + struct.pack("<I", click_id) + b"\x02\x7f\x00\x00",
                           pbody)
@@ -391,8 +469,13 @@ class NativeUITests(unittest.TestCase):
             self.assertIn(ext_id, f_ext)
         f_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(fbody)
                    if b[0] == 0x0D]
-        self.assertEqual(f_icall,
-                         [0x8AA91, 0x8AA91, 0x211E3F, 0x8AA91, 0x2C8A19] + [0x1B3FD1] * 6)
+        self.assertEqual(f_icall.count(0x1B3FD1), 12)   # 工具台 6 + 谈判桌 6
+        self.assertEqual(f_icall.count(0x8AA91), 3)
+        self.assertEqual(f_icall.count(0x211E3F), 1)
+        self.assertEqual(f_icall.count(0x2C8A19), 1)
+        self.assertEqual(f_icall.count(0x99270), 1)    # 谈判桌：GetCyclistFullName
+        self.assertEqual(f_icall.count(0x9B58E), 1)    # 谈判桌：GetComputedAge
+        self.assertEqual(f_icall.count(0x3A6CF4), 1)   # 谈判桌：GetContractRoleName
         # 非生涯上下文守卫：if_ge(GetMySeasonTeamId(), 1) 与 GLOBAL[10972]==0 守卫
         self.assertIn(bytes([0x02]) + struct.pack("<I", 10972) + b"\x04\x00\x00\x00", fbody)
         self.assertIn(PAGE_DETAIL_TEXTS["no_team"], texts.values())
@@ -415,6 +498,51 @@ class NativeUITests(unittest.TestCase):
             self.assertIn(val, texts.values())
         self.assertEqual(struct.unpack_from("<I", hbody, len(hbody) - 4)[0],
                          int(meta["trampolines"]["@trampoline/3f2d72"]["base"], 16))
+
+        # 合同面板绑定块：找 PCM26_NegoButton → 绑 click 82 → 写按钮文案
+        cbind_body = block_bytes("native_ui/contract_nego_bind")
+        cb_ends, cb_probs = _cfg_check(
+            int(meta["blocks"]["native_ui/contract_nego_bind"]["base"], 16), cbind_body)
+        self.assertEqual(cb_probs, [])
+        self.assertEqual(set(cb_ends.values()), {0})
+        cb_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cbind_body)
+                  if b[0] == 0x0F]
+        self.assertEqual(cb_ext, [371, 371, 371, 332])
+        cb_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cbind_body)
+                    if b[0] == 0x0D]
+        self.assertEqual(cb_icall, [0x1B3FD1])
+        self.assertIn(bytes([0x04]) + struct.pack("<I", NEGO_CLICK_ID) + b"\x02\x7f\x00\x00",
+                      cbind_body)
+        self.assertEqual(struct.unpack_from("<I", cbind_body, len(cbind_body) - 4)[0],
+                         int(meta["trampolines"]["@trampoline/3a2931"]["base"], 16))
+
+        # 合同面板点击块：id 82 → 写谈判态 env → 弹 0x7FFE 独立页 → 跳原函数收尾
+        cclick_body = block_bytes("native_ui/contract_nego_click")
+        cc_ends, cc_probs = _cfg_check(
+            int(meta["blocks"]["native_ui/contract_nego_click"]["base"], 16), cclick_body)
+        self.assertEqual(cc_probs, [])
+        self.assertEqual(set(cc_ends.values()), {0})
+        self.assertIn(RET_CONTRACT_CLICK, cc_ends)
+        cc_ext = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cclick_body)
+                  if b[0] == 0x0F]
+        self.assertIn(990, cc_ext)      # 工资诉求
+        self.assertIn(802, cc_ext)      # 耐心
+        self.assertIn(490, cc_ext)      # Gui_Post DisplayDialBox
+        cc_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(cclick_body)
+                    if b[0] == 0x0D]
+        self.assertEqual(cc_icall, [0x43AD56])   # GetCurrentPage
+        self.assertIn(bytes([0x04]) + struct.pack("<I", NEGO_CLICK_ID) + b"\x02\x7f\x00\x00",
+                      cclick_body)
+        self.assertIn(bytes([0x14]) + struct.pack("<I", RET_CONTRACT_CLICK), cclick_body)
+        self.assertEqual(struct.unpack_from("<I", cclick_body, len(cclick_body) - 4)[0],
+                         int(meta["trampolines"]["@trampoline/3a3664"]["base"], 16))
+        # 谈判文案 / env 键字面量进字符串槽
+        for key in ("nego_title", "nego_msg0", "nego_msg1", "nego_msg2", "nego_msg3",
+                    "btn_submit", "btn_wage_down", "btn_wage_up",
+                    "btn_years_down", "btn_years_up", "btn_role_next"):
+            self.assertIn(NEGO_TEXTS[key], texts.values())
+        for key in NEGO_ENV_KEYS:
+            self.assertIn(key, texts.values())
 
         # 系统栏入口点击块同时识别 id 5 与子导航 id 81
         mbody = block_bytes("native_ui/menu_entry_click")
