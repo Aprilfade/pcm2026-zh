@@ -1,11 +1,15 @@
 """超级 Mod 融合框架：资源分配、钩子链、冲突检测、确定性装配、challenge 模块等价性。"""
 import ast
+import codecs
 import hashlib
 import json
+import os
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,7 +21,7 @@ if str(ROOT) not in sys.path:
 
 from supermod.core import (BuildError, ChkImage, Context, EXPECTED_CHK_SHA256, Module,
                            clean_env_pool_all)
-from supermod import services, vm_asm as vm
+from supermod import build_release, services, vm_asm as vm
 from supermod.modules.challenge import ChallengeModule
 from supermod.modules.nego import NegoModule
 
@@ -37,6 +41,130 @@ def _tiny_block(ctx, name):
     vm.env_get_int(a, key)
     a.pop()
     return a
+
+
+class ReleaseTests(unittest.TestCase):
+    package = "PCM26-Super-Mod-v0.1.0"
+    pak = "PCM26Super_P.pak"
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.dist = self.root / "dist"
+        self.dist.mkdir()
+        self.out = self.root / "发布 目录"
+        self.data = b"synthetic supermod pak"
+        (self.dist / self.pak).write_bytes(self.data)
+        self.meta = dict(version="0.1.0", framework="supermod", supported_steam_buildid="27476508",
+                         pak_name=self.pak, pak_sha256=hashlib.sha256(self.data).hexdigest(),
+                         modules=[{"id": "challenge"}, {"id": "nego"}])
+        (self.dist / "manifest.json").write_text(json.dumps(self.meta), encoding="utf8")
+
+    def test_zip_layout_and_checksums(self):
+        (self.dist / "pcm_cxe_chk.modified.bin").write_bytes(b"not for distribution")
+        result = build_release.build_release(self.out, self.dist)
+        archive = self.out / f"{self.package}.zip"
+        self.assertEqual(result["zip"], archive)
+        self.assertEqual(result["sha256"], self.out / f"{self.package}.zip.sha256")
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        self.assertEqual(result["sha256"].read_text("ascii"), f"{digest}  {archive.name}\n")
+        files = {"manifest.json": self.dist / "manifest.json", f"payload/{self.pak}": self.dist / self.pak,
+                 "LICENSE": ROOT / "LICENSE"}
+        for name in ("README.md", "install_super.ps1", "uninstall_super.ps1", "一键安装.bat", "一键卸载.bat"):
+            files[name] = ROOT / "supermod" / name
+        with zipfile.ZipFile(archive) as zf:
+            self.assertCountEqual(zf.namelist(), [f"{self.package}/{name}" for name in files])
+            self.assertFalse(any("\\" in name for name in zf.namelist()))
+            for name, source in files.items():
+                self.assertEqual(zf.read(f"{self.package}/{name}"), source.read_bytes(), name)
+            manifest = json.loads(zf.read(f"{self.package}/manifest.json"))
+            payload = zf.read(f"{self.package}/payload/{self.pak}")
+            self.assertEqual(hashlib.sha256(payload).hexdigest(), manifest["pak_sha256"])
+        self.assertEqual(build_release.build_release(self.out, self.dist)["digest"], digest)
+
+    def test_release_rejects_bad_payload_and_single_module(self):
+        for change in ({"pak_sha256": "0" * 64}, {"modules": [{"id": "nego"}]},
+                       {"supported_steam_buildid": "0"}, {"pak_name": "other.pak"}, {"version": "0.2.0"}):
+            with self.subTest(change=change):
+                (self.dist / "manifest.json").write_text(json.dumps(self.meta | change), encoding="utf8")
+                with self.assertRaises(SystemExit):
+                    build_release.build_release(self.out, self.dist)
+                self.assertFalse(list(self.out.glob("*.zip*")))
+
+    def test_player_script_encodings(self):
+        for action, name in (("install", "一键安装.bat"), ("uninstall", "一键卸载.bat")):
+            script = f"{action}_super.ps1"
+            raw = (ROOT / "supermod" / script).read_bytes()
+            self.assertTrue(raw.startswith(codecs.BOM_UTF8), script)
+            self.assertTrue(raw.decode("utf-8-sig").startswith("[CmdletBinding()]"))
+            bat = (ROOT / "supermod" / name).read_bytes().decode("ascii")
+            self.assertIn(f'-File "%~dp0{script}"', bat)
+
+    def _prepare_install(self):
+        with zipfile.ZipFile(build_release.build_release(self.out, self.dist)["zip"]) as zf:
+            zf.extractall(self.out)
+        self.player = self.out / self.package
+        self.state = self.player / "install_state.json"
+        steamapps = self.root / "测试 库" / "steamapps"
+        self.game = steamapps / "common" / "Pro Cycling Manager 2026"
+        self.mods = self.game / "PCM/Content/Paks/~mods"
+        self.mods.mkdir(parents=True)
+        self.acf = steamapps / "appmanifest_3936530.acf"
+        self.acf.write_text('"buildid"  "27476508"', encoding="ascii")
+
+    def _run_script(self, action, *, success=True):
+        proc = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                               "-File", str(self.player / f"{action}_super.ps1"), "-GamePath", str(self.game)],
+                              capture_output=True, timeout=30)
+        self.assertEqual(proc.returncode == 0, success, proc.stdout + proc.stderr)
+
+    @unittest.skipUnless(os.name == "nt", "Windows PowerShell required")
+    def test_install_reinstall_restore_and_hash_guards(self):
+        self._prepare_install()
+        originals = {"PCM26Nego_P.pak": b"nego", "PCM26Challenge_P.pak": b"challenge", "other.pak": b"keep"}
+        for name, data in originals.items():
+            (self.mods / name).write_bytes(data)
+        self._run_script("install")
+        state = json.loads(self.state.read_text("utf-8-sig"))
+        self.assertEqual(state["pak_sha256"], self.meta["pak_sha256"])
+        self._run_script("install")
+        self.assertEqual(json.loads(self.state.read_text("utf-8-sig")), state)
+        self.assertEqual({p.name: p.read_bytes() for p in self.mods.iterdir()},
+                         {self.pak: self.data, "other.pak": b"keep"})
+        installed = self.mods / self.pak
+        installed.write_bytes(b"replaced")
+        self._run_script("uninstall", success=False)
+        self.assertEqual(installed.read_bytes(), b"replaced")
+        installed.write_bytes(self.data)
+        backup = self.player / "backup" / state["backup_id"] / "PCM26Nego_P.pak"
+        backup.write_bytes(b"corrupt")
+        self._run_script("uninstall", success=False)
+        self.assertEqual(installed.read_bytes(), self.data)
+        backup.write_bytes(b"nego")
+        occupied = self.mods / "PCM26Challenge_P.pak"
+        occupied.write_bytes(b"new version")
+        self._run_script("uninstall", success=False)
+        self.assertEqual(occupied.read_bytes(), b"new version")
+        self.assertEqual(installed.read_bytes(), self.data)
+        occupied.unlink()
+        self._run_script("uninstall")
+        self.assertFalse(self.state.exists())
+        self.assertEqual({p.name: p.read_bytes() for p in self.mods.iterdir()}, originals)
+
+    @unittest.skipUnless(os.name == "nt", "Windows PowerShell required")
+    def test_install_preflight_and_clean_uninstall(self):
+        self._prepare_install()
+        self.acf.write_text('"buildid" "123"', encoding="ascii")
+        self._run_script("install", success=False)
+        self.acf.write_text('"buildid" "27476508"', encoding="ascii")
+        payload = self.player / "payload" / self.pak
+        payload.write_bytes(b"bad")
+        self._run_script("install", success=False)
+        self.assertFalse(self.state.exists())
+        self.assertEqual(list(self.mods.iterdir()), [])
+        payload.write_bytes(self.data)
+        self._run_script("install")
+        self._run_script("uninstall")
+        self.assertEqual(list(self.mods.iterdir()), [])
 
 
 class ServiceTests(unittest.TestCase):

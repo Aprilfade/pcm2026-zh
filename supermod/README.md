@@ -1,22 +1,28 @@
-# supermod · 超级 Mod 融合框架
+# PCM26 超级 Mod v0.1.0
 
-所有 PCM26 原生 VM Mod 从现在起都做成这个框架里的一个**模块**，最终只出一个 `PCM26Super_P.pak`，
-模块之间共享资源、互不排斥。对应 `HANDOVER.md §5.3 架构总纲`。
+适用于 Windows 版《Pro Cycling Manager 2026》Steam Build **27476508**。
+一个 `PCM26Super_P.pak` 同时提供经理模式赛季挑战 v2.0.0 和个人模式合同谈判 v1.4.0。
 
-当前状态（2027-01-01）：
+## 安装与卸载
 
-| 项 | 状态 |
-|---|---|
-| 核心（载体/注册表/分配器/冲突检测/装配） | 已实现并测试（`tests/test_supermod.py` 11 项） |
-| `challenge` 模块（经理模式赛季挑战 v2.0.0） | 已接入，装配结果与原独立构建器**字节等价**（块体一致、链尾蹦床=原重放+返回） |
-| `nego` 模块（个人模式合同谈判 v1.4.0） | 待接入（等 v1.4 阶段 B/C 收尾，见 §5） |
-| 单一发布包 | `python supermod/build_super.py --out build/super-dist` |
+1. 完全退出游戏。把 ZIP **完整解压到游戏目录之外的可写目录**，不要直接在压缩包里运行。
+2. 双击 `一键安装.bat`。脚本自动查找 Steam 库，核对游戏版本和载荷哈希后，将超级 Mod 安装到 `PCM\Content\Paks\~mods`。
+3. 若该目录已有 `PCM26Nego_P.pak` 或 `PCM26Challenge_P.pak`，脚本会先备份到解压目录的 `backup`，再移除这两个独立包。不要同时安装其他覆盖 `PCM.cxe` 的 Mod。
+4. **保留整个解压目录**，包括 `install_state.json` 和 `backup`。卸载时退出游戏，回到同一目录双击 `一键卸载.bat`，脚本会删除哈希匹配的超级 Mod 并恢复备份。安装和卸载均不改原版 pak 或存档。
+
+若自动定位失败，在解压目录打开 PowerShell，按实际 Steam 库路径执行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install_super.ps1 -GamePath "D:\SteamLibrary\steamapps\common\Pro Cycling Manager 2026"
+```
+
+卸载可直接运行 `一键卸载.bat`，默认使用安装记录中的路径。若提示版本或哈希不匹配，请保留安装记录和备份，核对游戏版本、安装目录和文件来源，不要强制覆盖。
 
 ---
 
 ## 1. 为什么必须统一资源分配（实证）
 
-两个现有 Mod 各自调 `clean_env_pool(128)`，取到的都是全局池的**前 128 / 前 67 个槽位** —— 同一批
+两个独立构建器各自从全局池起点取前 128 / 80 个槽位，会用到同一批
 字符串 id，也就是同一批环境变量名（`K_TEAM`、`K_ROWS`……两边内容相同、语义不同）。
 直接把两边的字节码拼进一个 `PCM.cxe`，它们的 env 键会互相覆盖。更糟的是两边还各写 4~5 处代码字节、
 各自从 `CODE_LEN` 开始追加代码，基址相同必然重叠。
@@ -55,33 +61,33 @@ Module(id, version) ──build(ctx)──▶ 只申请资源，不碰 Chk 字�
 6. 原版函数序言模式（`4a....49......0e`）在未被本包改动的区域保持不变
 7. pak 回读 == 生成的 `PCM.cxe`
 
-## 3. 产物
+## 3. 从源码构建与打包
+
+在项目根目录运行（需已校验的 `build/pcm_cxe_chk.bin`）：
+
+```powershell
+python supermod/build_super.py
+python supermod/build_release.py
+```
 
 `build/super-dist/`：`PCM26Super_P.pak`、`manifest.json`、`pcm_cxe_chk.modified.bin`。
 manifest 记录：每个模块的块（基址/大小）、槽位、字符串、钩子（链/蹦床）、补丁，以及总包 sha256。
+打包器仅收录双模块包、清单、安装与卸载脚本、本文档和许可证；回读校验后输出
+`build/releases/PCM26-Super-Mod-v0.1.0.zip` 和同名 `.zip.sha256`，不上传。
 
 ## 4. challenge 模块（已接入）
 
-`supermod/modules/challenge.py` 不改 challenge-mod 一行代码：复用它的 `load_config`、`custom_strings`、
-`build_on_dashboard`。资源按原 `make_context` 的同一布局申请 `78 + 5n` 个槽位，所以：
+`supermod/modules/challenge.py` 复用独立构建器的配置、扫描和奖励判定，收件箱、年度哨兵及预算写入由 `services.py` 发射。资源按原 `make_context` 的布局申请 `78 + 5n` 个槽位。
+`standard`、`easy`、`hard` 三档双模块装配均核对以下字节：
 
-* 单模块装配时处理器块体 == 独立构建器块体去掉尾 10 字节；
-* 蹦床 == 原尾部那 10 字节（`4aaf380000` + `jmp 0x3330FD`）→ 运行时语义完全一致；
-* 单模块包 `build/super-dist` 已生成（sha `3b9f186c…`）。
+* 处理器块体等于独立构建器块体去掉尾 10 字节，再追加跳向蹦床的指令；
+* 蹦床等于原尾部的 10 字节（`4aaf380000` + `jmp 0x3330FD`）。
 
-## 5. 接入 nego（下一阶段，顺序固定）
+## 5. nego 模块（已接入）
 
-1. 等 v1.4 收尾（中转站 Codex 正在做阶段 B：草稿按 车手+车队 扫行、删行、失败路径测试）。
-2. `supermod/modules/nego.py`：
-   - 资源：`K_*` 键 + 24 支候选 ×3 组槽位 + 字符串槽，全部走 `ctx.alloc_pool`（不再自带 `pool[0..]` 起点）；
-   - 4 个钩子 `0x427CA4 / 0x427E24 / 0x4278FE / 0x1F9699` 用 `kind="replace"`；
-   - 4 处显示按钮字节补丁 → `ctx.patch`；
-   - 花名册 `0x4279D2..0x427A32` 的 15 字节槽 → `ctx.patch_jump`；
-   - 各块互相跳转（`EPILOGUE_ONCLICK` 等常量）保持不变。
-3. 给框架补一条「跨模块共享服务层」：收件箱 news 行、年度哨兵、预算写入抽到 `supermod/services.py`，
-   challenge / nego 各改一次调用点；新模块禁止再抄私有副本。
-4. 验收：全量单测绿 + 两个模块各自实机 E2E + 双模块同包实机 E2E（进游戏：经理模式结算不炸 + 个人模式续约流程可用）。
-5. 旧的 `PCM26Challenge_P.pak` / `PCM26Nego_P.pak` 归档为 legacy，不再发新包。
+`supermod/modules/nego.py` 在 challenge 之后申请独立的 80 个槽位，沿用 `nego-mod` 的五个处理器块。
+四个接管型钩子位于 `0x427CA4 / 0x427E24 / 0x4278FE / 0x1F9699`，另有四处按钮字节补丁和一处花名册跳转补丁。
+测试按融合后的槽位和基址逐块对照独立构建器输出。
 
 ## 6. 依赖
 
