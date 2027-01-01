@@ -6,6 +6,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -17,6 +18,8 @@ if str(ROOT) not in sys.path:
 from supermod.core import (BuildError, ChkImage, Context, EXPECTED_CHK_SHA256, Module,
                            clean_env_pool_all)
 from supermod import services, vm_asm as vm
+from supermod.modules.challenge import ChallengeModule
+from supermod.modules.nego import NegoModule
 
 CHK_PATH = ROOT / "build" / "pcm_cxe_chk.bin"
 HOOK = 0x3330F8
@@ -279,28 +282,82 @@ class SuperModTests(unittest.TestCase):
             ctx.end()
         return ctx
 
-    def test_challenge_nego_same_package_and_disjoint_pool(self):
-        from supermod.modules.challenge import ChallengeModule
-        from supermod.modules.nego import NegoModule
+    @contextmanager
+    def _building_second(self, first, second):
+        """Inject a conflicting request while the second real module still owns the context."""
+        ctx = self._build_modules([first])
+        ctx.begin(second)
+        try:
+            second.build(ctx)
+            yield ctx
+        finally:
+            ctx.end()
 
+    def test_challenge_nego_different_hook_expect_rejected(self):
+        with self._building_second(ChallengeModule(), NegoModule()) as ctx:
+            # Both windows match the original image, but only one can be replayed.
+            longer = self.image.window(HOOK, 5 + self.image.row_len[HOOK + 5])
+            with self.assertRaisesRegex(BuildError, "0x3330f8.*重复声明"):
+                ctx.hook_site(HOOK, longer.hex())
+
+    def test_challenge_nego_second_replace_handler_rejected(self):
+        with self._building_second(NegoModule(), ChallengeModule()) as ctx:
+            site = ctx.hook_site(0x427CA4, "4899010000", kind="replace")
+            block = ctx.block("second_start")
+            block.jmp(0x427CA9)
+            with self.assertRaisesRegex(BuildError, "0x427ca4.*只能挂一个处理器"):
+                ctx.handler(site, block)
+
+    def test_challenge_nego_partial_patch_overlap_rejected(self):
+        with self._building_second(ChallengeModule(), NegoModule()) as ctx:
+            ctx.patch(HOOK + 4, "00", "01")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with self.assertRaisesRegex(BuildError, "代码占用冲突.*hook@3330f8.*patch@3330fc"):
+                ctx.assemble(out)
+            self.assertEqual(list(out.iterdir()), [])
+
+    def test_challenge_nego_shared_pool_overflow_rejected(self):
+        with self._building_second(ChallengeModule(), NegoModule()) as ctx:
+            used = sum(len(m["sids"]) for m in ctx.module_meta.values())
+            remaining = len(ctx.pool_all) - used
+            with self.assertRaisesRegex(BuildError, "资源池不足"):
+                ctx.alloc_pool(remaining + 1)
+            self.assertEqual(ctx.alloc_pool(remaining), ctx.pool_all[used:])
+
+    def test_challenge_nego_utf8_slot_overflow_rejected(self):
+        with self._building_second(ChallengeModule(), NegoModule()) as ctx:
+            sid = ctx.module_meta["nego"]["sids"][-1]
+            cap = len(ctx.info.get_string(sid).encode("utf8"))
+            text = "汉" + "a" * (cap - 3)
+            ctx.set_text(sid, text)
+            with self.assertRaisesRegex(BuildError, "字符串超长"):
+                ctx.set_text(sid, text + "a")
+            self.assertEqual(ctx.texts[sid], text)
+
+    def test_challenge_nego_dashboard_calls_shared_emitters(self):
         expected = {"news_row": 2, "news_tag": 2, "sentinel_find": 2,
                     "sentinel_write": 2, "budget_set": 1}
         spies = {name: self.enterContext(patch.object(services, name, wraps=getattr(services, name)))
                  for name in expected}
         ctx = self._build_modules([ChallengeModule(), NegoModule()])
-        self.assertEqual({name: spy.call_count for name, spy in spies.items()}, expected)
-        with tempfile.TemporaryDirectory() as tmp:
-            meta = ctx.assemble(Path(tmp), version="test")
+        dashboard = ctx.blocks["challenge/on_dashboard"]
+        for name, spy in spies.items():
+            calls = [call for call in spy.call_args_list if call.args[0] is dashboard]
+            self.assertEqual(len(calls), expected[name], name)
 
+    def _assert_dual_manifest(self, meta, challenge):
         modules = {item["id"]: item for item in meta["modules"]}
         self.assertEqual(set(modules), {"challenge", "nego"})
-        challenge_n = 78 + 5 * len(ChallengeModule().cfg["challenges"])
-        pool = clean_env_pool_all(self.image.info)
+        challenge_n = 78 + 5 * len(challenge.cfg["challenges"])
+        pool = self.image.info.clean_env_pool(challenge_n + 80)
         self.assertEqual(modules["challenge"]["sids"], pool[:challenge_n])
         self.assertEqual(modules["nego"]["sids"], pool[challenge_n:challenge_n + 80])
         self.assertTrue(set(modules["challenge"]["sids"]).isdisjoint(modules["nego"]["sids"]))
 
-        self.assertEqual(len(meta["hooks"]), 5)
+        self.assertEqual(set(meta["hooks"]),
+                         {"0x1f9699", "0x3330f8", "0x4278fe", "0x427ca4", "0x427e24"})
+        self.assertEqual(meta["hooks"]["0x3330f8"]["kind"], "wrap")
         self.assertEqual(meta["hooks"]["0x3330f8"]["chain"], ["challenge/on_dashboard"])
         self.assertIsNotNone(meta["hooks"]["0x3330f8"]["trampoline"])
         for off, name in (("0x427ca4", "start"), ("0x427e24", "dial"),
@@ -310,16 +367,32 @@ class SuperModTests(unittest.TestCase):
             self.assertEqual(hook["chain"], [f"nego/{name}"])
             self.assertIsNone(hook["trampoline"])
 
-        self.assertEqual([p["offset"] for p in meta["patches"]],
-                         ["0x425d28", "0x426975", "0x4277b3", "0x4279c2", "0x4279d2"])
+        self.assertEqual([p["module"] for p in meta["patches"]], ["nego"] * 5)
+        self.assertEqual([(p["offset"], p["kind"], p.get("new")) for p in meta["patches"]], [
+            ("0x425d28", "bytes", "3e"), ("0x426975", "bytes", "3e"),
+            ("0x4277b3", "bytes", "3e"), ("0x4279c2", "bytes", "0f"),
+            ("0x4279d2", "jump", None),
+        ])
         self.assertEqual(meta["patches"][-1]["length"], 0x427A32 - 0x4279D2)
         self.assertEqual(meta["patches"][-1]["target"], "nego/layoff")
         self.assertEqual(meta["patches"][-1]["pad"], "0x1")
 
-    def test_challenge_nego_build_is_deterministic(self):
-        from supermod.modules.challenge import ChallengeModule
-        from supermod.modules.nego import NegoModule
+    def test_challenge_nego_same_package_and_disjoint_pool(self):
+        for preset in ("standard", "easy", "hard"):
+            with self.subTest(preset=preset), tempfile.TemporaryDirectory() as tmp:
+                challenge, nego = ChallengeModule(preset=preset), NegoModule()
+                preset_path = ROOT / "challenge-mod" / "presets" / f"{preset}.json"
+                self.assertEqual(challenge.cfg, challenge.m.load_config(preset_path))
+                ctx = self._build_modules([challenge, nego])
+                out = Path(tmp)
+                ctx.assemble(out, version="test")
+                meta = json.loads((out / "manifest.json").read_text("utf8"))
+                self._assert_dual_manifest(meta, challenge)
+                chk = (out / "pcm_cxe_chk.modified.bin").read_bytes()
+                self._assert_challenge_equivalence(challenge, meta, chk)
+                self._assert_nego_equivalence(nego, meta, chk)
 
+    def test_challenge_nego_build_is_deterministic(self):
         results = []
         for _ in range(2):
             ctx = self._build_modules([ChallengeModule(), NegoModule()])
@@ -429,39 +502,44 @@ class SuperModTests(unittest.TestCase):
 
     def test_challenge_module_equivalence(self):
         """超级 Mod 里 challenge 模块的处理器 = 原独立构建器的块体；链尾蹦床 = 原重放+返回。"""
-        import importlib.util
-        sys.path.insert(0, str(ROOT / "challenge-mod"))
-        spec = importlib.util.spec_from_file_location("bcm_ref", ROOT / "challenge-mod" / "build_challenge_mod.py")
-        bcm = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(bcm)
-
-        from supermod.modules.challenge import ChallengeModule
         module = ChallengeModule()
-        ctx = self._ctx()
-        ctx.begin(module)
-        module.build(ctx)
-        ctx.end()
+        ctx = self._build_modules([module])
         with tempfile.TemporaryDirectory() as tmp:
             meta = ctx.assemble(Path(tmp), version=module.version)
-            # 原独立构建器的块（含尾部重放+返回）
-            ref_ctx = bcm.make_context(vm.ChkInfo(self.raw), module.cfg)
-            ref_block = bytes(bcm.build_on_dashboard(ref_ctx).finish(vm.CODE_LEN))
-            mine = meta["blocks"]["challenge/on_dashboard"]
-            self.assertEqual(int(mine["base"], 16), vm.CODE_LEN)
             chk = (Path(tmp) / "pcm_cxe_chk.modified.bin").read_bytes()
-            body = chk[vm.CODE_BASE + int(mine["base"], 16):
-                       vm.CODE_BASE + int(mine["base"], 16) + mine["size"]]
-            tail = bytes.fromhex(bcm.HOOK_BYTES) + bytes([0x14]) + struct.pack("<I", bcm.HOOK_CONTINUE)
-            self.assertEqual(ref_block[-len(tail):], tail)
-            self.assertEqual(body[:-5], ref_block[:-len(tail)])
-            # 蹦床正好是原尾部那 10 字节
-            tr = meta["trampolines"]["@trampoline/3330f8"]
-            self.assertEqual(chk[vm.CODE_BASE + int(tr["base"], 16):
-                                 vm.CODE_BASE + int(tr["base"], 16) + 10], tail)
-            # 字符串槽与键：和原构建器选到的池位完全一致
-            pool = clean_env_pool_all(self.image.info)
-            self.assertEqual(meta["modules"][0]["sids"], pool[:78 + 5 * len(module.cfg["challenges"])])
-            self.assertEqual(meta["modules"][0]["version"], bcm.VERSION)
+        self._assert_challenge_equivalence(module, meta, chk)
+        pool = clean_env_pool_all(self.image.info)
+        self.assertEqual(meta["modules"][0]["sids"], pool[:78 + 5 * len(module.cfg["challenges"])])
+
+    def _assert_challenge_equivalence(self, module, meta, chk):
+        bcm = module.m
+        self.assertEqual(meta["modules"][0]["version"], bcm.VERSION)
+        ref_ctx = bcm.make_context(vm.ChkInfo(self.raw), module.cfg)
+        ref_block = bytes(bcm.build_on_dashboard(ref_ctx).finish(vm.CODE_LEN))
+        mine = meta["blocks"]["challenge/on_dashboard"]
+        self.assertEqual(int(mine["base"], 16), vm.CODE_LEN)
+        start = vm.CODE_BASE + vm.CODE_LEN
+        body = chk[start:start + mine["size"]]
+        # The wrap handler must jump to the relocated replay + return sequence.
+        tr = int(meta["trampolines"]["@trampoline/3330f8"]["base"], 16)
+        tail = bytes.fromhex(bcm.HOOK_BYTES) + struct.pack("<BI", 0x14, bcm.HOOK_CONTINUE)
+        self.assertEqual(ref_block[-len(tail):], tail)
+        self.assertEqual(body, ref_block[:-len(tail)] + struct.pack("<BI", 0x14, tr))
+        self.assertEqual(chk[vm.CODE_BASE + tr:vm.CODE_BASE + tr + len(tail)], tail)
+
+    def _assert_nego_equivalence(self, module, meta, chk):
+        # Only relocate the standalone builder's pool and final block addresses.
+        info = vm.ChkInfo(self.raw)
+        nego = next(m for m in meta["modules"] if m["id"] == "nego")
+        with patch.object(info, "clean_env_pool", return_value=nego["sids"]):
+            ref_ctx = module.m.make_context(info)
+        blocks = module.m.build_full_blocks(ref_ctx)
+        self.assertEqual(set(nego["blocks"]), {f"nego/{name}" for name in blocks})
+        for name, block in blocks.items():
+            entry = meta["blocks"][f"nego/{name}"]
+            base = int(entry["base"], 16)
+            start = vm.CODE_BASE + base
+            self.assertEqual(chk[start:start + entry["size"]], bytes(block.finish(base)), name)
 
 
 if __name__ == "__main__":
