@@ -104,6 +104,7 @@ from pathlib import Path
 
 from .. import vm_asm as vm
 from ..core import BuildError, Module
+from ..services import COL_PD_CONST, COL_PD_VALUE, T_PROC_DATA
 
 XML_NAME = "PCM26NativePage"
 XML_PAK_PATH = f"PCM/Content/Gui/Components/{XML_NAME}.xml"
@@ -231,6 +232,9 @@ PAGE_DATE_CAPTION = "PCM26_Date_Caption"
 PAGE_DATE_TAG = "PCM26_Date_Tag"
 PAGE_WALLET_CAPTION = "PCM26_Wallet_Caption"
 PAGE_WALLET_TAG = "PCM26_Wallet_Tag"
+PAGE_PERSIST_BUTTON = "PCM26_PersistButton"
+PAGE_PERSIST_CLICK_ID = 83
+PAGE_PERSIST_BTN_TEXT = "计数 +1"
 
 # --- 生涯页子导航新入口（v0.6.0） -------------------------------------------
 CAREER_HEADER_XML_PATH = "PCM/Content/Gui/Components/header-career-procyclist.xml"
@@ -340,10 +344,13 @@ EXT_FTOI = 44                 # ftoi(float) -> int
 EXT_GET_CONTRACT_WISHES = 801  # GameManager_GetCyclistContractWishes(riderId, criterion) -> float
 EXT_GET_CONTRACT_PATIENCE = 802  # GameManager_GetCyclistContractPatienceCount(riderId) -> int
 EXT_GET_WAGE_DEMAND = 990     # GameManager_GetCyclistWageDemand(riderId) -> int（原生薪资诉求）
+EXT_DB_ADD_ROW = 205          # DB_AddRow(DB, table, 1) -> new row id
 EXT_JOIN = 218                # Join(DB, col) -> handle
-EXT_JOIN_I_FIND = 235         # Join_iFind(handle, 1, value) -> row id or 0
+EXT_JOIN_I_FIND = 235         # Join_iFind(handle, 1, value) -> row id or -1/0
+EXT_JOIN_SZ_FIND = 236        # Join_szFind(handle, 1, str) -> row id or -1/0
 EXT_JOIN_I_GET = 239          # Join_iGet(handle, 1, key) -> int
 EXT_JOIN_I_SET = 246          # Join_iSet(handle, 1, key, value)
+EXT_JOIN_SZ_SET = 248         # Join_szSet(handle, 1, key, str)
 ICALL_CONTRACT_SET_STATUS = 0x3A593E  # Contract_SetOfferStatus(offerId, status) → 4 时原生 SignContract
 ICALL_ACQUIRE_OFFER_ID = 0x3A5BEC     # AcquireOfferId(riderId) -> offerId（在 0xAFF 建行并初始化）
 EXT_DB_SYNC = 177                     # Database_SendSynchronization(GLOBAL[10974])（写库后同步）
@@ -360,6 +367,17 @@ DB_COL_OFFER_ROLE = 0xA0D          # iRole（新建行 42 为未报价哨兵）
 ICALL_GET_CURRENT_BALANCE = 0x2C8A19  # BilanFinance_iGetCurrentBalance() -> int（只读）
 DB_GLOBAL_SLOT = 10972        # GLOBAL[10972]：生涯状态相关对象（余额守卫沿用 v0.8 实测）
 DB_ROOT_SLOT = 10974          # GLOBAL[10974]：DB 根对象（原生 Join(DB, col) 的基对象）
+# --- P1 自有持久化字段登记（GAM_procyclist_data 键值表；详见 notes.md §17） ----
+# 原生已用字符串键如 'Warning_'、空串，整数键 10/21 等；我方统一用 PCM26_ 前缀。
+# 只存小整数/位图，按单键或 riderId 索引，写后必须 EXT 177 同步。
+PERSIST_TABLE = T_PROC_DATA       # GAM_procyclist_data（0xCBFF，共享服务层登记）
+PERSIST_COL_KEY = COL_PD_CONST    # CONSTANT（0xCB01，字符串键）
+PERSIST_COL_VALUE = COL_PD_VALUE  # value（0xCB02，整数值）
+PERSIST_KEY_DAY_TURNS = "PCM26_dayturn_count"   # 日推进累计次数（事件钩子每次 +1）
+PERSIST_ENV_ROW = "pcm26_persist_row"           # 私有 env 暂存行 id（不占帧 slot）
+PERSIST_ENV_VAL = "pcm26_persist_val"           # 私有 env 暂存整数值
+PERSIST_ENV_KEYS = (PERSIST_ENV_ROW, PERSIST_ENV_VAL)
+PERSIST_PREFIX = "PCM26 持久化：日推进 "
 STR_HO_OPTION = 11049            # 'ho_option'
 STR_WINDOW_GROUP = 3266          # 'Window_Group'
 HIDDEN_STATE = "PCM26Hidden"
@@ -409,6 +427,9 @@ SITE_CONTRACT_CLICK = (
     "0fe2010000000017010000000401000048120100000201000000040100000f6e"
     "01000001001702000000040100004814010000",
 )
+# System_CM5_OnDayTurn: EXT 915 GameManager_DayTurn 之后、ICALL 0x203C20 SaveDatabase 之前
+# （13B 全码唯一；此时日期已推进，我方持久化写入紧接原生保存落盘）
+SITE_DAY_TURN = (0x21AF24, "0148720700000d203c20000000")
 
 # 返回/继续地址
 RET_MENU_CLICK = 0x3EAC92
@@ -441,6 +462,7 @@ CUSTOM_NAMES = {
     "PCM26_Body_Caption": "PCM26_Body_Tag",
     PAGE_DATE_CAPTION: PAGE_DATE_TAG,
     PAGE_WALLET_CAPTION: PAGE_WALLET_TAG,
+    "PCM26_Persist_Caption": "PCM26_Persist_Tag",
 }
 
 
@@ -489,6 +511,8 @@ def validate_xml(text: str) -> ET.Element:
             raise BuildError(f"自定义控件 {name}/{tag} 不完整")
     if PAGE_BUTTON_NAME not in names:
         raise BuildError(f"独立页缺少交互按钮 {PAGE_BUTTON_NAME}")
+    if PAGE_PERSIST_BUTTON not in names:
+        raise BuildError(f"独立页缺少持久化自检按钮 {PAGE_PERSIST_BUTTON}")
     for btn_name, _cid, _gslot, _key in PAGE_JUMP_BUTTONS:
         if btn_name not in names:
             raise BuildError(f"独立页缺少跳转按钮 {btn_name}")
@@ -581,7 +605,7 @@ def validate_contract_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.9.2"
+    version = "0.10.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -736,6 +760,21 @@ class NativeUIModule(Module):
         for key, sid in nego_lit.items():
             ctx.set_text(sid, NEGO_TEXTS[key])
 
+        # --- v0.10.0：自有持久化键值表 + 日推进钩子字符串槽 -------------------
+        (persist_name_sid, persist_tag_sid, persist_key_sid,
+         persist_row_sid, persist_val_sid, persist_prefix_sid,
+         persist_btn_name_sid, persist_btn_sid,
+         persist_btn_nego_sid) = ctx.alloc_pool(9)
+        ctx.set_text(persist_name_sid, "PCM26_Persist_Caption")
+        ctx.set_text(persist_tag_sid, "PCM26_Persist_Tag")
+        ctx.set_text(persist_key_sid, PERSIST_KEY_DAY_TURNS)
+        ctx.set_text(persist_row_sid, PERSIST_ENV_ROW)
+        ctx.set_text(persist_val_sid, PERSIST_ENV_VAL)
+        ctx.set_text(persist_prefix_sid, PERSIST_PREFIX)
+        ctx.set_text(persist_btn_name_sid, PAGE_PERSIST_BUTTON)
+        ctx.set_text(persist_btn_sid, PAGE_PERSIST_BTN_TEXT)
+        ctx.set_text(persist_btn_nego_sid, "自用计数")
+
         # 1) NewSystemHeader: 注册 PCM26_Entry 到数组 5，click id 5
         comp = ctx.block("sys_entry_component")
         comp.frame(1)
@@ -813,6 +852,97 @@ class NativeUIModule(Module):
             a.call(EXT_REPLACE_LOCALIZATION_TAG, 3)
             a.pop()
 
+        # --- v0.10.0：自有持久化读写（GAM_procyclist_data 键值表） ------------
+        # 所有标签一律 ulabel：下列助手会在多个块内展开多次（同名 label 会覆盖前一次 jmp）。
+        def emit_persist_find_row(a):
+            """pcm26_persist_row = Join_szFind(Join(DB,0xCB01), 1, key)，未命中归一 0。"""
+            def find_row(x):
+                x.glob(DB_ROOT_SLOT)
+                x.imm(PERSIST_COL_KEY)
+                x.call(EXT_JOIN, 2)
+                x.glob(vm.GLOB_ONE)
+                x.string(persist_key_sid)
+                x.call(EXT_JOIN_SZ_FIND, 3)
+
+            # 注意 SetEnvironmentVariable 的栈序是 [key:string, value:string]，
+            # 必须先压 key 再压 row id；反过来会让 itoa 作用在 key 上触发 wrong type 崩溃。
+            vm.env_set_int(a, persist_row_sid, find_row)
+            row = lambda x: vm.env_get_int(x, persist_row_sid)
+            have = a.ulabel("psf_have")
+            vm.if_ge(a, row, lambda x: x.imm(1), have)
+            vm.env_set_int(a, persist_row_sid, lambda x: x.imm(0))
+            a.label(have)
+
+        def emit_persist_read(a):
+            """压入持久化小整数（无行返回 0）；调用前须保证 DB 非空。"""
+            emit_persist_find_row(a)
+            row = lambda x: vm.env_get_int(x, persist_row_sid)
+            zero, done = a.ulabel("pr_zero"), a.ulabel("pr_done")
+            vm.if_eq(a, row, 0, zero)
+            a.glob(DB_ROOT_SLOT)
+            a.imm(PERSIST_COL_VALUE)
+            a.call(EXT_JOIN, 2)
+            a.glob(vm.GLOB_ONE)
+            row(a)
+            a.call(EXT_JOIN_I_GET, 3)
+            a.jmp_label(done)
+            a.label(zero)
+            a.imm(0)
+            a.label(done)
+
+        def emit_persist_write(a, value_emit):
+            """按单键写小整数；无行则 DB_AddRow + 写 0xCB01 字符串键；末尾 EXT 177 同步。"""
+            emit_persist_find_row(a)
+            row = lambda x: vm.env_get_int(x, persist_row_sid)
+            have, done = a.ulabel("pw_have"), a.ulabel("pw_done")
+            vm.if_ge(a, row, lambda x: x.imm(1), have)
+
+            def add_row(x):
+                x.glob(DB_ROOT_SLOT)
+                x.imm(PERSIST_TABLE)
+                x.glob(vm.GLOB_ONE)
+                x.call(EXT_DB_ADD_ROW, 3)
+
+            vm.env_set_int(a, persist_row_sid, add_row)
+            # Join_szSet(join, 1, key=row_id, value=键名字符串)：与 services.sz_col 一致，
+            # 不可把键名当 key、row 当 value（否则 Join_szFind 永远查不到该字段）。
+            a.glob(DB_ROOT_SLOT)
+            a.imm(PERSIST_COL_KEY)
+            a.call(EXT_JOIN, 2)
+            a.glob(vm.GLOB_ONE)
+            row(a)
+            a.string(persist_key_sid)
+            a.call(EXT_JOIN_SZ_SET, 4)
+            a.pop()
+            # 不跳 done：新行也要继续往下写 0xCB02 数值（v0.10.0 实机踩坑）
+            a.label(have)
+            a.glob(DB_ROOT_SLOT)
+            a.imm(PERSIST_COL_VALUE)
+            a.call(EXT_JOIN, 2)
+            a.glob(vm.GLOB_ONE)
+            row(a)
+            value_emit(a)
+            a.call(EXT_JOIN_I_SET, 4)
+            a.pop()
+            a.label(done)
+            a.glob(DB_ROOT_SLOT)
+            a.call(EXT_DB_SYNC, 1)
+            a.pop()
+
+        def text_persist_count(a):
+            """PCM26 持久化：日推进 <count>（无 DB 显示占位）。"""
+            a.string(persist_prefix_sid)
+            no_db, done = a.ulabel("pt_nodb"), a.ulabel("pt_done")
+            vm.if_eq(a, lambda x: x.glob(DB_ROOT_SLOT), 0, no_db)
+            emit_persist_read(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.jmp_label(done)
+            a.label(no_db)
+            a.string(pd_no_wallet)
+            a.cat()
+            a.label(done)
+
         def text_page_detail(a):
             """当前赛季：<年> 年 · 我的车队：<RetrieveTeamName(id)>（非生涯/无队伍时显示占位）。
 
@@ -826,16 +956,17 @@ class NativeUIModule(Module):
             a.cat()
             a.string(pg_season_mid)
             a.cat()
+            has_team, team_done = a.ulabel("has_team"), a.ulabel("team_done")
             vm.if_ge(a, lambda x: x.icall(ICALL_GET_MY_SEASON_TEAM_ID, 0),
-                     lambda x: x.imm(1), "has_team")
+                     lambda x: x.imm(1), has_team)
             a.string(pd_no_team)
             a.cat()
-            a.jmp_label("team_done")
-            a.label("has_team")
+            a.jmp_label(team_done)
+            a.label(has_team)
             a.icall(ICALL_GET_MY_SEASON_TEAM_ID, 0)
             a.icall(ICALL_RETRIEVE_TEAM_NAME, 1)
             a.cat()
-            a.label("team_done")
+            a.label(team_done)
 
         def text_page_date(a):
             """当前日期：<年> 年 <月> 月 <日> 日（EXT 1235 / 1236 / 1237）。"""
@@ -863,21 +994,23 @@ class NativeUIModule(Module):
             GLOBAL[10972] == 0 时显示占位，避免 Join 空 DB 崩溃。
             """
             a.string(pd_wallet_pre)
+            team_ok, no_db, done = (a.ulabel("wallet_team_ok"),
+                                    a.ulabel("wallet_no_db"), a.ulabel("wallet_done"))
             vm.if_ge(a, lambda x: x.icall(ICALL_GET_MY_SEASON_TEAM_ID, 0),
-                     lambda x: x.imm(1), "wallet_team_ok")
+                     lambda x: x.imm(1), team_ok)
             a.string(pd_no_wallet)
             a.cat()
-            a.jmp_label("wallet_done")
-            a.label("wallet_team_ok")
-            vm.if_eq(a, lambda x: x.glob(DB_GLOBAL_SLOT), 0, "wallet_no_db")
+            a.jmp_label(done)
+            a.label(team_ok)
+            vm.if_eq(a, lambda x: x.glob(DB_GLOBAL_SLOT), 0, no_db)
             a.icall(ICALL_GET_CURRENT_BALANCE, 0)
             a.call(vm.EXT_ITOA, 1)
             a.cat()
-            a.jmp_label("wallet_done")
-            a.label("wallet_no_db")
+            a.jmp_label(done)
+            a.label(no_db)
             a.string(pd_no_wallet)
             a.cat()
-            a.label("wallet_done")
+            a.label(done)
 
         def set_page_btn(a, text_sid):
             a.frame(1)
@@ -893,6 +1026,7 @@ class NativeUIModule(Module):
             fill_root_caption(a, detail_name, detail_tag, text_page_detail)
             fill_root_caption(a, pd_date_name, pd_date_tag, text_page_date)
             fill_root_caption(a, pd_wallet_name, pd_wallet_tag, text_page_wallet)
+            fill_root_caption(a, persist_name_sid, persist_tag_sid, text_persist_count)
             fill_root_caption(a, bottom_name, bottom_tag, lambda x: x.string(bottom_text))
             fill_root_caption(a, body_name, body_tag, lambda x: x.string(body_text))
             set_page_btn(a, pg_btn_overview)
@@ -1183,10 +1317,19 @@ class NativeUIModule(Module):
                 a.imm(click_id)
                 a.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
                 a.pop()
+            # 持久化自检按钮（click id 83），仅在工具台模式生效
+            a.frame(1)
+            a.frame(1)
+            a.string(persist_btn_name_sid)
+            a.call(EXT_COMPONENT_FIND, 2)
+            a.imm(PAGE_PERSIST_CLICK_ID)
+            a.icall(ICALL_SET_BUTTON_BEHAVIOR, 3)
+            a.pop()
 
         def label_tool_buttons(a):
             for btn_name_sid, _cid, _gs, label_sid in jump_btns:
                 set_btn_label(a, btn_name_sid, label_sid)
+            set_btn_label(a, persist_btn_name_sid, persist_btn_sid)
 
         def label_nego_buttons(a):
             # 主按钮三态文案：state=1 可签约 → 「签约落盘」；state=3 已签约 → 「已签约」；
@@ -1206,12 +1349,14 @@ class NativeUIModule(Module):
                     "btn_years_up", "btn_role_next")
             for (btn_name_sid, _cid, _gs, _ls), key in zip(jump_btns, keys):
                 set_btn_label(a, btn_name_sid, nego_lit[key])
+            set_btn_label(a, persist_btn_name_sid, persist_btn_nego_sid)
 
         def render_nego(a):
             fill_root_caption(a, hero_name, hero_tag, text_nego_hero)
             fill_root_caption(a, detail_name, detail_tag, text_nego_ask_line)
             fill_root_caption(a, pd_date_name, pd_date_tag, text_nego_offer_line)
             fill_root_caption(a, pd_wallet_name, pd_wallet_tag, text_nego_resp_line)
+            fill_root_caption(a, persist_name_sid, persist_tag_sid, text_persist_count)
             fill_root_caption(a, bottom_name, bottom_tag,
                               lambda x: x.string(nego_lit["nego_hint"]))
             fill_root_caption(a, body_name, body_tag, text_nego_probe)
@@ -1515,6 +1660,7 @@ class NativeUIModule(Module):
         vm.if_eq(pclick, lambda a: a.val(0), PAGE_CLICK_ID, "ours")
         for _btn_name_sid, click_id, _gslot, _label_sid in jump_btns:
             vm.if_eq(pclick, lambda a: a.val(0), click_id, f"jump_{click_id}")
+        vm.if_eq(pclick, lambda a: a.val(0), PAGE_PERSIST_CLICK_ID, "persist_inc")
         pclick.jmp_label("skip")
         pclick.label("ours")
         vm.if_eq(pclick, lambda a: vm.env_get_int(a, page_mode_key), 0, "to_detail")
@@ -1536,6 +1682,7 @@ class NativeUIModule(Module):
             pclick.pop()
         fill_root_caption(pclick, pd_date_name, pd_date_tag, lambda x: x.string(pd_date_info))
         fill_root_caption(pclick, pd_wallet_name, pd_wallet_tag, lambda x: x.string(pd_wallet_info))
+        fill_root_caption(pclick, persist_name_sid, persist_tag_sid, text_persist_count)
         set_page_btn(pclick, pg_btn_detail)
         pclick.jmp_label("done")
         pclick.label("draw_overview")
@@ -1550,6 +1697,20 @@ class NativeUIModule(Module):
             pclick.call(EXT_GUI_POST, 3)
             pclick.pop()
             pclick.jmp(RET_PAGE_CLICK)
+
+        # 持久化自检按钮：读 → +1 → 写 GAM_procyclist_data → EXT 177 → 重绘读数
+        pclick.label("persist_inc")
+        pclick.call(EXT_GET_THIS, 0)
+        pclick.store(1)
+        vm.if_eq(pclick, lambda a: a.glob(DB_ROOT_SLOT), 0, "persist_inc_done")
+
+        vm.env_set_int(pclick, persist_val_sid, emit_persist_read)
+        emit_persist_write(pclick, lambda a: (vm.env_get_int(a, persist_val_sid),
+                                              a.imm(1), a.add()))
+        render_page_overview(pclick)
+        pclick.jmp(RET_PAGE_CLICK)
+        pclick.label("persist_inc_done")
+        pclick.jmp(RET_PAGE_CLICK)
 
         # --- v0.9.0 谈判桌模式点击分发（page_mode==2） ------------------------
         def emit_wage_minus_step(x):
@@ -1809,3 +1970,15 @@ class NativeUIModule(Module):
         cclick.jmp(RET_CONTRACT_CLICK)
         cclick.label("skip")
         ctx.handler(ctx.hook_site(SITE_CONTRACT_CLICK[0], SITE_CONTRACT_CLICK[1], kind="wrap"), cclick)
+
+        # 13) System_CM5_OnDayTurn（v0.10.0 事件钩子 + 自有持久化写）：
+        #     挂在 EXT 915 GameManager_DayTurn 之后、原生 SaveDatabase 之前；
+        #     读 PCM26_dayturn_count → +1 → 写 GAM_procyclist_data(0xCBFF) → EXT 177。
+        #     header_arg=1 仅 slot[0] 可用，故全部用私有 env 暂存，不 store 帧槽。
+        day = ctx.block("day_turn_persist")
+        vm.if_eq(day, lambda a: a.glob(DB_ROOT_SLOT), 0, "skip")
+        vm.env_set_int(day, persist_val_sid, emit_persist_read)
+        emit_persist_write(day, lambda a: (vm.env_get_int(a, persist_val_sid),
+                                           a.imm(1), a.add()))
+        day.label("skip")
+        ctx.handler(ctx.hook_site(SITE_DAY_TURN[0], SITE_DAY_TURN[1], kind="wrap"), day)

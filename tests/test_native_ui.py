@@ -30,6 +30,9 @@ from supermod.modules.native_ui import (
     validate_header_xml, validate_multiplayer_header_xml,
     validate_rider_tab_xml, validate_xml,
     DB_COL_OFFER_CYCLIST, DB_COL_OFFER_STATUS,
+    PERSIST_COL_KEY, PERSIST_COL_VALUE, PERSIST_ENV_KEYS, PERSIST_KEY_DAY_TURNS,
+    PERSIST_PREFIX, PERSIST_TABLE, PAGE_PERSIST_BUTTON, PAGE_PERSIST_CLICK_ID,
+    PAGE_PERSIST_BTN_TEXT, SITE_DAY_TURN,
     NEGO_BUTTON_NAME, NEGO_BUTTON_SIGNED_LABEL, NEGO_CLICK_ID, NEGO_ENV_KEYS,
     NEGO_PAGE_MODE, NEGO_TEXTS,
     RET_CONTRACT_CLICK, SITE_CONTRACT_BIND, SITE_CONTRACT_CLICK, validate_contract_xml,
@@ -41,17 +44,21 @@ CHK = ROOT / "build" / "pcm_cxe_chk.bin"
 SITES = (SITE_SYS_COMP, SITE_SYS_BTN, SITE_MENU_CLICK, SITE_NEW_DIALBOX,
          SITE_XML_CHOICE, SITE_TITLE_CAPTIONS, SITE_RIDER_TAB, SITE_RIDER_SELECT,
          SITE_RIDER_CLICK, SITE_PAGE_CLICK, SITE_HEADER_SUB,
-         SITE_CONTRACT_BIND, SITE_CONTRACT_CLICK)
+         SITE_CONTRACT_BIND, SITE_CONTRACT_CLICK, SITE_DAY_TURN)
 
 # 业务数据写调用（519 仅写私有 env 路由标记，490 仅投递原生 Gui_Post）
-# v0.9.1：签约落盘在 page_click 内用 Join_iSet(246) 写 0xAFF 报价行，
-# 这是唯一允许的写 EXT；其余块仍严格只读。
-WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW,
-              205, 209, 210, 248}
+# v0.9.1：page_click 签约落盘用 Join_iSet(246) 写 0xAFF 报价行；
+# v0.10.0：day_turn_persist 用 AddRow(205)/Join_szSet(248)/Join_iSet(246) 写自有持久化键值表；
+# 其余块仍严格只读。
+WRITE_EXTS = {vm.EXT_DB_ADD_ROW, vm.EXT_DB_DELETE_ROW, 209, 210}
+ALLOWED_WRITES = {
+    "native_ui/page_click": {205, 246, 248, 177},
+    "native_ui/day_turn_persist": {205, 248, 246, 177},
+}
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
                  490, 332, 371, 344, 322, 366, 482,
                  1182, 1183, 1235, 1236, 1237,
-                 44, 801, 802, 990, 1234, 218, 235, 239, 246, 177}
+                 44, 801, 802, 990, 1234, 218, 235, 236, 239, 246, 205, 248, 177}
 
 
 def _depths(body: bytes):
@@ -312,7 +319,7 @@ class NativeUITests(unittest.TestCase):
                                               "0x434ab8", "0x224183", "0x2242a9",
                                               "0x3b38ec", "0x3b5f0f", "0x3b1db4",
                                               "0x225ce3", "0x3f2d72",
-                                              "0x3a2931", "0x3a3664"})
+                                              "0x3a2931", "0x3a3664", "0x21af24"})
         self.assertTrue(all(h["kind"] == "wrap" for h in meta["hooks"].values()))
         self.assertTrue(all(h["trampoline"] for h in meta["hooks"].values()))
         # 条件钩子一律经 wrap 链尾重放原字节，绝不跳回被覆写的钩子入口
@@ -339,8 +346,7 @@ class NativeUITests(unittest.TestCase):
         self.assertIn(bytes([0x14]) + struct.pack("<I", 0x224188), cbody)
         self.assertEqual(len(cbody), choice["size"])
 
-        # 所有新代码块只调用白名单 EXT；业务写调用一律禁止，
-        # 唯一例外是 page_click 的签约落盘：Join_iSet(246) 写报价行 + Database_SendSynchronization(177)
+        # 所有新代码块只调用白名单 EXT；业务写调用仅在 ALLOWED_WRITES 登记的两处
         write_users = {}
         for name, entry in meta["blocks"].items():
             base = int(entry["base"], 16)
@@ -348,12 +354,12 @@ class NativeUITests(unittest.TestCase):
             for off, b in vm.decode_linear(body):
                 if b[0] == 0x0F:
                     idx = struct.unpack_from("<I", b, 1)[0]
-                    if idx in (246, 177):
+                    if idx in (205, 246, 248, 177):
                         write_users.setdefault(name, set()).add(idx)
                     else:
                         self.assertNotIn(idx, WRITE_EXTS, name)
                     self.assertIn(idx, READONLY_EXTS, (name, idx))
-        self.assertEqual(write_users, {"native_ui/page_click": {246, 177}})
+        self.assertEqual(write_users, ALLOWED_WRITES)
 
         # fill_captions：入口 [Title1_Caption 组件]（深度 1），退出仍为 1
         # （留给原版 0x2242C5 的 `01 pop` 消费 ReplaceLocalizationTag 的返回值）
@@ -455,12 +461,19 @@ class NativeUITests(unittest.TestCase):
                  if b[0] == 0x0F]
         self.assertEqual(p_ext[:2], [520, 52])   # 入口先读 page_mode env
         self.assertIn(519, p_ext)                # 谈判桌各动作写回 env
-        # v0.9.1 签约落盘：5 次 Join（查行/4 列写）、1 次 Join_iFind、4 次 Join_iSet、1 次当前日期
-        self.assertEqual(p_ext.count(218), 5)
+        # v0.9.1 签约落盘：5 次 Join（查行/4 列写）、1 次 Join_iFind、4 次 Join_iSet、1 次当前日期；
+        # v0.10.0 持久化：page_click 内 5 处读渲染（overview/detail/自检重绘/自检读/nego 重绘，
+        # 各 2 次 Join + 1 次 Join_szFind + 1 次 Join_iGet）+ 自检写路径
+        # （查行 1 + szSet 1 + iSet 1 = 3 次 Join、1 次 szFind、1 次 AddRow/szSet/iSet/同步）
+        self.assertEqual(p_ext.count(218), 5 + 3 + (p_ext.count(236) - 1) * 2)
         self.assertEqual(p_ext.count(235), 1)
-        self.assertEqual(p_ext.count(246), 4)
+        self.assertEqual(p_ext.count(236), 6)
+        self.assertEqual(p_ext.count(239), 5)
+        self.assertEqual(p_ext.count(246), 5)
+        self.assertEqual(p_ext.count(248), 1)
+        self.assertEqual(p_ext.count(205), 1)
         self.assertEqual(p_ext.count(1234), 1)
-        self.assertEqual(p_ext.count(177), 1)   # 写后同步
+        self.assertEqual(p_ext.count(177), 2)   # 签约落盘同步 + 自检写同步
         p_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(pbody)
                    if b[0] == 0x0D]
         self.assertEqual(p_icall.count(0x3A5BEC), 1)   # AcquireOfferId
@@ -496,7 +509,7 @@ class NativeUITests(unittest.TestCase):
             self.assertIn(ext_id, f_ext)
         f_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(fbody)
                    if b[0] == 0x0D]
-        self.assertEqual(f_icall.count(0x1B3FD1), 12)   # 工具台 6 + 谈判桌 6
+        self.assertEqual(f_icall.count(0x1B3FD1), 14)   # 工具台 6+自检 1 + 谈判桌 6+自检 1
         self.assertEqual(f_icall.count(0x8AA91), 3)
         self.assertEqual(f_icall.count(0x211E3F), 1)
         self.assertEqual(f_icall.count(0x2C8A19), 1)
@@ -585,6 +598,39 @@ class NativeUITests(unittest.TestCase):
             self.assertIn(NEGO_TEXTS[key], texts.values())
         for key in NEGO_ENV_KEYS:
             self.assertIn(key, texts.values())
+
+        # v0.10.0 自有持久化：独立页三处渲染都读 GAM_procyclist_data 键值行
+        for block_name in ("native_ui/fill_captions", "native_ui/page_click"):
+            body = block_bytes(block_name)
+            exts = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(body)
+                    if b[0] == 0x0F]
+            self.assertIn(236, exts, block_name)   # Join_szFind
+            self.assertIn(239, exts, block_name)   # Join_iGet
+        for key in (PERSIST_KEY_DAY_TURNS, PERSIST_PREFIX, *PERSIST_ENV_KEYS,
+                    "PCM26_Persist_Caption", "PCM26_Persist_Tag"):
+            self.assertIn(key, texts.values())
+        self.assertIn('Name="PCM26_Persist_Caption"', mod.xml_text)
+        self.assertIn('Tag="PCM26_Persist_Tag"', mod.xml_text)
+        self.assertIn(f'WidgetName="_Button0" Name="{PAGE_PERSIST_BUTTON}"', mod.xml_text)
+        self.assertEqual(PAGE_PERSIST_CLICK_ID, 83)
+        self.assertIn(PAGE_PERSIST_BTN_TEXT, texts.values())
+        self.assertIn(bytes([0x04]) + struct.pack("<I", PAGE_PERSIST_CLICK_ID) + b"\x02\x7f\x00\x00",
+                      block_bytes("native_ui/page_click"))
+
+        # 日推进事件钩子：EXT 915 之后、SaveDatabase 之前；栈平衡，写自有键值表并同步
+        dbody = block_bytes("native_ui/day_turn_persist")
+        d_ends, d_probs = _cfg_check(
+            int(meta["blocks"]["native_ui/day_turn_persist"]["base"], 16), dbody)
+        self.assertEqual(d_probs, [])
+        self.assertEqual(set(d_ends.values()), {0})
+        for ext_id in (236, 205, 248, 246, 239, 177, 519, 520, 50, 52):
+            self.assertIn(ext_id, [struct.unpack_from("<I", b, 1)[0]
+                                   for _, b in vm.decode_linear(dbody) if b[0] == 0x0F])
+        for col in (PERSIST_TABLE, PERSIST_COL_KEY, PERSIST_COL_VALUE):
+            self.assertIn(bytes([0x04]) + struct.pack("<I", col) + b"\x02\x7f\x00\x00",
+                          dbody)
+        self.assertEqual(struct.unpack_from("<I", dbody, len(dbody) - 4)[0],
+                         int(meta["trampolines"]["@trampoline/21af24"]["base"], 16))
 
         # 系统栏入口点击块同时识别 id 5 与子导航 id 81
         mbody = block_bytes("native_ui/menu_entry_click")

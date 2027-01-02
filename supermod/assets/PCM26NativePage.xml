@@ -44,6 +44,15 @@
                 <Size X="1120" Y="28" />
                 <TextColor ChartColor="LightYellow Dark" />
             </Gui_CCaption>
+            <Gui_CCaption Name="PCM26_Persist_Caption" Align="TopLeft" Font="regular_14" Tag="PCM26_Persist_Tag">
+                <Position X="40" Y="446" />
+                <Size X="1120" Y="30" />
+                <TextColor ChartColor="White Light" />
+            </Gui_CCaption>
+            <Widget WidgetName="_Button0" Name="PCM26_PersistButton">
+                <Position X="40" Y="486" />
+                <Size X="170" Y="32" />
+            </Widget>
             <Gui_CBitmap Name="PCM26_Separator_Image">
                 <Position X="20" Y="760" />
                 <Size X="1160" Y="1" />
