@@ -84,7 +84,7 @@
 - **共享服务层**：`supermod/services.py` 统一收件箱（`news_row`/`news_tag`）、年度哨兵（`sentinel_*`）、预算写入（`budget_set`）与 `db_sync`；challenge 模块已迁移，nego 仍有 3 处私有调用点待迁。
 - **当前状态**：全量 **195 项单测**通过（含 127 种模块组合构建、nego 独立构建器逐字节等价对照、安装器 PowerShell 中文路径演练）；默认双模块 `PCM26Super_P.pak`（`6746cd2e…80585d8`）多次构建一致；**实机 E2E 已通过**（`night_super`：经理模式仪表盘 + 个人模式多队续谈草稿恢复并落盘，0 新增 ASSERT）；本地单一发布包 `PCM26-Super-Mod-v0.1.0.zip` 已生成（`c1f5f764…`），**尚未发布 GitHub Release**。
 
-### 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页扩展标签 / 子导航入口 / 续约谈判桌 / 自有持久化 / 谈判信誉与冷却 / 谈判状态行 / 关键属性与潜力（native_ui v0.13.0，未发布）
+### 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页扩展标签 / 子导航入口 / 续约谈判桌 / 自有持久化 / 谈判信誉与冷却 / 谈判状态行 / 关键属性与潜力 / 谈判账本与原生同步（native_ui v0.14.0，未发布）
 
 - **独立新菜单入口**：覆写 `header_System.xml` 在系统栏新增第 6 个原生按钮 `PCM26_Entry`（click id 5），点击后以自定义 dialbox 常量 `0x7FFE` 投递原生 `DisplayDialBox`，由 `NewDialbox` 路由到本模块自己的 `PCM26NativePage.xml`；原版设置按钮（id 1 → dialbox 7）与设置页完全不受影响。
 - **原生页面**：仍由原生 `BuildComponentFromFile` → `SetInterface(root, 879)` → `cOptionMenu` → `Create_Popup_Background` 构建，原版 5 标签页容器 `Window_Group` 以 `SetComponentVisualState` 隐藏，只展示本模块文案与原生默认 / 取消 / 保存按钮；v0.5.0 起页面自带原生按钮 `PCM26_PageButton`，经 `OptionMenu_OnClickId` 入口钩子切换「概览 ↔ 实现细节」两页文案。
@@ -100,7 +100,8 @@
 - **谈判信誉与冷却（v0.11.0 / 机制①）**：谈崩 → 球队信誉 `PCM26_nego_rep` −1（钳制 −3..+3）+ 该车手冷却 `PCM26_nego_cd_<riderId> = DateYMD_AddDay(今日, 21)`；签约落盘成功 → 信誉 +1；开桌入口读冷却到期日，未到期 → 按钮静态文案「谈判冷却中」且不开桌；开桌时按信誉修正诚意回合（`clamp(tries + clamp(rep,-2,2), 1, 5)`）；持久化行追加「· 谈判信誉 N」。实机通过：谈崩→信誉 −1/冷却→重载读回→按钮「谈判冷却中」不弹桌→新车手诚意 3→2→签约→信誉 0。
 - **车手标签第 8 行「谈判状态」（v0.12.0）**：车手资料页 PCM26 标签读本车手冷却到期日与球队信誉，显示 `谈判状态：可谈判` / `冷却中 · 至 2030-9-26` + ` · 信誉 N`（日期用 `DateYMD_GetYear/Month/Day` 解码进 Caption；无 DB 显示「—」）；实机通过（可谈判·信誉0 → 谈崩 → 冷却中·至 2030-9-26·信誉 -1 → 换车手 可谈判·信誉 -1）。
 - **车手标签第 9 行「关键属性 + 潜力」（v0.13.0）**：`Join_iGet` 读 `DYN_cyclist` 五维（0xB22/0xB25/0xB2E/0xB34/0xB43）+ `Join_fGet` 读潜力（0xBA1 浮点，`ftoi` 截断）；实机 Bévort `85/73/85/83/80/潜4`、Borgo `85/77/82/82/84/潜4` 与离线存档逐值一致（U23 看板数据读取半壁已验证，枚举待解）。
-- 共 **14 个 `wrap` 钩子（30311B）**、6 份 XML（`PCM26NativePage.xml` / `PCM26RiderTab.xml` / `header-career-procyclist.xml` / `header-multiplayer.xml` / `header_System.xml` / `sp_career_world_riders_contract.xml`），不改 DLL（仅在点击「签约落盘」、谈崩/签约写信誉、持久化写时按原生链路写 `0xAFF` 报价行 / `GAM_procyclist_data` 自有键），默认构建与 `--module all` 均不含该实验模块；最终实验包 sha256 `992b29c2…d867b`。
+- **谈判账本 + 原生报价行同步（v0.14.0）**：成交/谈崩累计（`PCM26_nego_deals` / `PCM26_nego_busts`）+ 每车手关系（`PCM26_rel_<riderId>`，成交 +1 / 谈崩 −1，钳 −3..+3），开桌诚意修正改为 `rep + rel`；提交报价时确保 `0xAFF` 报价行存在并让原生 `0xA0C iPatienceTries` 读旧值 +1 写回（同 `OnPropose`），对方接受写 `0xA03=5` / 谈崩写 `0xA03=8` 并 `EXT 177` 同步——原版提议面板随之显示「下赛季之前，我不想再与你讨论签约事宜。」；持久化行增「成交 D · 谈崩 B」，车手标签第 8 行增「关系 N」。实机验证：谈崩 → 信誉 -1/关系 -1/谈崩 1 → 换车手开桌诚意 2 回合 → 接受并签约落盘 → 信誉 0/成交 1 → 退出重载读数保留。
+- 共 **14 个 `wrap` 钩子（37953B）**、6 份 XML（`PCM26NativePage.xml` / `PCM26RiderTab.xml` / `header-career-procyclist.xml` / `header-multiplayer.xml` / `header_System.xml` / `sp_career_world_riders_contract.xml`），不改 DLL（仅在点击「签约落盘」、谈崩/签约写信誉、持久化写时按原生链路写 `0xAFF` 报价行 / `GAM_procyclist_data` 自有键），默认构建与 `--module all` 均不含该实验模块；最终实验包 sha256 `89caefff…be2d5`。
 - 仅在 `--module native_ui` 显式启用时装入单包 `PCM26Super_P.pak`；Build 27476508 实机确认：独立入口可打开 / 取消 / 重复打开、原版设置页照常；车手资料页出现第 9 个「PCM26」标签、7 行动态字段与 4 个按钮联动正常、独立页工具台动态信息（赛季/车队/日期/余额）与 5 个跨页跳转、切页正常；生涯页与多人页子导航出现「PCM26 实验」；合同面板「PCM26 还价」可打开谈判桌，还价/还价失败再还价/成交/成交作废/综合加成重算逐项通过，取消后工具台无回归；切车手与切子页重建后不重复且按钮仍可用、生涯流程全程无 `Crash CyaScript`；存档与 `~mods` 按 SHA-256 完整还原。详见 [`native-ui/README.md`](native-ui/README.md)。
 
 ---
@@ -394,7 +395,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Adapt.ps1 -GamePath "D:\St
 | [nego-mod/README.md](nego-mod/README.md) | 原生解约与合同谈判 Mod（v1.4.0）的完整规则、安装卸载、构建与许可说明 |
 | [challenge-mod/README.md](challenge-mod/README.md) | 经理模式原生赛季挑战 Mod（v2.0.0）使用与配置 |
 | [supermod/README.md](supermod/README.md) | 超级 Mod 融合框架设计、资源分配、钩子链与模块接入步骤 |
-| [native-ui/README.md](native-ui/README.md) | 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页第 9 个原生标签 / 子导航第 6 项 / 续约谈判桌与落盘签约 / 防重复签约 / 自有持久化与日推进事件钩子 / 谈判信誉与冷却 / 谈判状态行 / 关键属性与潜力（v0.13.0）：XML 模板、14 钩子实现、实机验证与限制 |
+| [native-ui/README.md](native-ui/README.md) | 实验性原生 GUI 页面 / 独立菜单入口 / 车手资料页第 9 个原生标签 / 子导航第 6 项 / 续约谈判桌与落盘签约 / 防重复签约 / 自有持久化与日推进事件钩子 / 谈判信誉与冷却 / 谈判状态行 / 关键属性与潜力 / 谈判账本与原生同步（v0.14.0）：XML 模板、14 钩子实现、实机验证与限制 |
 | [supermod/AUTHORING.md](supermod/AUTHORING.md) | 新模块作者指南（Module / ctx / 钩子 / 服务层 / 证据纪律 / 测试模板） |
 | [supermod/RELEASE_NOTES.md](supermod/RELEASE_NOTES.md) | 超级 Mod v0.1.0 发布说明（未发布） |
 | [supermod/CHANGELOG.md](supermod/CHANGELOG.md) | supermod 版本历史（v0.1.0，未发布） |
