@@ -118,6 +118,15 @@ ENTRY_ARRAY_INDEX = 5
 OUR_DIALBOX_ID = 0x7FFE
 ROUTE_KEY = "pcm26_native_route"
 
+# --- 车手关键属性列（DYN_cyclist，只读；v0.13.0）--------------------------
+# 列号证据见 docs/NATIVE_RIDER_EDIT.md（charac/limit 五对）与 M19 篇（birthdate 0xB07）。
+RIDER_COL_PLAIN = 0xB22       # charac_i_plain
+RIDER_COL_MOUNTAIN = 0xB25    # charac_i_mountain
+RIDER_COL_TIMETRIAL = 0xB2E   # charac_i_timetrial
+RIDER_COL_SPRINT = 0xB34      # charac_i_sprint
+RIDER_COL_HILL = 0xB43        # charac_i_hill
+RIDER_COL_POTENTIAL = 0xBA1   # value_f_potentiel（浮点列；Join_fGet 240 读，ftoi 44 截断取整）
+
 # --- 车手资料页扩展标签（v0.3.0） -------------------------------------------
 RIDER_XML_NAME = "PCM26RiderTab"
 RIDER_XML_PAK_PATH = f"PCM/Content/Gui/Components/{RIDER_XML_NAME}.xml"
@@ -143,6 +152,8 @@ RIDER_CAPTIONS = (
      "更多字段：当前赛季 / 年初年龄 / 身高体重 / 下赛季车队。"),
     ("PCM26_RiderLine8_Caption", "PCM26_RiderLine8_Tag",
      "谈判状态：可谈判 / 冷却至（读 GAM_procyclist_data）。"),
+    ("PCM26_RiderLine9_Caption", "PCM26_RiderLine9_Tag",
+     "关键属性：平路 / 山地 / 计时 / 冲刺 / 丘陵 / 潜力（读 DYN_cyclist）。"),
     ("PCM26_RiderFoot_Caption", "PCM26_RiderFoot_Tag",
      "PCM26 原生 UI 实验 · 只读展示，不写入存档与业务数据。"),
 )
@@ -183,6 +194,15 @@ RIDER_TEXTS = {
     "nego_none": "—",
     "date_dash": "-",
     "line8_info": "谈判状态行：读 PCM26_nego_cd_<车手> 与 PCM26_nego_rep（只读）。",
+    # v0.13.0 第 9 行：关键属性 + 潜力（读 DYN_cyclist）
+    "attr_prefix": "关键属性：",
+    "attr_plain": "平路 ",
+    "attr_mountain": "山地 ",
+    "attr_timetrial": "计时 ",
+    "attr_sprint": "冲刺 ",
+    "attr_hill": "丘陵 ",
+    "attr_potential": "潜力 ",
+    "line9_info": "关键属性行：DYN_cyclist 五维（0xB22/0xB25/0xB2E/0xB34/0xB43）与潜力（0xBA1 浮点）。",
     "line1_info": "原生 LocalTabs 第 9 个标签：标签按钮、面板显隐与材质均由原版 TabPanel 负责。",
     "line2_info": "入口：GeneratePageRiders 在第 8 个原版标签之后以 MultiRes_AddStrTab 追加本页。",
     "line3_info": "路由：TabRiders_OnSelectTab 拦截索引 8；TabRiders_OnClickId 拦截本页按钮点击。",
@@ -366,6 +386,7 @@ EXT_JOIN = 218                # Join(DB, col) -> handle
 EXT_JOIN_I_FIND = 235         # Join_iFind(handle, 1, value) -> row id or -1/0
 EXT_JOIN_SZ_FIND = 236        # Join_szFind(handle, 1, str) -> row id or -1/0
 EXT_JOIN_I_GET = 239          # Join_iGet(handle, 1, key) -> int
+EXT_JOIN_F_GET = 240          # Join_fGet(handle, 1, key) -> float
 EXT_JOIN_I_SET = 246          # Join_iSet(handle, 1, key, value)
 EXT_JOIN_SZ_SET = 248         # Join_szSet(handle, 1, key, str)
 ICALL_CONTRACT_SET_STATUS = 0x3A593E  # Contract_SetOfferStatus(offerId, status) → 4 时原生 SignContract
@@ -628,7 +649,7 @@ def validate_contract_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.12.0"
+    version = "0.13.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -708,6 +729,7 @@ class NativeUIModule(Module):
         r_l6_name, r_l6_tag = rider_caps[6][0], rider_caps[6][1]
         r_l7_name, r_l7_tag = rider_caps[7][0], rider_caps[7][1]
         r_l8_name, r_l8_tag = rider_caps[8][0], rider_caps[8][1]
+        r_l9_name, r_l9_tag = rider_caps[9][0], rider_caps[9][1]
 
         # --- v0.4.0/v0.5.0：动态文案 / 按钮 / 模式 env 字符串槽 --------------
         lit_keys = list(RIDER_TEXTS)
@@ -1655,6 +1677,54 @@ class NativeUIModule(Module):
             a.cat()
             a.label(done)
 
+        def text_rider_l9(a):
+            """关键属性 + 潜力（v0.13.0）：DYN_cyclist 五维整型列 + 潜力浮点列，全部只读。
+
+            五维 Join_iGet(Join(DB,col),1,riderId)；潜力 Join_fGet 后 ftoi 截断取整（如 4.5 → 4）。
+            DB 为空（非生涯上下文）显示「—」。
+            """
+            a.string(rider_lits["attr_prefix"])
+            nodb, done = a.ulabel("ra_nodb"), a.ulabel("ra_done")
+            vm.if_eq(a, lambda x: x.glob(DB_ROOT_SLOT), 0, nodb)
+
+            def push_join(col):
+                a.glob(DB_ROOT_SLOT)
+                a.imm(col)
+                a.call(EXT_JOIN, 2)
+                a.glob(vm.GLOB_ONE)
+                push_rider_id(a)
+
+            first = [True]
+            for col, key in ((RIDER_COL_PLAIN, "attr_plain"),
+                             (RIDER_COL_MOUNTAIN, "attr_mountain"),
+                             (RIDER_COL_TIMETRIAL, "attr_timetrial"),
+                             (RIDER_COL_SPRINT, "attr_sprint"),
+                             (RIDER_COL_HILL, "attr_hill")):
+                if not first[0]:
+                    a.string(rider_lits["sep"])
+                    a.cat()
+                first[0] = False
+                a.string(rider_lits[key])
+                a.cat()
+                push_join(col)
+                a.call(EXT_JOIN_I_GET, 3)
+                a.call(vm.EXT_ITOA, 1)
+                a.cat()
+            a.string(rider_lits["sep"])
+            a.cat()
+            a.string(rider_lits["attr_potential"])
+            a.cat()
+            push_join(RIDER_COL_POTENTIAL)
+            a.call(EXT_JOIN_F_GET, 3)
+            a.call(EXT_FTOI, 1)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.jmp_label(done)
+            a.label(nodb)
+            a.string(rider_lits["nego_none"])
+            a.cat()
+            a.label(done)
+
         def set_button_text(a, text_key):
             a.frame(1)
             a.string(r_btn_name)
@@ -1673,6 +1743,7 @@ class NativeUIModule(Module):
             fill_caption(a, r_l6_name, r_l6_tag, text_rider_l6)
             fill_caption(a, r_l7_name, r_l7_tag, lambda x: x.string(rider_lits["line7_rider"]))
             fill_caption(a, r_l8_name, r_l8_tag, text_rider_l8)
+            fill_caption(a, r_l9_name, r_l9_tag, text_rider_l9)
             set_button_text(a, "btn_rider")
 
         def render_info(a):
@@ -1684,6 +1755,7 @@ class NativeUIModule(Module):
             fill_caption(a, r_l6_name, r_l6_tag, lambda x: x.string(rider_lits["line6_info"]))
             fill_caption(a, r_l7_name, r_l7_tag, lambda x: x.string(rider_lits["line7_info"]))
             fill_caption(a, r_l8_name, r_l8_tag, lambda x: x.string(rider_lits["line8_info"]))
+            fill_caption(a, r_l9_name, r_l9_tag, lambda x: x.string(rider_lits["line9_info"]))
             set_button_text(a, "btn_info")
 
         # 6) GeneratePageRiders: 8 个原版标签注册完后追加第 9 个原生标签
