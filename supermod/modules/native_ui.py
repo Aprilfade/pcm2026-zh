@@ -141,6 +141,8 @@ RIDER_CAPTIONS = (
      "交互：按钮 77 切页，78 原版提议，79 原版概览，80 独立工具台。"),
     ("PCM26_RiderLine7_Caption", "PCM26_RiderLine7_Tag",
      "更多字段：当前赛季 / 年初年龄 / 身高体重 / 下赛季车队。"),
+    ("PCM26_RiderLine8_Caption", "PCM26_RiderLine8_Tag",
+     "谈判状态：可谈判 / 冷却至（读 GAM_procyclist_data）。"),
     ("PCM26_RiderFoot_Caption", "PCM26_RiderFoot_Tag",
      "PCM26 原生 UI 实验 · 只读展示，不写入存档与业务数据。"),
 )
@@ -173,6 +175,14 @@ RIDER_TEXTS = {
     "unit_kg": " kg",
     "prefix_team": "下赛季车队：",
     "line7_rider": "数据读取自游戏原生车手库（只读）；切换左侧车手后重新进入本标签即可更新。",
+    # v0.12.0 第 8 行：谈判状态（本车手冷却 + 球队信誉）
+    "nego_prefix": "谈判状态：",
+    "nego_ready": "可谈判",
+    "nego_cool": "冷却中 · 至 ",
+    "nego_rep_sep": " · 信誉 ",
+    "nego_none": "—",
+    "date_dash": "-",
+    "line8_info": "谈判状态行：读 PCM26_nego_cd_<车手> 与 PCM26_nego_rep（只读）。",
     "line1_info": "原生 LocalTabs 第 9 个标签：标签按钮、面板显隐与材质均由原版 TabPanel 负责。",
     "line2_info": "入口：GeneratePageRiders 在第 8 个原版标签之后以 MultiRes_AddStrTab 追加本页。",
     "line3_info": "路由：TabRiders_OnSelectTab 拦截索引 8；TabRiders_OnClickId 拦截本页按钮点击。",
@@ -344,6 +354,9 @@ EXT_GET_CURRENT_MONTH = 1236  # DateYMD_GetCurrentMonth() -> int
 EXT_GET_CURRENT_DAY = 1237    # DateYMD_GetCurrentDay() -> int
 EXT_DATE_CURRENT = 1234       # DateYMD_GetCurrentDate() -> int（原生报价行 0xA08 同款；格式 YYYYMMDD）
 EXT_DATE_ADD_DAY = 1241       # DateYMD_AddDay(date, days) -> date（date 先压栈，days 后，见 0x96090 调用点）
+EXT_DATE_GET_YEAR = 1242      # DateYMD_GetYear(date) -> int
+EXT_DATE_GET_MONTH = 1243     # DateYMD_GetMonth(date) -> int
+EXT_DATE_GET_DAY = 1244       # DateYMD_GetDay(date) -> int
 EXT_FTOI = 44                 # ftoi(float) -> int
 EXT_GET_CONTRACT_WISHES = 801  # GameManager_GetCyclistContractWishes(riderId, criterion) -> float
 EXT_GET_CONTRACT_PATIENCE = 802  # GameManager_GetCyclistContractPatienceCount(riderId) -> int
@@ -615,7 +628,7 @@ def validate_contract_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.11.0"
+    version = "0.12.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -694,6 +707,7 @@ class NativeUIModule(Module):
         r_l5_name, r_l5_tag = rider_caps[5][0], rider_caps[5][1]
         r_l6_name, r_l6_tag = rider_caps[6][0], rider_caps[6][1]
         r_l7_name, r_l7_tag = rider_caps[7][0], rider_caps[7][1]
+        r_l8_name, r_l8_tag = rider_caps[8][0], rider_caps[8][1]
 
         # --- v0.4.0/v0.5.0：动态文案 / 按钮 / 模式 env 字符串槽 --------------
         lit_keys = list(RIDER_TEXTS)
@@ -1594,6 +1608,53 @@ class NativeUIModule(Module):
             a.icall(ICALL_GET_NEXT_SEASON_TEAM, 1)
             a.cat()
 
+        def text_rider_l8(a):
+            """谈判状态（v0.12.0）：本车手冷却到期日 + 球队信誉（只读 GAM_procyclist_data）。
+
+            冷却键 = PCM26_nego_cd_ + itoa(当前车手 data[0])；到期日 > 今日显示「冷却中 · 至 年-月-日」，
+            否则「可谈判」；末尾追加「 · 信誉 N」。无 DB（非生涯上下文）显示占位「—」。
+            """
+            a.string(rider_lits["nego_prefix"])
+            nodb, done = a.ulabel("rn_nodb"), a.ulabel("rn_done")
+            cool, after = a.ulabel("rn_cool"), a.ulabel("rn_after")
+            vm.if_eq(a, lambda x: x.glob(DB_ROOT_SLOT), 0, nodb)
+
+            def cd_key(x):
+                x.string(persist_cd_prefix_sid)
+                push_rider_id(x)
+                x.call(vm.EXT_ITOA, 1)
+                x.cat()
+
+            vm.env_set_int(a, persist_val_sid,
+                           lambda x: emit_persist_read(x, key_emit=cd_key))
+            vm.if_lt(a, lambda x: x.call(EXT_DATE_CURRENT, 0),
+                     lambda x: vm.env_get_int(x, persist_val_sid), cool)
+            a.string(rider_lits["nego_ready"])
+            a.cat()
+            a.jmp_label(after)
+            a.label(cool)
+            a.string(rider_lits["nego_cool"])
+            a.cat()
+            for fn in (EXT_DATE_GET_YEAR, EXT_DATE_GET_MONTH, EXT_DATE_GET_DAY):
+                if fn != EXT_DATE_GET_YEAR:
+                    a.string(rider_lits["date_dash"])
+                    a.cat()
+                vm.env_get_int(a, persist_val_sid)
+                a.call(fn, 1)
+                a.call(vm.EXT_ITOA, 1)
+                a.cat()
+            a.label(after)
+            a.string(rider_lits["nego_rep_sep"])
+            a.cat()
+            emit_persist_read(a, key_emit=emit_rep_key)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.jmp_label(done)
+            a.label(nodb)
+            a.string(rider_lits["nego_none"])
+            a.cat()
+            a.label(done)
+
         def set_button_text(a, text_key):
             a.frame(1)
             a.string(r_btn_name)
@@ -1611,6 +1672,7 @@ class NativeUIModule(Module):
             fill_caption(a, r_l5_name, r_l5_tag, text_rider_l5)
             fill_caption(a, r_l6_name, r_l6_tag, text_rider_l6)
             fill_caption(a, r_l7_name, r_l7_tag, lambda x: x.string(rider_lits["line7_rider"]))
+            fill_caption(a, r_l8_name, r_l8_tag, text_rider_l8)
             set_button_text(a, "btn_rider")
 
         def render_info(a):
@@ -1621,6 +1683,7 @@ class NativeUIModule(Module):
             fill_caption(a, r_l5_name, r_l5_tag, lambda x: x.string(rider_lits["line5_info"]))
             fill_caption(a, r_l6_name, r_l6_tag, lambda x: x.string(rider_lits["line6_info"]))
             fill_caption(a, r_l7_name, r_l7_tag, lambda x: x.string(rider_lits["line7_info"]))
+            fill_caption(a, r_l8_name, r_l8_tag, lambda x: x.string(rider_lits["line8_info"]))
             set_button_text(a, "btn_info")
 
         # 6) GeneratePageRiders: 8 个原版标签注册完后追加第 9 个原生标签

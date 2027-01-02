@@ -59,7 +59,7 @@ ALLOWED_WRITES = {
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
                  490, 332, 371, 344, 322, 366, 482,
                  1182, 1183, 1235, 1236, 1237,
-                 44, 801, 802, 990, 1234, 1241,
+                 44, 801, 802, 990, 1234, 1241, 1242, 1243, 1244,
                  218, 235, 236, 239, 246, 205, 248, 177}
 
 
@@ -242,6 +242,8 @@ class NativeUITests(unittest.TestCase):
                     "prefix_season", "suffix_year", "prefix_age_begin",
                     "prefix_body", "unit_cm", "unit_kg", "prefix_team",
                     "line7_rider",
+                    "nego_prefix", "nego_ready", "nego_cool", "nego_rep_sep",
+                    "nego_none", "date_dash", "line8_info",
                     "line1_info", "line2_info", "line3_info", "line4_info",
                     "line5_info", "line6_info", "line7_info",
                     "btn_rider", "btn_info", "btn_tab7", "btn_tab0", "btn_page",
@@ -405,7 +407,10 @@ class NativeUITests(unittest.TestCase):
 
         # OnSelectTab 分支块：栈平衡；拦截 index 8 后跳到原函数收尾
         sbody = block_bytes("native_ui/rider_select_tab")
-        self.assertEqual(_depths(sbody), (0, 0))
+        s_ends, s_probs = _cfg_check(
+            int(meta["blocks"]["native_ui/rider_select_tab"]["base"], 16), sbody)
+        self.assertEqual(s_probs, [])
+        self.assertEqual(set(s_ends.values()), {0})
         self.assertIn(bytes([0x04]) + struct.pack("<I", RIDER_TAB_INDEX) + b"\x02\x7f\x00\x00",
                       sbody)
         self.assertIn(bytes([0x14]) + struct.pack("<I", RET_RIDER_SELECT), sbody)
@@ -413,9 +418,12 @@ class NativeUITests(unittest.TestCase):
                  if b[0] == 0x0F]
         # 必须先 GetThis → slot[1] 再 GetData，否则 slot[1] 未初始化会 Crash CyaScript
         self.assertEqual(s_ext[:4], [EXT_GET_THIS, EXT_GET_DATA, 520, 52])
-        # 两种模式各 7 Caption + 1 按钮 → 16 组 ComponentFind/ReplaceLocalizationTag
-        self.assertEqual(s_ext.count(371), 16)
-        self.assertEqual(s_ext.count(332), 16)
+        # 两种模式各 8 Caption + 1 按钮 → 18 组 ComponentFind/ReplaceLocalizationTag
+        self.assertEqual(s_ext.count(371), 18)
+        self.assertEqual(s_ext.count(332), 18)
+        # v0.12.0 第 8 行谈判状态：读冷却键（218/236/239）+ 信誉键；日期比较/解码 1234/1242/1243/1244
+        for ext_id in (236, 239, 1234, 1242, 1243, 1244):
+            self.assertIn(ext_id, s_ext)
         s_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(sbody)
                    if b[0] == 0x0D]
         # 车手页分支：姓名 + 年龄 + 年初年龄 + 下赛季车队（说明页分支无取数）
@@ -423,7 +431,9 @@ class NativeUITests(unittest.TestCase):
         # 动态文案字面量已进字符串槽
         for key in ("prefix_rider", "suffix_age", "prefix_id", "prefix_age_begin",
                     "prefix_team", "btn_rider", "btn_info",
-                    "btn_tab7", "btn_tab0", "btn_page", "msg_display"):
+                    "btn_tab7", "btn_tab0", "btn_page", "msg_display",
+                    "nego_prefix", "nego_ready", "nego_cool", "nego_rep_sep",
+                    "nego_none", "date_dash"):
             self.assertIn(RIDER_TEXTS[key], texts.values())
 
         # TabRiders_OnClickId 分支块：id 77..80；78/79 投 SelectTab(7/0)；80 投 DisplayDialBox
