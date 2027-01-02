@@ -33,7 +33,7 @@ from vm_asm import (
     STR_BLOB,
     env_get_int, env_set_int, if_eq, if_ne, if_ge, if_lt,
     cat_list, cjoin, si_col, sz_col, ji, build_pak, read_overlay, wrap_cxe,
-    decode_linear,
+    check_hook, validate_code,
 )
 
 EXPECTED_CHK_SHA256 = "3a5c8b49ecdc35830886f4d56d00854c1730343e26b8d8b0012e7a6f5c53648b"
@@ -693,7 +693,7 @@ def build_on_dashboard(ctx: Ctx) -> Asm:
 def assemble_pak(ctx: Ctx, out_dir: Path, pak_name: str = "PCM26Challenge_P.pak") -> dict:
     original = ctx.info.data
     assert hashlib.sha256(original).hexdigest() == EXPECTED_CHK_SHA256
-    assert bytes(original[CODE_BASE + HOOK_OFF:CODE_BASE + HOOK_OFF + 5]) == REPLAY
+    check_hook(ctx.info.code, validate_code(ctx.info.code), HOOK_OFF, REPLAY)
 
     block = build_on_dashboard(ctx)
     base = CODE_LEN
@@ -722,13 +722,7 @@ def assemble_pak(ctx: Ctx, out_dir: Path, pak_name: str = "PCM26Challenge_P.pak"
 
     new_code_len = CODE_LEN + delta
     mod_code = bytes(out[CODE_BASE:CODE_BASE + new_code_len])
-    rows = decode_linear(mod_code)
-    row_map = dict(rows)
-    assert len(row_map) == len(rows), "linear decode desync"
-    for off, b in rows:
-        op = b[0]
-        if op in (0x14, 0x15, 0x16, 0x0D):
-            assert struct.unpack_from("<I", b, 1)[0] in row_map, (hex(off), op)
+    insns = len(validate_code(mod_code))
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "pcm_cxe_chk.modified.bin").write_bytes(bytes(out))
@@ -746,7 +740,7 @@ def assemble_pak(ctx: Ctx, out_dir: Path, pak_name: str = "PCM26Challenge_P.pak"
         "original_chk_sha256": EXPECTED_CHK_SHA256,
         "modified_chk_sha256": hashlib.sha256(bytes(out)).hexdigest(),
         "supported_steam_buildid": SUPPORTED_STEAM_BUILDID,
-        "insns": len(rows),
+        "insns": insns,
         "version": VERSION,
         "mod_name": "PCM26 经理模式原生赛季挑战",
         "rules": ctx.cfg,

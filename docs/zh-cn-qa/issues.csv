@@ -1,0 +1,7 @@
+severity,code,category,catalog,row,idloc,strid,field,evidence,suggestion,confidence
+REVIEW,same_hash_term,术语一致性（同摘要异译）,input,1469,4571,Profil,zh,与 ID 2378 源摘要相同，除“路线剖面”与“赛道剖面”外文本一致,核对教程标题和路线图标签是否指同一视图，若相同则统一名称,中
+REVIEW,same_hash_term,术语一致性（同摘要异译）,input,1540,5000,,zh,与 ID 4223 源摘要相同，除“特别鸣谢”与“特别致谢”外文本一致,确认是否为同一类致谢标题，再决定是否统一措辞,中
+REVIEW,calendar_term,术语一致性（赛历）,input,3948,16943,TutoNew_Career_PlanifT2,zh,本条“赛事日历”，ID 805 的界面标签为“赛历”,确认是否指同一赛事列表，若相同则统一“赛历”，日期控件保留“日历”,低
+REVIEW,same_hash_term,术语一致性（同摘要异译）,input,5241,19564,CreditsBBI_QAProjectManager,zh,与 ID 18190 源摘要相同，除“项目主管”与“项目经理”外文本一致,核对职员表中的岗位职责，避免把不同职务合并,中
+REVIEW,calendar_term,术语一致性（赛历）,input,5261,19585,TeamCalendarOnly,zh,本条“车队日历”，ID 1338 的界面标签为“车队赛历”,确认是否指同一赛事列表，若相同则统一“赛历”，日期控件保留“日历”,中
+REVIEW,calendar_term,术语一致性（赛历）,input,5282,19607,Option_DetailedSimulation_CWT,zh,本条“巡回赛日历”，ID 805 的界面标签为“赛历”,确认是否指同一赛事列表，若相同则统一“赛历”，日期控件保留“日历”,低

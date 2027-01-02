@@ -25,3 +25,20 @@ dist/
 
 # assistant runtime state/logs
 /paimon-assistant/build/
+
+# mod-dev 工作区：母版副本与各 lane 沙箱，不入库
+/mod-dev/base/
+/mod-dev/lanes/
+/mod-dev/codex-home/
+/mod-dev/dev-runs/
+/mod-dev/notes/
+
+# 本地临时 / 环境 / 巨型产物（不入库，待人工决定）
+/.venv-tts/
+/.workbuddy/
+/.agents/
+/Microsoft/
+/tmp*/
+/启动器快速版/
+/语音试听/
+/unreal/

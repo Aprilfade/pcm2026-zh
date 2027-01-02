@@ -3,9 +3,9 @@
 Dimension matrix:
   D1 build integrity / stack (tests/test_challenge_mod.py)
   D2 bytecode semantic execution (this file): run the appended block on a mock DB
-     loaded from the real Career_9 save and assert settlement outcomes.
+     built from deterministic season rows and assert settlement outcomes.
   D3 config dimension: tier combinations via load_config edge cases.
-  D4 truth reconciliation: truth computed from the save must equal interpreter output.
+  D4 truth reconciliation: truth computed from the rows must equal interpreter output.
   D5 runtime E2E (manual/游戏内, recorded per minor version).
 """
 from __future__ import annotations
@@ -27,10 +27,31 @@ from vm_asm import CODE_BASE, VM_LEN, decode_linear, read_overlay, unwrap_cxe  #
 import build_challenge_mod as bcm  # noqa: E402
 
 CHK_PATH = ROOT / "build" / "pcm_cxe_chk.bin"
-def _career9_path() -> Path:
-    import os
-    return Path(os.environ["APPDATA"]) / "Pro Cycling Manager 2026" / "Cloud" / \
-        "76561198399095160" / "Career_9.cdb"
+
+
+def season_db():
+    """A fresh season with sparse IDs, another team and results on the tier boundaries."""
+    db = load_mock_db(None)
+    db["GAM_user"]["rows"] = [{"IDuser": 1, "fkIDteam_duplicate": 16}]
+    db["DYN_team"]["rows"] = [{"IDteam": 16, "value_i_budget": 5_000_000}]
+    db["DYN_ranking"]["rows"] = [
+        {"IDranking": 31, "fkIDitem_type": 3, "fkIDitem": 16,
+         "fkIDranking_type": 6, "value_i_points": 1310, "value_i_rank": 1},
+    ]
+    # 5 stage wins, 15 GC leads and 20 podiums. Exclude the other team's win.
+    for i in range(21):
+        db["DYN_result_season_team"]["rows"].append({
+            "IDresult_season_team": 100 + i, "fkIDteam": 16 if i < 20 else 7,
+            "fkIDstage": i + 1, "gene_i_rank_stage": 1 if i < 5 or i == 20 else 3,
+            "gene_i_rank_race": 1 if i < 15 else 2,
+        })
+    for i, stage_rank in enumerate((1, 1, 2, 3, 3, 4, 1)):
+        db["DYN_result_season"]["rows"].append({
+            "IDresult_season": 200 + i, "fkIDresult_season_team": 100 + i if i < 6 else 120,
+            "gene_i_rank_stage_time": stage_rank, "gene_i_rank_race_time": 1 if i == 0 else 2,
+        })
+    db["GAM_procyclist_data"]["idcol"] = None  # MockVM allocates one-based keys.
+    return db
 
 
 def load_mock_db(path: Path | None) -> dict:
@@ -276,13 +297,13 @@ class MockVM:
 
 def build_and_unwrap(cfg: dict):
     import tempfile
-    td = tempfile.mkdtemp()
-    out_dir = Path(td)
-    raw = CHK_PATH.read_bytes()
-    ctx = bcm.make_context(vm_asm.ChkInfo(raw), bcm.load_config(cfg))
-    meta = bcm.assemble_pak(ctx, out_dir)
-    pak = out_dir / meta["pak_name"]
-    chk = unwrap_cxe(read_overlay(pak)["PCM/Content/Scripts/PCM.cxe"])
+    with tempfile.TemporaryDirectory() as td:
+        out_dir = Path(td)
+        raw = CHK_PATH.read_bytes()
+        ctx = bcm.make_context(vm_asm.ChkInfo(raw), bcm.load_config(cfg))
+        meta = bcm.assemble_pak(ctx, out_dir)
+        pak = out_dir / meta["pak_name"]
+        chk = unwrap_cxe(read_overlay(pak)["PCM/Content/Scripts/PCM.cxe"])
     return chk, ctx, meta
 
 
@@ -299,7 +320,6 @@ class TestVMSemantics(unittest.TestCase):
     def setUpClass(cls):
         cls.chk, cls.ctx, cls.meta = build_and_unwrap(bcm.DEFAULT_CONFIG)
         cls.info2 = vm_asm.ChkInfo(cls.chk)
-        cls.base_db = load_mock_db(_career9_path())
 
     def _run(self, db, month=12):
         entry = int(self.meta["hook"]["block"], 16)
@@ -321,7 +341,7 @@ class TestVMSemantics(unittest.TestCase):
         return None
 
     def test_s1_wrong_month_noop(self):
-        db = load_mock_db(_career9_path())
+        db = season_db()
         before = self._budget(db)
         vm = self._run(db, month=1)
         self.assertEqual(self._budget(db), before)
@@ -329,7 +349,7 @@ class TestVMSemantics(unittest.TestCase):
         self.assertEqual(db["DYN_news_tag"]["rows"], [])
 
     def test_s2_full_settlement_matches_truth(self):
-        db = load_mock_db(_career9_path())
+        db = season_db()
         team_rows = [r for r in db["DYN_result_season_team"]["rows"] if r["fkIDteam"] == 16]
         truth_wins = sum(1 for r in team_rows if r["gene_i_rank_stage"] == 1)
         truth_leads = sum(1 for r in team_rows if r["gene_i_rank_race"] == 1)
@@ -358,7 +378,7 @@ class TestVMSemantics(unittest.TestCase):
         self.assertEqual(vm.synced, 1)
 
     def test_s3_sentinel_blocks_reentry(self):
-        db = load_mock_db(_career9_path())
+        db = season_db()
         self._run(db, month=12)
         before = self._budget(db)
         nnews = len(db["DYN_news"]["rows"])
@@ -367,7 +387,7 @@ class TestVMSemantics(unittest.TestCase):
         self.assertEqual(len(db["DYN_news"]["rows"]), nnews)
 
     def test_s4_all_fail_penalty_and_floor(self):
-        db = load_mock_db(_career9_path())
+        db = season_db()
         for r in db["DYN_team"]["rows"]:
             r["value_i_budget"] = 1000
         for r in db["DYN_ranking"]["rows"]:
@@ -383,7 +403,7 @@ class TestVMSemantics(unittest.TestCase):
         self.assertIn(str(-bcm.DEFAULT_CONFIG["penalty"]), text.replace(",", ""))
 
     def test_s5_missing_ranking_row_degrades(self):
-        db = load_mock_db(_career9_path())
+        db = season_db()
         db["DYN_ranking"]["rows"] = []
         before = self._budget(db)
         self._run(db, month=12)
@@ -405,8 +425,8 @@ class TestVMSemantics(unittest.TestCase):
         ]
         chk, ctx, meta = build_and_unwrap(cfg)
         info2 = vm_asm.ChkInfo(chk)
-        db = load_mock_db(_career9_path())
-        # truth from the save: rider rows whose team-results row belongs to team 16
+        db = season_db()
+        # truth from the fixture: rider rows whose team-results row belongs to team 16
         teammap = {r["IDresult_season_team"]: r["fkIDteam"]
                    for r in db["DYN_result_season_team"]["rows"]}
         rw = rp = gl = 0

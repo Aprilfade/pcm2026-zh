@@ -287,6 +287,13 @@ class TestChallengeBuilder(unittest.TestCase):
             # custom strings patched and readable
             info2 = vm_asm.ChkInfo(chk)
             self.assertEqual(info2.get_string(ctx.s["cust"]), "CUSTOMNEWS")
+            self.assertEqual(info2.code, code)
+            self.assertEqual(bcm.HOOK_OFF, 0x3330F8)
+            self.assertEqual(code[0x3330F8:0x3330FD], struct.pack("<BI", 0x14, CODE_LEN))
+            self.assertEqual(code[:0x3330F8], ctx.info.code[:0x3330F8])
+            self.assertEqual(code[0x3330FD:CODE_LEN], ctx.info.code[0x3330FD:])
+            self.assertEqual(code[-10:], bytes.fromhex("4aaf380000 14fd303300"))
+
             self.assertEqual(info2.get_string(ctx.s["sender"]), "board@team.com")
             self.assertEqual(info2.get_string(ctx.s["sentinel"]), ctx.info.get_string(ctx.s["sentinel"]))
             for key, text in bcm.custom_strings(ctx).items():

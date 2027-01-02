@@ -1,7 +1,7 @@
 """nego 模块：把 nego-mod v1.4.0 接入超级 Mod 框架。
 
-该适配器只负责资源平移、块登记和原始代码装配。具体 VM 代码仍由
-``nego-mod/build_nego_mod.py`` 生成，原构建器保持不变。
+该适配器负责资源平移、可选谈薪参考文案、块登记和原始代码装配。
+具体 VM 代码仍由 ``nego-mod/build_nego_mod.py`` 生成。
 """
 from __future__ import annotations
 
@@ -34,7 +34,8 @@ class NegoModule(Module):
     id = "nego"
     version = "1.4.0"
 
-    def __init__(self):
+    def __init__(self, *, salary_reference: bool = False):
+        self.salary_reference = salary_reference
         self.m = _load_builder()
         if self.m.VERSION != self.version:
             raise BuildError(f"nego 构建器版本不符: {self.m.VERSION}")
@@ -69,7 +70,17 @@ class NegoModule(Module):
         if len({ctx.info.get_string(s).casefold() for s in slots}) != len(slots):
             raise BuildError("Negotiation environment keys and string literals must be distinct")
 
-        nego_ctx = m.Ctx(ctx.info, keys, space_sid, bonus_const_sid)
+        labels = None
+        if self.salary_reference:
+            # Reserved, unused literals between K_ROWS (66) and BONUS (70).
+            labels = (pool[67], pool[68], pool[69])
+            if set(labels).intersection(slots):
+                raise BuildError("谈薪参考文案与已有槽位冲突")
+            ctx.set_text(labels[0], "原生薪资诉求（推断为月薪量级，非签约底价）")
+            ctx.set_text(labels[1], "车队年预算（非剩余工资额度）")
+            ctx.set_text(labels[2], "谈判估价用预算")
+
+        nego_ctx = m.Ctx(ctx.info, keys, space_sid, bonus_const_sid, reference_labels=labels)
         blocks = m.build_full_blocks(nego_ctx)
         for name in ("start", "layoff", "on_load", "dial", "combo"):
             if name not in blocks:

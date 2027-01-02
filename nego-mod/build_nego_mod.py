@@ -23,7 +23,7 @@ from vm_asm import (
     EXT_DATE_YMD_CURRENT_DATE, EXT_DATE_YMD_CURRENT_YEAR, EXT_TIME_GET_MS,
     ICALL_ROLE_NAME, ROLE_IDLOCS, ROLE_MIN_POWER, STR_SET_RIDER_ID,
     STR_NL, STR_COLON, STR_COMMA, STR_PLUS, STR_MINUS,
-    build_pak, read_overlay, wrap_cxe, decode_linear, env_get_int, env_set_int,
+    build_pak, read_overlay, wrap_cxe, check_hook, validate_code, env_get_int, env_set_int,
     if_eq, if_ne, if_ge, if_lt, cat_list, cjoin, si_col, sz_col, ji, jsz,
     band_value, emit_open_box, emit_post_next,
 )
@@ -51,6 +51,7 @@ PAT_FLOOR = 25
 
 # v1.2: native negotiation anchors + native offer-draft row (DYN_contract_cyclist_offer 0xAFF)
 EXT_GET_WAGE_DEMAND = 990      # GameManager_GetCyclistWageDemand(cyclistId) -> int (native salary demand)
+EXT_TEAM_BUDGET_ANNUAL = 1096  # GameManager_iGetTeamBudgetAnnual(teamId, dateYMD)
 EXT_GET_PATIENCE_COUNT = 802   # GameManager_GetCyclistContractPatienceCount(cyclistId) -> int (max tries)
 EXT_SIGN_CONTRACT = 908        # GameManager_SignContract(offerRowId 0xAFF) -> GameProcess_Contract::SignContract 0x2d4a80
 EXT_TRANSFER_VALIDATION = 1166 # manager-mode only: asserts "not Available cyclist" in personal mode, do NOT call
@@ -134,11 +135,13 @@ ACT_BON_SIGN = 119
 
 
 class Ctx:
-    def __init__(self, info: ChkInfo, keys: dict[str, int], space_sid: int, bonus_const_sid: int):
+    def __init__(self, info: ChkInfo, keys: dict[str, int], space_sid: int, bonus_const_sid: int,
+                 *, reference_labels: tuple[int, int, int] | None = None):
         self.info = info
         self.k = keys
         self.space_sid = space_sid
         self.bonus_const_sid = bonus_const_sid
+        self.reference_labels = reference_labels
 
     def g(self, name):
         return lambda a: env_get_int(a, self.k[name])
@@ -570,6 +573,32 @@ def emit_itoa_env(a: Asm, ctx: Ctx, name: str):
     a.call(EXT_ITOA, 1)
 
 
+def salary_reference_parts(ctx: Ctx):
+    """Text only. Preserve the standalone dialog byte for byte unless opted in.
+
+    Build 27476508 直接证据: 0x41EC0D GetMyProCyclist → 0x41EC14 EXT 990.
+    start already stores EXT 990(K_RIDER) in K_WDEM. 月薪量级为强推断。
+    0x2C5946..0x2C5964: GetMySeasonTeamId, AddYear(CurrentDate(), 1),
+    EXT 1096. Here use the displayed candidate (emit_sync_cur_cand) and
+    today's YMD, not the finance graph's projection or K_BUDG fallback.
+    """
+    if ctx.reference_labels is None:
+        return [lambda a: a.loc(4095), lambda a: a.string(STR_COLON),
+                lambda a: emit_itoa_env(a, ctx, "K_WDEM")]
+
+    demand, annual, _ = ctx.reference_labels
+
+    def annual_budget(a):
+        ctx.g("K_TEAM")(a)
+        a.call(EXT_DATE_YMD_CURRENT_DATE, 0)
+        a.call(EXT_TEAM_BUDGET_ANNUAL, 2)
+        a.call(EXT_ITOA, 1)
+
+    return [lambda a: a.string(demand), lambda a: a.string(STR_COLON),
+            lambda a: emit_itoa_env(a, ctx, "K_WDEM"), lambda a: a.string(STR_NL),
+            lambda a: a.string(annual), lambda a: a.string(STR_COLON), annual_budget]
+
+
 def emit_show_team(a: Asm, ctx: Ctx, end_label: str):
     emit_sync_cur_cand(a, ctx)
     env_set_int(a, ctx.k["K_STEP"], lambda a: a.imm(1))
@@ -584,7 +613,8 @@ def emit_show_team(a: Asm, ctx: Ctx, end_label: str):
             lambda a: a.string(STR_COMMA),  # visual separator between i and N (comma ok)
             lambda a: emit_itoa_env(a, ctx, "K_NCAND"),
             lambda a: a.string(STR_NL),
-            lambda a: a.loc(1942), lambda a: a.string(STR_COLON),  # 预算
+            lambda a: a.string(ctx.reference_labels[2]) if ctx.reference_labels else a.loc(1942),
+            lambda a: a.string(STR_COLON),
             lambda a: emit_itoa_env(a, ctx, "K_BUDG"),
             lambda a: a.string(STR_NL),
             lambda a: a.loc(6404), lambda a: a.string(STR_COLON),  # 兴趣
@@ -593,8 +623,7 @@ def emit_show_team(a: Asm, ctx: Ctx, end_label: str):
             lambda a: a.loc(1677), lambda a: a.string(STR_COLON),  # v1.1 难度
             lambda a: emit_itoa_env(a, ctx, "K_DIFF"),
             lambda a: a.string(STR_NL),
-            lambda a: a.loc(4095), lambda a: a.string(STR_COLON),  # v1.2 薪资(原生诉求)
-            lambda a: emit_itoa_env(a, ctx, "K_WDEM"),
+        ] + salary_reference_parts(ctx) + [
             lambda a: a.string(STR_NL),
             lambda a: a.loc(786), lambda a: a.string(STR_COLON), lambda a: a.loc(232),  # 确定:选择车队
             lambda a: a.string(STR_COMMA),
@@ -792,8 +821,7 @@ def emit_show_salary(a: Asm, ctx: Ctx, end_label: str):
             lambda a: a.loc(4123), lambda a: a.string(STR_COLON),
             lambda a: emit_itoa_env(a, ctx, "K_TOFF"),
             lambda a: a.string(STR_NL),
-            lambda a: a.loc(4095), lambda a: a.string(STR_COLON),  # v1.2 薪资(原生诉求下限)
-            lambda a: emit_itoa_env(a, ctx, "K_WDEM"),
+        ] + salary_reference_parts(ctx) + [
             lambda a: a.string(STR_NL),
             lambda a: a.loc(16749), lambda a: a.string(STR_COLON),
             lambda a: emit_itoa_env(a, ctx, "K_PAT"),
@@ -1587,11 +1615,9 @@ def assemble_pak(ctx: Ctx, blocks: dict[str, Asm], hook_specs, out_dir: Path,
         bases[key] = cur
         cur += len(data)
 
-    orig_offsets = {off for off, _ in decode_linear(ctx.info.code)}
+    orig_offsets = validate_code(ctx.info.code)
     for off, exp_hex, name in hook_specs:
-        assert off in orig_offsets, ("hook not at instruction boundary", hex(off))
-        got = bytes(modified[CODE_BASE + off:CODE_BASE + off + 5])
-        assert got == bytes.fromhex(exp_hex), (hex(off), got.hex(), exp_hex)
+        check_hook(code, orig_offsets, off, bytes.fromhex(exp_hex))
     if patch_layoff_slot:
         assert 0x4279D2 in orig_offsets and 0x427A32 in orig_offsets
         assert BODY_LOAD_CONTINUE in orig_offsets
@@ -1620,15 +1646,7 @@ def assemble_pak(ctx: Ctx, blocks: dict[str, Asm], hook_specs, out_dir: Path,
 
     new_code_len = CODE_LEN + delta
     mod_code = bytes(out[CODE_BASE:CODE_BASE + new_code_len])
-    rows = decode_linear(mod_code)
-    row_map = dict(rows)
-    assert len(row_map) == len(rows), "linear decode desync"
-    for off, b in rows:
-        op = b[0]
-        if op in (0x14, 0x15, 0x16):
-            assert struct.unpack_from("<I", b, 1)[0] in row_map, ("branch", hex(off))
-        elif op == 0x0D:
-            assert struct.unpack_from("<I", b, 1)[0] in row_map, ("icall", hex(off))
+    insns = len(validate_code(mod_code))
 
     pat = re.compile(rb"\x4a....\x49......\x0e", re.S)
     orig_starts = {m.start() for m in pat.finditer(ctx.info.code)}
@@ -1649,7 +1667,7 @@ def assemble_pak(ctx: Ctx, blocks: dict[str, Asm], hook_specs, out_dir: Path,
         "original_chk_sha256": EXPECTED_CHK_SHA256,
         "modified_chk_sha256": hashlib.sha256(bytes(out)).hexdigest(),
         "supported_steam_buildid": SUPPORTED_STEAM_BUILDID,
-        "insns": len(rows),
+        "insns": insns,
     }
     if extra_meta:
         meta.update(extra_meta)

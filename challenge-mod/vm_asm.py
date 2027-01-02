@@ -85,17 +85,40 @@ ROLE_MIN_POWER = [435, 420, 405, 380, 340, 0, 0]
 ROLE_POWER_LABELS = [435, 420, 405, 380, 340, 0, 0]
 
 
-def decode_linear(code: bytes):
-    rows = []
+def _instruction_offsets(code: bytes):
     p = 0
     while p < len(code):
         op = code[p]
-        ln = VM_LEN.get(op, 0)
-        assert ln > 0 and p + ln <= len(code), (hex(p), hex(op), ln)
-        rows.append((p, code[p:p + ln]))
-        p += ln
-    assert p == len(code)
-    return rows
+        size = VM_LEN.get(op)
+        if size is None:
+            raise ValueError(f"invalid opcode {op:#x} at {p:#x}")
+        if p + size > len(code):
+            raise ValueError(f"truncated instruction at {p:#x}: opcode {op:#x} needs {size} bytes")
+        yield p
+        p += size
+
+
+def decode_linear(code: bytes):
+    return [(p, code[p:p + VM_LEN[code[p]]]) for p in _instruction_offsets(code)]
+
+
+def validate_code(code: bytes) -> set[int]:
+    """Check absolute code offsets only on a complete image, never on a fragment."""
+    starts = set(_instruction_offsets(code))
+    for off in starts:
+        if code[off] in (0x14, 0x15, 0x16, 0x0D):
+            target = struct.unpack_from("<I", code, off + 1)[0]
+            if target not in starts:
+                raise ValueError(f"invalid jump/call at {off:#x} to {target:#x}")
+    return starts
+
+
+def check_hook(code: bytes, starts: set[int], off: int, expected: bytes):
+    """Only replace a complete five-byte instruction in the original code."""
+    if off not in starts or VM_LEN[code[off]] != 5:
+        raise ValueError(f"hook at {off:#x} is not a five-byte instruction")
+    if code[off:off + 5] != expected:
+        raise ValueError(f"unexpected hook bytes at {off:#x}")
 
 
 class ChkInfo:
@@ -103,7 +126,12 @@ class ChkInfo:
 
     def __init__(self, data: bytes):
         self.data = data
-        self.code = data[CODE_BASE:CODE_BASE + CODE_LEN]
+        if len(data) < CODE_BASE:
+            raise ValueError("truncated CHK header")
+        code_len = struct.unpack_from("<I", data, CODE_LEN_FIELD)[0]
+        if code_len > len(data) - CODE_BASE:
+            raise ValueError(f"CHK code length {code_len} exceeds available bytes")
+        self.code = data[CODE_BASE:CODE_BASE + code_len]
         self.global_count = struct.unpack_from("<I", data, 0x34)[0]
         self._str_blob_len = struct.unpack_from("<I", data, STR_BLOB - 4)[0]
         mark = data.find(b"\xdd" * 4, STR_BLOB + self._str_blob_len - 16,
@@ -223,6 +251,8 @@ class Asm:
         raise NotImplementedError
 
     def label(self, name: str):
+        if name in self.labels:
+            raise ValueError(f"duplicate label {name!r}")
         self.labels[name] = len(self.buf)
 
     def jfalse(self, name: str):
@@ -256,9 +286,20 @@ class Asm:
         self.call(EXT_LOCALIZE, 1)
 
     def finish(self, base: int) -> bytes:
+        if not 0 <= base < 1 << 32 or base + len(self.buf) > 1 << 32:
+            raise ValueError(f"block at {base:#x} exceeds 32-bit code space")
+        if not self.fixups:
+            return bytes(self.buf)
+        starts = set(_instruction_offsets(self.buf))
+        out = self.buf.copy()
         for pos, name in self.fixups:
-            struct.pack_into("<I", self.buf, pos, base + self.labels[name])
-        return bytes(self.buf)
+            if pos - 1 not in starts or self.buf[pos - 1] not in (0x14, 0x15):
+                raise ValueError(f"invalid jump fixup at {pos:#x}")
+            target = self.labels.get(name)
+            if target not in starts:
+                raise ValueError(f"label {name!r} does not name a local instruction")
+            struct.pack_into("<I", out, pos, base + target)
+        return bytes(out)
 
 
 # --- high-level emit helpers (stack-neutral unless noted) ---
@@ -425,11 +466,18 @@ def wrap_cxe(chk: bytes, level: int = 9) -> bytes:
 
 def unwrap_cxe(blob: bytes) -> bytes:
     import zlib
+    if len(blob) < 12:
+        raise ValueError("truncated CXE header")
     magic, raw_size, comp_size = struct.unpack_from("<III", blob, 0)
-    assert magic == 0xFFFFFFFF
-    assert comp_size == len(blob) - 12
-    raw = zlib.decompress(blob[12:])
-    assert len(raw) == raw_size
+    if magic != 0xFFFFFFFF or comp_size != len(blob) - 12:
+        raise ValueError("invalid CXE header or compressed length")
+    stream = zlib.decompressobj()
+    try:
+        raw = stream.decompress(blob[12:], raw_size + 1)
+    except zlib.error as exc:
+        raise ValueError("invalid CXE compressed data") from exc
+    if not stream.eof or stream.unused_data or len(raw) != raw_size:
+        raise ValueError("invalid CXE stream or decompressed length")
     return raw
 
 

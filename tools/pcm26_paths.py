@@ -57,9 +57,16 @@ def cloud_root() -> Path:
     return appdata_game() / "Cloud"
 
 
+def _is_file(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def _career_files(directory: Path) -> list[Path]:
     try:
-        return list(directory.glob("Career_*.cdb"))
+        return [p for p in directory.glob("Career_*.cdb") if _is_file(p)]
     except OSError:
         return []
 
@@ -67,8 +74,14 @@ def _career_files(directory: Path) -> list[Path]:
 def account_dirs() -> list[Path]:
     """云存档下所有账号子目录，按其中最新 Career 存档时间倒序。"""
     root = cloud_root()
+    dirs = []
     try:
-        dirs = [d for d in root.iterdir() if d.is_dir()]
+        for d in root.iterdir():
+            try:
+                if d.is_dir():
+                    dirs.append(d)
+            except OSError:
+                continue
     except OSError:
         return []
 
@@ -93,9 +106,6 @@ def cloud_dir() -> Path:
     for d in account_dirs():
         if _career_files(d):
             return d
-    dirs = account_dirs()
-    if dirs:
-        return dirs[0]
     return cloud_root()
 
 
@@ -116,9 +126,6 @@ def latest_career() -> Path:
 
         candidates.sort(key=mtime, reverse=True)
         return candidates[0]
-    override = os.environ.get("PCM26_SAVE")
-    if override:
-        return Path(override)
     return cloud_dir() / "Career_2.cdb"
 
 
@@ -126,7 +133,7 @@ def find_save(name: str = "Career_2.cdb") -> Path:
     """按文件名找存档（如 Career_1.cdb），找不到时回退到最新存档。"""
     for d in [cloud_root(), *account_dirs()]:
         p = d / name
-        if p.is_file():
+        if _is_file(p):
             return p
     return latest_career()
 

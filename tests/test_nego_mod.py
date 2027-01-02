@@ -197,6 +197,17 @@ class TestFullBuilderOffline(unittest.TestCase):
             rows = decode_linear(code)
             row_map = dict(rows)
             self.assertEqual(len(rows), len(row_map))
+            self.assertEqual(vm_asm.ChkInfo(chk_bytes).code, code)
+            for off, expected, name in hooks:
+                with self.subTest(hook=name):
+                    self.assertEqual(info.code[off:off + 5], bytes.fromhex(expected))
+                    target = int(meta["bases"][name], 16)
+                    self.assertEqual(row_map[off], struct.pack("<BI", 0x14, target))
+                    self.assertEqual(code[off + 5:off + 10], info.code[off + 5:off + 10])
+            self.assertEqual(row_map[0x4279D2], struct.pack("<BI", 0x14, int(meta["bases"]["layoff"], 16)))
+            self.assertEqual(code[0x4279D7:0x427A32], b"\x01" * (0x427A32 - 0x4279D7))
+            self.assertEqual(code[0x427A32:0x427A3B], info.code[0x427A32:0x427A3B])
+
 
             # v1.1: read-only EXT wiring (difficulty argc=0, date diff argc=3)
             ext_calls = [(struct.unpack_from("<I", b, 1)[0], struct.unpack_from("<H", b, 5)[0])
