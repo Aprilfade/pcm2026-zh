@@ -1,7 +1,7 @@
-# 原生 GUI 页面 / 独立菜单入口 / 车手资料页扩展标签 / 生涯子导航入口 / 续约谈判桌与落盘签约 / 自有持久化与日推进事件钩子（native_ui v0.10.0）
+# 原生 GUI 页面 / 独立菜单入口 / 车手资料页扩展标签 / 生涯子导航入口 / 续约谈判桌与落盘签约 / 自有持久化 / 谈判信誉与冷却（native_ui v0.11.0）
 
 > 实验性模块，**默认不装入**，不进 `--module all`，没有 GitHub Release。目标是验证「用游戏自己的原生 GUI 机制做我们自己的界面」：
-> ① 独立新菜单入口 + 独立 dialbox 原生页（v0.2.0）；② 车手资料页（`sp_career_world_riders`）的**第 9 个原生标签**（v0.3.0）；③ 该标签**动态显示当前车手数据**并带**可点击的原生按钮**（v0.4.0）；④ 更多车手字段 + 面板按钮跳原版标签 / 弹出独立页 + 独立页自身可交互（v0.5.0）；⑤ 生涯页子导航栏第 6 个入口「PCM26 实验」（v0.6.0）；⑥ 独立页工具台动态信息（当前赛季 / 我的车队）+ 车手面板扩到 7 行（v0.7.0）；⑦ 工具台加**当前日期 / 车队余额 / 5 个跨页跳转按钮**（生涯主页 / 设施 / 赞助商 / 财务 / 国家队），非生涯上下文加占位守卫，多人头部模板加同款「PCM26 实验」入口（v0.8.0）；⑧ 合同面板加原生「**PCM26 还价**」按钮，弹出**续约谈判桌**（独立页 mode 2）：以原生工资诉求/耐心为锚的多轮还价、诚意回合、年限/角色综合加成、成交作废与页面美化（v0.9.0）；⑨ 谈判桌**成交后一键落盘签约**（v0.9.1）：按原生 `OnPropose` 写 `0xAFF` 报价行（工资/年限/角色/日期）→ `Contract_SetOfferStatus(5)`（对方接受）→ `Contract_SetOfferStatus(4)`（原生 `SignContract` + `TransferValidation`）；⑩ **已签约防重复拦截**（v0.9.2）：`0xA03==4` 时拒绝再开谈判桌并提示「该车手已签约」；⑪ **自有持久化 + 日推进事件钩子**（v0.10.0）：把 `GAM_procyclist_data`（表 `0xCBFF` / 键列 `0xCB01` / 值列 `0xCB02`）当键值存储读写 `PCM26_` 前缀字段（`PCM26_dayturn_count`），新挂 `System_CM5_OnDayTurn`（`0x21AF24`）每次日推进 +1；工具台/谈判桌新增持久化读数行与「计数 +1」自检按钮。
+> ① 独立新菜单入口 + 独立 dialbox 原生页（v0.2.0）；② 车手资料页（`sp_career_world_riders`）的**第 9 个原生标签**（v0.3.0）；③ 该标签**动态显示当前车手数据**并带**可点击的原生按钮**（v0.4.0）；④ 更多车手字段 + 面板按钮跳原版标签 / 弹出独立页 + 独立页自身可交互（v0.5.0）；⑤ 生涯页子导航栏第 6 个入口「PCM26 实验」（v0.6.0）；⑥ 独立页工具台动态信息（当前赛季 / 我的车队）+ 车手面板扩到 7 行（v0.7.0）；⑦ 工具台加**当前日期 / 车队余额 / 5 个跨页跳转按钮**（生涯主页 / 设施 / 赞助商 / 财务 / 国家队），非生涯上下文加占位守卫，多人头部模板加同款「PCM26 实验」入口（v0.8.0）；⑧ 合同面板加原生「**PCM26 还价**」按钮，弹出**续约谈判桌**（独立页 mode 2）：以原生工资诉求/耐心为锚的多轮还价、诚意回合、年限/角色综合加成、成交作废与页面美化（v0.9.0）；⑨ 谈判桌**成交后一键落盘签约**（v0.9.1）：按原生 `OnPropose` 写 `0xAFF` 报价行（工资/年限/角色/日期）→ `Contract_SetOfferStatus(5)`（对方接受）→ `Contract_SetOfferStatus(4)`（原生 `SignContract` + `TransferValidation`）；⑩ **已签约防重复拦截**（v0.9.2）：`0xA03==4` 时拒绝再开谈判桌并提示「该车手已签约」；⑪ **自有持久化 + 日推进事件钩子**（v0.10.0）：把 `GAM_procyclist_data`（表 `0xCBFF` / 键列 `0xCB01` / 值列 `0xCB02`）当键值存储读写 `PCM26_` 前缀字段（`PCM26_dayturn_count`），新挂 `System_CM5_OnDayTurn`（`0x21AF24`）每次日推进 +1；工具台/谈判桌新增持久化读数行与「计数 +1」自检按钮；⑫ **谈判信誉与冷却**（v0.11.0）：谈崩 → 球队信誉 `PCM26_nego_rep` −1（钳制 −3..+3）+ 该车手冷却至 `today+21 天`（`PCM26_nego_cd_<riderId>`，`DateYMD_AddDay(1241)`）；签约落盘成功 → 信誉 +1；开桌时冷却未到期则按钮变「谈判冷却中」不开桌，信誉影响诚意回合数（±2，最终 1..5）；工具台/谈判桌持久化行追加「· 谈判信誉 N」。
 >
 > 全部能力都走游戏自己的 GUI 链（`BuildComponentFromFile` / `Gui_Post` / `ReplaceLocalizationTag` / 原版 `TabPanel` / 原版 `_Button0` / 原版 `cOptionMenu`），**不改 DLL**；v0.9.1 起仅在玩家主动点击「签约落盘」时按原生链路写报价行与合同（见 E 节）。以下路径与偏移均以 Steam Build **27476508**（`PCM26_shipping_1.12.0.706`）为准，实机验证后存档与 `~mods` 均按 SHA-256 还原。
 
@@ -21,6 +21,7 @@
 | v0.9.1 | 谈判桌成交（state=1）后主按钮变「签约落盘」：`Join_iFind(0xA01,rider)` 找既有报价行，无则 `AcquireOfferId` 建行 → `Join_iSet` 写 0xA04 工资 / 0xA05 年限 / 0xA0D 角色 / 0xA08 日期 → `Contract_SetOfferStatus(5)`→`(4)` 原生签约 → `Database_SendSynchronization`；签约后 state=3 锁定调参；修复 `emit_compute_bonus` 重复展开时同名标签互相覆盖导致提交分支失效的旧缺陷 | 13 | 19567 | `1a9f70de` |
 | v0.9.2 | P0 防重复签约：`contract_nego_click` 入口先查 0xAFF 报价行，若 `offerId>=1` 且 `0xA03==4`（已签约）则将按钮文案改为「该车手已签约」并拒绝再开谈判桌；未签约时还原「PCM26 还价」文案 | 13 | 19829 | `d69ce066` |
 | v0.10.0 | 自有持久化（`GAM_procyclist_data` 0xCBFF 键值表，键前缀 `PCM26_`）+ 日推进事件钩子 `day_turn_persist`（`System_CM5_OnDayTurn` 0x21AF24，EXT 915 之后 / SaveDatabase 之前）；工具台与谈判桌显示 `PCM26 持久化:日推进 N`，新增「计数 +1」自检按钮（id 83：读 → +1 → AddRow/Join_szSet/Join_iSet 写回 → EXT 177 → 重绘） | 14 | 24017 | `0a6a990b` |
+| v0.11.0 | 谈判信誉/冷却（机制①）：谈崩 → 信誉 `PCM26_nego_rep` −1 + 该车手冷却 `PCM26_nego_cd_<rider>` = `DateYMD_AddDay(today, 21)`；签约落盘 → 信誉 +1（钳制 −3..+3）；开桌入口冷却未到期 → 按钮静态文案「谈判冷却中」不开桌；信誉按 ±2 上限修正诚意回合（最终 1..5）；持久化行追加「· 谈判信誉 N」 | 14 | 28781 | `ef3f7e81` |
 
 ## 当前做到了什么
 
@@ -107,10 +108,18 @@
     - **日推进钩子** `day_turn_persist`（第 14 个钩子，`wrap` 0x21AF24 13B 窗口）：位于 `System_CM5_OnDayTurn` 的 `EXT 915 GameManager_DayTurn` 之后、原生 `SaveDatabase()` 之前，DB 非空守卫 → 读计数器 → +1 → 写回 → 同步；随后原生 `SaveDatabase` 立即把新值随存档落盘。
     - **界面**：工具台与谈判桌各有一行 `PCM26 持久化:日推进 N`（`fill_root_caption` 动态渲染，非生涯/无 DB 显示占位）；工具台另有原生按钮「计数 +1」（click id 83 → `PCM26_PersistButton`，读 → +1 → 写 → 重绘），用于可重复的自检。
     - **实机踩坑**：① `EXT 519 SetEnvironmentVariable` 栈序为 `[key, value]`，先压 row 再压 `itoa` 结果会把 itoa 作用在键名上触发 `wrong type` 崩溃；② `Join_szSet` 参数是 `(handle, 1, row, 字符串)`，写成 `(handle, 1, 字符串, row)` 会查不到；③ 新建行分支写完键名后不能跳过 `0xCB02` 值写入（否则读回恒 0）；④ 这些助手在 `page_click` 里会展开多次，标签一律 `a.ulabel()`。
+11. **谈判信誉与冷却（v0.11.0 / 机制①）**：
+    - **数据**：`PCM26_nego_rep`（球队级 int，缺行=0，钳制 `NEGO_REP_MIN..NEGO_REP_MAX = -3..+3`）；`PCM26_nego_cd_<riderId>`（每车手冷却到期日，`DateYMD` 整数，键名 = 前缀槽 + `itoa(riderId)` 运行期拼接）。
+    - **写入**：① 谈判桌谈崩（`sub_collapse`）→ `emit_rep_step(-1)` + `PCM26_nego_cd_<rider> = DateYMD_AddDay(DateYMD_GetCurrentDate(), 21)`；② 签约落盘成功（`emit_sign_contract` 成功分支）→ `emit_rep_step(+1)`。两处都走 `emit_persist_write`（新行 AddRow + 键名 + 值 + `EXT 177`）。
+    - **读/拦截**：`contract_nego_click` 的 `open_nego` 入口（P0 已签约检查之后）读 `PCM26_nego_cd_<rider>` 与 `DateYMD_GetCurrentDate()` 比较：`today < expiry` → 按钮改静态文案「**谈判冷却中**」并返回，不初始化谈判态、不弹桌；到期自动放行（残留的「谈判冷却中」在下次开桌分支被还原为「PCM26 还价」）。
+    - **信誉效果**：开桌初始化 `tries`（`EXT 802` 耐心）后 `emit_rep_adjust_tries`：`tries = clamp(tries + clamp(rep, -2, +2), 1, 5)`（正信誉多给回合，负信誉少给回合）；第 3 回合为基线。
+    - **显示**：`text_persist_count` 追加「 · 谈判信誉 N」（读 `PCM26_nego_rep`）；日期格式 `YYYYMMDD`（例如 2030-09-05 存档 → 20300905，`AddDay(+21)` → 20300926）。
+    - **实机踩坑（直接证据）**：把运行时拼接的动态字符串传给按钮的 `ReplaceLocalizationTag` 显示为「???…」（按钮 `_Button0` 的文案动态串不渲染；此前按钮文案一直用静态槽）；改为静态字符串槽「谈判冷却中」。「日期解码 `1242/1243/1244` 展示到期日」方案随此弃用（调用保留在 EXT 参考表，代码不再使用）。
+    - **未做**：信誉上限/下限的实际触发与衰减未在实机跑到边界；冷却到期自动放行未实机跨 21 天验证（逻辑为单次整数比较，由单测覆盖代码路径）；谈判冷却只拦「PCM26 还价」入口，原版合同面板的「报价」按钮不受影响。
 
 ## 实现原理（全部走原生链）
 
-- **14 个 VM 钩子，全部 `wrap`（链尾蹦床重放原字节），合计追加 24017 字节**：
+- **14 个 VM 钩子，全部 `wrap`（链尾蹦床重放原字节），合计追加 28781 字节**：
 
 | 位点 | 原字节 | 作用 |
 | --- | --- | --- |
@@ -129,18 +138,18 @@
 | `0x3A3664` | 51B | `TabRiders_ContractPanel_OnClickId` 入口：id 82 → 读 `data[0]` 车手、写谈判 env（ask/tries/floor/wage/years/role/bonus）→ `DisplayDialBox(GetCurrentPage(), 0x7FFE)` → 跳 `0x3A38BB`；原版 id 0/1 走蹦床 |
 | `0x21AF24` | 13B | `System_CM5_OnDayTurn`（v0.10.0）：`EXT 915 GameManager_DayTurn` 之后、`SaveDatabase` 之前 → DB 非空守卫 → 读 `PCM26_dayturn_count` → +1 → 写回 → `EXT 177` 同步 → 链尾重放；原路径每过一次日推进累加一次 |
 
-- **14 个代码块**（`manifest.json` 基址/大小）：`sys_entry_component` 46B、`sys_entry_behavior` 51B、`menu_entry_click` 142B、`dialbox_route` 109B、`xml_choice` 59B、`fill_captions` 3559B、`rider_add_tab` 802B、`rider_select_tab` 1057B、`rider_click` 564B、`page_click` 12014B、`header_submenu_entry` 160B、`contract_nego_bind` 132B、`contract_nego_click` 4043B、`day_turn_persist` 701B。
+- **14 个代码块**（`manifest.json` 基址/大小）：`sys_entry_component` 46B、`sys_entry_behavior` 51B、`menu_entry_click` 142B、`dialbox_route` 109B、`xml_choice` 59B、`fill_captions` 4081B、`rider_add_tab` 802B、`rider_select_tab` 1057B、`rider_click` 564B、`page_click` 15269B、`header_submenu_entry` 160B、`contract_nego_bind` 132B、`contract_nego_click` 5030B、`day_turn_persist` 701B。
 - **非本模块路径**：条件分支未命中时都落入各钩子链尾蹦床，重放原指令后继续，绝不跳回被覆写的钩子入口。
 - **栈平衡**：`fill_captions` 命中本路由时仍保留 `ReplaceLocalizationTag` 返回值给原版 `0x2242C5` 的 `01 pop`；其余块入口出口均栈深 0；带分支的大块（`fill_captions`/`page_click`/`contract_nego_*`）由控制流级栈深传播校验（`build/verify_runtime/cfg_depth.py` 与单测 `_cfg_check`，逐指令 + 逐跳转汇合检查）。
 - **入口变量初始化**：`TabRiders_OnSelectTab` / `TabRiders_OnClickId` / `OptionMenu_OnClickId` 的钩子覆盖了 `GetThis→slot[1]`、`GetData→slot[2]` 一带的原指令，本模块分支一律先自己 `GetThis`（EXT 482）再取数；否则 `slot[1]` 未初始化会让 `GetData` 收到垃圾指针（v0.3.0 实机踩过 `Crash CyaScript ... TabRiders.cnc(669)`）。
 - **只读边界**：新增 ICALL 全部是取数/导航（`0x99270` 姓名、`0x9B58E` 年龄、`0x8A5A6` 年初年龄、`0x8A174` 下赛季车队、`0x8AA91` GetMySeasonTeamId、`0x211E3F` RetrieveTeamName、`0x2C8A19` BilanFinance_iGetCurrentBalance、`0x43AD56` GetCurrentPage），EXT 只调用 `GetThis`/`GetData`/`ComponentFind`/`ReplaceLocalizationTag`/`SetComponentVisualState`/`BuildComponentFromFile`/`Gui_Post`/`itoa`/`atoi`/`cat`/`DateYMD_GetCurrent*`/私有 env 读写；**写 DB 仅限两处（单测白名单 `ALLOWED_WRITES` 强制）**：`page_click` 的签约落盘（`Join_iSet` 写 `0xAFF` 报价行 + `EXT 177`）和 `day_turn_persist` / `page_click` 自检的持久化键值（`DB_AddRow(205)` / `Join_szSet(248)` / `Join_iSet(246)` / `EXT 177`）；不改其他表、不写存档文件。
-- **资源槽**：v0.3.0 18 槽 + v0.4.0 14 槽 + v0.5.0 43 槽 + v0.6.0 4 槽 + v0.7.0 15 槽 + v0.8.0 24 槽 + v0.9.0 43 槽（合同按钮/谈判标题/11 个 env 键/28 条文案）+ v0.9.1 4 槽（btn_sign / btn_signed / nego_msg4 / nego_msg5）+ v0.9.2 1 槽（nego_signed_hint）+ v0.10.0 9 槽（持久化键名/env 键/前缀/自检按钮文案等），累计 **175 个字符串槽**，全部在严格 `set_text` 长度上限内。
+- **资源槽**：v0.3.0 18 槽 + v0.4.0 14 槽 + v0.5.0 43 槽 + v0.6.0 4 槽 + v0.7.0 15 槽 + v0.8.0 24 槽 + v0.9.0 43 槽（合同按钮/谈判标题/11 个 env 键/28 条文案）+ v0.9.1 4 槽（btn_sign / btn_signed / nego_msg4 / nego_msg5）+ v0.9.2 1 槽（nego_signed_hint）+ v0.10.0 9 槽（持久化键名/env 键/前缀/自检按钮文案等）+ v0.11.0 4 槽（`PCM26_nego_rep` / `PCM26_nego_cd_` / rep_label / nego_cool_hint），累计 **179 个字符串槽**，全部在严格 `set_text` 长度上限内。
 
 ## 文件清单
 
 | 文件 | 作用 |
 | --- | --- |
-| `supermod/modules/native_ui.py` | 实验模块：XML 白名单校验（6 份，含控件 Name 去重）、175 个字符串槽、14 个 `wrap` 钩子 |
+| `supermod/modules/native_ui.py` | 实验模块：XML 白名单校验（6 份，含控件 Name 去重）、179 个字符串槽、14 个 `wrap` 钩子 |
 | `supermod/assets/PCM26NativePage.xml` | 独立原生 GUI 页面模板（1200×900，6 自定义 Caption + 切换按钮 + 5 个跳转按钮 + 3 原生按钮；v0.9.0 加标题分隔线、回应行加粗强调；mode 2 复用为谈判桌） |
 | `supermod/assets/sp_career_world_riders_contract.xml` | 覆写的合同面板 XML：原版节点保留，`DiscussContract_Group` 内新增 `PCM26_NegoButton` |
 | `supermod/assets/header_System.xml` | 覆写的系统栏 XML：原 5 按钮 + 新增 `PCM26_Entry` |
@@ -156,15 +165,15 @@
 ## 构建
 
 ```powershell
-py -3.12 supermod/build_super.py --module native_ui --out build/native-ui-dist --version 0.10.0
+py -3.12 supermod/build_super.py --module native_ui --out build/native-ui-dist --version 0.11.0
 ```
 
-构建产物 `PCM26Super_P.pak` 与 `manifest.json`。当前实验包（v0.10.0，实机已验）：
+构建产物 `PCM26Super_P.pak` 与 `manifest.json`。当前实验包（v0.11.0，实机已验）：
 
-- SHA-256：`0a6a990b7b9f002e5a37aac9e9ae580670a86b1f9365c508bf3335bbcb59fcf4`（历史：v0.9.2 离线包 `d69ce06602d222a220e5e3a2697c3aa9c9f80b830312f82dcc854b2d34689723`、v0.9.1 实机已验包 `1a9f70de6ca8b75673e220b6efde7a88aa7256979763eafa732e1a28167d87f4`）
+- SHA-256：`ef3f7e812f8689ed4c6cb964778510ffff7c0e25785e3d20f5a6f6671f556748`（历史：v0.10.0 实机已验包 `0a6a990b7b9f002e5a37aac9e9ae580670a86b1f9365c508bf3335bbcb59fcf4`、v0.9.2 离线包 `d69ce06602d222a220e5e3a2697c3aa9c9f80b830312f82dcc854b2d34689723`、v0.9.1 实机已验包 `1a9f70de6ca8b75673e220b6efde7a88aa7256979763eafa732e1a28167d87f4`）
 - 原版 Chk SHA-256：`3a5c8b49ecdc35830886f4d56d00854c1730343e26b8d8b0012e7a6f5c53648b`
 - `extra_files`：`PCM/Content/Gui/Components/PCM26NativePage.xml`、`PCM/Content/Gui/Components/PCM26RiderTab.xml`、`PCM/Content/Gui/Components/header-career-procyclist.xml`、`PCM/Content/Gui/Components/header-multiplayer.xml`、`PCM/Content/Gui/Components/header_System.xml`、`PCM/Content/Gui/Components/sp_career_world_riders_contract.xml`
-- `appended_bytes`：24017（重复构建哈希一致）
+- `appended_bytes`：28781（重复构建哈希一致）
 
 全量离线测试（51 项）：
 
@@ -175,6 +184,13 @@ py -3.12 -m unittest tests.test_nego_mod tests.test_challenge_mod tests.test_sup
 ## 实机验证与还原
 
 在用户授权下按备份 / 安装 / 截图 / 还原流程完成 Build 27476508 实机验证：
+
+### v0.11.0 谈判信誉与冷却（`build/verify_runtime/p01_v0100_20270102/`，第二轮）
+
+- 包 sha256 `ef3f7e81…6748`（28781B / 14 钩子 / 179 槽），装入 `~mods` 载入 `Career_2`；
+- **会话 A（谈崩写入）**：工具台 `PCM26 持久化:日推进 0 · 谈判信誉 0`（`crop_v1.png`）→ 车手 Bévort 15270 → 提议面板 →「PCM26 还价」→ 谈判桌（要价 16500 / 诚意 3 回合 / 加成 500，`crop_v4_top.png`）→ 工资−×4 到下限 14500 → 提交 3 次：16000 诚意 2（`crop_v6_sub1.png`）→ 15500 诚意 1 → 诚意 0 **谈崩**（回应「谈判破裂：对方失去耐心。」，持久化行变 `谈判信誉 -1`，`crop_v8_collapse.png`）→ 取消关桌 → 再点「PCM26 还价」→ 未弹桌，按钮文案变化（首版动态串显示「???…」，`crop_v10_zoom.png`）；正常退出自动存档；
+- **会话 B（重载 + 静态文案修正版）**：重载后工具台直接显示 `谈判信誉 -1`（跨会话读回，`crop_x1.png`）→ Bévort 再点「PCM26 还价」→ 按钮显示「**谈判冷却中**」、未开桌（`crop_x2.png`）→ 切 Borgo Alessandro 10120 → 开桌见「诚意还剩：**2** 回合」（3−1，信誉修正，`crop_x4.png`）→ 提交 19000（=要价）→ 接受 →「签约落盘」→ 回应「已签约落盘:合同已写入存档。」主按钮「已签约」，持久化行变 `谈判信誉 0`（−1+1，`crop_x6_signed.png`）；
+- 日志：0 `Crash CyaScript`、0 `Invalid Key` / `wrong type`（仅有既有的 `GetCyclistNewContractNextYear ... count=2`、`TransferValidation` 与 `MenuEngine` 资产警告）；退出按 SOP 还原：`saves changed now: []`、`~mods` 恢复 `PCM26Challenge_P.pak` + `PCMAssets_P.pak`（仅 `Sponsor_Prospecting.xml` 游戏缓存变化）。
 
 ### v0.10.0 持久化闭环 + P0 回归（`build/verify_runtime/p01_v0100_20270102/`）
 
@@ -262,7 +278,7 @@ py -3.12 -m unittest tests.test_nego_mod tests.test_challenge_mod tests.test_sup
 
 - 只适用 Steam Build **27476508**；构建器会校验原版 Chk 哈希，不符直接失败。
 - `PCM26Super_P.pak` 与 `nego-mod` / `challenge-mod` 的独立 pak 互斥，安装前请先移走冲突 pak 并备份存档与 `~mods`。
-- 本模块会覆写系统栏 XML（所有使用 `header_System` 的页面）、生涯页头部 XML（所有使用 `header-career-procyclist` 的生涯子页）、多人头部 XML（`header-multiplayer`）与合同面板 XML（`sp_career_world_riders_contract`），并占用 click id 5、77–83、dialbox 32766、车手资料页标签索引 8、`OptionMenu_OnClickId` 的 mode 2、`GAM_procyclist_data` 中 `PCM26_` 前缀键、`System_CM5_OnDayTurn` 的 `0x21AF24` 窗口；与其他修改这些页面/XML 或分派的 Mod 可能冲突。
+- 本模块会覆写系统栏 XML（所有使用 `header_System` 的页面）、生涯页头部 XML（所有使用 `header-career-procyclist` 的生涯子页）、多人头部 XML（`header-multiplayer`）与合同面板 XML（`sp_career_world_riders_contract`），并占用 click id 5、77–83、dialbox 32766、车手资料页标签索引 8、`OptionMenu_OnClickId` 的 mode 2、`System_CM5_OnDayTurn` 的 `0x21AF24` 窗口、`GAM_procyclist_data` 中 `PCM26_` 前缀键（`PCM26_dayturn_count`、`PCM26_nego_rep`、`PCM26_nego_cd_<riderId>`）；与其他修改这些页面/XML 或分派的 Mod 可能冲突。
 - 仅实验用途，不建议覆盖正式使用的 Mod 包。
 
 ## 已知限制与下一步
@@ -273,10 +289,11 @@ py -3.12 -m unittest tests.test_nego_mod tests.test_challenge_mod tests.test_sup
 - 「PCM26 实验」子导航按钮在 `header-career-procyclist` 与 `header-multiplayer` 出现；`header-default` 只在系统栏提供 `PCM26_Entry`（未加子导航按钮）。
 - 非生涯上下文（多人 / 主菜单等）打开工具台：队伍显示「未进入生涯模式」、余额显示「—」；`DateYMD_GetCurrent*` 仍可调用。多人/锦标赛页入口点击按用户要求未继续回归。
 - **续约谈判桌 + 落盘签约 + 防重复签约（v0.9.0 → v0.9.2，均已实机验证）**：成交后可一键签约落盘（写 `0xAFF` 报价行 → `SetOfferStatus 5→4` 原生 `SignContract`），退出重载后原版合同面板显示「我们已经签订了下赛季的合同。」（16500/2 年/重要车手/到期 2032）；v0.9.2 在 `contract_nego_click` 入口拦截 `0xA03==4` 的已签约车手：点「PCM26 还价」后按钮文案变「该车手已签约」且不重开谈判桌（v0.10.0 会话内实机回归通过，`k8_blocked.png`）。**未做**：原版面板的「谈判进行中」计数与顶部摘要不随自定义流程刷新；`EXT 801 GetCyclistContractWishes` 在页面构建期调用会 `Crash CyaScript`（已弃用）。
-- **自有持久化 + 日推进事件钩子（v0.10.0，实机闭环成立）**：字段 `PCM26_dayturn_count` 存入 `GAM_procyclist_data`，跨会话读回已验证（0→1→退出→重载读 1→2→退出）；`day_turn_persist` 钩子挂在 `System_CM5_OnDayTurn` 的 `EXT 915` 之后 / `SaveDatabase` 之前，但本会话的「下一天」走的是多日批量路径，未在单日推进里直接观察到 +1 触发；**未做**的具体机制（谈判信誉 / 冷却 / 承诺记录 / 青训 U23 看板等）待用户选定方向后接入；`PCM26_` 前缀之外的键名未占用，`GAM_procyclist_data` 中其他原生/Mod 行不受影响（只按 `PCM26_` 键名查改自己的行）。
+- **谈判信誉与冷却（v0.11.0 / 机制①，已实机验证）**：谈崩 → 信誉 −1 + 该车手冷却 21 天；签约落盘 → 信誉 +1（钳制 −3..+3）；开桌时冷却拦截（按钮「谈判冷却中」+ 不弹桌）；信誉修正诚意回合（±2，最终 1..5）。**未做**：信誉边界（±3）与冷却到期放行未实机跑到（逻辑为单次整数比较与钳制分支，由单测与代码路径覆盖）；冷却只拦我们的「PCM26 还价」入口，原版「报价」按钮不受影响；冷却到期日不在界面显示（按钮只能放静态文案，动态串显示「???…」已弃用）；原版面板的「谈判进行中」计数与顶部摘要不随自定义流程刷新；`EXT 801 GetCyclistContractWishes` 在页面构建期调用会 `Crash CyaScript`（已弃用）。
+- **自有持久化 + 日推进事件钩子（v0.10.0，实机闭环成立）**：字段 `PCM26_dayturn_count` 存入 `GAM_procyclist_data`，跨会话读回已验证（0→1→退出→重载读 1→2→退出）；`day_turn_persist` 钩子挂在 `System_CM5_OnDayTurn` 的 `EXT 915` 之后 / `SaveDatabase` 之前，但本会话的「下一天」走的是多日批量路径，未在单日推进里直接观察到 +1 触发；`PCM26_` 前缀之外的键名未占用，`GAM_procyclist_data` 中其他原生/Mod 行不受影响（只按 `PCM26_` 键名查改自己的行）。当前字段登记：`PCM26_dayturn_count`、`PCM26_nego_rep`、`PCM26_nego_cd_<riderId>`。
 - **下一步候选（未做）**：
-  - **机制① 谈判信誉 / 冷却**：在现有谈判桌与持久化底层上，用 `PCM26_` 键记录球队/车手级信誉或冷却计数（成交/谈崩写回、开桌时读回并影响要价或加价幅度）；
-  - **机制② 青训 U23 看板**：用工具台/谈判桌页加 U23 车手成长读数（字段与触发结算点需另找原生 getter/事件钩子）；
+  - **机制② 青训 U23 看板**：需要先只读调研（车手属性/潜力列、遍历本队车手、动态多行渲染），底层持久化与日推进钩子已就绪可作快照基座；
+  - **信誉扩展**：按车手/角色分档信誉、信誉自然衰减（需日推进钩子可靠触发）、冷却到期日显示（需找按钮可渲染的动态文本载体，如把到期日写进可正常渲染的 Caption 行）；
   - **更多事件钩子**：月度推进、开季、训练结算、转会窗、球探回合等原生函数入口挂 wrap 钩子，作为自有机制的触发点；先补单日推进（`day_turn_persist` 已就位）批量路径的触发确认；
   - 续约谈判加固：status=4 的重复签约拦截（已完成：`Join_iFind` + `Join_iGet(0xA03)==4` 时把按钮变「该车手已签约」）；
   - 合同到期：找 `TabRiders_TopPanel` 真正被投递 `SetRiderId` 的入口/组件（或原生读 caption 文本 API）再补第 8 行；

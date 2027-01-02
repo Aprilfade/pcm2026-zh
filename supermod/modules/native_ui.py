@@ -315,6 +315,9 @@ NEGO_TEXTS = {
     "btn_years_down": "年限 -1",
     "btn_years_up": "年限 +1",
     "btn_role_next": "换角色",
+    # v0.11.0 谈判信誉/冷却
+    "rep_label": " · 谈判信誉 ",
+    "nego_cool_hint": "谈判冷却中",
 }
 
 # 已校验的 CHK 常量（Build 27476508，SHA-256 3a5c8b49…）
@@ -339,7 +342,8 @@ EXT_GET_WEIGHT = 1183         # GameManager_GetWeight(riderId) -> int（体重 k
 EXT_GET_CURRENT_YEAR = 1235   # DateYMD_GetCurrentYear() -> int
 EXT_GET_CURRENT_MONTH = 1236  # DateYMD_GetCurrentMonth() -> int
 EXT_GET_CURRENT_DAY = 1237    # DateYMD_GetCurrentDay() -> int
-EXT_DATE_CURRENT = 1234       # DateYMD_GetCurrentDate() -> int（原生报价行 0xA08 同款）
+EXT_DATE_CURRENT = 1234       # DateYMD_GetCurrentDate() -> int（原生报价行 0xA08 同款；格式 YYYYMMDD）
+EXT_DATE_ADD_DAY = 1241       # DateYMD_AddDay(date, days) -> date（date 先压栈，days 后，见 0x96090 调用点）
 EXT_FTOI = 44                 # ftoi(float) -> int
 EXT_GET_CONTRACT_WISHES = 801  # GameManager_GetCyclistContractWishes(riderId, criterion) -> float
 EXT_GET_CONTRACT_PATIENCE = 802  # GameManager_GetCyclistContractPatienceCount(riderId) -> int
@@ -378,6 +382,12 @@ PERSIST_ENV_ROW = "pcm26_persist_row"           # 私有 env 暂存行 id（不�
 PERSIST_ENV_VAL = "pcm26_persist_val"           # 私有 env 暂存整数值
 PERSIST_ENV_KEYS = (PERSIST_ENV_ROW, PERSIST_ENV_VAL)
 PERSIST_PREFIX = "PCM26 持久化：日推进 "
+# --- v0.11.0 谈判信誉/冷却（同为 GAM_procyclist_data 键值；详见 notes.md §19）----
+PERSIST_KEY_NEGO_REP = "PCM26_nego_rep"          # 球队级谈判信誉（int，钳制 -3..+3，缺行=0）
+PERSIST_KEY_NEGO_CD_PREFIX = "PCM26_nego_cd_"    # 每车手冷却到期日键前缀 = 前缀 + itoa(riderId)
+NEGO_REP_MIN, NEGO_REP_MAX = -3, 3               # 信誉上下限
+NEGO_CD_DAYS = 21                                # 谈崩后该车手冷却天数（DateYMD_AddDay）
+NEGO_REP_TRIES_MAX = 2                           # 信誉对诚意回合的最大修正（±N）
 STR_HO_OPTION = 11049            # 'ho_option'
 STR_WINDOW_GROUP = 3266          # 'Window_Group'
 HIDDEN_STATE = "PCM26Hidden"
@@ -605,7 +615,7 @@ def validate_contract_xml(text: str) -> ET.Element:
 
 class NativeUIModule(Module):
     id = "native_ui"
-    version = "0.10.0"
+    version = "0.11.0"
 
     def __init__(self):
         # 统一 LF，避免 Windows 检出 CRLF 导致 pak 内容哈希漂移
@@ -764,7 +774,8 @@ class NativeUIModule(Module):
         (persist_name_sid, persist_tag_sid, persist_key_sid,
          persist_row_sid, persist_val_sid, persist_prefix_sid,
          persist_btn_name_sid, persist_btn_sid,
-         persist_btn_nego_sid) = ctx.alloc_pool(9)
+         persist_btn_nego_sid, persist_rep_key_sid,
+         persist_cd_prefix_sid) = ctx.alloc_pool(11)
         ctx.set_text(persist_name_sid, "PCM26_Persist_Caption")
         ctx.set_text(persist_tag_sid, "PCM26_Persist_Tag")
         ctx.set_text(persist_key_sid, PERSIST_KEY_DAY_TURNS)
@@ -774,6 +785,8 @@ class NativeUIModule(Module):
         ctx.set_text(persist_btn_name_sid, PAGE_PERSIST_BUTTON)
         ctx.set_text(persist_btn_sid, PAGE_PERSIST_BTN_TEXT)
         ctx.set_text(persist_btn_nego_sid, "自用计数")
+        ctx.set_text(persist_rep_key_sid, PERSIST_KEY_NEGO_REP)
+        ctx.set_text(persist_cd_prefix_sid, PERSIST_KEY_NEGO_CD_PREFIX)
 
         # 1) NewSystemHeader: 注册 PCM26_Entry 到数组 5，click id 5
         comp = ctx.block("sys_entry_component")
@@ -854,14 +867,20 @@ class NativeUIModule(Module):
 
         # --- v0.10.0：自有持久化读写（GAM_procyclist_data 键值表） ------------
         # 所有标签一律 ulabel：下列助手会在多个块内展开多次（同名 label 会覆盖前一次 jmp）。
-        def emit_persist_find_row(a):
-            """pcm26_persist_row = Join_szFind(Join(DB,0xCB01), 1, key)，未命中归一 0。"""
+        def emit_persist_find_row(a, key_emit=None):
+            """pcm26_persist_row = Join_szFind(Join(DB,0xCB01), 1, key)，未命中归一 0。
+
+            key_emit(x) 负责压入键名字符串；缺省用 persist_key_sid（PCM26_dayturn_count）。
+            """
             def find_row(x):
                 x.glob(DB_ROOT_SLOT)
                 x.imm(PERSIST_COL_KEY)
                 x.call(EXT_JOIN, 2)
                 x.glob(vm.GLOB_ONE)
-                x.string(persist_key_sid)
+                if key_emit is None:
+                    x.string(persist_key_sid)
+                else:
+                    key_emit(x)
                 x.call(EXT_JOIN_SZ_FIND, 3)
 
             # 注意 SetEnvironmentVariable 的栈序是 [key:string, value:string]，
@@ -873,9 +892,9 @@ class NativeUIModule(Module):
             vm.env_set_int(a, persist_row_sid, lambda x: x.imm(0))
             a.label(have)
 
-        def emit_persist_read(a):
+        def emit_persist_read(a, key_emit=None):
             """压入持久化小整数（无行返回 0）；调用前须保证 DB 非空。"""
-            emit_persist_find_row(a)
+            emit_persist_find_row(a, key_emit)
             row = lambda x: vm.env_get_int(x, persist_row_sid)
             zero, done = a.ulabel("pr_zero"), a.ulabel("pr_done")
             vm.if_eq(a, row, 0, zero)
@@ -890,9 +909,9 @@ class NativeUIModule(Module):
             a.imm(0)
             a.label(done)
 
-        def emit_persist_write(a, value_emit):
+        def emit_persist_write(a, value_emit, key_emit=None):
             """按单键写小整数；无行则 DB_AddRow + 写 0xCB01 字符串键；末尾 EXT 177 同步。"""
-            emit_persist_find_row(a)
+            emit_persist_find_row(a, key_emit)
             row = lambda x: vm.env_get_int(x, persist_row_sid)
             have, done = a.ulabel("pw_have"), a.ulabel("pw_done")
             vm.if_ge(a, row, lambda x: x.imm(1), have)
@@ -911,7 +930,10 @@ class NativeUIModule(Module):
             a.call(EXT_JOIN, 2)
             a.glob(vm.GLOB_ONE)
             row(a)
-            a.string(persist_key_sid)
+            if key_emit is None:
+                a.string(persist_key_sid)
+            else:
+                key_emit(a)
             a.call(EXT_JOIN_SZ_SET, 4)
             a.pop()
             # 不跳 done：新行也要继续往下写 0xCB02 数值（v0.10.0 实机踩坑）
@@ -929,12 +951,59 @@ class NativeUIModule(Module):
             a.call(EXT_DB_SYNC, 1)
             a.pop()
 
+        # --- v0.11.0 谈判信誉/冷却键发射器 ------------------------------------
+        def emit_rep_key(x):
+            """球队级信誉键 PCM26_nego_rep。"""
+            x.string(persist_rep_key_sid)
+
+        def emit_cd_key_from_nego_rider(x):
+            """每车手冷却键 PCM26_nego_cd_<riderId>（谈判桌会话内 rider 在 nego env）。"""
+            x.string(persist_cd_prefix_sid)
+            nego_get("pcm26_nego_rider")(x)
+            x.call(vm.EXT_ITOA, 1)
+            x.cat()
+
+        def emit_rep_step(a, delta):
+            """谈判信誉 += delta 后钳制到 [NEGO_REP_MIN, NEGO_REP_MAX] 并写回。"""
+            vm.env_set_int(a, persist_val_sid,
+                           lambda x: emit_persist_read(x, key_emit=emit_rep_key))
+
+            def add_delta(x):
+                vm.env_get_int(x, persist_val_sid)
+                if delta >= 0:
+                    x.imm(delta)
+                    x.add()
+                else:
+                    x.imm(-delta)
+                    x.sub()
+
+            vm.env_set_int(a, persist_val_sid, add_delta)
+            l_lo, l_norm, l_write = a.ulabel("rps_lo"), a.ulabel("rps_norm"), a.ulabel("rps_w")
+            vm.if_lt(a, lambda x: vm.env_get_int(x, persist_val_sid),
+                     lambda x: x.imm(NEGO_REP_MIN), l_lo)
+            vm.if_lt(a, lambda x: vm.env_get_int(x, persist_val_sid),
+                     lambda x: x.imm(NEGO_REP_MAX), l_norm)
+            vm.env_set_int(a, persist_val_sid, lambda x: x.imm(NEGO_REP_MAX))
+            a.jmp_label(l_write)
+            a.label(l_lo)
+            vm.env_set_int(a, persist_val_sid, lambda x: x.imm(NEGO_REP_MIN))
+            a.jmp_label(l_write)
+            a.label(l_norm)
+            a.label(l_write)
+            emit_persist_write(a, lambda x: vm.env_get_int(x, persist_val_sid),
+                               key_emit=emit_rep_key)
+
         def text_persist_count(a):
-            """PCM26 持久化：日推进 <count>（无 DB 显示占位）。"""
+            """PCM26 持久化：日推进 <count> · 谈判信誉 <rep>（无 DB 显示占位）。"""
             a.string(persist_prefix_sid)
             no_db, done = a.ulabel("pt_nodb"), a.ulabel("pt_done")
             vm.if_eq(a, lambda x: x.glob(DB_ROOT_SLOT), 0, no_db)
             emit_persist_read(a)
+            a.call(vm.EXT_ITOA, 1)
+            a.cat()
+            a.string(nego_lit["rep_label"])
+            a.cat()
+            emit_persist_read(a, key_emit=emit_rep_key)
             a.call(vm.EXT_ITOA, 1)
             a.cat()
             a.jmp_label(done)
@@ -1135,6 +1204,50 @@ class NativeUIModule(Module):
             """已签约落盘（state=3）后锁定调参：改条件按钮只重绘，不再改数。"""
             vm.if_eq(a, nego_get("pcm26_nego_state"), 3, "nego_redraw")
 
+        def emit_rep_adjust_tries(a):
+            """v0.11.0：按谈判信誉修正诚意回合。
+
+            tries = clamp(tries + clamp(rep, -NEGO_REP_TRIES_MAX, +NEGO_REP_TRIES_MAX), 1, 5)
+            rep 先读入 persist_val，再覆写为未钳制的 tries+delta，最后写回 nego tries env。
+            """
+            def clamp_rep(x):
+                l_lo, l_hi, l_end = x.ulabel("rad_lo"), x.ulabel("rad_hi"), x.ulabel("rad_end")
+                vm.if_lt(x, lambda y: vm.env_get_int(y, persist_val_sid),
+                         lambda y: y.imm(-NEGO_REP_TRIES_MAX), l_lo)
+                vm.if_ge(x, lambda y: vm.env_get_int(y, persist_val_sid),
+                         lambda y: y.imm(NEGO_REP_TRIES_MAX), l_hi)
+                vm.env_get_int(x, persist_val_sid)
+                x.jmp_label(l_end)
+                x.label(l_lo)
+                x.imm(-NEGO_REP_TRIES_MAX)
+                x.jmp_label(l_end)
+                x.label(l_hi)
+                x.imm(NEGO_REP_TRIES_MAX)
+                x.label(l_end)
+
+            def tries_plus_delta(x):
+                nego_get("pcm26_nego_tries")(x)
+                clamp_rep(x)
+                x.add()
+
+            vm.env_set_int(a, persist_val_sid,
+                           lambda x: emit_persist_read(x, key_emit=emit_rep_key))
+            vm.env_set_int(a, persist_val_sid, tries_plus_delta)
+            l_low, l_high, l_done = a.ulabel("rat_low"), a.ulabel("rat_high"), a.ulabel("rat_done")
+            vm.if_lt(a, lambda y: vm.env_get_int(y, persist_val_sid),
+                     lambda y: y.imm(1), l_low)
+            vm.if_ge(a, lambda y: vm.env_get_int(y, persist_val_sid),
+                     lambda y: y.imm(5), l_high)
+            vm.env_set_int(a, nego_keys["pcm26_nego_tries"],
+                           lambda y: vm.env_get_int(y, persist_val_sid))
+            a.jmp_label(l_done)
+            a.label(l_low)
+            vm.env_set_int(a, nego_keys["pcm26_nego_tries"], lambda y: y.imm(1))
+            a.jmp_label(l_done)
+            a.label(l_high)
+            vm.env_set_int(a, nego_keys["pcm26_nego_tries"], lambda y: y.imm(5))
+            a.label(l_done)
+
         def emit_sign_contract(a):
             """成交后落盘（v0.9.1）：复刻原生 OnPropose 写库 + 原生 SetOfferStatus 签约。
 
@@ -1195,6 +1308,8 @@ class NativeUIModule(Module):
             a.pop()
             vm.env_set_int(a, nego_keys["pcm26_nego_state"], lambda x: x.imm(3))
             vm.env_set_int(a, nego_keys["pcm26_nego_msg"], lambda x: x.imm(4))
+            # v0.11.0：签约落盘成功 → 球队谈判信誉 +1（钳制 -3..+3，写 GAM_procyclist_data）
+            emit_rep_step(a, 1)
             a.jmp_label(done)
             a.label(fail)
             vm.env_set_int(a, nego_keys["pcm26_nego_msg"], lambda x: x.imm(5))
@@ -1823,6 +1938,14 @@ class NativeUIModule(Module):
         pclick.label("sub_collapse")
         vm.env_set_int(pclick, nego_keys["pcm26_nego_state"], lambda a: a.imm(2))
         vm.env_set_int(pclick, nego_keys["pcm26_nego_msg"], lambda a: a.imm(3))
+        # v0.11.0：谈崩 → 球队谈判信誉 -1（钳制 -3..+3）+ 该车手冷却到期日 = today + NEGO_CD_DAYS
+        emit_rep_step(pclick, -1)
+        vm.env_set_int(pclick, persist_val_sid, lambda a: (
+            a.call(EXT_DATE_CURRENT, 0),
+            a.imm(NEGO_CD_DAYS),
+            a.call(EXT_DATE_ADD_DAY, 2)))
+        emit_persist_write(pclick, lambda a: vm.env_get_int(a, persist_val_sid),
+                           key_emit=emit_cd_key_from_nego_rider)
         pclick.jmp_label("nego_redraw")
         pclick.label("nego_sign")
         emit_sign_contract(pclick)
@@ -1943,7 +2066,19 @@ class NativeUIModule(Module):
         set_nego_button_text(cclick, nego_lit["nego_signed_hint"])
         cclick.jmp(RET_CONTRACT_CLICK)
         cclick.label("open_nego")
-        # 还原按钮文案，避免同一面板实例上一位已签约车手留下的提示残留
+        # v0.11.0：谈崩冷却拦截——读 PCM26_nego_cd_<rider>（到期日）与今日比较；
+        # 未到期则把按钮文案改成「谈判冷却中（至 y-m-d）」并直接返回，不初始化谈判态。
+        def emit_cd_key_from_data(x):
+            x.string(persist_cd_prefix_sid)
+            emit_data_rider(x)
+            x.call(vm.EXT_ITOA, 1)
+            x.cat()
+
+        emit_persist_read(cclick, key_emit=emit_cd_key_from_data)
+        cclick.store(0)                   # slot[0] = 冷却到期日（offerId 已用完，可复用）
+        vm.if_lt(cclick, lambda a: a.call(EXT_DATE_CURRENT, 0),
+                 lambda a: a.val(0), "cool_blocked")
+        # 未在冷却：还原按钮文案，避免同一面板实例上一位已签约车手留下的提示残留
         set_nego_button_text(cclick, nego_btn_label_sid)
 
         vm.env_set_int(cclick, nego_keys["pcm26_nego_rider"], emit_data_rider)
@@ -1954,6 +2089,8 @@ class NativeUIModule(Module):
         vm.env_set_int(cclick, nego_keys["pcm26_nego_tries"],
                        lambda a: (nego_get("pcm26_nego_rider")(a),
                                   a.call(EXT_GET_CONTRACT_PATIENCE, 1)))
+        # v0.11.0：按球队谈判信誉修正诚意回合（±2 上限，最终钳制 1..5 回合）
+        emit_rep_adjust_tries(cclick)
         vm.env_set_int(cclick, nego_keys["pcm26_nego_floor"], emit_floor)
         vm.env_set_int(cclick, nego_keys["pcm26_nego_wage"], nego_get("pcm26_nego_ask"))
         vm.env_set_int(cclick, nego_keys["pcm26_nego_years"], lambda a: a.imm(2))
@@ -1967,6 +2104,10 @@ class NativeUIModule(Module):
         cclick.imm(OUR_DIALBOX_ID)
         cclick.call(EXT_GUI_POST, 4)
         cclick.pop()
+        cclick.jmp(RET_CONTRACT_CLICK)
+        # v0.11.0：冷却拦截分支——按钮文案用静态字符串槽（动态拼接串塞进按钮会显示成「???…」），不开桌
+        cclick.label("cool_blocked")
+        set_nego_button_text(cclick, nego_lit["nego_cool_hint"])
         cclick.jmp(RET_CONTRACT_CLICK)
         cclick.label("skip")
         ctx.handler(ctx.hook_site(SITE_CONTRACT_CLICK[0], SITE_CONTRACT_CLICK[1], kind="wrap"), cclick)

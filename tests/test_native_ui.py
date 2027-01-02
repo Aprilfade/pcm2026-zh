@@ -31,6 +31,7 @@ from supermod.modules.native_ui import (
     validate_rider_tab_xml, validate_xml,
     DB_COL_OFFER_CYCLIST, DB_COL_OFFER_STATUS,
     PERSIST_COL_KEY, PERSIST_COL_VALUE, PERSIST_ENV_KEYS, PERSIST_KEY_DAY_TURNS,
+    PERSIST_KEY_NEGO_REP, PERSIST_KEY_NEGO_CD_PREFIX,
     PERSIST_PREFIX, PERSIST_TABLE, PAGE_PERSIST_BUTTON, PAGE_PERSIST_CLICK_ID,
     PAGE_PERSIST_BTN_TEXT, SITE_DAY_TURN,
     NEGO_BUTTON_NAME, NEGO_BUTTON_SIGNED_LABEL, NEGO_CLICK_ID, NEGO_ENV_KEYS,
@@ -58,7 +59,8 @@ ALLOWED_WRITES = {
 READONLY_EXTS = {vm.EXT_SET_ENV, vm.EXT_GET_ENV, vm.EXT_ATOI, vm.EXT_ITOA,
                  490, 332, 371, 344, 322, 366, 482,
                  1182, 1183, 1235, 1236, 1237,
-                 44, 801, 802, 990, 1234, 218, 235, 236, 239, 246, 205, 248, 177}
+                 44, 801, 802, 990, 1234, 1241,
+                 218, 235, 236, 239, 246, 205, 248, 177}
 
 
 def _depths(body: bytes):
@@ -462,18 +464,22 @@ class NativeUITests(unittest.TestCase):
         self.assertEqual(p_ext[:2], [520, 52])   # 入口先读 page_mode env
         self.assertIn(519, p_ext)                # 谈判桌各动作写回 env
         # v0.9.1 签约落盘：5 次 Join（查行/4 列写）、1 次 Join_iFind、4 次 Join_iSet、1 次当前日期；
-        # v0.10.0 持久化：page_click 内 5 处读渲染（overview/detail/自检重绘/自检读/nego 重绘，
-        # 各 2 次 Join + 1 次 Join_szFind + 1 次 Join_iGet）+ 自检写路径
-        # （查行 1 + szSet 1 + iSet 1 = 3 次 Join、1 次 szFind、1 次 AddRow/szSet/iSet/同步）
-        self.assertEqual(p_ext.count(218), 5 + 3 + (p_ext.count(236) - 1) * 2)
+        # v0.10.0 持久化：自检写路径（查行 1 + szSet 1 + iSet 1 = 3 次 Join、1 次 szFind）；
+        # v0.11.0 信誉/冷却：
+        #   读 11 处 = text_persist_count 4 处展开×2（日推进 + 信誉）+ 自检读 1
+        #            + 谈崩信誉读 1 + 签约信誉读 1
+        #   写 4 处 = 自检 1 + 谈崩信誉 1 + 谈崩冷却 1 + 签约信誉 1
+        #   218 = 签约 5 + 写 4×3 + 读 11×2 = 39；236 = 读 11 + 写 4 = 15
+        self.assertEqual(p_ext.count(218), 5 + 4 * 3 + (p_ext.count(236) - 4) * 2)
         self.assertEqual(p_ext.count(235), 1)
-        self.assertEqual(p_ext.count(236), 6)
-        self.assertEqual(p_ext.count(239), 5)
-        self.assertEqual(p_ext.count(246), 5)
-        self.assertEqual(p_ext.count(248), 1)
-        self.assertEqual(p_ext.count(205), 1)
-        self.assertEqual(p_ext.count(1234), 1)
-        self.assertEqual(p_ext.count(177), 2)   # 签约落盘同步 + 自检写同步
+        self.assertEqual(p_ext.count(236), 15)
+        self.assertEqual(p_ext.count(239), 11)   # 10 处正常读 + 自检读 1
+        self.assertEqual(p_ext.count(246), 8)    # 签约 4 列写 + 4 处键值写
+        self.assertEqual(p_ext.count(248), 4)    # 4 处键值写（新行写键名）
+        self.assertEqual(p_ext.count(205), 4)    # 4 处键值写（新行 AddRow）
+        self.assertEqual(p_ext.count(1234), 2)   # 签约日期 + 冷却 AddDay 的今日
+        self.assertEqual(p_ext.count(1241), 1)   # DateYMD_AddDay：冷却到期日 today+21
+        self.assertEqual(p_ext.count(177), 5)    # 签约落盘 1 + 4 处键值写同步
         p_icall = [struct.unpack_from("<I", b, 1)[0] for _, b in vm.decode_linear(pbody)
                    if b[0] == 0x0D]
         self.assertEqual(p_icall.count(0x3A5BEC), 1)   # AcquireOfferId
@@ -569,12 +575,18 @@ class NativeUITests(unittest.TestCase):
         self.assertIn(802, cc_ext)      # 耐心
         self.assertIn(490, cc_ext)      # Gui_Post DisplayDialBox
         # v0.9.2 P0 重复签约拦截：Join(0xA01) + Join_iFind + Join(0xA03) + Join_iGet，
-        # 命中 status=4 时把按钮文案改成「该车手已签约」并直接返回，不弹谈判桌
-        self.assertEqual(cc_ext.count(218), 2)
+        # 命中 status=4 时把按钮文案改成「该车手已签约」并直接返回，不弹谈判桌；
+        # v0.11.0 信誉/冷却：+2 读（冷却到期日键 + 信誉键）→ 218=6、236=2、239=3；
+        # 冷却拦截分支多 1 次 ComponentFind + ReplaceLocalizationTag（371/332 各 3），
+        # 日期比较 1234（到期日 AddDay 结果存在 slot[0]，静态文案槽「谈判冷却中」）
+        self.assertEqual(cc_ext.count(218), 6)
         self.assertEqual(cc_ext.count(235), 1)
-        self.assertEqual(cc_ext.count(239), 1)
-        self.assertEqual(cc_ext.count(371), 2)
-        self.assertEqual(cc_ext.count(332), 2)
+        self.assertEqual(cc_ext.count(236), 2)
+        self.assertEqual(cc_ext.count(239), 3)
+        self.assertEqual(cc_ext.count(371), 3)
+        self.assertEqual(cc_ext.count(332), 3)
+        self.assertEqual(cc_ext.count(1234), 1)
+        self.assertIn(NEGO_TEXTS["nego_cool_hint"], texts.values())
         for col in (DB_COL_OFFER_CYCLIST, DB_COL_OFFER_STATUS):
             self.assertIn(bytes([0x04]) + struct.pack("<I", col) + b"\x02\x7f\x00\x00",
                           cclick_body)
@@ -594,7 +606,8 @@ class NativeUITests(unittest.TestCase):
                     "nego_msg4", "nego_msg5", "nego_signed_hint", "btn_submit",
                     "btn_sign", "btn_signed",
                     "btn_wage_down", "btn_wage_up",
-                    "btn_years_down", "btn_years_up", "btn_role_next"):
+                    "btn_years_down", "btn_years_up", "btn_role_next",
+                    "rep_label", "nego_cool_hint"):
             self.assertIn(NEGO_TEXTS[key], texts.values())
         for key in NEGO_ENV_KEYS:
             self.assertIn(key, texts.values())
@@ -606,7 +619,8 @@ class NativeUITests(unittest.TestCase):
                     if b[0] == 0x0F]
             self.assertIn(236, exts, block_name)   # Join_szFind
             self.assertIn(239, exts, block_name)   # Join_iGet
-        for key in (PERSIST_KEY_DAY_TURNS, PERSIST_PREFIX, *PERSIST_ENV_KEYS,
+        for key in (PERSIST_KEY_DAY_TURNS, PERSIST_KEY_NEGO_REP, PERSIST_KEY_NEGO_CD_PREFIX,
+                    PERSIST_PREFIX, *PERSIST_ENV_KEYS,
                     "PCM26_Persist_Caption", "PCM26_Persist_Tag"):
             self.assertIn(key, texts.values())
         self.assertIn('Name="PCM26_Persist_Caption"', mod.xml_text)
